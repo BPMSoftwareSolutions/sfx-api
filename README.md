@@ -326,20 +326,46 @@ callers have no carrier yet (EV-014).
 
 ## Deploying
 
-The image is built in the registry from a context assembled at a short path, because the kernel's authority tree
-exceeds the Windows path limit under a deep directory. The context holds:
-- [deploy/Dockerfile](deploy/Dockerfile) and [deploy/start.sh](deploy/start.sh);
-- [host/](host/) and [sfx-api.config.json](sfx-api.config.json);
-- the kernel's boot configuration [deploy/kernel-host.json](deploy/kernel-host.json), at the context root;
-- the host's provider authority, `providers/host-provider-authority.json`, which binds the declared-read port to
-  `answer-host-declared-read`;
-- the host's pinned bundle, `authorities/host-bundle/`;
-- the admitted kernel install under `kernel/`: SDA `29355da`, linux-x64, artifact digest
-  `244e0129254e99752cf81d6df4026191d039dcaa8b8bcffcaff4baed9a74c1af`, built by
-  `ScenarioKernel install --rid linux-x64 --estate C:\lab\repos\sfx-embody` from a clean clone of SDA at that commit.
+### Build the three-kernel image locally
 
-The kernel, the provider authority, the bundle and the pin go out in this one image
-(answer-host-declared-read.feature).
+Prepare three clean SDA Linux x64 installs from the same revision. The build reads their entry commands and digests
+from their install manifests. It archives each Linux tree with its relative npm symlinks intact. On Windows the
+archiving step uses the Ubuntu WSL distribution. The image also carries the command contracts and runtime schemas from
+that exact Git revision, including SDA's resident crossing contracts.
+
+```powershell
+./tools/prepare-hosted-image.ps1 -KernelRoot $csharpInstall -NodeKernelRoot $nodeInstall `
+    -PythonKernelRoot $pythonInstall -Destination $newContext -SdaRoot $sdaCheckout
+docker build -t sfx-api:three-kernel-local $newContext
+```
+
+One container serves one Pod. It starts two C# request kernels, a C# publisher, a C# drawing reader, two C# workers,
+one Node worker and one Python worker. Each language also gets a dedicated bridge kernel. All processes admit the
+pinned bundle before the HTTP listener opens. Run admission calls `select-api-run-language` before registration.
+Its plan comes from SDA's compiled provider requirements for the entry capability and the members of its closure.
+The facade queues the admitted run by language. A waiting kernel hands a nested envelope to the named bridge, and
+receives its delivery on the same invocation sequence. Each worker queue allows 64 waiting runs. Each bridge queue
+allows four waiting crossings. The [host configuration](sfx-api.config.json) and
+[image preparation script](tools/prepare-hosted-image.ps1) define the local package.
+
+### Run local language acceptance
+
+Publish the test session adapter against the same C# install. Then run the checks using Linux paths visible to the
+container engine. Set `CONTAINER_ENGINE=podman` to use Podman.
+
+```sh
+dotnet publish providers/hosted/tests/Tests.csproj -c Release -r linux-x64 --self-contained \
+    "-p:KernelRoot=$csharpInstall" -o "$publishedTests"
+sh tools/test-hosted-languages.sh sfx-api:three-kernel-local "$sdaCheckout" "$publishedTests"
+```
+
+The checks send loopback HTTP admissions for three single-language probes and one Node-to-Python crossing. They
+verify the worker digest, provider result and crossing trace. They also try an invalid session and an incompatible
+pair of providers. SDA reads the packaged host bundle and executes the graphs. Fixture rowsets supply the estate
+runner, session lookup, registration and observation projection. The fixture retains completion and trace writes in
+memory. The container runs with external networking disabled.
+
+### Previously deployed App Service image
 
 Live on `sfx-api-test` since 2026-11-03, 21:32 UTC:
 - image `sfx-api:5eb18bf` (`sha256:540bf6a9…`), with kernel `244e0129` from SDA `29355da`;
@@ -348,8 +374,6 @@ Live on `sfx-api-test` since 2026-11-03, 21:32 UTC:
 
 Its first, cold start failed before listening, and the site was down for about 50 s until App Service started it
 again. The rollback is image `sfx-api:a57ebba` (`sha256:4d631391…`).
-
-    az acr build --registry bpmaiengineacr --image sfx-api:<commit> --build-arg KERNEL_DIGEST=<digest> --file <context>\Dockerfile <context>
 
 The image holds no credential material. The host and the kernel live under `/opt/sfx`; `/home` is
 App Service's persistent storage (`WEBSITES_ENABLE_APP_SERVICE_STORAGE` true), where the sealed vault

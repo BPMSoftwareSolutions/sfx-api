@@ -1,0 +1,207 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "select-api-run-language",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "select-api-run-language",
+  "graphSource": {
+    "capabilityId": "select-api-run-language",
+    "rootScenarioId": "select-api-run-language",
+    "scenarios": [
+      {
+        "scenarioId": "select-api-run-language",
+        "input": {
+          "inputId": "select-api-run-language-request",
+          "contract": {
+            "contractId": "select-api-run-language-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "select-api-run-language-requested",
+          "executionAuthorityId": "select-api-run-language.v1"
+        },
+        "outcome": {
+          "outcomeId": "select-api-run-language-outcome",
+          "contract": {
+            "contractId": "api-run-language.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "select-api-run-language",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "executionAuthorities": [
+      {
+        "id": "select-api-run-language.v1",
+        "owningScenarioId": "select-api-run-language",
+        "operations": [
+          {
+            "operationId": "select-api-run-language.answer",
+            "kind": "invoke-port",
+            "portId": "select-api-run-language-answer"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "interfaces": [
+        {
+          "interfaceId": "select-api-run-language-cli",
+          "kind": "cli",
+          "rootScenarioId": "select-api-run-language",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "select-api-run-language-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "select-api-run-language-port",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "transformationAuthorityRef": "semantic-transformation.authority.json",
+            "transformationId": "select-api-run-language-transform.v1"
+          }
+        },
+        {
+          "portId": "select-api-run-language-answer",
+          "platformCapabilityId": "sfx-api-run-language-port.v1",
+          "configuration": {
+            "preference": [
+              "csharp",
+              "node",
+              "python"
+            ],
+            "providerLanguages": {
+              "sfx-api-host-bundle-read": [
+                "csharp",
+                "node",
+                "python"
+              ],
+              "sfx-api-ingress-compose.v2": [
+                "csharp"
+              ],
+              "sfx-api-run-trace-encode.v2": [
+                "csharp"
+              ],
+              "sfx-identity-login-open.v2": [
+                "csharp"
+              ],
+              "sfx-identity-login-derive.v2": [
+                "csharp"
+              ],
+              "sfx-api-host-child-process": [
+                "csharp"
+              ],
+              "sfx-api-content-selection": [
+                "csharp"
+              ],
+              "sfx-api-content-receipts": [
+                "csharp"
+              ],
+              "sfx-api-content-retained-reference": [
+                "csharp"
+              ],
+              "sfx-api-content-projection": [
+                "csharp"
+              ],
+              "sfx-api-content-package": [
+                "csharp"
+              ],
+              "sfx-api-publication-selection": [
+                "csharp"
+              ],
+              "sfx-api-publication-answer": [
+                "csharp"
+              ],
+              "sfx-api-host-http-request": [
+                "csharp"
+              ],
+              "sfx-api-host-acceptance-record": [
+                "csharp"
+              ],
+              "sfx-api-ingress-resolve.v2": [
+                "csharp"
+              ],
+              "sfx-api-acceptance-csharp-only": [
+                "csharp"
+              ],
+              "sfx-api-acceptance-node-only": [
+                "node"
+              ],
+              "sfx-api-acceptance-python-only": [
+                "python"
+              ],
+              "sfx-api-run-language": [
+                "csharp"
+              ]
+            }
+          }
+        }
+      ],
+      "projectionBindings": []
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "select-api-run-language-request.v1": {
+          "schemaRef": "select-api-run-language-request.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "api-run-language.v1": {
+          "schemaRef": "api-run-language.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "select-api-run-language-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "select-api-run-language",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "select-api-run-language",
+      "input_id": "select-api-run-language-request",
+      "event_id": "select-api-run-language-requested",
+      "responsibility": "Select workers from the compiled provider requirements of the closure.",
+      "outcome_id": "select-api-run-language-outcome",
+      "scenario_definition_digest": "WgkTzpJS1s6Lz/HffD83OAobQnS0xGT9TkG5e6amrZo="
+    }
+  ]
+}

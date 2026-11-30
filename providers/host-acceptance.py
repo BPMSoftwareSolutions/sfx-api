@@ -89,13 +89,20 @@ def deployment():
     """The deployment this process runs on, read here, or why it cannot be established."""
     try:
         config = json.loads(open("/opt/sfx/sfx-api.config.json", "rb").read())
-        root = config["kernel"]["root"]
+        installs = config.get("languages")
+        root = installs["csharp"]["root"] if installs else config["kernel"]["root"]
         if os.path.realpath(os.getcwd()) != os.path.realpath(root):
             raise ValueError("the coordinator does not run in the configured kernel install root")
         kernel = os.path.basename(root.rstrip("/"))
         if not re.fullmatch(r"[0-9a-f]{64}", kernel):
             raise ValueError("the kernel install root is not named by its digest")
         files = [path or os.path.join(root, "kernel-host.json") for path in HOST_FILES]
+        if installs:
+            files = [path for path in HOST_FILES if path]
+            for language, install in installs.items():
+                files.append(os.path.join(install["root"], "sfx-kernel-host.json"))
+                if language != "csharp":
+                    files.append(f"/opt/sfx/providers/host-provider-authority.{language}.json")
         digest = hashlib.sha256()
         for path in files:
             digest.update(open(path, "rb").read())

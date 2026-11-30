@@ -118,7 +118,25 @@ Feature: A bundle document is read only when it is the document the pin names
       Then providers/sfx-api-host-bundle.dependency.json declares the read-document program for each runtime language the
         host's kernels run, and the host declares that language with its kernel in sfx-api.config.json
       And no module or type of the host's own implements it
-      # SDA ships no file-read provider (its note to sfx-api, 2026-11-03).
+      # SDA ships no file-read provider (its note to sfx-api, 2026-11-03). On 2026-11-30 the owner's direction added node
+      # and python kernels to csharp (host-facade.feature, "Each kind of kernel runs in the languages its configuration
+      # names"). The same day the dependency declared the node and python programs, each from its language's standard
+      # library only, and each language's authority declares its own (host-facade.feature, "Each language's kernel boots
+      # with the host's provider authority for its language"). What stays to build is the configuration's languages.
+
+    @status:not-built
+    @capability:answer-host-declared-read
+    @provider:sfx-api-host-bundle-read-port.v1
+    Scenario: Every language's program answers a document the same way
+      Given the same manifest, pin and document
+      When a csharp, a node and a python kernel each read the document through the provider
+      Then all three answer the same text, or all three fail the read with the same code
+      # A Node or Python worker reads the bundle when a run's envelope names a capability of the bundle, such as a
+      # hosted-execution probe (select-api-run-language.feature). The node and python programs keep the csharp one's
+      # check: the document is kept only under the declared digest, so another digest finds no entry and the read fails.
+      # Through SDA's own Python and Node interpreters at 797bd83 on Windows (a diagnostic, not evidence), both answered a
+      # matching document's exact text with carry unchanged, and failed another digest, bytes that are not UTF-8 and a
+      # missing file. Its proof is a deployed kernel of each language reading the bundle.
 
   Rule: Reading the bundle keeps the host's service levels
 

@@ -1,0 +1,144 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "probe-hosted-execution-python",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "probe-hosted-execution-python",
+  "graphSource": {
+    "capabilityId": "probe-hosted-execution-python",
+    "rootScenarioId": "probe-hosted-execution-python",
+    "scenarios": [
+      {
+        "scenarioId": "probe-hosted-execution-python",
+        "input": {
+          "inputId": "probe-hosted-execution-python-request",
+          "contract": {
+            "contractId": "probe-hosted-execution-python-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "probe-hosted-execution-python-requested",
+          "executionAuthorityId": "probe-hosted-execution-python.v1"
+        },
+        "outcome": {
+          "outcomeId": "probe-hosted-execution-python-outcome",
+          "contract": {
+            "contractId": "hosted-execution-probe.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "probe-hosted-execution-python",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "executionAuthorities": [
+      {
+        "id": "probe-hosted-execution-python.v1",
+        "owningScenarioId": "probe-hosted-execution-python",
+        "operations": [
+          {
+            "operationId": "probe-hosted-execution-python.answer",
+            "kind": "invoke-port",
+            "portId": "probe-hosted-execution-python-answer"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "interfaces": [
+        {
+          "interfaceId": "probe-hosted-execution-python-cli",
+          "kind": "cli",
+          "rootScenarioId": "probe-hosted-execution-python",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "probe-hosted-execution-python-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "probe-hosted-execution-python-port",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "transformationAuthorityRef": "semantic-transformation.authority.json",
+            "transformationId": "probe-hosted-execution-python-transform.v1"
+          }
+        },
+        {
+          "portId": "probe-hosted-execution-python-answer",
+          "platformCapabilityId": "sfx-api-acceptance-python-only-port.v1",
+          "configuration": {
+            "providerId": "sfx-api-acceptance-python-only",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-api-acceptance-python-only"
+            }
+          }
+        }
+      ],
+      "projectionBindings": []
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "probe-hosted-execution-python-request.v1": {
+          "schemaRef": "probe-hosted-execution-python-request.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "hosted-execution-probe.v1": {
+          "schemaRef": "hosted-execution-probe.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "probe-hosted-execution-python-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "probe-hosted-execution-python",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "probe-hosted-execution-python",
+      "input_id": "probe-hosted-execution-python-request",
+      "event_id": "probe-hosted-execution-python-requested",
+      "responsibility": "Execute sfx-api-acceptance-python-only",
+      "outcome_id": "probe-hosted-execution-python-outcome",
+      "scenario_definition_digest": "srpLjrOVdt4V6m+h0WXP1mzagE+JaXW/Uf79MZxTBwI="
+    }
+  ]
+}

@@ -1,51 +1,116 @@
 {
+  "languages": {
+    "csharp": {
+      "installDigest": "sha256:5ecfa418e9ea5b6d64c87a0c523881f37b135805da934ef5bd68eb8207855747",
+      "root": "/opt/sfx/kernel/5ecfa418e9ea5b6d64c87a0c523881f37b135805da934ef5bd68eb8207855747",
+      "command": [
+        "./KernelEntry"
+      ],
+      "runtimeAuthorityDigest": "sha256:e25c477d5749bea878615a2ae9fbd210b70e1647bd07a79c489dea4c9f87c92d"
+    },
+    "node": {
+      "installDigest": "sha256:536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b",
+      "root": "/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b",
+      "command": [
+        "node",
+        "--allow-fs-read=/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/sfx-kernel-host.json",
+        "--allow-fs-read=/opt/sfx/providers",
+        "--allow-fs-read=/opt/sfx/authorities/host-bundle",
+        "--experimental-permission",
+        "--allow-addons",
+        "--allow-child-process",
+        "--allow-fs-read=/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/languages",
+        "--allow-fs-read=/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/node_modules",
+        "--allow-fs-read=/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/kernel",
+        "--allow-fs-read=/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/kernel-host.json",
+        "--allow-fs-read=/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/package.json",
+        "--allow-fs-read=/home/sjones/.local/share/sfx/vault",
+        "--allow-fs-read=/home/sjones/.local/share/sfx/credential-vault-keys",
+        "--allow-fs-write=/home/sjones/.local/share/sfx/vault",
+        "/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/languages/typescript/src/kernel/bootstrap/entry.mjs"
+      ],
+      "runtimeAuthorityDigest": "sha256:e25c477d5749bea878615a2ae9fbd210b70e1647bd07a79c489dea4c9f87c92d"
+    },
+    "python": {
+      "installDigest": "sha256:e0a1f55bbb520c05c15180bc2ef5d54185a92b348b1a17258bdc423b2980d669",
+      "root": "/opt/sfx/kernel/e0a1f55bbb520c05c15180bc2ef5d54185a92b348b1a17258bdc423b2980d669",
+      "command": [
+        "python3",
+        "-I",
+        "-S",
+        "-B",
+        "/opt/sfx/kernel/e0a1f55bbb520c05c15180bc2ef5d54185a92b348b1a17258bdc423b2980d669/KernelEntry.py"
+      ],
+      "runtimeAuthorityDigest": "sha256:e25c477d5749bea878615a2ae9fbd210b70e1647bd07a79c489dea4c9f87c92d"
+    }
+  },
   "kernel": {
-    "root": "/opt/sfx/kernel/244e0129254e99752cf81d6df4026191d039dcaa8b8bcffcaff4baed9a74c1af",
-    "command": [
-      "./KernelEntry",
+    "instances": {
+      "csharp": 2
+    },
+    "arguments": [
       "--resident-envelopes",
       "--config",
-      "kernel-host.json",
+      "sfx-kernel-host.json",
       "--timeout",
       "195000"
     ],
-    "instances": 2,
     "answerTimeoutMs": 198000
   },
   "workers": {
-    "command": [
-      "./KernelEntry",
+    "instances": {
+      "csharp": 2,
+      "node": 1,
+      "python": 1
+    },
+    "arguments": [
       "--resident-envelopes",
       "--config",
-      "kernel-host.json",
+      "sfx-kernel-host.json",
       "--timeout",
       "3600000"
     ],
-    "instances": 2,
+    "answerTimeoutMs": 3605000
+  },
+  "bridges": {
+    "instances": {
+      "csharp": 1,
+      "node": 1,
+      "python": 1
+    },
+    "arguments": [
+      "--resident-envelopes",
+      "--config",
+      "sfx-kernel-host.json",
+      "--timeout",
+      "3600000"
+    ],
     "answerTimeoutMs": 3605000
   },
   "publisher": {
-    "command": [
-      "./KernelEntry",
+    "instances": {
+      "csharp": 1
+    },
+    "arguments": [
       "--resident-envelopes",
       "--config",
-      "kernel-host.json",
+      "sfx-kernel-host.json",
       "--timeout",
       "55000"
     ],
-    "instances": 1,
     "answerTimeoutMs": 58000
   },
   "drawings": {
-    "command": [
-      "./KernelEntry",
+    "instances": {
+      "csharp": 1
+    },
+    "arguments": [
       "--resident-envelopes",
       "--config",
-      "kernel-host.json",
+      "sfx-kernel-host.json",
       "--timeout",
       "55000"
     ],
-    "instances": 1,
     "answerTimeoutMs": 58000
   },
   "http": {

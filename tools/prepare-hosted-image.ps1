@@ -1,6 +1,9 @@
 param(
     [Parameter(Mandatory=$true)][string]$KernelRoot,
-    [Parameter(Mandatory=$true)][string]$Destination
+    [Parameter(Mandatory=$true)][string]$NodeKernelRoot,
+    [Parameter(Mandatory=$true)][string]$PythonKernelRoot,
+    [Parameter(Mandatory=$true)][string]$Destination,
+    [string]$SdaRoot = (Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'scenario-driven-architecture')
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
@@ -14,12 +17,15 @@ if ($LASTEXITCODE) { throw 'Provider build failed.' }
 if ($LASTEXITCODE) { throw 'Content declaration projection failed.' }
 & python -B (Join-Path $repo 'tools/build-hosted-release.py')
 if ($LASTEXITCODE) { throw 'Bundle projection failed.' }
+# Each kernel language's provider authority follows the C# one the bundle projection just wrote.
+& python -B (Join-Path $repo 'tools/derive-language-authorities.py')
+if ($LASTEXITCODE) { throw 'Language authority derivation failed.' }
 New-Item -ItemType Directory -Path $target | Out-Null
-Copy-Item -LiteralPath $kernel -Destination (Join-Path $target 'kernel') -Recurse
-foreach ($name in @('Dockerfile','start.sh','kernel-host.json')) {
+& python -B (Join-Path $repo 'tools/stage-hosted-kernels.py') $repo $target $kernel (Resolve-Path -LiteralPath $NodeKernelRoot).Path (Resolve-Path -LiteralPath $PythonKernelRoot).Path $SdaRoot
+if ($LASTEXITCODE) { throw 'Kernel staging failed.' }
+foreach ($name in @('Dockerfile','start.sh')) {
     Copy-Item -LiteralPath (Join-Path $repo "deploy/$name") -Destination (Join-Path $target $name)
 }
-Copy-Item -LiteralPath (Join-Path $repo 'sfx-api.config.json') -Destination $target
 foreach ($name in @('host','authorities/host-bundle')) {
     $destinationPath = Join-Path $target $name
     New-Item -ItemType Directory -Path $destinationPath -Force | Out-Null
@@ -28,7 +34,7 @@ foreach ($name in @('host','authorities/host-bundle')) {
     if ($name -eq 'authorities/host-bundle') { Copy-Item -LiteralPath (Join-Path $sourcePath 'capabilities') -Destination $destinationPath -Recurse }
 }
 New-Item -ItemType Directory -Path (Join-Path $target 'providers/hosted'),(Join-Path $target 'contracts') -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $repo 'providers/host-provider-authority.json') -Destination (Join-Path $target 'providers')
+Get-ChildItem -LiteralPath (Join-Path $repo 'providers') -Filter 'host-provider-authority*.json' -File | Copy-Item -Destination (Join-Path $target 'providers')
 foreach ($name in @('validate.py','requirements.txt')) {
     Copy-Item -LiteralPath (Join-Path $repo "providers/hosted/$name") -Destination (Join-Path $target 'providers/hosted')
 }
@@ -48,13 +54,15 @@ authority=json.loads((p/'providers/host-provider-authority.json').read_bytes())
 bindings=authority['eventPorts'][0]['configuration']['graphSource']['interfaceAuthority']['portBindings']
 expected=next(b['configuration']['expression']['fields']['sha256Base64']['value'] for b in bindings if b['portId']=='answer-host-declared-read-manifest-request')
 assert base64.b64encode(hashlib.sha256(m.read_bytes()).digest()).decode()==expected,'startup manifest pin'
-# The Dockerfile overlays this root kernel-host.json on the admitted kernel.
-# Hash the final image bytes, not the pre-overlay kernel/kernel-host.json.
-host_files=['host/serve.py','sfx-api.config.json','start.sh','kernel-host.json',
+# Hash each role's final boot configuration and authority with the facade.
+host_files=['host/serve.py','sfx-api.config.json','start.sh',
  'providers/host-provider-authority.json','providers/hosted/Sfx.HostedProviders.dll',
  'providers/hosted/validate.py','contracts/validate-hosted-execution-receipt.py',
  'providers/content/package.py','providers/content/requirements.txt']
 host_digest=hashlib.sha256()
+for lang, install in json.loads((p/'sfx-api.config.json').read_bytes())['languages'].items():
+ host_files.append('boot/'+install['root'].split('/')[-1]+'/sfx-kernel-host.json')
+ if lang!='csharp': host_files.append('providers/host-provider-authority.'+lang+'.json')
 for name in host_files: host_digest.update((p/name).read_bytes())
 print('Host files: sha256:'+host_digest.hexdigest())
 print('Verified build context: '+str(p))

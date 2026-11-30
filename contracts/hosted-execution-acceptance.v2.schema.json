@@ -1,0 +1,1626 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hosted-execution-acceptance.v2.schema.json",
+  "title": "Hosted execution acceptance receipt",
+  "description": "The result of running the checks of profile sfx-api-hosted version 6 on one deployment, issued by accept-hosted-execution-profile. A receipt holds only for the profile, image, bundle, kernel and host files it names. Checks are keyed by checkId, so none can be missing, repeated or unknown. The evaluator refuses a receipt text with a repeated key before it validates it. A check is PASSED only when its observations meet the profile, and the receipt is ACCEPTED only when every check passed. Invocation evidence identifies the authenticated initiator and request execution independently from the stored probe identity. Delivery to the client is established separately by hosted-execution-delivery-proof.v2. Version 2 records each kernel language's digest, refuses at admission in T3, and adds T8, each language executing the capability its providers need, and T9, the crossing between languages.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contractId",
+    "profileId",
+    "profileVersion",
+    "profileDigest",
+    "deployment",
+    "executedAt",
+    "evaluator",
+    "checks",
+    "status",
+    "invocation"
+  ],
+  "properties": {
+    "contractId": {
+      "const": "hosted-execution-acceptance.v2"
+    },
+    "profileId": {
+      "const": "sfx-api-hosted"
+    },
+    "profileVersion": {
+      "const": 6
+    },
+    "profileDigest": {
+      "description": "The SHA-256 of the exact bytes of the published sfx-api-hosted version 6 profile. Until that document is published this contract pins no digest: the evaluator, the readback and every consumer require it to equal the digest of the profile they discovered.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "host",
+        "imageDigest",
+        "bundleDigest",
+        "kernelArtifactDigests",
+        "hostFilesDigest"
+      ],
+      "properties": {
+        "host": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The deployment named by host.deployment in the authenticated discovery profile."
+        },
+        "imageDigest": {
+          "description": "Recorded by the deployer from the platform's configuration. The host cannot attest its own image.",
+          "$ref": "#/$defs/sha256"
+        },
+        "bundleDigest": {
+          "description": "The bundle's pin, as the host's provider authority names it.",
+          "type": "string",
+          "pattern": "^sha256-base64:[A-Za-z0-9+/]{43}=$"
+        },
+        "hostFilesDigest": {
+          "description": "Attested by the evaluator: the SHA-256 over the deployed facade, its configuration, the container start script, each kernel language's boot configuration and each kernel language's provider authority, csharp then node then python, in that order.",
+          "$ref": "#/$defs/sha256"
+        },
+        "kernelArtifactDigests": {
+          "description": "The install root of each kernel language's kernel, as the deployed configuration names it.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "csharp",
+            "node",
+            "python"
+          ],
+          "properties": {
+            "csharp": {
+              "$ref": "#/$defs/sha256"
+            },
+            "node": {
+              "$ref": "#/$defs/sha256"
+            },
+            "python": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        }
+      }
+    },
+    "executedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "evaluator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilityId",
+        "executionPath",
+        "executionId"
+      ],
+      "properties": {
+        "capabilityId": {
+          "const": "accept-hosted-execution-profile"
+        },
+        "executionPath": {
+          "const": "request"
+        },
+        "executionId": {
+          "description": "The coordinator's request delivery identity. Worker run identities are recorded in each check's runIds.",
+          "$ref": "#/$defs/uuid"
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9"
+      ],
+      "properties": {
+        "T1": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T1"
+            },
+            {
+              "$ref": "#/$defs/executionError"
+            }
+          ]
+        },
+        "T2": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T2"
+            },
+            {
+              "$ref": "#/$defs/executionError"
+            }
+          ]
+        },
+        "T3": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T3"
+            },
+            {
+              "$ref": "#/$defs/executionError"
+            }
+          ]
+        },
+        "T4": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T4"
+            },
+            {
+              "$ref": "#/$defs/executionError"
+            }
+          ]
+        },
+        "T5": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T5"
+            },
+            {
+              "$ref": "#/$defs/executionError"
+            }
+          ]
+        },
+        "T6": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T6"
+            },
+            {
+              "$ref": "#/$defs/executionError"
+            }
+          ]
+        },
+        "T7": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T7"
+            },
+            {
+              "$ref": "#/$defs/executionError"
+            }
+          ]
+        },
+        "T8": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T8"
+            },
+            {
+              "$ref": "#/$defs/executionError"
+            }
+          ]
+        },
+        "T9": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/T9"
+            },
+            {
+              "$ref": "#/$defs/executionError"
+            }
+          ]
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "ACCEPTED",
+        "REJECTED"
+      ]
+    },
+    "invocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attemptId",
+        "requestExecutionId",
+        "method",
+        "path",
+        "executionPath",
+        "initiator",
+        "probePrincipalId",
+        "authoritySource",
+        "expectedProfileDigest"
+      ],
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "requestExecutionId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        "method": {
+          "const": "POST"
+        },
+        "path": {
+          "const": "/sfx/v1/hosted-execution/acceptance"
+        },
+        "executionPath": {
+          "const": "request"
+        },
+        "initiator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "principalRef",
+            "principalId",
+            "match"
+          ],
+          "properties": {
+            "kind": {
+              "const": "user"
+            },
+            "principalRef": {
+              "const": "host-acceptance-operator"
+            },
+            "principalId": {
+              "const": "565de6d4-ebcd-408b-9359-04d21dc62183"
+            },
+            "match": {
+              "const": "resolved-principal-id"
+            }
+          }
+        },
+        "probePrincipalId": {
+          "const": "565de6d4-ebcd-408b-9359-04d21dc62183"
+        },
+        "authoritySource": {
+          "const": "authenticated-caller-and-pinned-host-bindings"
+        },
+        "expectedProfileDigest": {
+          "description": "The SHA-256 of the exact bytes of the published sfx-api-hosted version 6 profile. Until that document is published this contract pins no digest: the evaluator, the readback and every consumer require it to equal the digest of the profile they discovered.",
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "ACCEPTED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "$ref": "#/$defs/allPassed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "REJECTED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "not": {
+              "$ref": "#/$defs/allPassed"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "passed": {
+      "properties": {
+        "status": {
+          "const": "PASSED"
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "allPassed": {
+      "properties": {
+        "T1": {
+          "$ref": "#/$defs/passed"
+        },
+        "T2": {
+          "$ref": "#/$defs/passed"
+        },
+        "T3": {
+          "$ref": "#/$defs/passed"
+        },
+        "T4": {
+          "$ref": "#/$defs/passed"
+        },
+        "T5": {
+          "$ref": "#/$defs/passed"
+        },
+        "T6": {
+          "$ref": "#/$defs/passed"
+        },
+        "T7": {
+          "$ref": "#/$defs/passed"
+        },
+        "T8": {
+          "$ref": "#/$defs/passed"
+        },
+        "T9": {
+          "$ref": "#/$defs/passed"
+        }
+      }
+    },
+    "result": {
+      "description": "A check that obtained its complete measurements. Its observed member is typed by the check. Incomplete measurements use executionError, without fabricated observed values. Every check names at least one run, except T3, whose refusal registers none.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "status",
+        "runIds",
+        "observed"
+      ],
+      "properties": {
+        "kind": {
+          "const": "OBSERVED"
+        },
+        "status": {
+          "enum": [
+            "PASSED",
+            "FAILED"
+          ]
+        },
+        "runIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uuid"
+          },
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "observed": {
+          "type": "object"
+        },
+        "finding": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "FAILED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "finding"
+        ]
+      }
+    },
+    "executionError": {
+      "description": "A check could not obtain complete observations. The attemptId identifies its attempted operation in the coordinator's evidence. List only real admitted runs; admission or precondition failures may have none. This variant can never pass.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "status",
+        "attemptId",
+        "runIds",
+        "error"
+      ],
+      "properties": {
+        "kind": {
+          "const": "EXECUTION_ERROR"
+        },
+        "status": {
+          "const": "FAILED"
+        },
+        "attemptId": {
+          "$ref": "#/$defs/uuid"
+        },
+        "runIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/uuid"
+          },
+          "uniqueItems": true
+        },
+        "error": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stage",
+            "code",
+            "message"
+          ],
+          "properties": {
+            "stage": {
+              "enum": [
+                "precondition",
+                "admission",
+                "execution",
+                "collection",
+                "verification"
+              ]
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]*$"
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "error": {
+            "properties": {
+              "stage": {
+                "enum": [
+                  "execution",
+                  "collection",
+                  "verification"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "runIds": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "exited": {
+      "description": "A child run under timeout: what was asked, how it ended, and whether any process of it remains.",
+      "type": "object",
+      "required": [
+        "timeoutSeconds",
+        "exitCode",
+        "elapsedMs",
+        "childPid",
+        "childRemaining"
+      ],
+      "properties": {
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "exitCode": {
+          "type": "integer"
+        },
+        "elapsedMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "childPid": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "childRemaining": {
+          "type": "boolean"
+        }
+      }
+    },
+    "T1": {
+      "$ref": "#/$defs/result",
+      "properties": {
+        "observed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runtimeLanguage",
+            "user",
+            "uid",
+            "environmentKeys",
+            "python",
+            "temporaryStorage"
+          ],
+          "properties": {
+            "runtimeLanguage": {
+              "type": "string"
+            },
+            "user": {
+              "type": "string"
+            },
+            "uid": {
+              "type": "integer"
+            },
+            "environmentKeys": {
+              "description": "The variables the child saw. CPython sets LC_CTYPE itself when the locale is C.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "python": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "implementation",
+                "version",
+                "soabi",
+                "machine",
+                "glibcVersion",
+                "loadableTags"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "implementation": {
+                  "type": "string"
+                },
+                "version": {
+                  "type": "string"
+                },
+                "soabi": {
+                  "type": "string"
+                },
+                "machine": {
+                  "type": "string"
+                },
+                "glibcVersion": {
+                  "type": "string"
+                },
+                "loadableTags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "temporaryStorage": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "created",
+                "written",
+                "readBack",
+                "deleted",
+                "freeBytes"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "created": {
+                  "type": "boolean"
+                },
+                "written": {
+                  "type": "boolean"
+                },
+                "readBack": {
+                  "type": "boolean"
+                },
+                "deleted": {
+                  "type": "boolean"
+                },
+                "freeBytes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "runIds": {
+          "minItems": 1
+        }
+      },
+      "if": {
+        "$ref": "#/$defs/passed"
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "runtimeLanguage": {
+                "const": "csharp"
+              },
+              "user": {
+                "const": "sjones"
+              },
+              "uid": {
+                "const": 1000
+              },
+              "environmentKeys": {
+                "items": {
+                  "enum": [
+                    "LC_CTYPE"
+                  ]
+                },
+                "maxItems": 1
+              },
+              "python": {
+                "properties": {
+                  "path": {
+                    "const": "/usr/local/bin/python3"
+                  },
+                  "implementation": {
+                    "const": "cpython"
+                  },
+                  "version": {
+                    "pattern": "^3\\.12\\.[0-9]+$"
+                  },
+                  "soabi": {
+                    "const": "cpython-312-x86_64-linux-gnu"
+                  },
+                  "machine": {
+                    "const": "x86_64"
+                  },
+                  "glibcVersion": {
+                    "pattern": "^(2\\.(1[7-9]|[2-9][0-9])|[3-9]\\.[0-9]+)(\\.[0-9]+)?$"
+                  },
+                  "loadableTags": {
+                    "allOf": [
+                      {
+                        "contains": {
+                          "const": "py3-none-any"
+                        }
+                      },
+                      {
+                        "contains": {
+                          "const": "cp38-abi3-manylinux_2_17_x86_64"
+                        }
+                      },
+                      {
+                        "contains": {
+                          "const": "cp312-cp312-manylinux_2_17_x86_64"
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "temporaryStorage": {
+                "properties": {
+                  "path": {
+                    "const": "/tmp"
+                  },
+                  "created": {
+                    "const": true
+                  },
+                  "written": {
+                    "const": true
+                  },
+                  "readBack": {
+                    "const": true
+                  },
+                  "deleted": {
+                    "const": true
+                  },
+                  "freeBytes": {
+                    "minimum": 67108864
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "T2": {
+      "$ref": "#/$defs/result",
+      "properties": {
+        "observed": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/exited"
+            }
+          ],
+          "unevaluatedProperties": false,
+          "required": [
+            "killAfterSeconds",
+            "ignoredTermination"
+          ],
+          "properties": {
+            "killAfterSeconds": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "ignoredTermination": {
+              "type": "boolean"
+            }
+          }
+        },
+        "runIds": {
+          "minItems": 1
+        }
+      },
+      "if": {
+        "$ref": "#/$defs/passed"
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "timeoutSeconds": {
+                "const": 2
+              },
+              "killAfterSeconds": {
+                "const": 2
+              },
+              "ignoredTermination": {
+                "const": true
+              },
+              "exitCode": {
+                "const": 137
+              },
+              "elapsedMs": {
+                "minimum": 4000,
+                "maximum": 5000
+              },
+              "childRemaining": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "T3": {
+      "$ref": "#/$defs/result",
+      "properties": {
+        "runIds": {
+          "maxItems": 0
+        },
+        "observed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "admissionExecutionId",
+            "errorCode",
+            "capabilityId",
+            "providers",
+            "registeredRun"
+          ],
+          "properties": {
+            "admissionExecutionId": {
+              "description": "The refused admission's request execution.",
+              "$ref": "#/$defs/uuid"
+            },
+            "errorCode": {
+              "type": "string"
+            },
+            "capabilityId": {
+              "type": "string"
+            },
+            "providers": {
+              "description": "Each provider the refusal names, by providerProfileId.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "providerProfileId",
+                  "declaredLanguages"
+                ],
+                "properties": {
+                  "providerProfileId": {
+                    "type": "string"
+                  },
+                  "declaredLanguages": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "registeredRun": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "if": {
+        "$ref": "#/$defs/passed"
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "errorCode": {
+                "const": "PROVIDER_LANGUAGE_UNAVAILABLE"
+              },
+              "capabilityId": {
+                "const": "probe-hosted-execution-language-refusal"
+              },
+              "providers": {
+                "const": [
+                  {
+                    "providerProfileId": "sfx-api-acceptance-node-only",
+                    "declaredLanguages": [
+                      "node"
+                    ]
+                  },
+                  {
+                    "providerProfileId": "sfx-api-acceptance-python-only",
+                    "declaredLanguages": [
+                      "python"
+                    ]
+                  }
+                ]
+              },
+              "registeredRun": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "T4": {
+      "$ref": "#/$defs/result",
+      "properties": {
+        "observed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "transport",
+            "method",
+            "url",
+            "statusCode",
+            "redirected",
+            "payloadPointer",
+            "expectedBytes",
+            "receivedBytes",
+            "expectedSha256",
+            "receivedSha256"
+          ],
+          "properties": {
+            "transport": {
+              "type": "string"
+            },
+            "method": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^https://[^/@?#\\s\\\\]+/sfx/v1/runs/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/output$",
+              "description": "The verifier requires the exact output URL for the observed run ID on the authenticated discovery origin."
+            },
+            "statusCode": {
+              "type": "integer"
+            },
+            "redirected": {
+              "type": "boolean"
+            },
+            "payloadPointer": {
+              "type": "string"
+            },
+            "expectedBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "receivedBytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "expectedSha256": {
+              "$ref": "#/$defs/sha256"
+            },
+            "receivedSha256": {
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        },
+        "runIds": {
+          "minItems": 1
+        }
+      },
+      "if": {
+        "$ref": "#/$defs/passed"
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "description": "The payload is 393216 repetitions of the 16 UTF-8 bytes of \"aé€😀abcdef\".",
+            "properties": {
+              "transport": {
+                "const": "https"
+              },
+              "method": {
+                "const": "GET"
+              },
+              "statusCode": {
+                "const": 200
+              },
+              "redirected": {
+                "const": false
+              },
+              "payloadPointer": {
+                "const": "/output/payload"
+              },
+              "expectedBytes": {
+                "const": 6291456
+              },
+              "receivedBytes": {
+                "const": 6291456
+              },
+              "expectedSha256": {
+                "const": "sha256:9afa6a901fd5ea4d49cb734d1f88e73a9c73c7449773e0f98b6f90159d1cdadc"
+              },
+              "receivedSha256": {
+                "const": "sha256:9afa6a901fd5ea4d49cb734d1f88e73a9c73c7449773e0f98b6f90159d1cdadc"
+              }
+            }
+          }
+        }
+      }
+    },
+    "T5": {
+      "$ref": "#/$defs/result",
+      "properties": {
+        "observed": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/exited"
+            }
+          ],
+          "unevaluatedProperties": false,
+          "required": [
+            "versionLine"
+          ],
+          "properties": {
+            "versionLine": {
+              "type": "string"
+            }
+          }
+        },
+        "runIds": {
+          "minItems": 1
+        }
+      },
+      "if": {
+        "$ref": "#/$defs/passed"
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "versionLine": {
+                "pattern": "^timeout \\(GNU coreutils\\) [0-9]+\\.[0-9]+"
+              },
+              "timeoutSeconds": {
+                "const": 2
+              },
+              "exitCode": {
+                "const": 124
+              },
+              "elapsedMs": {
+                "minimum": 2000,
+                "maximum": 3000
+              },
+              "childRemaining": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "T6": {
+      "$ref": "#/$defs/result",
+      "properties": {
+        "observed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "configurationDigest",
+            "settingsDigest",
+            "request",
+            "worker"
+          ],
+          "properties": {
+            "configurationDigest": {
+              "description": "SHA-256 of the deployed sfx-api.config.json.",
+              "$ref": "#/$defs/sha256"
+            },
+            "settingsDigest": {
+              "description": "SHA-256 of read-api-host-configuration's answer.",
+              "$ref": "#/$defs/sha256"
+            },
+            "request": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kernels",
+                "waitForKernelMs",
+                "deliveryBoundMs",
+                "answerBoundMs"
+              ],
+              "properties": {
+                "kernels": {
+                  "type": "integer"
+                },
+                "waitForKernelMs": {
+                  "type": "integer"
+                },
+                "deliveryBoundMs": {
+                  "type": "integer"
+                },
+                "answerBoundMs": {
+                  "type": "integer"
+                }
+              }
+            },
+            "worker": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "deliveryBoundMs",
+                "answerBoundMs",
+                "languages"
+              ],
+              "properties": {
+                "deliveryBoundMs": {
+                  "type": "integer"
+                },
+                "answerBoundMs": {
+                  "type": "integer"
+                },
+                "languages": {
+                  "description": "Each language's worker count and waiting bound, as the deployed settings hold them. The evaluator requires them to equal the profile's executionPaths.worker.languages, language for language.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "csharp",
+                    "node",
+                    "python"
+                  ],
+                  "properties": {
+                    "csharp": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "concurrentRuns",
+                        "waitingRuns"
+                      ],
+                      "properties": {
+                        "concurrentRuns": {
+                          "type": "integer"
+                        },
+                        "waitingRuns": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "node": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "concurrentRuns",
+                        "waitingRuns"
+                      ],
+                      "properties": {
+                        "concurrentRuns": {
+                          "type": "integer"
+                        },
+                        "waitingRuns": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "python": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "concurrentRuns",
+                        "waitingRuns"
+                      ],
+                      "properties": {
+                        "concurrentRuns": {
+                          "type": "integer"
+                        },
+                        "waitingRuns": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "runIds": {
+          "minItems": 1
+        }
+      },
+      "if": {
+        "$ref": "#/$defs/passed"
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "request": {
+                "properties": {
+                  "kernels": {
+                    "const": 2
+                  },
+                  "waitForKernelMs": {
+                    "const": 30000
+                  },
+                  "deliveryBoundMs": {
+                    "const": 195000
+                  },
+                  "answerBoundMs": {
+                    "const": 198000
+                  }
+                }
+              },
+              "worker": {
+                "properties": {
+                  "deliveryBoundMs": {
+                    "const": 3600000
+                  },
+                  "answerBoundMs": {
+                    "const": 3605000
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "T7": {
+      "$ref": "#/$defs/result",
+      "properties": {
+        "runIds": {
+          "minItems": 1
+        },
+        "observed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "coordinatorExecutionPath",
+            "coordinatorWorkerSlots",
+            "runs",
+            "admitted",
+            "maxConcurrent",
+            "thirdStartedAfterAnEnd"
+          ],
+          "properties": {
+            "coordinatorExecutionPath": {
+              "type": "string"
+            },
+            "coordinatorWorkerSlots": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "runs": {
+              "description": "The three probe execution intervals, in admission order, read from their retained worker evidence. The evaluator matches these IDs to runIds and derives the concurrency values from these intervals.",
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "runId",
+                  "startedAt",
+                  "endedAt"
+                ],
+                "properties": {
+                  "runId": {
+                    "$ref": "#/$defs/uuid"
+                  },
+                  "startedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "endedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            },
+            "admitted": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxConcurrent": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "thirdStartedAfterAnEnd": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "if": {
+        "$ref": "#/$defs/passed"
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "coordinatorExecutionPath": {
+                "const": "request"
+              },
+              "coordinatorWorkerSlots": {
+                "const": 0
+              },
+              "admitted": {
+                "const": 3
+              },
+              "maxConcurrent": {
+                "const": 2
+              },
+              "thirdStartedAfterAnEnd": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "T8": {
+      "description": "Each language executes the capability its providers need. The evaluator also requires each case's kernelArtifactDigest to equal deployment.kernelArtifactDigests for that language, and each runId to be one of runIds.",
+      "$ref": "#/$defs/result",
+      "properties": {
+        "runIds": {
+          "minItems": 3
+        },
+        "observed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "csharp",
+            "node",
+            "python"
+          ],
+          "properties": {
+            "csharp": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "runId",
+                "capabilityId",
+                "runStatus",
+                "kernelLanguage",
+                "kernelArtifactDigest",
+                "providerProfileId",
+                "providerLanguage"
+              ],
+              "properties": {
+                "runId": {
+                  "$ref": "#/$defs/uuid"
+                },
+                "capabilityId": {
+                  "type": "string"
+                },
+                "runStatus": {
+                  "type": "string"
+                },
+                "kernelLanguage": {
+                  "type": "string"
+                },
+                "kernelArtifactDigest": {
+                  "$ref": "#/$defs/sha256"
+                },
+                "providerProfileId": {
+                  "type": "string"
+                },
+                "providerLanguage": {
+                  "type": "string"
+                }
+              }
+            },
+            "node": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "runId",
+                "capabilityId",
+                "runStatus",
+                "kernelLanguage",
+                "kernelArtifactDigest",
+                "providerProfileId",
+                "providerLanguage"
+              ],
+              "properties": {
+                "runId": {
+                  "$ref": "#/$defs/uuid"
+                },
+                "capabilityId": {
+                  "type": "string"
+                },
+                "runStatus": {
+                  "type": "string"
+                },
+                "kernelLanguage": {
+                  "type": "string"
+                },
+                "kernelArtifactDigest": {
+                  "$ref": "#/$defs/sha256"
+                },
+                "providerProfileId": {
+                  "type": "string"
+                },
+                "providerLanguage": {
+                  "type": "string"
+                }
+              }
+            },
+            "python": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "runId",
+                "capabilityId",
+                "runStatus",
+                "kernelLanguage",
+                "kernelArtifactDigest",
+                "providerProfileId",
+                "providerLanguage"
+              ],
+              "properties": {
+                "runId": {
+                  "$ref": "#/$defs/uuid"
+                },
+                "capabilityId": {
+                  "type": "string"
+                },
+                "runStatus": {
+                  "type": "string"
+                },
+                "kernelLanguage": {
+                  "type": "string"
+                },
+                "kernelArtifactDigest": {
+                  "$ref": "#/$defs/sha256"
+                },
+                "providerProfileId": {
+                  "type": "string"
+                },
+                "providerLanguage": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "if": {
+        "$ref": "#/$defs/passed"
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "csharp": {
+                "properties": {
+                  "capabilityId": {
+                    "const": "probe-hosted-execution-csharp"
+                  },
+                  "runStatus": {
+                    "const": "COMPLETED"
+                  },
+                  "kernelLanguage": {
+                    "const": "csharp"
+                  },
+                  "providerProfileId": {
+                    "const": "sfx-api-acceptance-csharp-only"
+                  },
+                  "providerLanguage": {
+                    "const": "csharp"
+                  }
+                }
+              },
+              "node": {
+                "properties": {
+                  "capabilityId": {
+                    "const": "probe-hosted-execution-node"
+                  },
+                  "runStatus": {
+                    "const": "COMPLETED"
+                  },
+                  "kernelLanguage": {
+                    "const": "node"
+                  },
+                  "providerProfileId": {
+                    "const": "sfx-api-acceptance-node-only"
+                  },
+                  "providerLanguage": {
+                    "const": "node"
+                  }
+                }
+              },
+              "python": {
+                "properties": {
+                  "capabilityId": {
+                    "const": "probe-hosted-execution-python"
+                  },
+                  "runStatus": {
+                    "const": "COMPLETED"
+                  },
+                  "kernelLanguage": {
+                    "const": "python"
+                  },
+                  "providerProfileId": {
+                    "const": "sfx-api-acceptance-python-only"
+                  },
+                  "providerLanguage": {
+                    "const": "python"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "T9": {
+      "description": "The crossing between languages, as the profile's providers.crossings promises it. With the bridge deployed, probe-hosted-execution-crossing completes in node with one crossing to python on a bridge kernel. Without it, its admission is refused PROVIDER_LANGUAGE_UNAVAILABLE and registers no run. The evaluator also requires bridge to equal the profile's providers.crossings.bridge.",
+      "$ref": "#/$defs/result",
+      "properties": {
+        "observed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "bridge",
+            "capabilityId",
+            "outcome"
+          ],
+          "properties": {
+            "bridge": {
+              "enum": [
+                "not-deployed",
+                "deployed"
+              ]
+            },
+            "capabilityId": {
+              "type": "string"
+            },
+            "outcome": {
+              "type": "string"
+            },
+            "runId": {
+              "$ref": "#/$defs/uuid"
+            },
+            "kernelLanguage": {
+              "type": "string"
+            },
+            "crossedTo": {
+              "type": "string"
+            },
+            "bridgeKernelArtifactDigest": {
+              "$ref": "#/$defs/sha256"
+            },
+            "nestedProviderProfileId": {
+              "type": "string"
+            },
+            "admissionExecutionId": {
+              "$ref": "#/$defs/uuid"
+            },
+            "errorCode": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "if": {
+        "$ref": "#/$defs/passed"
+      },
+      "then": {
+        "properties": {
+          "observed": {
+            "properties": {
+              "capabilityId": {
+                "const": "probe-hosted-execution-crossing"
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "runId",
+                  "kernelLanguage",
+                  "crossedTo",
+                  "bridgeKernelArtifactDigest",
+                  "nestedProviderProfileId"
+                ],
+                "properties": {
+                  "bridge": {
+                    "const": "deployed"
+                  },
+                  "outcome": {
+                    "const": "COMPLETED"
+                  },
+                  "kernelLanguage": {
+                    "const": "node"
+                  },
+                  "crossedTo": {
+                    "const": "python"
+                  },
+                  "nestedProviderProfileId": {
+                    "const": "sfx-api-acceptance-python-only"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "admissionExecutionId",
+                  "errorCode"
+                ],
+                "not": {
+                  "required": [
+                    "runId"
+                  ]
+                },
+                "properties": {
+                  "bridge": {
+                    "const": "not-deployed"
+                  },
+                  "outcome": {
+                    "const": "REFUSED"
+                  },
+                  "errorCode": {
+                    "const": "PROVIDER_LANGUAGE_UNAVAILABLE"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

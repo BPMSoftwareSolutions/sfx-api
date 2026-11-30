@@ -1,17 +1,17 @@
 {
   "dependencyId": "sfx-api-acceptance-python-only",
-  "meaning": "A provider declared only for python, so that a csharp worker must refuse it with PROVIDER_LANGUAGE_UNAVAILABLE (T3 of the hosted execution profile). Its program is never meant to run on this host.",
+  "meaning": "A provider declared only for python. On a deployment that runs no python kernel, a csharp worker must refuse it with PROVIDER_LANGUAGE_UNAVAILABLE (T3 of hosted-execution-profile v5). On one that runs python kernels, it executes there (hosted-execution-profile.feature, \"A capability whose provider is declared only for python executes in python\").",
   "objectGraphClosure": "object-graph.v1",
   "runtimes": {
     "python": {
-      "package": "json",
-      "export": "dumps"
+      "package": "importlib",
+      "export": "import_module"
     }
   },
   "operations": [
     {
       "operationId": "answer",
-      "meaning": "Answer the input as JSON text.",
+      "meaning": "Answer the provider profile and runtime language.",
       "parameters": [
         {
           "name": "wire",
@@ -36,12 +36,11 @@
           },
           {
             "bind": "value",
-            "invocation": "codec.dumps",
+            "invocation": "codec.loads",
             "arguments": [
               {
-                "op": "path",
-                "from": "scope",
-                "path": "wire"
+                "op": "literal",
+                "value": "{\"providerProfileId\": \"sfx-api-acceptance-python-only\", \"language\": \"python\"}"
               }
             ]
           }

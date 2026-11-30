@@ -49,6 +49,18 @@ Feature: The facade's settings are declared
       # are 503 REQUEST_KERNEL_BUSY, 503 RUN_QUEUE_FULL and today's 502 KERNEL_DELIVERY_FAILED, each with its
       # Content-Length.
 
+    @status:not-built
+    Scenario: The settings declare the run languages, their preference and each language's waiting bound
+      Then the answer declares the order in which a run's language is preferred when more than one can execute it:
+        csharp, then node, then python
+      And how many admitted runs may wait for a worker of each language, 64 for each
+      And up to four crossings may wait for a bridge kernel of each language
+      # Proposed 2026-11-30 (select-api-run-language.feature, host-facade.feature, host-language-crossing.feature).
+      # With csharp first, every run that executes in C# today keeps doing so. 64 per language carries today's proposed
+      # 64 over to each queue. Four waiting crossings per language is the local image's initial setting.
+      # Which languages the facade runs, and how many kernels of each, stay in sfx-api.config.json with the
+      # kernels.
+
     @approved:2026-11-01
     @status:installed
     Scenario: The queue bounds are host data

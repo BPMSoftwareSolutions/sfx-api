@@ -559,6 +559,16 @@
                                             "op": "path",
                                             "path": "pid",
                                             "from": "x"
+                                          },
+                                          "language": {
+                                            "op": "path",
+                                            "path": "language",
+                                            "from": "x"
+                                          },
+                                          "kernelArtifactDigest": {
+                                            "op": "path",
+                                            "path": "kernelArtifactDigest",
+                                            "from": "x"
                                           }
                                         }
                                       }
@@ -567,186 +577,219 @@
                                   "else": {
                                     "op": "if",
                                     "when": {
-                                      "op": "structural-equals",
-                                      "left": {
+                                      "op": "includes",
+                                      "in": {
+                                        "op": "literal",
+                                        "value": [
+                                          "crossing-started",
+                                          "crossing-ended"
+                                        ]
+                                      },
+                                      "value": {
                                         "op": "path",
                                         "path": "kind",
                                         "from": "x"
-                                      },
-                                      "right": {
-                                        "op": "literal",
-                                        "value": "ended"
                                       }
                                     },
                                     "then": {
-                                      "op": "let",
-                                      "bindings": {
-                                        "d": {
+                                      "op": "object",
+                                      "fields": {
+                                        "kind": {
                                           "op": "path",
-                                          "path": "delivery",
+                                          "path": "kind",
                                           "from": "x"
                                         },
-                                        "completed": {
-                                          "op": "if",
-                                          "when": {
-                                            "op": "structural-equals",
-                                            "left": {
-                                              "op": "path",
-                                              "path": "disposition",
-                                              "from": "d"
-                                            },
-                                            "right": {
-                                              "op": "literal",
-                                              "value": "terminated"
-                                            }
-                                          },
-                                          "then": {
-                                            "op": "structural-equals",
-                                            "left": {
-                                              "op": "path",
-                                              "path": "outcome.result.disposition",
-                                              "from": "d"
-                                            },
-                                            "right": {
-                                              "op": "literal",
-                                              "value": "completed"
-                                            }
-                                          },
-                                          "else": {
-                                            "op": "literal",
-                                            "value": false
-                                          }
+                                        "payload": {
+                                          "op": "path",
+                                          "path": "",
+                                          "from": "x"
+                                        }
+                                      }
+                                    },
+                                    "else": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "structural-equals",
+                                        "left": {
+                                          "op": "path",
+                                          "path": "kind",
+                                          "from": "x"
+                                        },
+                                        "right": {
+                                          "op": "literal",
+                                          "value": "ended"
                                         }
                                       },
-                                      "value": {
-                                        "op": "object",
-                                        "fields": {
-                                          "kind": {
-                                            "op": "literal",
-                                            "value": "run.exited"
+                                      "then": {
+                                        "op": "let",
+                                        "bindings": {
+                                          "d": {
+                                            "op": "path",
+                                            "path": "delivery",
+                                            "from": "x"
                                           },
-                                          "payload": {
-                                            "op": "merge",
-                                            "values": [
-                                              {
-                                                "op": "object",
-                                                "fields": {
-                                                  "state": {
-                                                    "op": "if",
-                                                    "when": {
-                                                      "op": "path",
-                                                      "path": "",
-                                                      "from": "completed"
-                                                    },
-                                                    "then": {
-                                                      "op": "literal",
-                                                      "value": "completed"
-                                                    },
-                                                    "else": {
-                                                      "op": "literal",
-                                                      "value": "failed"
-                                                    }
-                                                  },
-                                                  "exitCode": {
-                                                    "op": "if",
-                                                    "when": {
-                                                      "op": "path",
-                                                      "path": "",
-                                                      "from": "completed"
-                                                    },
-                                                    "then": {
-                                                      "op": "literal",
-                                                      "value": 0
-                                                    },
-                                                    "else": {
-                                                      "op": "literal",
-                                                      "value": 1
-                                                    }
-                                                  },
-                                                  "endedAt": {
-                                                    "op": "path",
-                                                    "path": "at",
-                                                    "from": "x"
-                                                  }
-                                                }
+                                          "completed": {
+                                            "op": "if",
+                                            "when": {
+                                              "op": "structural-equals",
+                                              "left": {
+                                                "op": "path",
+                                                "path": "disposition",
+                                                "from": "d"
                                               },
-                                              {
-                                                "op": "if",
-                                                "when": {
-                                                  "op": "path",
-                                                  "path": "",
-                                                  "from": "completed"
-                                                },
-                                                "then": {
-                                                  "op": "literal",
-                                                  "value": null
-                                                },
-                                                "else": {
+                                              "right": {
+                                                "op": "literal",
+                                                "value": "terminated"
+                                              }
+                                            },
+                                            "then": {
+                                              "op": "structural-equals",
+                                              "left": {
+                                                "op": "path",
+                                                "path": "outcome.result.disposition",
+                                                "from": "d"
+                                              },
+                                              "right": {
+                                                "op": "literal",
+                                                "value": "completed"
+                                              }
+                                            },
+                                            "else": {
+                                              "op": "literal",
+                                              "value": false
+                                            }
+                                          }
+                                        },
+                                        "value": {
+                                          "op": "object",
+                                          "fields": {
+                                            "kind": {
+                                              "op": "literal",
+                                              "value": "run.exited"
+                                            },
+                                            "payload": {
+                                              "op": "merge",
+                                              "values": [
+                                                {
                                                   "op": "object",
                                                   "fields": {
-                                                    "failure": {
+                                                    "state": {
                                                       "op": "if",
                                                       "when": {
                                                         "op": "path",
-                                                        "path": "error",
-                                                        "from": "d"
+                                                        "path": "",
+                                                        "from": "completed"
                                                       },
                                                       "then": {
-                                                        "op": "path",
-                                                        "path": "error",
-                                                        "from": "d"
+                                                        "op": "literal",
+                                                        "value": "completed"
                                                       },
                                                       "else": {
+                                                        "op": "literal",
+                                                        "value": "failed"
+                                                      }
+                                                    },
+                                                    "exitCode": {
+                                                      "op": "if",
+                                                      "when": {
+                                                        "op": "path",
+                                                        "path": "",
+                                                        "from": "completed"
+                                                      },
+                                                      "then": {
+                                                        "op": "literal",
+                                                        "value": 0
+                                                      },
+                                                      "else": {
+                                                        "op": "literal",
+                                                        "value": 1
+                                                      }
+                                                    },
+                                                    "endedAt": {
+                                                      "op": "path",
+                                                      "path": "at",
+                                                      "from": "x"
+                                                    }
+                                                  }
+                                                },
+                                                {
+                                                  "op": "if",
+                                                  "when": {
+                                                    "op": "path",
+                                                    "path": "",
+                                                    "from": "completed"
+                                                  },
+                                                  "then": {
+                                                    "op": "literal",
+                                                    "value": null
+                                                  },
+                                                  "else": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "failure": {
                                                         "op": "if",
                                                         "when": {
                                                           "op": "path",
-                                                          "path": "outcome.result.failure",
+                                                          "path": "error",
                                                           "from": "d"
                                                         },
                                                         "then": {
                                                           "op": "path",
-                                                          "path": "outcome.result.failure",
+                                                          "path": "error",
                                                           "from": "d"
                                                         },
                                                         "else": {
                                                           "op": "if",
                                                           "when": {
                                                             "op": "path",
-                                                            "path": "outcome.error",
+                                                            "path": "outcome.result.failure",
                                                             "from": "d"
                                                           },
                                                           "then": {
                                                             "op": "path",
-                                                            "path": "outcome.error",
+                                                            "path": "outcome.result.failure",
                                                             "from": "d"
                                                           },
                                                           "else": {
-                                                            "op": "object",
-                                                            "fields": {
-                                                              "code": {
-                                                                "op": "literal",
-                                                                "value": "RUN_FAILED"
-                                                              },
-                                                              "message": {
-                                                                "op": "format",
-                                                                "template": "{d}",
-                                                                "values": {
-                                                                  "d": {
-                                                                    "op": "if",
-                                                                    "when": {
-                                                                      "op": "path",
-                                                                      "path": "outcome.result.disposition",
-                                                                      "from": "d"
-                                                                    },
-                                                                    "then": {
-                                                                      "op": "path",
-                                                                      "path": "outcome.result.disposition",
-                                                                      "from": "d"
-                                                                    },
-                                                                    "else": {
-                                                                      "op": "path",
-                                                                      "path": "disposition",
-                                                                      "from": "d"
+                                                            "op": "if",
+                                                            "when": {
+                                                              "op": "path",
+                                                              "path": "outcome.error",
+                                                              "from": "d"
+                                                            },
+                                                            "then": {
+                                                              "op": "path",
+                                                              "path": "outcome.error",
+                                                              "from": "d"
+                                                            },
+                                                            "else": {
+                                                              "op": "object",
+                                                              "fields": {
+                                                                "code": {
+                                                                  "op": "literal",
+                                                                  "value": "RUN_FAILED"
+                                                                },
+                                                                "message": {
+                                                                  "op": "format",
+                                                                  "template": "{d}",
+                                                                  "values": {
+                                                                    "d": {
+                                                                      "op": "if",
+                                                                      "when": {
+                                                                        "op": "path",
+                                                                        "path": "outcome.result.disposition",
+                                                                        "from": "d"
+                                                                      },
+                                                                      "then": {
+                                                                        "op": "path",
+                                                                        "path": "outcome.result.disposition",
+                                                                        "from": "d"
+                                                                      },
+                                                                      "else": {
+                                                                        "op": "path",
+                                                                        "path": "disposition",
+                                                                        "from": "d"
+                                                                      }
                                                                     }
                                                                   }
                                                                 }
@@ -757,63 +800,10 @@
                                                       }
                                                     }
                                                   }
-                                                }
-                                              },
-                                              {
-                                                "op": "if",
-                                                "when": {
+                                                },
+                                                {
                                                   "op": "if",
                                                   "when": {
-                                                    "op": "structural-equals",
-                                                    "left": {
-                                                      "op": "type",
-                                                      "value": {
-                                                        "op": "path",
-                                                        "path": "dropped",
-                                                        "from": "x"
-                                                      }
-                                                    },
-                                                    "right": {
-                                                      "op": "literal",
-                                                      "value": "number"
-                                                    }
-                                                  },
-                                                  "then": {
-                                                    "op": "greater-than",
-                                                    "left": {
-                                                      "op": "path",
-                                                      "path": "dropped",
-                                                      "from": "x"
-                                                    },
-                                                    "right": {
-                                                      "op": "literal",
-                                                      "value": 0
-                                                    }
-                                                  },
-                                                  "else": {
-                                                    "op": "literal",
-                                                    "value": false
-                                                  }
-                                                },
-                                                "then": {
-                                                  "op": "object",
-                                                  "fields": {
-                                                    "droppedEvents": {
-                                                      "op": "path",
-                                                      "path": "dropped",
-                                                      "from": "x"
-                                                    }
-                                                  }
-                                                },
-                                                "else": {
-                                                  "op": "literal",
-                                                  "value": null
-                                                }
-                                              },
-                                              {
-                                                "op": "object",
-                                                "fields": {
-                                                  "capture": {
                                                     "op": "if",
                                                     "when": {
                                                       "op": "structural-equals",
@@ -821,47 +811,100 @@
                                                         "op": "type",
                                                         "value": {
                                                           "op": "path",
-                                                          "path": "closing",
+                                                          "path": "dropped",
                                                           "from": "x"
                                                         }
                                                       },
                                                       "right": {
                                                         "op": "literal",
-                                                        "value": "object"
+                                                        "value": "number"
                                                       }
                                                     },
                                                     "then": {
-                                                      "op": "object",
-                                                      "fields": {
-                                                        "records": {
-                                                          "op": "path",
-                                                          "path": "closing.records",
-                                                          "from": "x"
-                                                        },
-                                                        "dropped": {
-                                                          "op": "path",
-                                                          "path": "closing.dropped",
-                                                          "from": "x"
-                                                        }
+                                                      "op": "greater-than",
+                                                      "left": {
+                                                        "op": "path",
+                                                        "path": "dropped",
+                                                        "from": "x"
+                                                      },
+                                                      "right": {
+                                                        "op": "literal",
+                                                        "value": 0
                                                       }
                                                     },
                                                     "else": {
                                                       "op": "literal",
-                                                      "value": {
-                                                        "complete": false
+                                                      "value": false
+                                                    }
+                                                  },
+                                                  "then": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "droppedEvents": {
+                                                        "op": "path",
+                                                        "path": "dropped",
+                                                        "from": "x"
+                                                      }
+                                                    }
+                                                  },
+                                                  "else": {
+                                                    "op": "literal",
+                                                    "value": null
+                                                  }
+                                                },
+                                                {
+                                                  "op": "object",
+                                                  "fields": {
+                                                    "capture": {
+                                                      "op": "if",
+                                                      "when": {
+                                                        "op": "structural-equals",
+                                                        "left": {
+                                                          "op": "type",
+                                                          "value": {
+                                                            "op": "path",
+                                                            "path": "closing",
+                                                            "from": "x"
+                                                          }
+                                                        },
+                                                        "right": {
+                                                          "op": "literal",
+                                                          "value": "object"
+                                                        }
+                                                      },
+                                                      "then": {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "records": {
+                                                            "op": "path",
+                                                            "path": "closing.records",
+                                                            "from": "x"
+                                                          },
+                                                          "dropped": {
+                                                            "op": "path",
+                                                            "path": "closing.dropped",
+                                                            "from": "x"
+                                                          }
+                                                        }
+                                                      },
+                                                      "else": {
+                                                        "op": "literal",
+                                                        "value": {
+                                                          "complete": false
+                                                        }
                                                       }
                                                     }
                                                   }
                                                 }
-                                              }
-                                            ]
+                                              ]
+                                            }
                                           }
                                         }
+                                      },
+                                      "else": {
+                                        "op": "refuse",
+                                        "code": "RUN_OBSERVATION_KIND_UNKNOWN"
                                       }
-                                    },
-                                    "else": {
-                                      "op": "refuse",
-                                      "code": "RUN_OBSERVATION_KIND_UNKNOWN"
                                     }
                                   }
                                 }
@@ -1135,7 +1178,7 @@
       "event_id": "project-api-run-events-requested",
       "responsibility": "each observed item is shaped into the run's next event and its run stream frame, or dropped",
       "outcome_id": "project-api-run-events-outcome",
-      "scenario_definition_digest": "UCswhHN2sKrAPHiOmQykfJHbazuwCLSK3YqgMgXJYHg="
+      "scenario_definition_digest": "zIwZ+9NK8r3K0ufVyTF3FET/gGLR1gRHW/r+2Zx4jiw="
     }
   ]
 }

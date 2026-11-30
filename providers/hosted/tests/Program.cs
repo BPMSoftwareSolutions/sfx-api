@@ -4,6 +4,10 @@ using ScenarioKernel.Adapters.Consumer;
 using ScenarioKernel.Adapters.Graph;
 using Sfx.HostedProviders;
 
+if (args[0] == "local-read-session") {
+    await LocalReadSession.Run(args[1], args[2], args[3]); return;
+}
+
 if (args[0] == "lock") {
     using var held = new FileStream(Path.Combine(args[1],"coordinator.lock"),FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
     Console.WriteLine("LOCKED"); await Task.Delay(Timeout.Infinite); return;

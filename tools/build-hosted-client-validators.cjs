@@ -12,7 +12,9 @@ const names = {
   profile: 'hosted-execution-profile.v1', request: 'hosted-execution-acceptance-request.v1',
   receipt: 'hosted-execution-acceptance.v1', error: 'hosted-execution-invocation-error.v1',
   readRequest: 'hosted-execution-acceptance-read-request.v1', readResult: 'hosted-execution-acceptance-read-result.v1',
-  proof: 'hosted-execution-delivery-proof.v1', context: 'hosted-execution-acceptance-context.v1'
+  proof: 'hosted-execution-delivery-proof.v1', context: 'hosted-execution-acceptance-context.v1',
+  profileV2: 'hosted-execution-profile.v2', receiptV2: 'hosted-execution-acceptance.v2',
+  readResultV2: 'hosted-execution-acceptance-read-result.v2', proofV2: 'hosted-execution-delivery-proof.v2'
 };
 for (const name of Object.values(names)) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(root, 'contracts', name + '.schema.json'))));
 const target = path.resolve(process.argv[2]);

@@ -1,0 +1,34 @@
+{
+  "dependencyId": "sfx-api-acceptance-node-only",
+  "objectGraphClosure": "object-graph.v1",
+  "runtimes": {
+    "node": {
+      "package": "node:querystring",
+      "export": "parse"
+    }
+  },
+  "operations": [
+    {
+      "operationId": "answer",
+      "parameters": [],
+      "result": {
+        "from": "value"
+      },
+      "programs": {
+        "node": [
+          {
+            "bind": "value",
+            "invocation": "parse",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "providerProfileId=sfx-api-acceptance-node-only&language=node"
+              }
+            ]
+          }
+        ]
+      },
+      "meaning": "Answer the provider profile and runtime language."
+    }
+  ]
+}

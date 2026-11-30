@@ -95,6 +95,127 @@ Feature: The host declares what it promises the capabilities it executes
         | worker  | its delivery is bounded at 3600 s and its answer at 3605 s; 2 runs execute at once and 64 may wait        |
       # sfx-api.config.json and read-api-host-configuration (declarations/25).
 
+  Rule: A deployment of three languages executes each run in the language its providers need
+
+    @status:installed
+    @capability:serve-api-request
+    Scenario: A request-path capability executes on a csharp request kernel
+      When a capability executes on the request path
+      Then it executes on a request kernel, in csharp
+      And a provider of its closure with no csharp entry fails PROVIDER_LANGUAGE_UNAVAILABLE
+      # sfx-api.config.json kernel.command runs ./KernelEntry; SDA DeclaredProviderResolver.cs:47. The owner's direction
+      # keeps role and language separate and gives the new languages to the workers. A request-path capability that needs
+      # another language waits for the bridge, as a nested capability does.
+
+    @status:not-built
+    @capability:read-hosted-execution-profile
+    Scenario: The profile names every language the deployment executes
+      Given the deployment runs csharp, node and python kernels
+      When a consumer reads the host's execution profile
+      Then the profile names each language with its SDA kernel's implementation, revision, rid and artifact digest
+      And it states that a run executes in the language select-api-run-language selects, and the request path in csharp
+      And it is a new profileVersion, valid against a contract whose runtime allows more than one language
+      # hosted-execution-profile.v1 allows one: runtime.language is one of csharp, python or node, and its description is
+      # "H1. Every run this deployment executes runs in this language." (contracts/hosted-execution-profile.v1.schema.json).
+      # Its providers.selection is the constant entry-for-runtime-language. Written 2026-11-30:
+      # contracts/hosted-execution-profile.v2.schema.json and its receipt contract hosted-execution-acceptance.v2, for
+      # profile sfx-api-hosted version 6. The id drops the one language it named, and the version continues from 5.
+      # sfx-platform's CLI discovers and checks the profile, so it needs them too
+      # (docs/request-sfx-platform-hosted-profile-v2.md).
+
+    @status:not-built
+    @capability:probe-hosted-execution-csharp
+    @provider:sfx-api-acceptance-csharp-only-port.v1
+    Scenario: A capability whose provider is declared only for csharp executes in csharp
+      When the coordinator submits probe-hosted-execution-csharp through the deployed run API
+      Then the run ends COMPLETED
+      And its run.started names csharp and the C# kernel digest the profile names
+      And the provider's outcome names sfx-api-acceptance-csharp-only and csharp
+      # The owner's direction: "four acceptance cases through the normal API: one capability with a Node-only binding, one
+      # C#-only, one Python-only, and one that crosses languages. Each should report which kernel and provider actually
+      # executed." Each probe is its own capability, so that its closure holds only its own provider, as T3's does. The
+      # three single-language cases are T8 of hosted-execution-acceptance.v2, and the crossing is T9.
+
+    @status:not-built
+    @capability:probe-hosted-execution-node
+    @provider:sfx-api-acceptance-node-only-port.v1
+    Scenario: A capability whose provider is declared only for node executes in node
+      When the coordinator submits probe-hosted-execution-node through the deployed run API
+      Then the run ends COMPLETED
+      And its run.started names node and the Node kernel digest the profile names
+      And the provider's outcome names sfx-api-acceptance-node-only and node
+
+    @status:not-built
+    @capability:probe-hosted-execution-python
+    @provider:sfx-api-acceptance-python-only-port.v1
+    Scenario: A capability whose provider is declared only for python executes in python
+      When the coordinator submits probe-hosted-execution-python through the deployed run API
+      Then the run ends COMPLETED
+      And its run.started names python and the Python kernel digest the profile names
+      And the provider's outcome names sfx-api-acceptance-python-only and python
+      # The provider T3 uses today. On a profile version that adds python workers it executes, so T3's refusal needs the
+      # capability in the T3 scenario below. Its python program could not have run before 2026-11-30: it declared
+      # json.dumps as its export and then called import_module through it, which answers a string, so its next step found
+      # no dumps method. It now declares importlib.import_module (providers/sfx-api-acceptance-python-only.dependency.json).
+
+    @status:not-built
+    @capability:probe-hosted-execution-crossing
+    @provider:sfx-api-acceptance-node-only-port.v1
+    @provider:sda-kernel-host-invocation.v1
+    @provider:sfx-api-acceptance-python-only-port.v1
+    Scenario: A capability that crosses from node to python executes in both
+      Given probe-hosted-execution-crossing binds sfx-api-acceptance-node-only and invokes probe-hosted-execution-python
+      When the coordinator submits probe-hosted-execution-crossing through the deployed run API
+      Then the run ends COMPLETED, executing in node
+      And its trace holds one crossing to python, on a bridge kernel whose digest the profile names
+      And the outcome of probe-hosted-execution-python inside the run is the one its python provider answered
+      # host-language-crossing.feature. Not buildable until SDA gives a kernel a way to have its host execute an
+      # invocation on another language's kernel (docs/request-sda-cross-language-invocation.md).
+
+    @status:not-built
+    @capability:probe-hosted-execution-crossing
+    @provider:select-api-run-language
+    Scenario: While the bridge is not deployed, T9 observes the crossing's refusal
+      Given the profile's providers.crossings.bridge is not-deployed
+      When the coordinator submits probe-hosted-execution-crossing through the deployed run API
+      Then the admission is refused PROVIDER_LANGUAGE_UNAVAILABLE and no run is registered
+      And this refusal is evaluated as a passing T9 observation
+      # hosted-execution-acceptance.v2, T9: a receipt can be ACCEPTED before SDA's port exists, and it says which of the
+      # two the deployment promises. select-api-run-language.feature: "A closure that needs the bridge is refused while
+      # the bridge is not deployed".
+
+    @status:not-built
+    @capability:probe-hosted-execution-language-refusal
+    @provider:select-api-run-language
+    Scenario: T3 observes the refusal of a capability no single language can execute
+      Given probe-hosted-execution-language-refusal binds sfx-api-acceptance-node-only and sfx-api-acceptance-python-only in its own steps
+      When the coordinator submits it through the deployed run API
+      Then the admission is refused PROVIDER_LANGUAGE_UNAVAILABLE, naming both providers and their languages
+      And no run is registered
+      And this expected refusal is evaluated as a passing T3 observation
+      # Replaces "T3 observes the refusal of a provider with no csharp entry" on the profile version that adds languages.
+      # hosted-execution-acceptance.v2's T3 names the refused admission's request execution and no run.
+      # select-api-run-language.feature: "A capability no single language can execute is refused, naming each provider".
+
+    @status:not-built
+    @capability:accept-hosted-execution-profile
+    @provider:sfx-api-acceptance-csharp-only-port.v1
+    @provider:sfx-api-acceptance-node-only-port.v1
+    @provider:sfx-api-acceptance-python-only-port.v1
+    @provider:sda-kernel-host-invocation.v1
+    @provider:select-api-run-language
+    Scenario: Each language probe honors its provider binding, proved by the run
+      Given the language probes depend on these provider bindings:
+        | calls                           | provider capability the step needs                                               | result it must produce here                                  | run evidence that proves it                                                 |
+        | probe-hosted-execution-csharp   | sfx-api-acceptance-csharp-only-port.v1, provider sfx-api-acceptance-csharp-only  | its profile id and csharp, answered by its C# program        | the provider's outcome in the run, and run.started naming csharp            |
+        | probe-hosted-execution-node     | sfx-api-acceptance-node-only-port.v1, provider sfx-api-acceptance-node-only      | its profile id and node, answered by its Node program        | the provider's outcome in the run, and run.started naming node              |
+        | probe-hosted-execution-python   | sfx-api-acceptance-python-only-port.v1, provider sfx-api-acceptance-python-only  | its profile id and python, answered by its Python program    | the provider's outcome in the run, and run.started naming python            |
+        | probe-hosted-execution-crossing | sda-kernel-host-invocation.v1 (SDA R5), reached through the declared crossing (R6)      | the nested probe's outcome, unchanged                        | the crossing in the run's trace, naming node, python and the bridge kernel  |
+        | each admission                  | select-api-run-language                                                          | the language the probe's providers need                      | the execute-run directive's language                                        |
+      When accept-hosted-execution-profile runs the language checks
+      Then every call produces the result its binding requires
+      # select-api-run-language.feature holds the defects that fail this acceptance.
+
   Rule: The acceptance capability runs every check of the pinned profile and derives each disposition
 
     @status:installed
@@ -166,6 +287,18 @@ Feature: The host declares what it promises the capabilities it executes
       And neither a new CLI verb, a consumer-authored script nor a manually copied bearer is required
       # The host owns the client publication, declared dispatch mapping, interface and provider implementation.
       # Discovery uses the existing installed reader; a URI, principal, credential or dispatch target in input is refused.
+
+    @approved:2026-11-30
+    @status:unchecked
+    @capability:accept-hosted-execution-profile
+    @provider:read-hosted-execution-profile
+    Scenario: Version 2 evidence belongs to the authenticated discovery origin
+      Given the CLI discovered a version 6 profile through its authenticated HTTPS origin
+      When it verifies the original receipt or independently reads the receipt back
+      Then the profile endpoint equals that origin and the receipt names the deployment in the profile
+      And the observed T4 URL equals that origin plus /sfx/v1/runs/{runId}/output for the run T4 cites
+      And a delivery proof identifies the exact acceptance POST and the readback for the same attempt at that origin
+      And the client refuses evidence that substitutes another origin, route, run or attempt
 
     @status:installed
     @capability:accept-hosted-execution-profile
@@ -432,8 +565,7 @@ Feature: The host declares what it promises the capabilities it executes
       And it verifies the coordinator's request executionId separately from the worker runIds
       And T4's URL names its verified payload run and T7's intervals name exactly its three verified hold runs
       And it derives T7's concurrency from valid intervals, treating intervals as start-inclusive and end-exclusive
-      And the receipt names the bundle's pin, the kernel install root that ran it, and the digest over the deployed host
-        files, which the evaluator reads itself
+      And the receipt names the bundle's pin, the kernel install root that ran it, and the digest over the deployed host files, which the evaluator reads itself
       And it names the image digest the deployer recorded, which the host cannot attest about itself
 
     @status:installed

@@ -8,10 +8,8 @@ kernels, writes what they answer and fans in what they write; it decides nothing
 between requests (--resident-envelopes: one envelope per line on stdin, one delivery per line on stdout), so no request
 pays a kernel start.
 
-At start, before it listens, the facade delivers read-api-host-configuration to every request kernel, the publisher
-and the drawing reader, so each one admits the host's bundle, and holds the answer as its settings for as long as it
-runs (api-host-configuration.v1). A kernel that does not answer, or settings the facade cannot carry out, stop the host.
-A run worker starts on its first run.
+Before listening, the multi-language host delivers read-api-host-configuration to every resident process and checks
+that they agree. Request kernels, workers, bridges, the publisher and the drawing reader all admit the same bundle.
 
 A run outlives the request that admits it, so its admission answers a host directive: a response of type
 application/vnd.sfx.host-directive+json whose body names sfx-api-host-directive.v1. The facade carries out what it
@@ -36,7 +34,7 @@ to the estate's live observation channel at the position the channel reserves fo
 each batch on a kernel of its own; the channel keeps each frame exactly as answered, with the run window it names.
 
 The facade's own configuration holds only how to listen and, for each kind of kernel, its command, its number of
-instances and its answer bound, in one kernel install root. Python standard library only: nothing is installed or built.
+instances and its answer bound. Each language runs in its own kernel install root.
 
     python3 host/serve.py sfx-api.config.json
 """
@@ -53,7 +51,6 @@ import threading
 import time
 import uuid
 
-host = json.load(open(sys.argv[1], encoding='utf-8'))
 DIRECTIVE = 'application/vnd.sfx.host-directive+json'
 CONTRACT = 'sfx-api-host-directive.v1'
 SETTINGS = 'read-api-host-configuration'
@@ -84,11 +81,12 @@ class Kernel:
     process = None
     stream = None
 
-    def __init__(self, kind):
+    def __init__(self, kind, language='csharp'):
         self.kind = kind
+        self.language = language
         self.expected = {}
 
-    def deliver(self, envelope):
+    def deliver(self, envelope, deadline=None, bridge_path=()):
         """One envelope to the running kernel and its answer, delivered once, as one line of UTF-8: unescaped, so a
         result of the profile's maximumResultBytes fits the kernel's 8 MiB line. A kernel that ended before holding the
         whole line answers it with what it wrote before ending, or, having written nothing, is started again and given
@@ -102,6 +100,7 @@ class Kernel:
             # A lone surrogate has no UTF-8 form; the line keeps it escaped.
             line = json.dumps(envelope, separators=(',', ':')).encode('ascii') + b'\n'
         bound = self.kind['answerTimeoutMs'] / 1000
+        deadline = min(deadline, time.monotonic() + bound) if deadline is not None else time.monotonic() + bound
         answer = b''
         for _ in range(2):
             if self.process is None or self.process.poll() is not None:
@@ -113,7 +112,7 @@ class Kernel:
                 # It ended before the whole line reached it, so it cannot have begun the envelope. What it answered
                 # before ending answers it; a kernel that answered nothing was given nothing.
                 try:
-                    answer = self.lines.get(timeout=bound)
+                    answer = self.lines.get(timeout=max(0, deadline - time.monotonic()))
                 except queue.Empty:
                     answer = None
                 if answer != b'':
@@ -121,9 +120,33 @@ class Kernel:
                 self.process = None
                 continue
             try:
-                answer = self.lines.get(timeout=bound)
+                while True:
+                    answer = self.lines.get(timeout=max(0, deadline - time.monotonic()))
+                    if not answer:
+                        break
+                    frame = json.loads(answer)
+                    if isinstance(frame, dict) and 'part' in frame and 'sequence' in frame:
+                        # The run API consumes the terminal delivery. Stream parts are intermediate frames.
+                        continue
+                    if not isinstance(frame, dict) or 'invocation' not in frame:
+                        break
+                    invocation = frame['invocation']
+                    if (not isinstance(invocation, dict) or type(invocation.get('sequence')) is not int
+                            or invocation['sequence'] < 1 or frame.get('envelopeId') != envelope.get('envelopeId')):
+                        raise ValueError('invalid host invocation')
+                    delivery = relay(invocation, self.expected.get((envelope.get('observation') or {}).get('ref')),
+                                     deadline, bridge_path)
+                    response = {'invocationAnswer': {'sequence': invocation['sequence'], 'delivery': delivery}}
+                    if 'envelopeId' in frame:
+                        response['envelopeId'] = frame['envelopeId']
+                    self.process.stdin.write(json.dumps(response, separators=(',', ':')).encode() + b'\n')
+                    self.process.stdin.flush()
             except queue.Empty:
                 answer = None
+            except (TypeError, ValueError, UnicodeError):
+                answer = b'INVALID_KERNEL_FRAME'
+            except OSError:
+                answer = b''
             break
         delivery = None
         if answer:
@@ -145,7 +168,7 @@ class Kernel:
         return delivery
 
     def start(self):
-        self.process = subprocess.Popen(self.kind['command'], cwd=host['kernel']['root'],
+        self.process = subprocess.Popen(self.kind['command'], cwd=self.kind.get('root') or host['kernel']['root'],
                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.lines = queue.Queue()
         self.stream = Stream()
@@ -154,7 +177,9 @@ class Kernel:
 
     def stop(self):
         if self.process is not None:
-            self.process.kill()
+            if self.process.poll() is None:
+                self.process.kill()
+            self.process.wait()
         self.process = None
 
     @staticmethod
@@ -163,7 +188,7 @@ class Kernel:
             lines.put(line)
         lines.put(b'')
 
-    def capture(self, envelope):
+    def capture(self, envelope, deadline=None):
         """The kernel's closing frame for the observations the envelope asked for, once it has written them all, or None
         when its stream ended without one. The kernel writes them from its own queue, so the closing frame can come after
         the answer: the end is that frame or the stream's end, never silence."""
@@ -173,7 +198,11 @@ class Kernel:
         stream, ref = self.stream, observation.get('ref')
         with stream.changed:
             while ref not in stream.closed and stream.open:
-                stream.changed.wait()
+                remaining = None if deadline is None else deadline - time.monotonic()
+                if remaining is not None and remaining <= 0:
+                    self.stop()
+                    return None
+                stream.changed.wait(remaining)
             return stream.closed.pop(ref, None)
 
     def observe(self, stderr, stream):
@@ -206,6 +235,47 @@ class Kernel:
         with stream.changed:
             stream.open = False
             stream.changed.notify_all()
+
+
+def relay(invocation, run, deadline, path):
+    language, envelope = invocation.get('language'), invocation.get('envelope')
+
+    def failed(code):
+        return {'disposition': 'failed', 'errorCode': code, 'error': {'code': code, 'message': code}}
+
+    if (not isinstance(language, str) or language not in bridges or not isinstance(envelope, dict)
+            or not isinstance(envelope.get('request'), dict)
+            or ('observation' in envelope and not isinstance(envelope['observation'], dict))):
+        return failed('HOST_INVOCATION_REQUEST_INVALID')
+    pool, slots = bridges[language]
+    if not slots.acquire(blocking=False):
+        return failed('BRIDGE_QUEUE_FULL')
+    try:
+        try:
+            # A nested crossing cannot wait in a cycle of occupied bridge pools.
+            kernel = pool.get(timeout=0 if path else max(0, deadline - time.monotonic()))
+        except queue.Empty:
+            return failed('BRIDGE_QUEUE_FULL' if path else 'KERNEL_TIMEOUT')
+        try:
+            ref = (envelope.get('observation') or {}).get('ref')
+            if run and ref != run.plan['envelope']['observation']['ref']:
+                return failed('HOST_INVOCATION_REQUEST_INVALID')
+            if run:
+                kernel.expected[ref] = run
+                evidence = {'from': path[-1] if path else run.plan['language'], 'to': language,
+                            'kernelArtifactDigest': kernel.kind['installDigest'], 'ref': ref,
+                            'subject': envelope['request'].get('subject'), 'at': now()}
+                run.note({**evidence, 'kind': 'crossing-started'})
+            delivery = kernel.deliver(envelope, deadline, (*path, language))
+            kernel.capture(envelope, deadline)
+            if run:
+                run.note({**evidence, 'kind': 'crossing-ended', 'at': now(), 'disposition': delivery.get('disposition')})
+            return delivery
+        finally:
+            kernel.expected.pop((envelope.get('observation') or {}).get('ref'), None)
+            pool.put(kernel)
+    finally:
+        slots.release()
 
 
 def invoke(kernel, capability_id, payload):
@@ -389,13 +459,14 @@ class Runs:
     def __init__(self):
         self.lock = threading.Lock()
         self.runs = {}
-        self.pending = queue.Queue()
-        self.waiting = 0
+        self.pending = {kernel.language: queue.Queue() for kernel in every['workers']}
 
     def admit(self, plan):
         """Queue the run the plan names, once: 'queued', 'held' when the facade holds it already, or 'refused' when the
         declared queue has no room, and that run then ends with the declared delivery answer."""
         bound = settings['runs']['queue']
+        language = plan.get('language', 'csharp')
+        pending = self.pending[language]
         with self.lock:
             if plan['runId'] in self.runs:
                 return 'held'
@@ -403,14 +474,14 @@ class Runs:
             ended = [run_id for run_id, known in self.runs.items() if known.finished]
             for run_id in ended[:max(0, len(ended) - settings['runs']['retainedEnded'])]:
                 del self.runs[run_id]
-            refused = self.waiting >= bound['waiting']
+            limit = bound['waitingByLanguage'][language] if 'waitingByLanguage' in bound else bound['waiting']
+            refused = pending.qsize() >= limit
+            run.note({'kind': 'admitted', 'at': now(), 'language': language})
             if not refused:
-                self.waiting += 1
-        run.note({'kind': 'admitted', 'at': now()})
+                pending.put(run)
         if refused:
             threading.Thread(target=finish, args=(run, bound['delivery'], None, None), daemon=True).start()
             return 'refused'
-        self.pending.put(run)
         return 'queued'
 
     def get(self, run_id):
@@ -419,18 +490,18 @@ class Runs:
 
     def work(self, kernel):
         while True:
-            run = self.pending.get()
-            with self.lock:
-                self.waiting -= 1
+            run = self.pending[kernel.language].get()
             started = now()
             if kernel.process is None or kernel.process.poll() is not None:
                 kernel.start()
-            run.note({'kind': 'started', 'at': started, 'pid': kernel.process.pid})
+            run.note({'kind': 'started', 'at': started, 'pid': kernel.process.pid, 'language': kernel.language,
+                      'kernelArtifactDigest': kernel.kind.get('installDigest')})
             envelope = run.plan['envelope']
             ref = (envelope.get('observation') or {}).get('ref')
             kernel.expected[ref] = run
-            delivery = kernel.deliver(envelope)
-            closing = kernel.capture(envelope)
+            deadline = time.monotonic() + kernel.kind['answerTimeoutMs'] / 1000
+            delivery = kernel.deliver(envelope, deadline)
+            closing = kernel.capture(envelope, deadline)
             kernel.expected.pop(ref, None)
             finish(run, delivery, closing, started)
 
@@ -697,6 +768,8 @@ def plan_carried(plan):
     if not (isinstance(plan, dict) and isinstance(plan.get('runId'), str) and isinstance(plan.get('envelope'), dict)
             and isinstance(plan['envelope'].get('request'), dict)):
         return False
+    if 'languages' in host and (not isinstance(plan.get('language'), str) or plan['language'] not in runs.pending):
+        return False
     steps = [plan.get(step) for step in ('events', 'trace', 'completion', 'facts')]
     return (all(isinstance(step, dict) and isinstance(step.get('capabilityId'), str) and step.get('published') is False
                 for step in steps)
@@ -918,32 +991,73 @@ def admit(kernel, answers, index):
     answers[index] = invoke(kernel, SETTINGS, {})
 
 
-every = {kind: [Kernel(host[kind]) for _ in range(host[kind]['instances'])]
-         for kind in ('kernel', 'workers', 'publisher', 'drawings')}
-if len(every['publisher']) != 1 or len(every['drawings']) != 1:
-    sys.exit('[sfx-api] the channel has one publisher and one drawing reader')
-started = every['kernel'] + every['publisher'] + every['drawings']
-answers = [None] * len(started)
-admissions = [threading.Thread(target=admit, args=(kernel, answers, index)) for index, kernel in enumerate(started)]
-for admission in admissions:
-    admission.start()
-for admission in admissions:
-    admission.join()
-if not all(isinstance(answer, dict) for answer in answers):
-    sys.exit('[sfx-api] a kernel did not answer %s; the host does not listen' % SETTINGS)
-settings = answers[0]
-if not carried(settings):
-    sys.exit('[sfx-api] %s answered settings this facade does not carry out: %s' % (SETTINGS, json.dumps(settings)))
-kernels = queue.Queue()
-for kernel in every['kernel']:
-    kernels.put(kernel)
-bookkeepers = queue.Queue()
-bookkeepers.put(every['drawings'][0])
-sessions = Sessions()
-channel = Channel(every['publisher'][0])
-threading.Thread(target=channel.publish, daemon=True).start()
-runs = Runs()
-for kernel in every['workers']:
-    threading.Thread(target=runs.work, args=(kernel,), daemon=True).start()
-threading.Thread(target=Drawings(every['drawings'][0]).watch, daemon=True).start()
-http.server.ThreadingHTTPServer((host['http']['host'], host['http']['port']), Facade).serve_forever()
+def configured_kernels(role):
+    kind = host[role]
+    if 'languages' not in host:
+        return [Kernel(kind) for _ in range(kind['instances'])]
+    result = []
+    for language, count in kind['instances'].items():
+        install = host['languages'][language]
+        command = [*install['command'], *kind['arguments']]
+        result.extend(Kernel({**kind, **install, 'command': command}, language) for _ in range(count))
+    return result
+
+
+def main(config):
+    global host, every, bridges, settings, kernels, bookkeepers, sessions, channel, runs
+    host = config
+    every = {role: configured_kernels(role) for role in ('kernel', 'workers', 'publisher', 'drawings')}
+    every['bridges'] = configured_kernels('bridges') if 'languages' in host else []
+    if len(every['publisher']) != 1 or len(every['drawings']) != 1:
+        sys.exit('[sfx-api] the channel has one publisher and one drawing reader')
+    started = every['kernel'] + every['publisher'] + every['drawings']
+    if 'languages' in host:
+        started += every['workers'] + every['bridges']
+    bridges = {}
+    answers = [None] * len(started)
+    admissions = [threading.Thread(target=admit, args=(kernel, answers, index)) for index, kernel in enumerate(started)]
+    for admission in admissions:
+        admission.start()
+    for admission in admissions:
+        admission.join()
+    if not all(isinstance(answer, dict) for answer in answers):
+        sys.exit('[sfx-api] a kernel did not answer %s; the host does not listen' % SETTINGS)
+    settings = answers[0]
+    if 'languages' in host:
+        if any(answer != settings for answer in answers):
+            sys.exit('[sfx-api] kernels disagreed on the host configuration')
+        declared = settings.get('runs', {})
+        languages = set(host['languages'])
+        if (languages != {k.language for k in every['workers']}
+                or languages != {k.language for k in every['bridges']}
+                or set(declared.get('languagePreference', [])) != languages):
+            sys.exit('[sfx-api] each declared language needs a resident worker and bridge')
+        for limits in (declared.get('queue', {}).get('waitingByLanguage', {}), declared.get('bridgeWaiting', {})):
+            if set(limits) != languages or any(type(n) is not int or n < 0 for n in limits.values()):
+                sys.exit('[sfx-api] invalid per-language queue bounds')
+        for language, count in host['bridges']['instances'].items():
+            pool = queue.Queue()
+            for kernel in every['bridges']:
+                if kernel.language == language:
+                    pool.put(kernel)
+            bridges[language] = pool, threading.BoundedSemaphore(count + settings['runs']['bridgeWaiting'][language])
+    if not carried(settings):
+        sys.exit('[sfx-api] %s answered settings this facade does not carry out: %s' % (SETTINGS, json.dumps(settings)))
+    kernels = queue.Queue()
+    for kernel in every['kernel']:
+        kernels.put(kernel)
+    bookkeepers = queue.Queue()
+    bookkeepers.put(every['drawings'][0])
+    sessions = Sessions()
+    channel = Channel(every['publisher'][0])
+    threading.Thread(target=channel.publish, daemon=True).start()
+    runs = Runs()
+    for kernel in every['workers']:
+        threading.Thread(target=runs.work, args=(kernel,), daemon=True).start()
+    threading.Thread(target=Drawings(every['drawings'][0]).watch, daemon=True).start()
+    http.server.ThreadingHTTPServer((host['http']['host'], host['http']['port']), Facade).serve_forever()
+
+
+if __name__ == '__main__':
+    with open(sys.argv[1], encoding='utf-8') as file:
+        main(json.load(file))

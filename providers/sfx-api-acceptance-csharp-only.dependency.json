@@ -1,0 +1,46 @@
+{
+  "dependencyId": "sfx-api-acceptance-csharp-only",
+  "objectGraphClosure": "object-graph.v1",
+  "runtimes": {
+    "csharp": {
+      "type": "System.Text.StringBuilder",
+      "assembly": "System.Private.CoreLib",
+      "method": ".ctor"
+    }
+  },
+  "operations": [
+    {
+      "operationId": "answer",
+      "parameters": [],
+      "result": {
+        "from": "value",
+        "encoding": "json-text"
+      },
+      "programs": {
+        "csharp": [
+          {
+            "bind": "builder",
+            "invocation": "new System.Text.StringBuilder",
+            "arguments": []
+          },
+          {
+            "bind": "marked",
+            "invocation": "builder.Append",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "{\"providerProfileId\": \"sfx-api-acceptance-csharp-only\", \"language\": \"csharp\"}"
+              }
+            ]
+          },
+          {
+            "bind": "value",
+            "invocation": "marked.ToString",
+            "arguments": []
+          }
+        ]
+      },
+      "meaning": "Answer the provider profile and runtime language."
+    }
+  ]
+}

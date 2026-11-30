@@ -1,5 +1,5 @@
-# Canonical feature of the container's credential vault, 2026-11-02. Every scenario was approved by the owner on
-# 2026-11-01 and keeps its words; this write-up adds only the rule, the tags and the comments.
+# The App Service scenarios preserve the owner's 2026-11-01 decisions.
+# The AKS scenarios record the staged migration agreed on 2026-11-30.
 # Tags, terms and the owner's direction are in features/README.md.
 # The legacy behaviour it restores: sfx-platform 094951f^, deploy/sda-kernel/README.md "Vault custody and restart",
 # deploy/sda-kernel/gateway.mjs (lines 39-45, 69-75) and deploy/sda-kernel/Dockerfile.
@@ -21,10 +21,10 @@ Feature: Credentials stored on the hosted API survive restarts, as on the legacy
   comparison covered the API surface only, not how the host kept its vault. The deploy of sfx-api 1ac2d0f
   (2026-11-02 01:31 UTC) lost DEEPSEEK_API_KEY and TYPESAFE_AI_API_KEY, and every earlier deploy did the same.
 
-  Background:
-    Given the hosted API https://sfx-api-test.azurewebsites.net
-
   Rule: The vault and keyring survive restarts on persistent /home
+
+    Background:
+      Given the hosted API https://sfx-api-test.azurewebsites.net
 
     @approved:2026-11-01
     @status:unchecked
@@ -55,3 +55,55 @@ Feature: Credentials stored on the hosted API survive restarts, as on the legacy
     @status:unchecked
     Scenario: The vault still opens after the move
       Then the estate database credential opens as it does today
+
+  Rule: The first staging Pod keeps its vault and keyring on persistent /home
+
+    @approved:2026-11-30
+    @status:not-built
+    Scenario: /home is a persistent volume on the cluster
+      Given the host runs in a Kubernetes Pod (host-facade.feature)
+      Then /home is a persistent volume claim that outlives the Pod
+      And the host and the kernels stay in the image under /opt/sfx, so the volume hides neither
+      And start.sh seeds vault.json only when the volume has none, as on App Service
+      And at cutover credential writes are quiesced while the latest persisted App Service vault is transferred and verified on the volume
+
+    @status:not-built
+    Scenario: A stored key survives the Pod's replacement
+      Given store-credential stored a probe entry with a non-secret value on the cluster's host
+      When the Pod is deleted and the cluster starts a new one
+      Then the probe entry still opens with the same value
+      # Proven by store-credential's receipt and the entry's read after the restart, never by reading the vault's
+      # plaintext.
+
+  Rule: Both staging Pods use one encrypted vault in Azure Blob Storage
+
+    @approved:2026-11-30
+    @status:not-built
+    Scenario: The shared vault starts from the latest persisted credentials
+      Given the current vault contains entries stored since bootstrap
+      When credential writes are quiesced for migration
+      Then the vault provider transfers the latest encrypted vault to Blob Storage
+      And verifies that a stored probe entry resolves before directing all readers and writers to the blob and resuming writes
+      And each Pod initializes its own local keyring from the same versioned key material in Azure Key Vault using workload identity
+
+    @approved:2026-11-30
+    @status:not-built
+    Scenario: Concurrent credential updates from two Pods preserve both entries
+      Given each Pod has read the encrypted vault and its ETag
+      When each stores a different probe entry with If-Match for that ETag
+      Then the stale writer receives 412, rereads the current vault and reapplies its nonconflicting update
+      And both entries resolve through either Pod
+
+    @approved:2026-11-30
+    @status:not-built
+    Scenario: Two writers updating the same credential see a conflict
+      Given two Pods read the same version of a credential
+      When one stores a new value and the other attempts to change that credential with the stale ETag
+      Then the stale writer reports the conflict and the first update still resolves
+
+    @approved:2026-11-30
+    @status:not-built
+    Scenario: A credential stored through one Pod survives its replacement and resolves through the other
+      Given a probe entry is stored through Pod A and resolves through Pod B
+      When Pod A is replaced
+      Then the same probe entry resolves through its replacement and through Pod B

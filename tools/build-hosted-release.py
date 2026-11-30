@@ -208,6 +208,8 @@ authority['declaredProviders'].append({'providerProfileId':'sfx-api-ingress-reso
     'method':'Ingress','effectClassification':'observation','sourceProviderDefinitionDigest':source})
 next(b for b in authority['overlayBindings'] if b['providerProfileId']=='sfx-api-ingress-resolve.v2')['providerProfileDigest']=source
 
+from project_run_languages import project
+project(ROOT, authority)
 manifest=read(BUNDLE/'manifest.json')
 for name in ('accept-hosted-execution-profile','read-hosted-execution-profile','read-hosted-execution-acceptance','serve-api-request','serve-http-request','resolve-http-request','read-api-host-configuration','admit-api-run-live'):
     docpath=BUNDLE/'capabilities'/(name+'.json')

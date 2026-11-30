@@ -5,13 +5,13 @@
       "capabilityId": "accept-hosted-execution-profile",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/accept-hosted-execution-profile.json",
-      "sha256Base64": "0pRGftQzEoCQQGlP3SckImJdGJCEl4e/cZzO4lYO6KU="
+      "sha256Base64": "qEkdqwoBPSlSn0V2YobOrtRMjspHDs5AXy0JW3DM1sE="
     },
     {
       "capabilityId": "admit-api-run-live",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/admit-api-run-live.json",
-      "sha256Base64": "ZBZdvt2PtEv7B9shZ24Z3lsF/Y0JtVv83oRp5i7aF04="
+      "sha256Base64": "XEZG4Ntkkq1NGxmm3hHqYh3ygVmhSGLmlUVXP+3YqZI="
     },
     {
       "capabilityId": "answer-api-response",
@@ -44,10 +44,34 @@
       "sha256Base64": "NDY+FplGjRprQef71Mw6uMicxNUy8JosSUQ+VH4PLR4="
     },
     {
+      "capabilityId": "probe-hosted-execution-crossing",
+      "namespaceId": "sidefx:capabilities",
+      "document": "capabilities/probe-hosted-execution-crossing.json",
+      "sha256Base64": "w0T9hUUzqWzue952KJmFBjtkBzwXJjjLczmHf41oYwk="
+    },
+    {
+      "capabilityId": "probe-hosted-execution-csharp",
+      "namespaceId": "sidefx:capabilities",
+      "document": "capabilities/probe-hosted-execution-csharp.json",
+      "sha256Base64": "1ShavwcdUjO04XaO33gErETC86tZpq+9ynCKW6M8UsA="
+    },
+    {
       "capabilityId": "probe-hosted-execution-language-refusal",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/probe-hosted-execution-language-refusal.json",
-      "sha256Base64": "Km1Apg+rwS3wme1kprUWr8VGf4OY5pqlCDLlB+Ap5jM="
+      "sha256Base64": "b3u97VLJhPM76FY6gruQGd2Ct89KuvrdKSh3qL+sTeg="
+    },
+    {
+      "capabilityId": "probe-hosted-execution-node",
+      "namespaceId": "sidefx:capabilities",
+      "document": "capabilities/probe-hosted-execution-node.json",
+      "sha256Base64": "P3RYSKqOzEBF8OXyfGzcxiEU3khhNVdIwkvHJQJvMic="
+    },
+    {
+      "capabilityId": "probe-hosted-execution-python",
+      "namespaceId": "sidefx:capabilities",
+      "document": "capabilities/probe-hosted-execution-python.json",
+      "sha256Base64": "hx1OsHvumnRf6qySJtpKo3GlIWosZaVicr+VKQR3S2M="
     },
     {
       "capabilityId": "probe-hosted-execution",
@@ -59,7 +83,7 @@
       "capabilityId": "project-api-run-events",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/project-api-run-events.json",
-      "sha256Base64": "HNClvPZYaE8GKwUFxVTSShvwkYwx17XkOvbGLqN8lpk="
+      "sha256Base64": "rYSjciKoEwx3B+wsfwyNvGqW6O9YL0FfNZV7WUlKZJU="
     },
     {
       "capabilityId": "publish-api-content",
@@ -137,7 +161,7 @@
       "capabilityId": "read-api-host-configuration",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/read-api-host-configuration.json",
-      "sha256Base64": "UbExtExXWj+OehR5aTzPv7lM3oWCqVhqEVo5rhQ7F5k="
+      "sha256Base64": "sslq3Tx7v8a30mZPNRS4t+gxvhVtL3BUD2oeclmme1Q="
     },
     {
       "capabilityId": "read-api-published-content",
@@ -222,6 +246,12 @@
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/revoke-api-session.json",
       "sha256Base64": "qaXfdaJxazi0QgE4eFWDSg8gN7Q0f4h9hYW0bRwNZOo="
+    },
+    {
+      "capabilityId": "select-api-run-language",
+      "namespaceId": "sidefx:capabilities",
+      "document": "capabilities/select-api-run-language.json",
+      "sha256Base64": "rgjEPRk7MvWcPKsett+RUVMZK3JChlouXNJW8gi+hxQ="
     },
     {
       "capabilityId": "select-estate-live-observation",

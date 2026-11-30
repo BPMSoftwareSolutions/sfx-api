@@ -1,11 +1,19 @@
 {
   "dependencyId": "sfx-api-host-bundle",
-  "meaning": "The host's pinned bundle, read by a declared provider so that no host code reads it. read-document reads one document of the bundle and answers it only when the SHA-256 of its exact bytes is the digest the caller names: the manifest under the pin, a capability's document under the digest the manifest names. A missing document, another digest, or bytes that are not UTF-8 fail the read. It opens no connection and holds no credential.",
+  "meaning": "The host's pinned bundle, read by a declared provider so that no host code reads it. read-document reads one document of the bundle and answers it only when the SHA-256 of its exact bytes is the digest the caller names: the manifest under the pin, a capability's document under the digest the manifest names. A missing document, another digest, or bytes that are not UTF-8 fail the read. It opens no connection and holds no credential. The same read is declared for each kernel language the host runs: csharp, node and python, each from its language's standard library only, so that every kernel reads the bundle under the pin (host-facade.feature).",
   "objectGraphClosure": "object-graph.v1",
   "runtimes": {
     "csharp": {
       "package": "System.Private.CoreLib",
       "type": "System.IO.FileStream"
+    },
+    "node": {
+      "package": "node:module",
+      "export": "createRequire"
+    },
+    "python": {
+      "package": "importlib",
+      "export": "import_module"
     }
   },
   "operations": [
@@ -224,6 +232,423 @@
                 "op": "path",
                 "from": "scope",
                 "path": "text"
+              }
+            ]
+          }
+        ],
+        "node": [
+          {
+            "bind": "load",
+            "invocation": "createRequire",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "/"
+              }
+            ]
+          },
+          {
+            "bind": "fs",
+            "invocation": "load.call",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": null
+              },
+              {
+                "op": "literal",
+                "value": "node:fs"
+              }
+            ]
+          },
+          {
+            "bind": "content",
+            "invocation": "fs.readFileSync",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "path"
+              }
+            ]
+          },
+          {
+            "bind": "crypto",
+            "invocation": "load.call",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": null
+              },
+              {
+                "op": "literal",
+                "value": "node:crypto"
+              }
+            ]
+          },
+          {
+            "bind": "hasher",
+            "invocation": "crypto.createHash",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "sha256"
+              }
+            ]
+          },
+          {
+            "bind": "hashed",
+            "invocation": "hasher.update",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "content"
+              }
+            ]
+          },
+          {
+            "bind": "actual",
+            "invocation": "hashed.digest",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "base64"
+              }
+            ]
+          },
+          {
+            "bind": "pinned",
+            "invocation": "fs.constructor.fromEntries",
+            "arguments": [
+              {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "from": "scope",
+                        "path": "expected"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "pinned"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "bind": "match",
+            "invocation": "pinned.$computed.$read",
+            "selector": {
+              "op": "path",
+              "from": "scope",
+              "path": "actual"
+            }
+          },
+          {
+            "bind": "matched",
+            "invocation": "match.toUpperCase"
+          },
+          {
+            "bind": "buffers",
+            "invocation": "load.call",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": null
+              },
+              {
+                "op": "literal",
+                "value": "node:buffer"
+              }
+            ]
+          },
+          {
+            "bind": "valid",
+            "invocation": "buffers.isUtf8",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "content"
+              }
+            ]
+          },
+          {
+            "bind": "validity",
+            "invocation": "valid.toString"
+          },
+          {
+            "bind": "accepted",
+            "invocation": "fs.constructor.fromEntries",
+            "arguments": [
+              {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "literal",
+                        "value": "true"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "utf8"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "bind": "encoding",
+            "invocation": "accepted.$computed.$read",
+            "selector": {
+              "op": "path",
+              "from": "scope",
+              "path": "validity"
+            }
+          },
+          {
+            "bind": "checked",
+            "invocation": "encoding.toUpperCase"
+          },
+          {
+            "bind": "text",
+            "invocation": "content.toString",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "encoding"
+              }
+            ]
+          },
+          {
+            "bind": "value",
+            "invocation": "fs.constructor.fromEntries",
+            "arguments": [
+              {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "literal",
+                        "value": "carry"
+                      },
+                      {
+                        "op": "path",
+                        "from": "scope",
+                        "path": "carry"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "literal",
+                        "value": "text"
+                      },
+                      {
+                        "op": "path",
+                        "from": "scope",
+                        "path": "text"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "python": [
+          {
+            "bind": "builtins",
+            "invocation": "import_module",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "builtins"
+              }
+            ]
+          },
+          {
+            "bind": "stream",
+            "invocation": "builtins.open",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "path"
+              },
+              {
+                "op": "literal",
+                "value": "rb"
+              }
+            ],
+            "release": {
+              "invocation": "stream.close"
+            }
+          },
+          {
+            "bind": "content",
+            "invocation": "stream.read"
+          },
+          {
+            "bind": "hashlib",
+            "invocation": "import_module",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "hashlib"
+              }
+            ]
+          },
+          {
+            "bind": "hasher",
+            "invocation": "hashlib.sha256",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "content"
+              }
+            ]
+          },
+          {
+            "bind": "digest",
+            "invocation": "hasher.digest"
+          },
+          {
+            "bind": "base64",
+            "invocation": "import_module",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "base64"
+              }
+            ]
+          },
+          {
+            "bind": "encoded",
+            "invocation": "base64.b64encode",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "digest"
+              }
+            ]
+          },
+          {
+            "bind": "actual",
+            "invocation": "encoded.decode",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "ascii"
+              }
+            ]
+          },
+          {
+            "bind": "pinned",
+            "invocation": "builtins.dict",
+            "arguments": [
+              {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "path",
+                        "from": "scope",
+                        "path": "expected"
+                      },
+                      {
+                        "op": "literal",
+                        "value": "pinned"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "bind": "match",
+            "invocation": "pinned.$computed.$read",
+            "selector": {
+              "op": "path",
+              "from": "scope",
+              "path": "actual"
+            }
+          },
+          {
+            "bind": "matched",
+            "invocation": "match.upper"
+          },
+          {
+            "bind": "text",
+            "invocation": "content.decode",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "utf-8"
+              },
+              {
+                "op": "literal",
+                "value": "strict"
+              }
+            ]
+          },
+          {
+            "bind": "value",
+            "invocation": "builtins.dict",
+            "arguments": [
+              {
+                "op": "array",
+                "items": [
+                  {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "literal",
+                        "value": "carry"
+                      },
+                      {
+                        "op": "path",
+                        "from": "scope",
+                        "path": "carry"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "array",
+                    "items": [
+                      {
+                        "op": "literal",
+                        "value": "text"
+                      },
+                      {
+                        "op": "path",
+                        "from": "scope",
+                        "path": "text"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }

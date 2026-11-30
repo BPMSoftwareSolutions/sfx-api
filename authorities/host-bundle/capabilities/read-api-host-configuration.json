@@ -124,9 +124,24 @@
                       "error": {
                         "code": "RUN_QUEUE_FULL"
                       }
+                    },
+                    "waitingByLanguage": {
+                      "csharp": 64,
+                      "node": 64,
+                      "python": 64
                     }
                   },
-                  "retainedEnded": 64
+                  "retainedEnded": 64,
+                  "languagePreference": [
+                    "csharp",
+                    "node",
+                    "python"
+                  ],
+                  "bridgeWaiting": {
+                    "csharp": 4,
+                    "node": 4,
+                    "python": 4
+                  }
                 },
                 "streams": {
                   "keepaliveMilliseconds": 15000
@@ -204,7 +219,7 @@
       "event_id": "read-api-host-configuration-requested",
       "responsibility": "the declared settings are read",
       "outcome_id": "read-api-host-configuration-outcome",
-      "scenario_definition_digest": "KkIJ8XIfyJdzq2OI1TiOas62QIl2qwTx2DtcGnkIViA="
+      "scenario_definition_digest": "OF/kF3UfcT0WrPwa79F/Xf7rK3SX9hOvuUHmona0st8="
     }
   ]
 }

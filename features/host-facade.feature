@@ -74,6 +74,113 @@ Feature: The host is a facade
       And every kernel runs with the environment the host then has
       # deploy/start.sh:35; host/serve.py:148.
 
+  Rule: The host runs as one container in each Kubernetes Pod
+
+    @approved:2026-11-30
+    @status:not-built
+    Scenario: Provisioning staging waits for an agreed monthly budget
+      Given the staging target is a new AKS cluster named sfx-api-staging in East US 2
+      And it has a dedicated staging resource group in the BPM Software Solutions subscription
+      When a monthly infrastructure budget has yet to be set
+      Then provisioning of the cluster and its supporting resources stays on hold
+
+    @approved:2026-11-30
+    @status:not-built
+    Scenario: One sfx-api container runs in each Pod, on a Linux amd64 node
+      When the host is deployed to the cluster
+      Then the first deployment serves through one Pod on the shared Linux amd64 worker pool
+      And each Pod runs one linux-x64 sfx-api container with the C#, Node and Python kernels
+      And the facade in that container starts every kernel as a local subprocess, as it does today
+      # Proposed 2026-11-30. The owner's direction: "one sfx-api application container per Pod, with three resident SDA
+      # kernels inside it ... Use a shared Linux worker-node pool." The kernel install is linux-x64 (README.md, Deploying).
+
+    @status:not-built
+    Scenario: The image holds each language's kernel, its runtime and the providers it may load, each pinned
+      Then the image holds the C#, Node and Python SDA kernel installs, each under its digest-named root
+      And the runtime and dependencies each kernel needs, and the provider modules or assemblies the host's provider authority declares for that language
+      And it holds no credential material
+      # The owner's direction: "Installing node, dotnet, and python alone would leave the SDA entry points and provider
+      # bindings unspecified." Each kernel's digest is named by the configuration ("The configuration names each
+      # language's kernel once") and by the hosted execution profile (hosted-execution-profile.feature). At 19145ad the
+      # image holds the C# kernel, Python for the facade and the providers, and no Node (deploy/Dockerfile).
+
+    @status:not-built
+    Scenario: A Pod receives requests only once every kernel has admitted the host's bundle
+      Given the Pod's readiness probe opens a TCP connection to the facade's port
+      When the host starts
+      Then the Pod is ready only once the facade listens
+      And the facade listens only once every kernel of every language has answered read-api-host-configuration
+      # Proposed 2026-11-30 for the owner's direction: "a readiness check that reflects whether all three have
+      # initialized with the expected release and can answer a lightweight declared invocation". The bundle is admitted
+      # under its pin, so a kernel of another release is refused at start ("Every kernel of every language admits the
+      # host's bundle before the facade listens"). A kernel that ends later is started again by its next envelope
+      # ("A kernel that does not answer fails its delivery"). A readiness answer that changes while the host runs would
+      # be a new directive verb, an extension that docs/sla/change-admission.md rule 2 qualifies; it is not proposed.
+
+    @status:not-built
+    @slo:request-answer-bound
+    Scenario: The cluster's ingress keeps App Service's 230 s bound
+      When a request reaches the host through the cluster's ingress
+      Then the ingress waits up to 230 s for its answer, as App Service does
+      And "No request outlives App Service's 230 s bound" holds unchanged on the cluster
+      # Proposed, so that the SLA's request-answer-bound (docs/sla/host-sla.md) needs no new target. The request kernels'
+      # 195 s delivery bound and 198 s answer bound sit within it.
+
+    @status:not-built
+    @slo:pod-resources
+    Scenario: A Pod's CPU and memory requests are set from a load test
+      Given the service level:
+        | SLI                                                          | SLO target                                            | baseline |
+        | a Pod's CPU and memory under the load test, every kernel warm | its requests and limits cover the load test's p95 (proposed) | none: on WSL six C# kernels held 1283 MiB after use (features/README.md, SDA 9926177) |
+      When the load test runs a representative mix of capabilities in every language, with every kernel warm
+      Then the Pod's CPU and memory requests and limits are set from its measurements
+      And a Pod's memory stays within its limit under the load test
+      # The owner's direction: "Size each Pod's CPU and memory requests from a load test with all three kernels warm and
+      # a representative mix of capabilities running." The load test is a declared capability, not a script
+      # (docs/sla/host-sla.md section 4 rule 10, "Measurement is declared"). Its feature is owed before it runs.
+
+    @approved:2026-11-30
+    @status:not-built
+    Scenario: sfx-api-test keeps serving until the cluster's host has passed acceptance
+      Given https://sfx-api-test.azurewebsites.net is the governed staging origin during qualification
+      And the candidate serves /sfx/v1 over TLS at https://api-staging.sidefx.io
+      When the candidate passes T1 through T9 including execution in all three languages and the nested crossing
+      And sign-in, independent receipt readback and release integrity are verified at that origin
+      Then consumers move to https://api-staging.sidefx.io with the same /sfx/v1 base path
+      And the host SLA records that origin as governed staging from the effective cutover time
+
+  Rule: A second Pod serves once both Pods can answer for every run and use the same vault
+
+    @status:not-built
+    Scenario: The cluster runs one ready Pod while runs live in one facade
+      Given the facade holds its runs, their waiting queue and their streams in its own process
+      Then the cluster runs one ready Pod
+      # The owner's direction: "Before enabling that second replica, address the host's process-local run registry and
+      # pending queue so a follow-up request reaching another Pod can still find its run." host/serve.py:385-436 holds
+      # them. The channel's positions also count from 1 in each channel instance (features/README.md, Terms).
+
+    @status:not-built
+    @provider:read-run-state
+    @provider:read-run-output
+    @provider:open-api-run-stream
+    Scenario: A request about a run is answered the same on any Pod
+      Given a run admitted through one Pod
+      When a request for its state, its output or its stream reaches another Pod
+      Then that Pod answers it as the admitting Pod would, while the run executes and after it ends
+      # Waits on an ended run's replay from the run store, which waits on a trace decode program (features/README.md,
+      # "Not declared, and why"), and on a live run's events reaching other Pods. Its own feature is owed before it is
+      # built.
+
+    @approved:2026-11-30
+    @status:not-built
+    Scenario: Two ready Pods run on different nodes
+      Given any Pod can answer for any run
+      And the two-Pod credential and replacement scenarios in durable-credential-vault.feature have passed
+      When the host is deployed with two replicas
+      Then the two Pods are placed on different nodes, and neither is placed where the other already runs
+      And when one node fails, the other Pod keeps serving every request
+      # The owner's direction: "For availability during a node failure, run at least two ready Pods on different nodes."
+
   Rule: A kernel and the host change that needs it go out together
 
     @approved:2026-11-01
@@ -92,18 +199,21 @@ Feature: The host is a facade
       Then it reads its configuration from its first argument, with no default path
       # host/serve.py:56; deploy/start.sh:36 passes /opt/sfx/sfx-api.config.json.
 
-    @status:installed
+    @status:not-built
     Scenario: The configuration holds the listener and the kernels, and nothing else
-      Then the facade's configuration holds http.host and http.port, the kernel install root, and for each kind of
-        kernel its command, its number of instances and its answer bound
+      Then the facade's configuration holds http.host and http.port; for each kernel language, its install root and its entry command; and for each kind of kernel, its languages, its number of instances of each and its answer bound
       And every other setting the facade acts on is declared and read at start (read-api-host-configuration.feature)
-      # sfx-api.config.json at 5eb18bf. The facade carries out read-api-host-configuration's answer as its settings
-      # (host/serve.py:915-930).
+      # Proposed 2026-11-30 for the owner's direction: "Keep role and language as separate configuration choices." At
+      # 19145ad the configuration holds one kernel install root and, for each kind of kernel, its command, its number of
+      # instances and its answer bound (sfx-api.config.json). The facade carries out read-api-host-configuration's answer
+      # as its settings (host/serve.py:921-937).
 
-    @status:installed
-    Scenario: The configuration names the kernel once
-      Then the kernel the facade runs is named only by its install root, which carries its digest
-      # sfx-api.config.json kernel.root; no other member names the kernel.
+    @status:not-built
+    Scenario: The configuration names each language's kernel once
+      Then each kernel language the facade runs is named only by its install root, which carries the digest of the SDA kernel installed there
+      # At 19145ad one root names the C# kernel, 244e0129 from SDA 29355da (sfx-api.config.json kernel.root). SDA's C#,
+      # Node and Python installs each publish into a digest-named, immutable root (KernelInstallCommand.cs,
+      # kernel-install.mjs, kernel_install.py at SDA 797bd83).
 
   Rule: Every request reaches the declared ingress as the client sent it
 
@@ -200,34 +310,94 @@ Feature: The host is a facade
 
   Rule: The facade starts, feeds and supervises kernels, and the kernels decide what they answer
 
-    @status:installed
-    Scenario: Four kinds of kernel run in one install root
-      Then the facade runs two request kernels, two run workers, one channel publisher and one drawing reader
-      And each runs in the configured kernel install root with its own command
-      # host/serve.py:148, 915-918; sfx-api.config.json kernel.instances 2, workers 2, publisher 1 and drawings 1: six
-      # kernels, four of them from the start. The owner chose the set on 2026-11-03: two request kernels, so that the
-      # Explorer's concurrent reads are not refused REQUEST_KERNEL_BUSY behind one; workers that start on their first run;
-      # and the host's bookkeeping on the drawing reader's kernel. Before it, image 5eb18bf ran one request kernel and a
-      # bookkeeping kernel of its own, all six from the start.
+    @status:not-built
+    Scenario: Each kind of kernel runs in the languages its configuration names
+      Then the facade runs these kernels:
+        | kind              | languages and instances                          |
+        | request kernel    | 2 csharp                                         |
+        | run worker        | 2 csharp, 1 node, 1 python                       |
+        | channel publisher | 1 csharp                                         |
+        | drawing reader    | 1 csharp                                         |
+        | bridge kernel     | 1 csharp, 1 node, 1 python, once the bridge is deployed |
+      And each runs in its language's configured install root with its kind's command
+      # Proposed 2026-11-30. The owner's direction: "the existing C# publisher can stay on C# while capability workers
+      # gain Node and Python slots." The counts are proposed and are set from the Pod's load test (@slo:pod-resources).
+      # Bridge kernels: host-language-crossing.feature. At 19145ad six C# kernels run in one root: two request
+      # kernels, two run workers, one channel publisher and one drawing reader (host/serve.py:148, 921-922). The owner
+      # chose that set on 2026-11-03: two request kernels, so that the Explorer's concurrent reads are not refused
+      # REQUEST_KERNEL_BUSY behind one; workers that start on their first run; and the host's bookkeeping on the drawing
+      # reader's kernel.
+
+    @status:not-built
+    Scenario: Each language's kernel boots with the host's provider authority for its language
+      When the facade starts a kernel of a language
+      Then the kernel boots from that language's kernel configuration, which names that language's provider authority
+      And the authority declares a program in that language for every provider that language's kernels bind for the host, the bundle read behind sda-kernel-declared-read-port.v1 first
+      And it declares each provider profile once, so a provider with no program in that language keeps one entry in another language, which the kernel refuses PROVIDER_LANGUAGE_UNAVAILABLE when a plan requires it
+      # Written 2026-11-30, not yet started by the facade: deploy/kernel-host.node.json and kernel-host.python.json name
+      # providers/host-provider-authority.node.json and .python.json, which tools/derive-language-authorities.py derives
+      # from the C# authority after every bundle build (tools/prepare-hosted-image.ps1). Each kernel refuses a profile
+      # declared twice, whatever the two entries' languages (SDA MechanicRegistry.cs:61-90 and its Python and Node
+      # equivalents, PROVIDER_AUTHORITY_DUPLICATE), so the three languages cannot share one authority. Through SDA's own
+      # registry and resolver at 797bd83 on Windows (a diagnostic, not evidence), the Node and Python authorities merged,
+      # resolved the declared-read port to their language's module and the bundle read to their language's program, and
+      # refused a provider declared only in another language.
+      # At 19145ad every provider the host binds is declared for csharp only, except sfx-api-acceptance-python-only, and
+      # the declared-read port is bound through SDA's C# RequestNamedCapabilityInvocationProvider.cs
+      # (providers/host-provider-authority.json). SDA has the same provider in Node and Python
+      # (request-named-capability-invocation-provider.mjs and .py, SDA 797bd83). A run's envelope names the admitted
+      # capability, which may be a capability of the host's bundle, such as probe-hosted-execution, so a Node or Python
+      # worker reads the bundle under the pin as a C# one does (sfx-api-host-bundle-read.feature).
+
+    @status:not-built
+    @provider:admit-api-run-live
+    Scenario: A run executes on a worker of the language its directive names
+      When the kernel answers execute-run naming a kernel language
+      Then the facade queues the run for that language's workers, and a worker of that language executes it
+      And runs of one language never wait behind runs of another
+      And the declared waiting bound holds for each language's queue (read-api-host-configuration.feature)
+      # The language is select-api-run-language's answer. At 19145ad one queue feeds every worker (host/serve.py:385-436).
+
+    @status:not-built
+    @provider:admit-api-run-live
+    Scenario: A directive naming a language the host does not run is refused
+      When execute-run names a kernel language the facade runs no worker for
+      Then the client receives the declared failure response
+      And the run ends failed with the declared delivery answer, so the run store does not keep it admitted
+      And the host log names the directive and the language
+      # As a run the declared queue has no room for ends (admit-api-run-live.feature). The facade refuses what it cannot
+      # carry out and decides nothing else.
+
+    @status:not-built
+    @provider:project-api-run-events
+    Scenario: A run's start names the kernel that executes it
+      When a worker starts a run
+      Then the facade hands the projection the kernel's language and the digest of its install root, with its pid
+      And project-api-run-events answers run.started with them
+      # The language and digest are the facade's own configuration, as the pid is the facade's own fact. Acceptance reads
+      # them to prove where a run executed (select-api-run-language.feature).
 
     @status:installed
     Scenario: Bookkeeping never borrows a request kernel
-      Then session rechecks, run selections, and a run's events, trace, completion and facts run on the drawing reader's
-        kernel
+      Then session rechecks, run selections, and a run's events, trace, completion and facts run on the drawing reader's kernel
       And no request waits behind them, and none of them waits behind a request
       # host/serve.py:218-225 and 633-668 take that kernel from one queue, so bookkeeping and the drawing poll never
       # deliver to it at once. A recheck can wait behind a drawing poll, about 1 s on WSL.
 
-    @status:installed
-    Scenario: The request kernels, the publisher and the drawing reader admit the host's bundle before the facade listens
+    @status:not-built
+    Scenario: Every kernel of every language admits the host's bundle before the facade listens
       When the host starts
-      Then it starts the request kernels, the publisher and the drawing reader before it binds its port
-      And a kernel that refuses the host's bundle stops the host (answer-host-declared-read.feature)
-      And a run worker starts on its first run
-      # host/serve.py:915-930, then 943; a worker is started by host/serve.py:385-435. Image 5eb18bf started all six
+      Then it starts every kernel of every kind and language, run workers included, before it binds its port
+      And each answers read-api-host-configuration, which admits the host's bundle under its pin
+      And a kernel that does not answer, or refuses the host's bundle, stops the host (answer-host-declared-read.feature)
+      # Proposed 2026-11-30. The owner's direction: "Have the host supervise at least one warm execution slot per language.
+      # ... Add a readiness check that reflects whether all three have initialized with the expected release and can
+      # answer a lightweight declared invocation." The declared invocation is read-api-host-configuration, as today. At
+      # 19145ad the request kernels, the publisher and the drawing reader admit the bundle before the facade binds its
+      # port, and a run worker starts on its first run (host/serve.py:921-949, 420-427). Image 5eb18bf started all six
       # kernels before listening. Its first, cold start on sfx-api-test stopped before listening: a kernel ran past its
       # 58 s bound admitting the bundle while six kernels started on one vCPU. The next start admitted all six within
-      # 19 s (docs/azure-test-2026-11-03.md).
+      # 19 s (docs/azure-test-2026-11-03.md). "A cold start admits every kernel within its answer bound" holds this.
 
     @status:not-built
     Scenario: A cold start admits every kernel within its answer bound
@@ -238,8 +408,7 @@ Feature: The host is a facade
 
     @status:installed
     Scenario: Each kind of kernel has its answer bound
-      Then the facade waits 198 s for a request kernel bounded at 195 s, 3605 s for a worker bounded at 3600 s, and
-        58 s for the publisher and the drawing reader, each bounded at 55 s
+      Then the facade waits 198 s for a request kernel bounded at 195 s, 3605 s for a worker bounded at 3600 s, and 58 s for the publisher and the drawing reader, each bounded at 55 s
       # sfx-api.config.json answerTimeoutMs, and --timeout in each command.
 
     @status:installed
@@ -337,8 +506,7 @@ Feature: The host is a facade
         | SLI                                          | SLA                                  | baseline                                                   |
         | time from a request's receipt to its answer  | every request answered within 230 s  | each kernel's answer bound: 198000 ms for a request kernel |
       When the facade receives a request
-      Then it writes the request's answer within 230 s of receiving it: its kernel's answer, the declared busy response or
-        the declared failure response
+      Then it writes the request's answer within 230 s of receiving it: its kernel's answer, the declared busy response or the declared failure response
       # A request waits at most the declared 30000 ms for a free kernel, and its kernel answers within 198 s or its delivery
       # fails ("A request waits for a free request kernel within a declared bound", "Each kind of kernel has its answer
       # bound").

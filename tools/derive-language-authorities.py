@@ -1,0 +1,155 @@
+"""Give each kernel language the host's provider authority.
+
+providers/host-provider-authority.json is the authority the C# kernels boot with, and the one the release build writes
+(tools/build-hosted-release.py). This tool, run after it, writes providers/host-provider-authority.node.json and
+providers/host-provider-authority.python.json from it: the same overlay rules and graph sources, with each event port's
+provider module the one SDA's kernel of that language loads, and the declared providers below in that language.
+
+Every kernel refuses an authority that declares one provider profile twice, whatever the languages of the two entries:
+SDA's registry merge keys declaredProviders by providerProfileId alone (MechanicRegistry.cs:61-90,
+mechanic_registry.py:28-54, mechanic-registry.mjs:13-35 at SDA 797bd83), and answers PROVIDER_AUTHORITY_DUPLICATE. So
+each authority declares each profile once:
+- a profile whose dependency below declares a program in the authority's language is declared with that program;
+- any other profile keeps the C# authority's one entry, so a kernel of another language refuses it
+  PROVIDER_LANGUAGE_UNAVAILABLE when a plan requires it (DeclaredProviderResolver.cs:28-47 and its equivalents).
+
+In the C# authority itself the tool only keeps each listed profile's entry true to its dependency file. It refuses a
+csharp entry that does not carry the dependency's csharp program, an event port it has no module for, and any authority
+that would declare a profile or bind a mechanic twice. A source digest is taken over the dependency file with LF line
+endings, so it does not depend on the checkout. Running it twice changes nothing. No deployment or credentials.
+
+    python tools/derive-language-authorities.py
+"""
+import copy
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+# Each dependency whose programs the host declares for more than the C# kernels, and the provider profile it declares.
+DEPENDENCIES = {
+    'sfx-api-host-bundle': 'sfx-api-host-bundle-read',
+    'sfx-api-acceptance-python-only': 'sfx-api-acceptance-python-only',
+}
+CSHARP = 'csharp'
+LANGUAGES = ('node', 'python')
+# The module and export each SDA kernel loads for an event port, as SDA 797bd83's conformance binds the declared-read
+# port (host-provider-bindings-in-delivery, in each language's tests).
+PORT_MODULES = {
+    'sda-kernel-declared-read-port.v1': {
+        'node': ('request-named-capability-invocation-provider.mjs', 'invokeConfiguredCapability'),
+        'python': ('platform/request_named_capability_invocation_provider.py', 'invoke_configured_capability'),
+    },
+}
+
+
+class DerivationRefused(Exception):
+    pass
+
+
+def read(path):
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def write(path, value):
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+
+
+def source_digest(path):
+    return 'sha256:' + hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+
+
+def only(declared, profile_id):
+    held = [index for index, entry in enumerate(declared) if entry['providerProfileId'] == profile_id]
+    if len(held) != 1:
+        raise DerivationRefused(f'{profile_id}: the authority declares it {len(held)} times, not once')
+    return held[0]
+
+
+def entry_for(dependency, profile_id, language, classification, digest):
+    operation = dependency['operations'][0]
+    runtime = dependency['runtimes'][language]
+    return {'providerProfileId': profile_id, 'language': language, 'module': runtime['package'],
+            'export': runtime['export'], 'effectClassification': classification,
+            'operations': [{'operationId': operation['operationId'],
+                            'parameters': copy.deepcopy(operation['parameters']),
+                            'result': copy.deepcopy(operation['result']),
+                            'program': copy.deepcopy(operation['programs'][language])}],
+            'sourceProviderDefinitionDigest': digest}
+
+
+def unique(authority, name):
+    for section, identity in (('declaredProviders', 'providerProfileId'), ('overlayBindings', 'mechanicId')):
+        ids = [entry[identity] for entry in authority.get(section, [])]
+        twice = sorted({value for value in ids if ids.count(value) > 1})
+        if twice:
+            raise DerivationRefused(f'{name} would {section} {", ".join(twice)} twice')
+
+
+def derive(root=ROOT):
+    root = Path(root)
+    authority_path = root / 'providers/host-provider-authority.json'
+    authority = read(authority_path)
+    unique(authority, authority_path.name)
+    dependencies = {}
+    for dependency_id, profile_id in DEPENDENCIES.items():
+        path = root / 'providers' / (dependency_id + '.dependency.json')
+        dependency = read(path)
+        if len(dependency.get('operations', [])) != 1:
+            raise DerivationRefused(f'{path.name}: one operation is expected')
+        programs = dependency['operations'][0]['programs']
+        digest = source_digest(path)
+        index = only(authority['declaredProviders'], profile_id)
+        held = authority['declaredProviders'][index]
+        if held.get('language') == CSHARP:
+            if CSHARP not in programs or [op.get('program') for op in held.get('operations', [])] != [programs[CSHARP]]:
+                raise DerivationRefused(f"{profile_id}: the authority's csharp entry does not carry "
+                                        f"{path.name}'s csharp program")
+            held['sourceProviderDefinitionDigest'] = digest
+        else:
+            if CSHARP in programs:
+                raise DerivationRefused(f'{profile_id}: {path.name} declares a csharp program the authority does not')
+            first = next(language for language in LANGUAGES if language in programs)
+            authority['declaredProviders'][index] = entry_for(dependency, profile_id, first,
+                                                              held['effectClassification'], digest)
+        dependencies[profile_id] = (dependency, digest)
+    derived_by_language = {}
+    for language in LANGUAGES:
+        derived = copy.deepcopy(authority)
+        if 'schedulerProviders' in derived:
+            derived['schedulerProviders'] = [p for p in derived['schedulerProviders']
+                                             if p['providerProfileId'] != 'sfx-api-run-language']
+        for port in derived.get('eventPorts', []):
+            modules = PORT_MODULES.get(port.get('platformCapabilityId'))
+            if modules is None:
+                raise DerivationRefused(f"no {language} module is declared for event port {port.get('platformCapabilityId')}")
+            port['providerModule'], port['providerExport'] = modules[language]
+        for profile_id, (dependency, digest) in dependencies.items():
+            if language in dependency['operations'][0]['programs']:
+                index = only(derived['declaredProviders'], profile_id)
+                classification = derived['declaredProviders'][index]['effectClassification']
+                derived['declaredProviders'][index] = entry_for(dependency, profile_id, language, classification, digest)
+        derived['meaning'] = (f"The host's provider authority for its {language} kernels, derived from "
+                              "providers/host-provider-authority.json by tools/derive-language-authorities.py: the same "
+                              "overlay rules and graph sources, each event port's module the one SDA's "
+                              f"{language} kernel loads, and each provider the host declares in {language} declared in it. "
+                              "Edit the C# authority or the dependency and derive again, never this file. "
+                              + authority['meaning'])
+        unique(derived, f'host-provider-authority.{language}.json')
+        derived_by_language[language] = derived
+    written = {}
+    for language, derived in derived_by_language.items():
+        path = root / 'providers' / f'host-provider-authority.{language}.json'
+        write(path, derived)
+        written[language] = str(path.relative_to(root))
+    write(authority_path, authority)
+    return written
+
+
+if __name__ == '__main__':
+    try:
+        print(json.dumps(derive()))
+    except DerivationRefused as refusal:
+        sys.exit('[derive-language-authorities] ' + str(refusal))

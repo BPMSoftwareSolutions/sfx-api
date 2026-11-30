@@ -48,6 +48,29 @@ Feature: A run is admitted with its whole plan declared
       # document, so a run could claim any principal. Added 2026-11-04 with slice 3; a scratch replay on WSL against
       # kernel 244e0129 answered ADMISSION_REQUEST_PATH_ONLY (a diagnostic, not evidence).
 
+    @status:not-built
+    @finding:hidden-authority
+    @provider:select-api-run-language
+    Scenario: The execute-run directive names the language the run executes in
+      When admit-api-run-live admits a run
+      Then its execute-run directive names the kernel language select-api-run-language answered for the admitted capability
+      And the facade executes the run on a worker of that language
+      And the facade reads no provider binding and chooses no language itself
+      # At 19145ad the directive names no language. Every worker runs the C# KernelEntry from one install root, so the
+      # language is decided by the facade's configuration (sfx-api.config.json workers.command; host/serve.py:420-436).
+      # The facade's part is to queue the run for the named language's workers (host-facade.feature, "A run executes on
+      # a worker of the language its directive names"). The selection's crossings go in the run envelope's request as its
+      # crossings member (SDA resident delivery R6), which the CLI invocation contract admits since 2026-11-30.
+
+    @status:not-built
+    @provider:select-api-run-language
+    Scenario: The language is selected before the run is registered
+      When select-api-run-language refuses the admitted capability
+      Then admit-api-run-live answers the refusal and registers no run
+      And no worker of any language receives an envelope for it
+      # As ADMISSION_REQUEST_PATH_ONLY is refused before the register statement (the scenario above). A run that
+      # cannot execute is refused when it is admitted, not when its worker reaches the provider.
+
   Rule: A run is answered at once and executed in admission order
 
     @status:not-built

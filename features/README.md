@@ -39,6 +39,29 @@ Given on 2026-11-03:
 9. "our canonical features need to call out the SLO targets (SLA, SLI, etc.) so we don't lose our ... performance
    strategies"
 
+Given on 2026-11-30, endorsing a design with "Let's do this":
+
+10. "I'd start with one sfx-api application container per Pod, with three resident SDA kernels inside it. Each ready
+    Pod would have a Node/TypeScript kernel, a C# kernel, and a Python kernel. Use a shared Linux worker-node pool."
+11. "Have the host supervise at least one warm execution slot per language. Keep role and language as separate
+    configuration choices. For example, the existing C# publisher can stay on C# while capability workers gain Node and
+    Python slots. Add a readiness check that reflects whether all three have initialized with the expected release and
+    can answer a lightweight declared invocation."
+12. "The host should read the admitted provider bindings for an invocation and select a kernel that can satisfy them. A
+    Python-only provider goes to the Python kernel. If one graph requires both a Node-only provider and a Python-only
+    provider, choosing a language once at the start cannot satisfy the whole graph. That case needs an explicit
+    host-owned bridge at the declared invocation boundary, preserving the run identity, result, and failure across the
+    handoff. This keeps the consumer's declaration intact."
+13. "I'd verify the design with four acceptance cases through the normal API: one capability with a Node-only binding,
+    one C#-only, one Python-only, and one that crosses languages. Each should report which kernel and provider actually
+    executed. For availability during a node failure, run at least two ready Pods on different nodes. Before enabling
+    that second replica, address the host's process-local run registry and pending queue so a follow-up request reaching
+    another Pod can still find its run."
+
+The design's bold markup is dropped in these quotes. Read against direction 1 and the approved line below, "the host
+should read the admitted provider bindings ... and select a kernel" is a declared capability, select-api-run-language,
+and the facade only routes to the language it answers.
+
 Approved on 2026-11-01 (estate-live-observation-declared.feature): "The hosting facade holds connections and the
 channel's buffer and does what the declared capabilities answer; it decides nothing itself."
 
@@ -155,10 +178,12 @@ not served.
 
 | Feature | Under test | Scenarios | Approved | Paused | Proven | Probed | Installed | Not built | Unchecked |
 | --- | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| [host-facade](host-facade.feature) | the facade | 37 | 2 | | | 2 | 16 | 19 | |
-| [read-api-host-configuration](read-api-host-configuration.feature) | proposed capability | 5 | 1 | | | | 1 | 4 | |
+| [host-facade](host-facade.feature) | the facade | 54 | 6 | | 1 | 2 | 27 | 24 | |
+| [read-api-host-configuration](read-api-host-configuration.feature) | proposed capability | 6 | 1 | | | | 1 | 5 | |
 | [answer-host-declared-read](answer-host-declared-read.feature) | proposed provider capability | 25 | | | | 1 | 3 | 21 | |
-| [sfx-api-host-bundle-read](sfx-api-host-bundle-read.feature) | proposed provider capability | 8 | | | | | | 8 | |
+| [sfx-api-host-bundle-read](sfx-api-host-bundle-read.feature) | proposed provider capability | 9 | | | | | | 9 | |
+| [select-api-run-language](select-api-run-language.feature) | proposed capability | 9 | | | | | | 9 | |
+| [host-language-crossing](host-language-crossing.feature) | the crossing between kernel languages | 8 | | | | | | 8 | |
 | [sfx-api-ingress-resolve](sfx-api-ingress-resolve.feature) | provider capability | 18 | | | 1 | 8 | 5 | 4 | |
 | [sfx-api-ingress-compose](sfx-api-ingress-compose.feature) | provider capability | 9 | | | 1 | 1 | 4 | 3 | |
 | [sfx-api-run-trace-encode](sfx-api-run-trace-encode.feature) | provider capability | 8 | | | 2 | 1 | 1 | 4 | |
@@ -176,7 +201,7 @@ not served.
 | [read-run-state](read-run-state.feature) | read-run-state | 5 | | | | 1 | 2 | 2 | |
 | [read-run-output](read-run-output.feature) | read-run-output | 5 | | | 1 | | 2 | 2 | |
 | [read-run-graphs](read-run-graphs.feature) | read-run-graphs | 5 | | | | | 3 | 2 | |
-| [admit-api-run-live](admit-api-run-live.feature) | admit-api-run-live | 7 | 1 | | | | 3 | 4 | |
+| [admit-api-run-live](admit-api-run-live.feature) | admit-api-run-live | 9 | 1 | | | | 3 | 6 | |
 | [project-api-run-events](project-api-run-events.feature) | proposed capability | 12 | 4 | | | | 4 | 7 | 1 |
 | [open-api-run-stream](open-api-run-stream.feature) | open-api-run-stream | 7 | | | | 1 | 1 | 5 | |
 | [check-api-session](check-api-session.feature) | check-api-session | 4 | | | | 1 | 2 | 1 | |
@@ -188,10 +213,13 @@ not served.
 | [capture-estate-live-observation-facts](capture-estate-live-observation-facts.feature) | capture-estate-live-observation-facts | 2 | 2 | | | | | 2 | |
 | [read-estate-drawing-changes](read-estate-drawing-changes.feature) | read-estate-drawing-changes | 14 | | | | | 7 | 2 | 5 |
 | [capture-estate-live-observation](capture-estate-live-observation.feature) | capture-estate-live-observation | 13 | 2 | | | | 1 | 3 | 9 |
-| [durable-credential-vault](durable-credential-vault.feature) | the container's vault | 4 | 4 | | | | 2 | | 2 |
-| **Total** | | **309** | **49** | **5** | **11** | **26** | **116** | **130** | **26** |
+| [durable-credential-vault](durable-credential-vault.feature) | the container's vault | 10 | 9 | | | | 2 | 6 | 2 |
+| **Total** | | **353** | **58** | **5** | **12** | **26** | **127** | **162** | **26** |
 
-Findings: 25 hidden authority, 15 fallbacks and 29 misaligned.
+Findings: 26 hidden authority, 15 fallbacks and 29 misaligned.
+
+The facade and vault rows include the 2026-11-30 staging decisions. The total covers the indexed features.
+The hosted execution profile and content features have no row in this table.
 
 Proposed capabilities these features name:
 - `read-api-host-configuration`: the facade's declared settings, read once at start (declarations/25);
@@ -200,6 +228,15 @@ Proposed capabilities these features name:
   `sda-kernel-declared-read-port.v1` (answer-host-declared-read.feature). Not declared yet.
 - `sfx-api-host-bundle-read`: the provider that reads a bundle document only under the digest the manifest names
   (sfx-api-host-bundle-read.feature). Not declared yet.
+- `select-api-run-language`: the language a run executes in, and each nested capability that crosses to another
+  (select-api-run-language.feature). Proposed 2026-11-30.
+- The crossing between kernel languages (host-language-crossing.feature). Proposed on 2026-11-30 as a host provider,
+  then built into SDA the same day as resident delivery R5 and R6: the run envelope declares its crossings, and SDA's
+  request-named invocation sends a crossed capability to the built-in `sda-kernel-host-invocation.v1`. The host's part
+  is the selection and the facade carrying the lines.
+- `probe-hosted-execution-csharp`, `-node`, `-python` and `-crossing`, with the providers `sfx-api-acceptance-csharp-only`
+  and `sfx-api-acceptance-node-only`: the four language acceptance cases (hosted-execution-profile.feature). Proposed
+  2026-11-30. `sfx-api-acceptance-python-only` exists today.
 
 The five provider capabilities of 2026-11-03 are declared today: their programs are this repo's `providers/`, and the
 estate holds each as a PROVIDER on its DEPENDENCY definition.
@@ -243,6 +280,28 @@ Not declared, and why:
 - **A scalar output stored.** Waits on sfx-dal (below).
 
 The frontdoor's live DSL, with its identify stage, was declared without being committed. declarations/27 is rebuilt from declarations/03 and README.md's stage list. It is compared with the live declaration before its graph source goes into the bundle.
+
+## Three kernel languages and the cluster: what is declared and what the facade carries
+
+Proposed 2026-11-30 with the scenarios it splits. Nothing here is built, declared or deployed until the owner approves
+the scenarios and this split.
+
+| Scenario | Declared, resolved by a kernel | The facade, or the platform |
+| --- | --- | --- |
+| Each kind of kernel runs in the languages its configuration names (host-facade) | nothing | the facade's configuration: each language's install root and command, and each kind's languages and instances |
+| Each language's kernel boots with the host's provider authority for its language (host-facade) | the provider authority's program per language for every provider the host binds, the bundle read first (sfx-api-host-bundle-read) | starting the kernel with that language's kernel configuration |
+| The execute-run directive names the language the run executes in (admit-api-run-live) | the language, answered by select-api-run-language, in the directive | nothing |
+| A run executes on a worker of the language its directive names (host-facade) | the language, and each language's waiting bound (read-api-host-configuration) | one queue per language, and the delivery |
+| A directive naming a language the host does not run is refused (host-facade) | the failure response and the run's delivery answer | refusing it and logging the directive |
+| A run's start names the kernel that executes it (host-facade) | run.started's shape (project-api-run-events) | handing over the language and install digest from its configuration, with the pid |
+| Every kernel of every language admits the host's bundle before the facade listens (host-facade) | read-api-host-configuration and the bundle's pin | starting every kernel, waiting for each answer, stopping if one fails |
+| A Pod receives requests only once every kernel has admitted the host's bundle (host-facade) | nothing new | the Pod's TCP readiness probe on the facade's port |
+| Every selection scenario (select-api-run-language) | all of it | nothing |
+| The facade delivers the crossing it is handed and returns the delivery unchanged (host-language-crossing) | which capability crosses, to which language (select-api-run-language); the nested envelope and both lines (SDA R5, R6) | carrying the invocation line to a bridge kernel of its language and that kernel's delivery back as the answer line |
+| Crossings execute on bridge kernels, apart from the run workers (host-language-crossing) | how many crossings may wait (read-api-host-configuration) | the bridge kernels, from its configuration |
+| AKS staging starts with one serving Pod and keeps the 230 s ingress bound (host-facade) | nothing | shared Linux amd64 pool, ingress, readiness and Pod resources; distinct nodes when the second replica qualifies |
+| A request about a run is answered the same on any Pod (host-facade) | read-run-state, read-run-output and open-api-run-stream reading the run store | nothing it holds per run; its own feature is owed |
+| The first Pod keeps /home across replacement; two Pods share one encrypted vault (durable-credential-vault) | credential storage and resolution through the vault provider | persistent volume for the first Pod, then conditional Blob writes and a local keyring per Pod |
 
 ## Where the earlier features went
 
@@ -322,7 +381,24 @@ One more gap:
   - The facade's warm p50 on WSL is 0.78 s and its p95 1.08 s
     ([request](../docs/request-sda-warm-envelope-round-trips.md)).
 - **The kernel's estate session behind a host-bound port.** This is SDA's next KV-001 step. Until it ships, every delivery needs the estate. SDA bcbdbec (rule D9) closed the other half: the provider now passes a read through `builtInRead`, in the delivery's own session, pin and impersonation, and needs no estate reader or credential of its own (answer-host-declared-read.feature).
+- **A capability's bound providers, read before it executes.** Built on 2026-11-30 in SDA's working tree on `797bd83`,
+  uncommitted: rule Q1, the built-in port `sda-kernel-provider-requirements.v1`
+  ([request](../docs/request-sda-closure-provider-languages.md)).
+- **A nested invocation executed by a kernel of another language.** Built on 2026-11-30 in SDA's working tree on
+  `797bd83`, uncommitted: rules R5 (the built-in port `sda-kernel-host-invocation.v1`, its lines, and the resident loop
+  reading answers while a delivery waits) and R6 (declared crossings in the request-named invocation)
+  ([request](../docs/request-sda-cross-language-invocation.md)). The CLI invocation contract admits the request member
+  `crossings`. Every deployed kernel reads that contract from the estate's retained copy, so the deploy that brings these
+  kernels also updates the retained copy; until then the serving host reads the old one unchanged.
 - **A byte input.** Whether the kernel takes a byte input, so a request's bytes reach the ingress unchanged, has not been checked (host-facade.feature).
+
+## What sfx-platform owes
+
+- **Version 2 of the hosted execution contracts.** sfx-api wrote the profile, receipt, read-result and delivery-proof
+  v2 contracts on 2026-11-30. The receipt and read-result pin no profile digest until the version 6 profile is published,
+  since it names kernel digests that do not exist yet. sfx-platform's client reads version 2 beside version 1, built the
+  same day in the worktree `C:\lab\worktrees\sfx-platform-hosted-profile-v2` on branch `hosted-execution-profile-v2`
+  from `origin/main`, uncommitted ([request](../docs/request-sfx-platform-hosted-profile-v2.md)).
 
 ## What waits on sfx-dal
 
@@ -342,3 +418,24 @@ arrives" leave no other answer. Today the facade publishes it anyway (host/serve
 next request 68 s (abandoned-request-release). Freeing the kernel at once means stopping it in the middle of an
 envelope. That costs a kernel start (no-kernel-start-on-request), and the envelope is not retried, because an envelope
 a kernel may have begun is never delivered again (host-facade.feature). Which holds when the two service levels meet?
+
+## Staging decisions of 2026-11-30
+
+The local Linux image has passed the C#, Node, Python and Node-to-Python probes through the authenticated loopback
+run API. The tests checked the selected worker and provider and the Python bridge digest in the crossing trace.
+The fixture supplies the estate session and storage. The deployed-host status in this index still refers to staging.
+[Local acceptance instructions](../README.md#run-local-language-acceptance)
+
+**Q3. Cluster.** The target is `sfx-api-staging`, a new East US 2 AKS cluster in a dedicated staging resource group
+in the BPM Software Solutions subscription. Provisioning waits for a monthly budget. Once funded, start with one
+serving Pod containing all three kernels on the shared Linux amd64 worker pool. [Host facade](host-facade.feature)
+
+**Q4. Endpoint.** Qualify `https://api-staging.sidefx.io` with the existing `/sfx/v1` base path. App Service remains
+governed staging until candidate acceptance and cutover. Record the new origin and effective time in the SLA when
+consumers move. V2 evidence uses the authenticated discovery origin. [Host facade](host-facade.feature) ·
+[Hosted acceptance](hosted-execution-profile.feature)
+
+**Q5. Vault.** The first Pod uses persistent `/home`. Before two Pods serve, move the latest encrypted vault to one
+Azure blob with conditional writes. Each Pod obtains the same versioned key material for its own keyring through
+workload identity. Qualify concurrent writes, replacement and cross-Pod credential resolution, plus live and ended
+run reads from either Pod. [Durable credential vault](durable-credential-vault.feature) · [Host facade](host-facade.feature)

@@ -4,9 +4,11 @@
     <ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>
     <AssemblyName>Sfx.HostedProviders</AssemblyName>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="HostedAcceptance.cs" />
+    <Compile Include="RunLanguage.cs" />
     <Compile Include="ContentProjection.cs" />
     <Compile Include="PublicationProjection.cs" />
     <Reference Include="ScenarioKernel.Adapters"><HintPath>$(KernelRoot)/ScenarioKernel.Adapters.dll</HintPath><Private>false</Private></Reference>

@@ -49,6 +49,11 @@
             "operationId": "probe-hosted-execution-language-refusal.answer",
             "kind": "invoke-port",
             "portId": "probe-hosted-execution-language-refusal-answer"
+          },
+          {
+            "operationId": "probe-hosted-execution-language-refusal.incompatible",
+            "kind": "invoke-port",
+            "portId": "probe-hosted-execution-language-refusal-incompatible"
           }
         ]
       }
@@ -95,6 +100,18 @@
               "id": "sfx-api-acceptance-python-only"
             }
           }
+        },
+        {
+          "portId": "probe-hosted-execution-language-refusal-incompatible",
+          "platformCapabilityId": "sfx-api-acceptance-node-only-port.v1",
+          "configuration": {
+            "providerId": "sfx-api-acceptance-node-only",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-api-acceptance-node-only"
+            }
+          }
         }
       ],
       "projectionBindings": []
@@ -136,9 +153,9 @@
       "owning_capability_id": "probe-hosted-execution-language-refusal",
       "input_id": "probe-hosted-execution-language-refusal-request",
       "event_id": "probe-hosted-execution-language-refusal-requested",
-      "responsibility": "a provider declared only for python is reached on a csharp worker",
+      "responsibility": "Execute sfx-api-acceptance-python-only",
       "outcome_id": "probe-hosted-execution-language-refusal-outcome",
-      "scenario_definition_digest": "I7fTfZZMrMqy/wzwO2Jbaxebu+g+oEKYukTd/pghvsk="
+      "scenario_definition_digest": "tdXTxaZjDKX7DHQ9GaIOEr2proyk8n31RMV5FYyas2M="
     }
   ]
 }

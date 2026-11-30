@@ -227,7 +227,7 @@
                       },
                       "sha256Base64": {
                         "op": "literal",
-                        "value": "GM4LXkZSu7QqlnFO7nkiemPZbr2QqR1b6mfbnDuUn2k="
+                        "value": "yp1ETKkLpwQCwvD4rRCk9fYrasIQ4O5ne74h0YF8SgA="
                       },
                       "carry": {
                         "op": "path",
@@ -422,7 +422,7 @@
                       },
                       "pin": {
                         "op": "literal",
-                        "value": "sha256-base64:GM4LXkZSu7QqlnFO7nkiemPZbr2QqR1b6mfbnDuUn2k="
+                        "value": "sha256-base64:yp1ETKkLpwQCwvD4rRCk9fYrasIQ4O5ne74h0YF8SgA="
                       }
                     },
                     "value": {
@@ -755,12 +755,6 @@
       "implementationRef": "sidefx:dependencies/sfx-identity-login"
     },
     {
-      "mechanicId": "sfx-api-acceptance-python-only-port.v1",
-      "providerProfileId": "sfx-api-acceptance-python-only",
-      "providerProfileDigest": "sha256:69dda165be5e7f2e1a271a661d49b9ca70dca817608c2c0202031156d7692116",
-      "implementationRef": "sidefx:dependencies/sfx-api-acceptance-python-only"
-    },
-    {
       "mechanicId": "sfx-api-host-child-process-port.v1",
       "providerProfileId": "sfx-api-host-child-process",
       "providerProfileDigest": "sha256:e00165030723dca2604255912f006659cb159012aaeac61f12a927288a93598a",
@@ -819,6 +813,30 @@
       "providerProfileId": "sfx-api-host-acceptance-record",
       "providerProfileDigest": "sha256:c258e6cd212a03e6ae966d20dc0b7a714ba9c6d79f25b336731abaea5952b683",
       "implementationRef": "providers/hosted/HostedAcceptance.cs#Read"
+    },
+    {
+      "mechanicId": "sfx-api-run-language-port.v1",
+      "providerProfileId": "sfx-api-run-language",
+      "providerProfileDigest": "sha256:11a5496d769ab68c331a8f93d55cc07aa8f9229288bb0429559f5b23bc5e9962",
+      "implementationRef": "providers/hosted/RunLanguage.cs#Create"
+    },
+    {
+      "mechanicId": "sfx-api-acceptance-csharp-only-port.v1",
+      "providerProfileId": "sfx-api-acceptance-csharp-only",
+      "providerProfileDigest": "sha256:ffef3c87e3fb939b66c3bef1b6c38d286e61763df5832ce71456d30c80a24997",
+      "implementationRef": "sidefx:dependencies/sfx-api-acceptance-csharp-only"
+    },
+    {
+      "mechanicId": "sfx-api-acceptance-node-only-port.v1",
+      "providerProfileId": "sfx-api-acceptance-node-only",
+      "providerProfileDigest": "sha256:7ead6c36847571a2e4819fed6c0e77215cf25477d2508e507c8cb649c35462c1",
+      "implementationRef": "sidefx:dependencies/sfx-api-acceptance-node-only"
+    },
+    {
+      "mechanicId": "sfx-api-acceptance-python-only-port.v1",
+      "providerProfileId": "sfx-api-acceptance-python-only",
+      "providerProfileDigest": "sha256:117929ec2675a58ff2faa3881af032d73c2fa3db325ab80d2cfec1d5d3a8367c",
+      "implementationRef": "sidefx:dependencies/sfx-api-acceptance-python-only"
     }
   ],
   "declaredProviders": [
@@ -1050,7 +1068,7 @@
           ]
         }
       ],
-      "sourceProviderDefinitionDigest": "sha256:1a09af359d5b4785e838db5fa6ba7b01675043b705a1c5b615fbb5d5ecd6b28f"
+      "sourceProviderDefinitionDigest": "sha256:70003522cb4f8a011eee2005b5757a7541c7110747a643eeded7c3660aea1fb9"
     },
     {
       "providerProfileId": "sfx-api-ingress-compose.v2",
@@ -2876,52 +2894,6 @@
       "sourceProviderDefinitionDigest": "sha256:d96129e4e176840370075f8ad25a6200c42551fcf4f4b203e9946dbf11f670ba"
     },
     {
-      "providerProfileId": "sfx-api-acceptance-python-only",
-      "language": "python",
-      "module": "json",
-      "export": "dumps",
-      "effectClassification": "observation",
-      "operations": [
-        {
-          "operationId": "answer",
-          "parameters": [
-            {
-              "name": "wire",
-              "source": "input",
-              "path": ""
-            }
-          ],
-          "result": {
-            "from": "value"
-          },
-          "program": [
-            {
-              "bind": "codec",
-              "invocation": "import_module",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "json"
-                }
-              ]
-            },
-            {
-              "bind": "value",
-              "invocation": "codec.dumps",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "wire"
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "sourceProviderDefinitionDigest": "sha256:69dda165be5e7f2e1a271a661d49b9ca70dca817608c2c0202031156d7692116"
-    },
-    {
       "providerProfileId": "sfx-api-host-child-process",
       "language": "csharp",
       "type": "System.Diagnostics.Process",
@@ -3202,6 +3174,132 @@
       "method": "Ingress",
       "effectClassification": "observation",
       "sourceProviderDefinitionDigest": "sha256:c258e6cd212a03e6ae966d20dc0b7a714ba9c6d79f25b336731abaea5952b683"
+    },
+    {
+      "providerProfileId": "sfx-api-acceptance-csharp-only",
+      "language": "csharp",
+      "type": "System.Text.StringBuilder",
+      "assembly": "System.Private.CoreLib",
+      "method": ".ctor",
+      "factory": true,
+      "effectClassification": "observation",
+      "sourceProviderDefinitionDigest": "sha256:ffef3c87e3fb939b66c3bef1b6c38d286e61763df5832ce71456d30c80a24997",
+      "operations": [
+        {
+          "operationId": "answer",
+          "parameters": [],
+          "result": {
+            "from": "value",
+            "encoding": "json-text"
+          },
+          "program": [
+            {
+              "bind": "builder",
+              "invocation": "new System.Text.StringBuilder",
+              "arguments": []
+            },
+            {
+              "bind": "marked",
+              "invocation": "builder.Append",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "{\"providerProfileId\": \"sfx-api-acceptance-csharp-only\", \"language\": \"csharp\"}"
+                }
+              ]
+            },
+            {
+              "bind": "value",
+              "invocation": "marked.ToString",
+              "arguments": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "providerProfileId": "sfx-api-acceptance-node-only",
+      "language": "node",
+      "module": "node:querystring",
+      "export": "parse",
+      "effectClassification": "observation",
+      "sourceProviderDefinitionDigest": "sha256:7ead6c36847571a2e4819fed6c0e77215cf25477d2508e507c8cb649c35462c1",
+      "operations": [
+        {
+          "operationId": "answer",
+          "parameters": [],
+          "result": {
+            "from": "value"
+          },
+          "program": [
+            {
+              "bind": "value",
+              "invocation": "parse",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "providerProfileId=sfx-api-acceptance-node-only&language=node"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "providerProfileId": "sfx-api-acceptance-python-only",
+      "language": "python",
+      "module": "importlib",
+      "export": "import_module",
+      "effectClassification": "observation",
+      "operations": [
+        {
+          "operationId": "answer",
+          "parameters": [
+            {
+              "name": "wire",
+              "source": "input",
+              "path": ""
+            }
+          ],
+          "result": {
+            "from": "value"
+          },
+          "program": [
+            {
+              "bind": "codec",
+              "invocation": "import_module",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "json"
+                }
+              ]
+            },
+            {
+              "bind": "value",
+              "invocation": "codec.loads",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "{\"providerProfileId\": \"sfx-api-acceptance-python-only\", \"language\": \"python\"}"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "sourceProviderDefinitionDigest": "sha256:117929ec2675a58ff2faa3881af032d73c2fa3db325ab80d2cfec1d5d3a8367c"
+    }
+  ],
+  "schedulerProviders": [
+    {
+      "providerProfileId": "sfx-api-run-language",
+      "providerAssembly": "hosted/Sfx.HostedProviders.dll",
+      "providerModule": "Sfx.HostedProviders.RunLanguage",
+      "providerExport": "Create",
+      "factory": true,
+      "effectClassification": "observation"
     }
   ]
 }
