@@ -95,7 +95,7 @@ Feature: The host declares what it promises the capabilities it executes
         | worker  | its delivery is bounded at 3600 s and its answer at 3605 s; 2 runs execute at once and 64 may wait        |
       # sfx-api.config.json and read-api-host-configuration (declarations/25).
 
-  Rule: A deployment of three languages executes each run in the language its providers need
+  Rule: A deployment executes each run in the language its providers need
 
     @status:installed
     @capability:serve-api-request
@@ -110,7 +110,7 @@ Feature: The host declares what it promises the capabilities it executes
     @status:not-built
     @capability:read-hosted-execution-profile
     Scenario: The profile names every language the deployment executes
-      Given the deployment runs csharp, node and python kernels
+      Given the deployment runs csharp, node, python and java kernels
       When a consumer reads the host's execution profile
       Then the profile names each language with its SDA kernel's implementation, revision, rid and artifact digest
       And it states that a run executes in the language select-api-run-language selects, and the request path in csharp
@@ -134,7 +134,7 @@ Feature: The host declares what it promises the capabilities it executes
       # The owner's direction: "four acceptance cases through the normal API: one capability with a Node-only binding, one
       # C#-only, one Python-only, and one that crosses languages. Each should report which kernel and provider actually
       # executed." Each probe is its own capability, so that its closure holds only its own provider, as T3's does. The
-      # three single-language cases are T8 of hosted-execution-acceptance.v2, and the crossing is T9.
+      # single-language cases, including Java when installed, are T8 of hosted-execution-acceptance.v2. The crossing is T9.
 
     @status:not-built
     @capability:probe-hosted-execution-node
@@ -157,6 +157,15 @@ Feature: The host declares what it promises the capabilities it executes
       # capability in the T3 scenario below. Its python program could not have run before 2026-11-30: it declared
       # json.dumps as its export and then called import_module through it, which answers a string, so its next step found
       # no dumps method. It now declares importlib.import_module (providers/sfx-api-acceptance-python-only.dependency.json).
+
+    @status:not-built
+    @capability:probe-hosted-execution-java
+    @provider:sfx-api-acceptance-java-only-port.v1
+    Scenario: A profile declaring Java requires the Java worker's own execution evidence
+      When the coordinator submits probe-hosted-execution-java through the deployed run API
+      Then the run ends COMPLETED with the java kernel digest from the discovered profile
+      And T8 names that run, the java kernel and the sfx-api-acceptance-java-only provider
+      And T6 records the java worker settings from the same profile
 
     @status:not-built
     @capability:probe-hosted-execution-crossing

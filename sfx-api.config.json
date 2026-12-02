@@ -1,45 +1,56 @@
 {
   "languages": {
     "csharp": {
-      "installDigest": "sha256:5ecfa418e9ea5b6d64c87a0c523881f37b135805da934ef5bd68eb8207855747",
-      "root": "/opt/sfx/kernel/5ecfa418e9ea5b6d64c87a0c523881f37b135805da934ef5bd68eb8207855747",
+      "installDigest": "sha256:bee3b5a788b77f6e2fd7ba8919959c83a8a1d20c026b3bae7bcd7722fd9111f1",
+      "root": "/opt/sfx/kernel/bee3b5a788b77f6e2fd7ba8919959c83a8a1d20c026b3bae7bcd7722fd9111f1",
       "command": [
         "./KernelEntry"
       ],
       "runtimeAuthorityDigest": "sha256:e25c477d5749bea878615a2ae9fbd210b70e1647bd07a79c489dea4c9f87c92d"
     },
     "node": {
-      "installDigest": "sha256:536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b",
-      "root": "/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b",
+      "installDigest": "sha256:450d8bd3c041bc7cba97d94b0a7f1008e3cc4143f10e2ebe523d26e79d67a7ac",
+      "root": "/opt/sfx/kernel/450d8bd3c041bc7cba97d94b0a7f1008e3cc4143f10e2ebe523d26e79d67a7ac",
       "command": [
         "node",
-        "--allow-fs-read=/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/sfx-kernel-host.json",
+        "--allow-fs-read=/opt/sfx/kernel/450d8bd3c041bc7cba97d94b0a7f1008e3cc4143f10e2ebe523d26e79d67a7ac/sfx-kernel-host.json",
         "--allow-fs-read=/opt/sfx/providers",
         "--allow-fs-read=/opt/sfx/authorities/host-bundle",
         "--experimental-permission",
         "--allow-addons",
         "--allow-child-process",
-        "--allow-fs-read=/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/languages",
-        "--allow-fs-read=/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/node_modules",
-        "--allow-fs-read=/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/kernel",
-        "--allow-fs-read=/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/kernel-host.json",
-        "--allow-fs-read=/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/package.json",
+        "--allow-fs-read=/opt/sfx/kernel/450d8bd3c041bc7cba97d94b0a7f1008e3cc4143f10e2ebe523d26e79d67a7ac/languages",
+        "--allow-fs-read=/opt/sfx/kernel/450d8bd3c041bc7cba97d94b0a7f1008e3cc4143f10e2ebe523d26e79d67a7ac/node_modules",
+        "--allow-fs-read=/opt/sfx/kernel/450d8bd3c041bc7cba97d94b0a7f1008e3cc4143f10e2ebe523d26e79d67a7ac/kernel",
+        "--allow-fs-read=/opt/sfx/kernel/450d8bd3c041bc7cba97d94b0a7f1008e3cc4143f10e2ebe523d26e79d67a7ac/kernel-host.json",
+        "--allow-fs-read=/opt/sfx/kernel/450d8bd3c041bc7cba97d94b0a7f1008e3cc4143f10e2ebe523d26e79d67a7ac/package.json",
         "--allow-fs-read=/home/sjones/.local/share/sfx/vault",
         "--allow-fs-read=/home/sjones/.local/share/sfx/credential-vault-keys",
         "--allow-fs-write=/home/sjones/.local/share/sfx/vault",
-        "/opt/sfx/kernel/536fc0260debee73aefb88d03ccb37e16158aef033a0a4fb2c912ba883da560b/languages/typescript/src/kernel/bootstrap/entry.mjs"
+        "/opt/sfx/kernel/450d8bd3c041bc7cba97d94b0a7f1008e3cc4143f10e2ebe523d26e79d67a7ac/languages/typescript/src/kernel/bootstrap/entry.mjs"
       ],
       "runtimeAuthorityDigest": "sha256:e25c477d5749bea878615a2ae9fbd210b70e1647bd07a79c489dea4c9f87c92d"
     },
     "python": {
-      "installDigest": "sha256:e0a1f55bbb520c05c15180bc2ef5d54185a92b348b1a17258bdc423b2980d669",
-      "root": "/opt/sfx/kernel/e0a1f55bbb520c05c15180bc2ef5d54185a92b348b1a17258bdc423b2980d669",
+      "installDigest": "sha256:b072a13e8b2dfb43f842688300f770138b1354160e618fefb304a9a5dea7c493",
+      "root": "/opt/sfx/kernel/b072a13e8b2dfb43f842688300f770138b1354160e618fefb304a9a5dea7c493",
       "command": [
         "python3",
         "-I",
         "-S",
         "-B",
-        "/opt/sfx/kernel/e0a1f55bbb520c05c15180bc2ef5d54185a92b348b1a17258bdc423b2980d669/KernelEntry.py"
+        "/opt/sfx/kernel/b072a13e8b2dfb43f842688300f770138b1354160e618fefb304a9a5dea7c493/KernelEntry.py"
+      ],
+      "runtimeAuthorityDigest": "sha256:e25c477d5749bea878615a2ae9fbd210b70e1647bd07a79c489dea4c9f87c92d"
+    },
+    "java": {
+      "installDigest": "sha256:aa166581214aa21610d70318ab930e495a31f4abea941539558dae00e843e220",
+      "root": "/opt/sfx/kernel/aa166581214aa21610d70318ab930e495a31f4abea941539558dae00e843e220",
+      "command": [
+        "java",
+        "-cp",
+        "/opt/sfx/kernel/aa166581214aa21610d70318ab930e495a31f4abea941539558dae00e843e220/languages/java/scenario-kernel.jar",
+        "scenario.kernel.kernel.bootstrap.KernelEntry"
       ],
       "runtimeAuthorityDigest": "sha256:e25c477d5749bea878615a2ae9fbd210b70e1647bd07a79c489dea4c9f87c92d"
     }

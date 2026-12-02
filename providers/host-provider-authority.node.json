@@ -227,7 +227,7 @@
                       },
                       "sha256Base64": {
                         "op": "literal",
-                        "value": "btjwUqoZOWEk152PYPOMhLEWeO3KI9NrL3hSV3gptxo="
+                        "value": "FRM0ZLXwSgmxS+gblVkrY+7XvuyYx8mU+VKttRuGdlI="
                       },
                       "carry": {
                         "op": "path",
@@ -422,7 +422,7 @@
                       },
                       "pin": {
                         "op": "literal",
-                        "value": "sha256-base64:btjwUqoZOWEk152PYPOMhLEWeO3KI9NrL3hSV3gptxo="
+                        "value": "sha256-base64:FRM0ZLXwSgmxS+gblVkrY+7XvuyYx8mU+VKttRuGdlI="
                       }
                     },
                     "value": {

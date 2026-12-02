@@ -56,6 +56,7 @@ public final class EstateReadProvider {
     /** One delivery's envelope, begun once however many of its reads arrive together. */
     private static final class Held {
         EstateConnection connection;
+        boolean released;
     }
 
     private EstateReadProvider() {}
@@ -85,39 +86,47 @@ public final class EstateReadProvider {
             if (!(lifetime instanceof Consumer<?>)) throw new IllegalStateException("ESTATE_READ_DELIVERY_LIFETIME_MISSING");
             if (!(input instanceof Map<?, ?> request)) throw new IllegalStateException("DECLARED_READ_REQUEST_INVALID");
             Map<String, Object> configuration = configuration(graph);
-            EstateConnection envelope = envelope(lifetime, configuration);
-            return new SemanticExecutionGraphScheduler.ProviderOutcome(envelope.read(cast(request)));
+            return new SemanticExecutionGraphScheduler.ProviderOutcome(read(lifetime, configuration, cast(request)));
         };
     }
 
-    private static EstateConnection envelope(Object lifetime, Map<String, Object> configuration) throws Exception {
+    private static Object read(Object lifetime, Map<String, Object> configuration, Map<String, Object> request) throws Exception {
         Held held;
         synchronized (ENVELOPES) {
             held = ENVELOPES.computeIfAbsent(lifetime, ignored -> new Held());
         }
         synchronized (held) {
-            if (held.connection != null) return held.connection;
-            String key = String.valueOf(configuration.get("connectionEnvironment")) + "\0" + configuration.get("driverPath");
-            EstateConnection connection = take(key, configuration);
-            try {
-                connection.begin();
-            } catch (Exception failure) {
-                synchronized (ENVELOPES) {
-                    ENVELOPES.remove(lifetime);
+            if (held.connection == null && !held.released) {
+                String key = String.valueOf(configuration.get("connectionEnvironment")) + "\0" + configuration.get("driverPath");
+                try {
+                    held.connection = take(key, configuration);
+                    held.connection.begin();
+                    @SuppressWarnings("unchecked")
+                    Consumer<AutoCloseable> register = (Consumer<AutoCloseable>) lifetime;
+                    register.accept(() -> {
+                        synchronized (held) {
+                            if (held.released) return;
+                            detach(lifetime, held);
+                            give(key, held.connection, held.connection.end());
+                        }
+                    });
+                } catch (Exception failure) {
+                    if (!held.released) {
+                        detach(lifetime, held);
+                        if (held.connection != null) held.connection.close();
+                    }
+                    throw failure;
                 }
-                give(key, connection, connection.end());
-                throw failure;
             }
-            held.connection = connection;
-            @SuppressWarnings("unchecked")
-            Consumer<AutoCloseable> register = (Consumer<AutoCloseable>) lifetime;
-            register.accept(() -> {
-                synchronized (ENVELOPES) {
-                    ENVELOPES.remove(lifetime);
-                }
-                give(key, connection, connection.end());
-            });
-            return connection;
+            if (held.released) throw new IllegalStateException("DATABASE_RESIDENT_ENVELOPE_NOT_OPEN");
+            return held.connection.read(request);
+        }
+    }
+
+    private static void detach(Object lifetime, Held held) {
+        held.released = true;
+        synchronized (ENVELOPES) {
+            ENVELOPES.remove(lifetime, held);
         }
     }
 
@@ -131,13 +140,17 @@ public final class EstateReadProvider {
         }
         int rowLimit = configuration.get("queryRowLimit") instanceof Number limit ? limit.intValue() : DEFAULT_QUERY_ROW_LIMIT;
         int timeout = configuration.get("requestTimeoutMs") instanceof Number ms ? ms.intValue() : DEFAULT_REQUEST_TIMEOUT_MS;
-        Connection opened;
+        Connection opened = connect(configuration);
         try {
-            opened = connector.connect(configuration);
-        } catch (Exception failure) {
-            throw new IllegalStateException("DATABASE_CONNECTION_FAILED:" + failure.getClass().getSimpleName(), failure);
+            return new EstateConnection(opened, rowLimit, timeout);
+        } catch (SQLException | RuntimeException failure) {
+            try {
+                opened.close();
+            } catch (SQLException closeFailure) {
+                failure.addSuppressed(closeFailure);
+            }
+            throw failure;
         }
-        return new EstateConnection(opened, rowLimit, timeout);
     }
 
     private static void give(String key, EstateConnection connection, boolean reusable) {
@@ -197,12 +210,7 @@ public final class EstateReadProvider {
      */
     static String jdbcUrl(String declared, Properties properties) {
         if (declared.regionMatches(true, 0, "jdbc:", 0, 5)) return declared;
-        Map<String, String> keys = new LinkedHashMap<>();
-        for (String part : declared.split(";")) {
-            int equals = part.indexOf('=');
-            if (equals <= 0) continue;
-            keys.put(part.substring(0, equals).trim().toLowerCase(Locale.ROOT), part.substring(equals + 1).trim());
-        }
+        Map<String, String> keys = connectionProperties(declared);
         String server = first(keys, "server", "data source", "address", "addr", "network address");
         if (server == null) throw new IllegalStateException("INVALID_OR_MISSING_SQL_CONNECTION_CONFIGURATION");
         if (server.regionMatches(true, 0, "tcp:", 0, 4)) server = server.substring(4);
@@ -222,6 +230,48 @@ public final class EstateReadProvider {
         put(properties, "authentication", first(keys, "authentication"));
         put(properties, "applicationName", first(keys, "application name", "app"));
         return "jdbc:sqlserver://" + host + (port == null ? "" : ":" + port);
+    }
+
+    /** ADO.NET encloses values in single or double quotes and doubles an embedded delimiter. */
+    private static Map<String, String> connectionProperties(String text) {
+        Map<String, String> keys = new LinkedHashMap<>();
+        int i = 0;
+        while (i < text.length()) {
+            if (text.charAt(i) == ';' || Character.isWhitespace(text.charAt(i))) {
+                i++;
+                continue;
+            }
+            int start = i;
+            while (i < text.length() && text.charAt(i) != '=' && text.charAt(i) != ';') i++;
+            if (i == start || i == text.length() || text.charAt(i) != '=') throw invalidConnectionString();
+            String key = text.substring(start, i++).strip().toLowerCase(Locale.ROOT);
+            while (i < text.length() && Character.isWhitespace(text.charAt(i))) i++;
+            if (i < text.length() && (text.charAt(i) == '"' || text.charAt(i) == '\'')) {
+                char quote = text.charAt(i++);
+                StringBuilder value = new StringBuilder();
+                while (true) {
+                    if (i == text.length()) throw invalidConnectionString();
+                    char next = text.charAt(i++);
+                    if (next == quote) {
+                        if (i == text.length() || text.charAt(i) != quote) break;
+                        i++;
+                    }
+                    value.append(next);
+                }
+                while (i < text.length() && Character.isWhitespace(text.charAt(i))) i++;
+                if (i < text.length() && text.charAt(i) != ';') throw invalidConnectionString();
+                keys.put(key, value.toString());
+            } else {
+                start = i;
+                while (i < text.length() && text.charAt(i) != ';') i++;
+                keys.put(key, text.substring(start, i).strip());
+            }
+        }
+        return keys;
+    }
+
+    private static IllegalStateException invalidConnectionString() {
+        return new IllegalStateException("INVALID_OR_MISSING_SQL_CONNECTION_CONFIGURATION");
     }
 
     private static String first(Map<String, String> keys, String... names) {

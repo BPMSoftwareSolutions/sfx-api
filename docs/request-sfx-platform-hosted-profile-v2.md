@@ -25,7 +25,7 @@ The two contracts are in sfx-api:
 | `acceptance.receiptContract` | `hosted-execution-acceptance.v1` | `hosted-execution-acceptance.v2` |
 | `acceptance.repeatWhenChanged` | `kernelArtifactDigest` | `kernelArtifactDigests` |
 | receipt `profileId`, `profileVersion` | `sfx-api-hosted-csharp`, 5 | `sfx-api-hosted`, 6 |
-| receipt `deployment` | `kernelArtifactDigest` | `kernelArtifactDigests`: csharp, node and python |
+| receipt `deployment` | `kernelArtifactDigest` | `kernelArtifactDigests` for csharp, node, python and, when installed, java |
 | receipt T3 | a run that reached a python-only provider on C# | the refused admission of a capability binding a node-only and a python-only provider; it names no run |
 | receipt T6 | one worker count | each language's worker count and waiting bound |
 | receipt T8, T9 | none | T8: each language executes the probe its provider needs. T9: the crossing from node to python, or its refusal at admission while the bridge is not deployed |

@@ -5,6 +5,8 @@
 import importlib.util
 import json
 from pathlib import Path
+import runpy
+import shutil
 import tempfile
 import unittest
 
@@ -31,6 +33,8 @@ def manifest_for(language, install):
 class StageTest(unittest.TestCase):
     def test_reproduces_each_committed_command(self):
         config = json.loads((ROOT / 'sfx-api.config.json').read_bytes())
+        for role in ('kernel', 'workers', 'bridges', 'publisher', 'drawings'):
+            self.assertLessEqual(set(config[role]['instances']), set(config['languages']), role)
         for language, install in config['languages'].items():
             with self.subTest(language=language):
                 self.assertEqual(module.entry_command(language, manifest_for(language, install), install['root'], language),
@@ -40,6 +44,36 @@ class StageTest(unittest.TestCase):
         root = '/opt/sfx/kernel/' + 'a' * 64
         self.assertEqual(module.entry_command('java', {'entryArgs': JAVA_ENTRY_ARGS}, root, 'java install'),
                          ['java', '-cp', root + '/languages/java/classes', 'scenario.kernel.kernel.bootstrap.KernelEntry'])
+
+    def test_java_uses_the_jar_named_by_the_manifest(self):
+        root = '/opt/sfx/kernel/' + 'b' * 64
+        args = list(JAVA_ENTRY_ARGS)
+        args[1] = '{installRoot}/languages/java/scenario-kernel.jar'
+        command = module.entry_command('java', {'entryArgs': args}, root, 'java install')
+        self.assertEqual(command[2], root + '/languages/java/scenario-kernel.jar')
+
+    def test_build_and_deployed_host_attest_the_same_bytes(self):
+        digest = runpy.run_path(str(ROOT / 'host/host_files.py'))['host_files_digest']
+        with tempfile.TemporaryDirectory() as directory:
+            stage, image = (Path(directory) / name for name in ('stage', 'image'))
+            names = ('host/serve.py', 'host/host_files.py', 'start.sh', 'providers/host-provider-authority.json',
+                     'providers/hosted/Sfx.HostedProviders.dll', 'providers/hosted/validate.py',
+                     'contracts/validate-hosted-execution-receipt.py', 'providers/content/package.py',
+                     'providers/content/requirements.txt', 'providers/host-provider-authority.java.json',
+                     'providers/hosted/java/src/Provider.java', 'boot/123/sfx-kernel-host.json')
+            for name in names:
+                path = stage / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(name.encode())
+            install = image / 'kernel/123'
+            config = {'languages': {'java': {'root': str(install)}}}
+            (stage / 'sfx-api.config.json').write_text(json.dumps(config), encoding='utf-8')
+            shutil.copytree(stage, image)
+            (image / 'boot').rename(image / 'kernel')
+            expected = digest(stage, 'boot')
+            self.assertEqual(digest(image), expected)
+            (image / 'providers/hosted/java/src/Provider.java').write_bytes(b'changed')
+            self.assertNotEqual(digest(image), expected)
 
     def test_refuses_unexpected_entry_arguments(self):
         with self.assertRaises(ValueError):

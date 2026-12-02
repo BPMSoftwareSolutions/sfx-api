@@ -3,9 +3,10 @@ FROM node:22-bookworm-slim AS node
 FROM eclipse-temurin:17-jre AS java
 # The host's Java estate-read provider (providers/hosted/java), compiled against the staged Java kernel's own classes.
 FROM eclipse-temurin:17-jdk AS javaproviders
-ADD kernel-java.tar /kernel/
+ADD kernel-java.tar /opt/sfx/kernel/
+COPY kernel-java.classpath /kernel-java.classpath
 COPY providers/hosted/java/src/ /src/
-RUN javac --release 17 -encoding UTF-8 -cp "$(echo /kernel/*/languages/java/classes)" -d /classes $(find /src -name '*.java')
+RUN find /src -name '*.java' > /sources && javac --release 17 -encoding UTF-8 -cp "$(cat /kernel-java.classpath)" -d /classes @/sources
 FROM python:3.12-slim-bookworm
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=java /opt/java/openjdk /opt/java/openjdk

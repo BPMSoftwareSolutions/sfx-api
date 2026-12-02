@@ -227,7 +227,7 @@
                       },
                       "sha256Base64": {
                         "op": "literal",
-                        "value": "btjwUqoZOWEk152PYPOMhLEWeO3KI9NrL3hSV3gptxo="
+                        "value": "FRM0ZLXwSgmxS+gblVkrY+7XvuyYx8mU+VKttRuGdlI="
                       },
                       "carry": {
                         "op": "path",
@@ -422,7 +422,7 @@
                       },
                       "pin": {
                         "op": "literal",
-                        "value": "sha256-base64:btjwUqoZOWEk152PYPOMhLEWeO3KI9NrL3hSV3gptxo="
+                        "value": "sha256-base64:FRM0ZLXwSgmxS+gblVkrY+7XvuyYx8mU+VKttRuGdlI="
                       }
                     },
                     "value": {
@@ -1205,7 +1205,7 @@
     {
       "mechanicId": "sfx-sqlserver-read-provider-port.v1",
       "providerProfileId": "sfx-sqlserver-read-provider.v1",
-      "providerProfileDigest": "sha256:b5325480c31ada30724dea5d488698a4f41d3614f95d07698c3f8623d59037aa",
+      "providerProfileDigest": "sha256:ed6616ad041df34604e01b2dbcd10e99281c7881ac580bc2b196a5b15755e8d4",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/estate/EstateReadProvider.java#create"
     }
   ],
@@ -3678,7 +3678,7 @@
       "factory": true,
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:b5325480c31ada30724dea5d488698a4f41d3614f95d07698c3f8623d59037aa"
+      "sourceProviderDefinitionDigest": "sha256:ed6616ad041df34604e01b2dbcd10e99281c7881ac580bc2b196a5b15755e8d4"
     }
   ],
   "schedulerProviders": []

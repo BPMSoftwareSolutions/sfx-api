@@ -58,7 +58,7 @@
           "pattern": "^sha256-base64:[A-Za-z0-9+/]{43}=$"
         },
         "hostFilesDigest": {
-          "description": "Attested by the evaluator: the SHA-256 over the deployed facade, its configuration, the container start script, each kernel language's boot configuration and each kernel language's provider authority, csharp then node then python, in that order.",
+          "description": "SHA-256 over the ordered host files computed by the image build and the deployed evaluator, including each language's boot configuration and provider authority and the Java provider sources.",
           "$ref": "#/$defs/sha256"
         },
         "kernelArtifactDigests": {
@@ -78,6 +78,9 @@
               "$ref": "#/$defs/sha256"
             },
             "python": {
+              "$ref": "#/$defs/sha256"
+            },
+            "java": {
               "$ref": "#/$defs/sha256"
             }
           }
@@ -328,6 +331,89 @@
           "checks": {
             "not": {
               "$ref": "#/$defs/allPassed"
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "deployment": {
+            "properties": {
+              "kernelArtifactDigests": {
+                "required": [
+                  "java"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "T6": {
+                "properties": {
+                  "observed": {
+                    "properties": {
+                      "worker": {
+                        "properties": {
+                          "languages": {
+                            "required": [
+                              "java"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "T8": {
+                "properties": {
+                  "observed": {
+                    "required": [
+                      "java"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "checks": {
+            "properties": {
+              "T6": {
+                "properties": {
+                  "observed": {
+                    "properties": {
+                      "worker": {
+                        "properties": {
+                          "languages": {
+                            "properties": {
+                              "java": false
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "T8": {
+                "properties": {
+                  "observed": {
+                    "properties": {
+                      "java": false
+                    }
+                  }
+                }
+              }
             }
           }
         }
@@ -1168,6 +1254,22 @@
                           "type": "integer"
                         }
                       }
+                    },
+                    "java": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "concurrentRuns",
+                        "waitingRuns"
+                      ],
+                      "properties": {
+                        "concurrentRuns": {
+                          "type": "integer"
+                        },
+                        "waitingRuns": {
+                          "type": "integer"
+                        }
+                      }
                     }
                   }
                 }
@@ -1435,6 +1537,42 @@
                   "type": "string"
                 }
               }
+            },
+            "java": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "runId",
+                "capabilityId",
+                "runStatus",
+                "kernelLanguage",
+                "kernelArtifactDigest",
+                "providerProfileId",
+                "providerLanguage"
+              ],
+              "properties": {
+                "runId": {
+                  "$ref": "#/$defs/uuid"
+                },
+                "capabilityId": {
+                  "type": "string"
+                },
+                "runStatus": {
+                  "type": "string"
+                },
+                "kernelLanguage": {
+                  "type": "string"
+                },
+                "kernelArtifactDigest": {
+                  "$ref": "#/$defs/sha256"
+                },
+                "providerProfileId": {
+                  "type": "string"
+                },
+                "providerLanguage": {
+                  "type": "string"
+                }
+              }
             }
           }
         }
@@ -1500,6 +1638,25 @@
                   },
                   "providerLanguage": {
                     "const": "python"
+                  }
+                }
+              },
+              "java": {
+                "properties": {
+                  "capabilityId": {
+                    "const": "probe-hosted-execution-java"
+                  },
+                  "runStatus": {
+                    "const": "COMPLETED"
+                  },
+                  "kernelLanguage": {
+                    "const": "java"
+                  },
+                  "providerProfileId": {
+                    "const": "sfx-api-acceptance-java-only"
+                  },
+                  "providerLanguage": {
+                    "const": "java"
                   }
                 }
               }

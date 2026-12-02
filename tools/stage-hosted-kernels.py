@@ -61,6 +61,12 @@ def stage(repo, target, installs, checkout):
         root = '/opt/sfx/kernel/' + source.name
         command = entry_command(language, manifest, root, source)
         config['languages'][language] = {'installDigest': digest, 'root': root, 'command': command}
+        if language == 'java':
+            classpath = command[command.index('-cp') + 1]
+            relative = Path(classpath).relative_to(root)
+            if '..' in relative.parts or not (source / relative).exists():
+                raise ValueError(f'Java classpath is missing from {source}')
+            (target / 'kernel-java.classpath').write_text(classpath + '\n', encoding='utf-8', newline='\n')
         # npm file dependencies are relative Linux symlinks. A Windows tree
         # copy dereferences them, changing both ESM resolution and the install digest.
         archive = (target / f'kernel-{language}.tar').resolve()

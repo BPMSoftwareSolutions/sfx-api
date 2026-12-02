@@ -5,7 +5,7 @@
       "capabilityId": "accept-hosted-execution-profile",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/accept-hosted-execution-profile.json",
-      "sha256Base64": "qEkdqwoBPSlSn0V2YobOrtRMjspHDs5AXy0JW3DM1sE="
+      "sha256Base64": "P8zONqYgpA+PjIH/EGts/ExAGARBfd7n2M9QK2BZpag="
     },
     {
       "capabilityId": "admit-api-run-live",

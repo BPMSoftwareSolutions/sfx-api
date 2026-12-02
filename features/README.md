@@ -393,14 +393,16 @@ One more gap:
 - **Java kernels in the host.** SDA `5d48c96` made Java an obligation language. The owner's direction of 2026-12-01:
   "We need parity with C#, and I don't want to see anything less than that", delivered by host providers (SDA
   docs/request-java-host-provider-parity.md). The host now runs a Java worker and a Java bridge (README.md, Deploying).
-  - SDA answered the host's request ([request](../docs/request-sda-java-at-the-port.md)) in `c7e5ccf`. Java's
-    null-outcome fix is in SDA's working tree, reviewed and replayed by all four kernels, but not committed. Staging
-    needs a clean install, so the image waits on that commit.
+  - SDA answered the host's [Java port request](../docs/request-sda-java-at-the-port.md) in `c7e5ccf`. The local
+    image uses four clean Linux x64 installs from `db87163`, including Java's null-outcome fix.
   - Verified locally on 2026-12-02 with a Java kernel from SDA's working tree, laid out as the image holds it:
     - a resident Java worker answered `read-api-host-configuration` with settings the facade carries;
     - it ran `probe-hosted-execution-java` through its Java-only provider;
     - its estate reads reached the estate-read step within one delivery lifetime.
-  - Not yet verified: the image build, local acceptance in the container, and the estate itself.
+  - Local image acceptance passed on 2026-12-02. Each of the four language-specific probes reported its provider and
+    installed kernel digest. The Node-to-Python probe recorded both ends of its crossing. Invalid sessions and
+    incompatible providers were refused. The build and packaged evaluator produced the same host-files digest.
+    [Local acceptance procedure](../README.md#run-local-language-acceptance)
   - The Java authority also binds the trusted channel (H2) and a declared-change runner (H3), both host Java code, as
     C# does them in its own code.
   - The host's remaining parity work:
@@ -413,10 +415,11 @@ One more gap:
 ## What sfx-platform owes
 
 - **Version 2 of the hosted execution contracts.** sfx-api wrote the profile, receipt, read-result and delivery-proof
-  v2 contracts on 2026-11-30. The receipt and read-result pin no profile digest until the version 6 profile is published,
-  since it names kernel digests that do not exist yet. sfx-platform's client reads version 2 beside version 1, built the
-  same day in the worktree `C:\lab\worktrees\sfx-platform-hosted-profile-v2` on branch `hosted-execution-profile-v2`
-  from `origin/main`, uncommitted ([request](../docs/request-sfx-platform-hosted-profile-v2.md)).
+  v2 contracts on 2026-11-30. The client verifies the receipt and read-result against the profile discovered on its
+  authenticated origin. Version 6 publication is pending. On 2026-12-02 the v2 contracts and client gained Java
+  worker, kernel digest and probe evidence, with coverage for three-language receipts. The client reads v2 beside v1
+  in the worktree `C:\lab\worktrees\sfx-platform-hosted-profile-v2` on branch `hosted-execution-profile-v2`.
+  [Client contract request](../docs/request-sfx-platform-hosted-profile-v2.md)
 
 ## What waits on sfx-dal
 

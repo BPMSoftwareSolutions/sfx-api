@@ -268,8 +268,33 @@ public final class EstateReadProviderTests {
             Lifetime lifetime = new Lifetime();
             refused("SESSION_POLICY_IMPERSONATION_NOT_REVERTIBLE", () -> read(lifetime, "capability-authority", null, null));
             equal("rollback", estate.log.get(estate.log.size() - 1), "rolled back");
+            equal(1, estate.closed, "uncertain session discarded");
+            estate.cookie = new byte[] {1};
+            Lifetime next = new Lifetime();
+            read(next, "capability-authority", null, null);
+            next.end();
+            equal(2, estate.connections, "next delivery opened a new physical connection");
         });
 
+        run("connection and setup failures release the delivery and its JDBC connection", () -> {
+            Estate estate = new Estate();
+            Lifetime lifetime = new Lifetime();
+            var field = EstateReadProvider.class.getDeclaredField("ENVELOPES");
+            field.setAccessible(true);
+            Map<?, ?> held = (Map<?, ?>) field.get(null);
+            EstateReadProvider.connector(config -> { throw new SQLException("offline"); });
+            refused("DATABASE_CONNECTION_FAILED:SQLException", () -> read(lifetime, "capability-authority", null, null));
+            check(!held.containsKey(lifetime), "connect failure detached");
+            EstateReadProvider.connector(config -> estate.connect());
+            estate.failSetup = true;
+            refused("setup failure", () -> read(lifetime, "capability-authority", null, null));
+            equal(1, estate.closed, "setup failure closed the physical connection");
+            check(!held.containsKey(lifetime), "setup failure detached");
+            estate.failSetup = false;
+            read(lifetime, "capability-authority", null, null);
+            lifetime.end();
+            equal(2, estate.connections, "retry used a fresh connection");
+        });
         run("a provider with no delivery lifetime refuses", () -> {
             EstateReadProvider.connector(configuration -> new Estate().connect());
             refused("ESTATE_READ_DELIVERY_LIFETIME_MISSING", () -> EstateReadProvider.create(Map.of())
@@ -285,6 +310,11 @@ public final class EstateReadProviderTests {
             equal("sfx", properties.getProperty("databaseName"), "database");
             equal("reader", properties.getProperty("user"), "user");
             equal("True", properties.getProperty("encrypt"), "encrypt");
+            EstateReadProvider.jdbcUrl("Server=local;Password=\" a;\"\"b= \";Initial Catalog='s;f''x';", properties);
+            equal(" a;\"b= ", properties.getProperty("password"), "quoted password");
+            equal("s;f'x", properties.getProperty("databaseName"), "quoted database");
+            refused("INVALID_OR_MISSING_SQL_CONNECTION_CONFIGURATION",
+                () -> EstateReadProvider.jdbcUrl("Server=local;Password='unfinished", properties));
         });
         EstateReadProvider.connector(null);
     }
@@ -545,6 +575,8 @@ public final class EstateReadProviderTests {
     private static final class Estate {
         final List<String> log = new ArrayList<>();
         int connections;
+        int closed;
+        boolean failSetup;
         String reuseKey = "k1";
         byte[] cookie = {9, 9, 9};
         String admission = "ADMITTED";
@@ -603,7 +635,7 @@ public final class EstateReadProviderTests {
                     yield null;
                 }
                 case "isClosed" -> false;
-                case "close" -> null;
+                case "close" -> { closed++; yield null; }
                 default -> throw new UnsupportedOperationException(method.getName());
             });
         }
@@ -648,7 +680,7 @@ public final class EstateReadProviderTests {
         }
 
         /** The estate's answer to one statement: its result sets, each a list of rows. */
-        private List<List<List<Column>>> answer(String statement, Map<Integer, Object> parameters) {
+        private List<List<List<Column>>> answer(String statement, Map<Integer, Object> parameters) throws SQLException {
             if (statement.equals(EstateConnection.BEGIN)) {
                 log.add("begin");
                 return List.of();
@@ -694,6 +726,7 @@ public final class EstateReadProviderTests {
                 return List.of(List.of(List.of(new Column("disposition", Types.NVARCHAR, "nvarchar", "INSTALLED"))));
             }
             if (statement.equals(EstateConnection.SESSION_SETUP)) {
+                if (failSetup) throw new SQLException("setup failure");
                 log.add(statement);
                 return List.of();
             }

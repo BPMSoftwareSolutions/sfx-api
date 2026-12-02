@@ -1173,7 +1173,8 @@
       "enum": [
         "csharp",
         "node",
-        "python"
+        "python",
+        "java"
       ]
     },
     "kernelLanguage": {

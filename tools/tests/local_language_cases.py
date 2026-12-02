@@ -1,6 +1,6 @@
 """Send authenticated loopback HTTP admissions through the packaged host and SDA runtimes.
 
-Arguments inside the image: SDA conformance runner fixture and the published Tests executable.
+Arguments inside the image: SDA conformance runner fixture, published Tests executable and SDA observation-filter corpus.
 The fixture supplies session lookup, SQL registration rowsets and in-memory evidence storage.
 
 The Java worker runs SDA's own entry on the host's Java authority. A Java kernel has no session to substitute, so the
@@ -30,9 +30,11 @@ bundle = base / 'authorities/host-bundle/capabilities'
 here = Path(__file__).resolve().parent
 prefix = 'probe-hosted-execution-'
 ESTATE_READ = 'sfx-sqlserver-read-provider.v1'
-# The command vocabulary a Java kernel's carrier reads from the estate for serve.py's invoke envelopes.
+# The command vocabulary the Java carrier reads for the facade's invoke and observe envelopes.
 VOCABULARY = {'operations': {'invoke': {'object': 'capability', 'verb': 'invoke', 'subject': True, 'execution': 'invocation',
-              'subjectField': 'capabilityId', 'input': 'optional', 'inputType': True}},
+              'subjectField': 'capabilityId', 'input': 'optional', 'inputType': True},
+              'observe': {'object': 'capability', 'verb': 'observe', 'subject': True, 'execution': 'invocation',
+              'subjectField': 'capabilityId', 'input': 'required', 'inputType': True, 'observationAltitudes': True}},
               'defaultView': 'meaning', 'defaultFormat': 'text'}
 # Answers one declared read from the rows file under readId|capabilityId|authorityId ("null" for an absent member).
 # Its class is the kernel's own JsonDocuments, so the bare parse is its static method.
@@ -78,7 +80,7 @@ def database_fixture(token):
     return doc
 
 
-def prepare_rows(fixture, token):
+def prepare_rows(fixture, token, telemetry_authority):
     runner = fixture['runDeclaredGraph']
     overlay = runner['interfaceAuthority']['portBindings'][1]['configuration']['overlayBindings']
     overlay.append({'mechanicId': 'generic-capability-invocation.v1',
@@ -89,8 +91,11 @@ def prepare_rows(fixture, token):
     projection = json.loads(json.dumps(sql).replace('sql-database-reader', 'read-observation-projection'))
     projection['graphSource']['interfaceAuthority']['portBindings'][-1]['configuration']['expression'] = {
         'op': 'object', 'fields': {'capabilityId': {'op': 'path', 'path': 'payload.capabilityId'}}}
+    telemetry = json.loads(json.dumps(sql).replace('sql-database-reader', 'read-observation-telemetry-authority'))
+    telemetry['graphSource']['interfaceAuthority']['portBindings'][-1]['configuration']['expression'] = {
+        'op': 'literal', 'value': telemetry_authority}
     documents = [{'capabilityId': 'run-declared-graph', 'rootScenarioId': 'run-declared-graph',
-                  'closure': [], 'graphSource': runner}, sql, projection]
+                  'closure': [], 'graphSource': runner}, sql, projection, telemetry]
     def result(*sets):
         return {'recordsets': list(sets), 'snapshotId': 'local-language-test',
                 'projectionDigest': 'sha256:' + '0' * 64, 'viewDefinitionDigest': 'sha256:' + '1' * 64}
@@ -290,5 +295,6 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as directory:
         rows = Path(directory) / 'rows.json'
         token = os.urandom(32)
-        rows.write_text(json.dumps(prepare_rows(json.loads(Path(sys.argv[1]).read_bytes()), token)), encoding='utf-8')
+        telemetry = json.loads(Path(sys.argv[3]).read_bytes())['authorities']['canonical']
+        rows.write_text(json.dumps(prepare_rows(json.loads(Path(sys.argv[1]).read_bytes()), token, telemetry)), encoding='utf-8')
         check_cases(rows, sys.argv[2], token)

@@ -22,6 +22,7 @@ import http.client
 import json
 import os
 import re
+import runpy
 import ssl
 import sys
 import time
@@ -29,10 +30,6 @@ import uuid
 from datetime import datetime, timezone
 
 STARTED = time.monotonic()
-HOST_FILES = ["/opt/sfx/host/serve.py", "/opt/sfx/sfx-api.config.json", "/opt/sfx/start.sh", None,
-              "/opt/sfx/providers/host-provider-authority.json", "/opt/sfx/providers/hosted/Sfx.HostedProviders.dll",
-              "/opt/sfx/providers/hosted/validate.py", "/opt/sfx/contracts/validate-hosted-execution-receipt.py",
-              "/opt/sfx/providers/content/package.py", "/opt/sfx/providers/content/requirements.txt"]
 MANIFEST = "/opt/sfx/authorities/host-bundle/manifest.json"
 SHA256 = re.compile(r"^sha256:[0-9a-f]{64}$")
 UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
@@ -74,7 +71,9 @@ def execution_path():
     """The path of the kernel this client runs under, from the kernel's --timeout among the configured kinds: request,
     worker, or what else it is. The client's parent is /usr/bin/timeout; the kernel is the nearest KernelEntry above."""
     config = json.loads(open("/opt/sfx/sfx-api.config.json", "rb").read())
-    bound = lambda kind: config[kind]["command"][config[kind]["command"].index("--timeout") + 1]
+    def bound(kind):
+        args = config[kind].get("arguments") or config[kind]["command"]
+        return args[args.index("--timeout") + 1]
     paths = {bound("kernel"): "request", bound("workers"): "worker"}
     pid = os.getppid()
     for _ in range(4):
@@ -96,16 +95,7 @@ def deployment():
         kernel = os.path.basename(root.rstrip("/"))
         if not re.fullmatch(r"[0-9a-f]{64}", kernel):
             raise ValueError("the kernel install root is not named by its digest")
-        files = [path or os.path.join(root, "kernel-host.json") for path in HOST_FILES]
-        if installs:
-            files = [path for path in HOST_FILES if path]
-            for language, install in installs.items():
-                files.append(os.path.join(install["root"], "sfx-kernel-host.json"))
-                if language != "csharp":
-                    files.append(f"/opt/sfx/providers/host-provider-authority.{language}.json")
-        digest = hashlib.sha256()
-        for path in files:
-            digest.update(open(path, "rb").read())
+        digest = runpy.run_path("/opt/sfx/host/host_files.py")["host_files_digest"]("/opt/sfx")
         authority = open("/opt/sfx/providers/host-provider-authority.json", encoding="utf-8").read()
         pins = sorted(set(re.findall(r'"(sha256-base64:[A-Za-z0-9+/]{43}=)"', authority)))
         manifest_pin = "sha256-base64:" + b64sha256(open(MANIFEST, "rb").read())
@@ -115,7 +105,7 @@ def deployment():
         if not SHA256.match(image):
             raise ValueError("the deployer recorded no image digest (SFX_API_IMAGE_DIGEST)")
         return {"established": True, "imageDigest": image, "bundleDigest": manifest_pin,
-                "kernelArtifactDigest": "sha256:" + kernel, "hostFilesDigest": "sha256:" + digest.hexdigest()}
+                "kernelArtifactDigest": "sha256:" + kernel, "hostFilesDigest": digest}
     except (OSError, ValueError, KeyError, TypeError) as error:
         return {"established": False, "code": "ACCEPTANCE_DEPLOYMENT_UNESTABLISHED",
                 "message": type(error).__name__ + ": " + str(error)[:300]}

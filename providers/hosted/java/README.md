@@ -88,15 +88,16 @@ javac --release 17 -cp "$KERNEL" -d out $(find src tests -name '*.java')
 java -ea -cp "$KERNEL:out" sfx.hosted.estate.EstateReadProviderTests tests/reference/normalization.reference.json
 ```
 
-The tests prove three things (67 cases):
+The suite covers normalization, the read protocol and the change runner.
 
 - **C#'s values and digests.** All 49 reference values, a row and a statement digest match.
 - **The read protocol, against a scripted estate behind JDBC proxies.** Covered:
   - one explicit transaction per delivery;
   - reuse while the reuse key holds, and a new ground when it changes;
   - two concurrent deliveries on two connections;
-  - C#'s refusals, and an impersonation without a cookie;
-  - an ADO.NET string converted to JDBC.
+  - connection and setup failures, including retry on a fresh connection;
+  - disposal of an impersonated connection when the cookie is missing;
+  - ADO.NET credentials with quoted semicolons, escaped quotes and surrounding whitespace.
 - **The change runner, on SDA's own declared-change fixture.** Covered:
   - a preflight change's statements in C#'s order, its installer call and its receipt;
   - an install that commits;

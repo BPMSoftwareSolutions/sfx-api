@@ -55,7 +55,7 @@ foreach ($name in @('package.py','requirements.txt')) {
 Get-ChildItem -LiteralPath (Join-Path $repo 'contracts') -File | Where-Object { $_.Extension -in '.json','.py' } | Copy-Item -Destination (Join-Path $target 'contracts')
 # File-byte pins are verified from the final context, not merely the checkout.
 $verify = @'
-import base64, hashlib, json, pathlib, sys
+import base64, hashlib, json, pathlib, runpy, sys
 p=pathlib.Path(sys.argv[1]); m=p/'authorities/host-bundle/manifest.json'
 for c in json.loads(m.read_bytes())['capabilities']:
  assert base64.b64encode(hashlib.sha256((m.parent/c['document']).read_bytes()).digest()).decode()==c['sha256Base64'],c['capabilityId']
@@ -63,18 +63,7 @@ authority=json.loads((p/'providers/host-provider-authority.json').read_bytes())
 bindings=authority['eventPorts'][0]['configuration']['graphSource']['interfaceAuthority']['portBindings']
 expected=next(b['configuration']['expression']['fields']['sha256Base64']['value'] for b in bindings if b['portId']=='answer-host-declared-read-manifest-request')
 assert base64.b64encode(hashlib.sha256(m.read_bytes()).digest()).decode()==expected,'startup manifest pin'
-# Hash each role's final boot configuration and authority with the facade.
-host_files=['host/serve.py','sfx-api.config.json','start.sh',
- 'providers/host-provider-authority.json','providers/hosted/Sfx.HostedProviders.dll',
- 'providers/hosted/validate.py','contracts/validate-hosted-execution-receipt.py',
- 'providers/content/package.py','providers/content/requirements.txt']
-host_digest=hashlib.sha256()
-for lang, install in json.loads((p/'sfx-api.config.json').read_bytes())['languages'].items():
- host_files.append('boot/'+install['root'].split('/')[-1]+'/sfx-kernel-host.json')
- if lang!='csharp': host_files.append('providers/host-provider-authority.'+lang+'.json')
- if lang=='java': host_files.extend(sorted(x.relative_to(p).as_posix() for x in (p/'providers/hosted/java/src').rglob('*.java')))
-for name in host_files: host_digest.update((p/name).read_bytes())
-print('Host files: sha256:'+host_digest.hexdigest())
+print('Host files: '+runpy.run_path(str(p/'host/host_files.py'))['host_files_digest'](p, 'boot'))
 print('Verified build context: '+str(p))
 '@
 $verify | python - $target
