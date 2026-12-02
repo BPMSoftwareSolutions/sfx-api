@@ -379,6 +379,17 @@ providers give it C#'s reach (SDA docs/request-java-host-provider-parity.md):
 - **Declared changes** run through the host's change runner,
   [providers/host-declared-change-runner.json](providers/host-declared-change-runner.json). It works as C#'s
   `DeclaredChangeRunner` does, in the same `preflight` mode the C# kernels run in, so every change rolls back.
+- **The host's declared programs** have Java programs beside their C# ones:
+  - the ingress parser and compose, the child-process probe, run-trace encode, and identity-login open and derive;
+  - the bundle read.
+
+  Where the JDK has no counterpart of a .NET call, a program calls host code: C#-exact JSON text, SQL values, or
+  .NET's URI rules. Argon2id comes from BouncyCastle, which the image pins by its SHA-256.
+- **The C# host modules** (`Sfx.HostedProviders.dll`: content, publication and hosted acceptance) have Java ports,
+  which the Java authority declares in their place
+  ([providers/hosted/java](providers/hosted/java/README.md#the-c-host-modules-ported)). Two capability documents
+  embed the C# entry of a provider their port resolves. The release build gives each a per-language sibling:
+  `parsers.java` and `recordBinding.providers.java`.
 - **The estate credential** comes from the App Service setting `SFX_ESTATE_CONNECTION_STRING`: a Key Vault reference
   to the connection string the vault holds as `DB_CONNECTION_STRING`. `kernelEnvironment` in the configuration maps
   it. The facade takes it out of its own environment and gives it only to the Java kernels, as

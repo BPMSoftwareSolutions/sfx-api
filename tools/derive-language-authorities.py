@@ -38,11 +38,34 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Each dependency whose programs the host declares for more than the C# kernels, and the provider profile it declares.
-DEPENDENCIES = {
-    'sfx-api-host-bundle': 'sfx-api-host-bundle-read',
-    'sfx-api-acceptance-python-only': 'sfx-api-acceptance-python-only',
+# Each declared program the host declares for more than the C# kernels: its dependency and operation, and the provider
+# profile that declares it.
+PROGRAMS = {
+    ('sfx-api-host-bundle', 'read-document'): 'sfx-api-host-bundle-read',
+    ('sfx-api-run-trace', 'encode-chunk'): 'sfx-api-run-trace-encode.v2',
+    ('sfx-api-ingress', 'compose-response'): 'sfx-api-ingress-compose.v2',
+    ('sfx-api-host-child-process', 'probe'): 'sfx-api-host-child-process',
+    ('sfx-identity-login', 'open-session'): 'sfx-identity-login-open.v2',
+    ('sfx-identity-login', 'derive-tag'): 'sfx-identity-login-derive.v2',
+    ('sfx-api-acceptance-python-only', 'answer'): 'sfx-api-acceptance-python-only',
 }
+# The C# host modules (providers/hosted/*.cs, Sfx.HostedProviders.dll) and their Java ports in providers/hosted/java,
+# which the Java authority declares in their place: profile -> (class, export).
+HOSTED_PORTS = {
+    'sfx-api-content-selection': ('sfx.hosted.content.ContentProjection', 'prepare'),
+    'sfx-api-content-receipts': ('sfx.hosted.content.ContentProjection', 'receipts'),
+    'sfx-api-content-retained-reference': ('sfx.hosted.content.ContentProjection', 'bodyReference'),
+    'sfx-api-content-projection': ('sfx.hosted.content.ContentProjection', 'project'),
+    'sfx-api-content-package': ('sfx.hosted.content.ContentProjection', 'preparePublication'),
+    'sfx-api-publication-selection': ('sfx.hosted.content.PublicationProjection', 'prepare'),
+    'sfx-api-publication-answer': ('sfx.hosted.content.PublicationProjection', 'answer'),
+    'sfx-api-host-http-request': ('sfx.hosted.acceptance.HostedAcceptance', 'accept'),
+    'sfx-api-host-acceptance-record': ('sfx.hosted.acceptance.HostedAcceptance', 'read'),
+    'sfx-api-ingress-resolve.v2': ('sfx.hosted.acceptance.HostedAcceptance', 'ingress'),
+}
+JAVA_SOURCES = 'providers/hosted/java/src'
+JAVA_CLASSES = '../../providers/hosted/java/classes'
+
 CSHARP = 'csharp'
 LANGUAGES = ('node', 'python', 'java')
 # The module and export each SDA kernel loads for an event port, as SDA 797bd83's conformance binds the declared-read
@@ -82,12 +105,20 @@ def only(declared, profile_id):
     return held[0]
 
 
-def entry_for(dependency, profile_id, language, classification, digest):
-    operation = dependency['operations'][0]
+def operation_of(dependency, operation_id, name):
+    held = [operation for operation in dependency.get('operations', []) if operation['operationId'] == operation_id]
+    if len(held) != 1:
+        raise DerivationRefused(f'{name}: operation {operation_id} is declared {len(held)} times, not once')
+    return held[0]
+
+
+def entry_for(dependency, operation, profile_id, language, classification, digest):
     runtime = dependency['runtimes'][language]
     # A Java operation program names its class (the package) and no export: its bare invocations are that class's
     # static methods (SDA DeclaredProviderOperation.java).
     native = {'module': runtime['package'], **({'export': runtime['export']} if 'export' in runtime else {})}
+    if 'providerAssembly' in runtime:
+        native['providerAssembly'] = runtime['providerAssembly']
     return {'providerProfileId': profile_id, 'language': language, **native, 'effectClassification': classification,
             'operations': [{'operationId': operation['operationId'],
                             'parameters': copy.deepcopy(operation['parameters']),
@@ -105,7 +136,7 @@ def tree_digest(directory):
     return 'sha256:' + digest.hexdigest()
 
 
-def without_built_in_read(authority, root):
+def without_built_in_read(authority, root, ports):
     """The Java authority's reads: the host's runner carried at the declared-read port, and the port graph's built-in
     read step bound to the host's estate-read provider, declared once."""
     runner = read(root / 'providers/host-graph-runner.json')['graphSource']
@@ -129,6 +160,18 @@ def without_built_in_read(authority, root):
                                          'implementationRef': estate['sources'] + '/sfx/hosted/estate/EstateReadProvider.java#create'})
     authority['declaredProviders'].append({**copy.deepcopy(estate['declaredProvider']),
                                            'sourceProviderDefinitionDigest': digest})
+    # The C# host modules, as their Java ports.
+    for profile_id, (module, export) in ports.items():
+        index = only(authority['declaredProviders'], profile_id)
+        held = authority['declaredProviders'][index]
+        authority['declaredProviders'][index] = {
+            'providerProfileId': profile_id, 'language': 'java', 'providerModule': module, 'providerExport': export,
+            'providerAssembly': JAVA_CLASSES, 'effectClassification': held['effectClassification'],
+            'sourceProviderDefinitionDigest': digest}
+        for binding in authority['overlayBindings']:
+            if binding.get('providerProfileId') == profile_id:
+                binding['providerProfileDigest'] = digest
+                binding['implementationRef'] = f"{JAVA_SOURCES}/{module.replace('.', '/')}.java#{export}"
     # The host-bound ports, whose work C# does in its own code: the trusted channel (H2), the change runner (H3).
     for declaration in HOST_BOUND_PORTS:
         port = read(root / declaration)['eventPort']
@@ -145,18 +188,25 @@ def unique(authority, name):
             raise DerivationRefused(f'{name} would {section} {", ".join(twice)} twice')
 
 
-def derive(root=ROOT):
+def derive(root=ROOT, programs=None, ports=None):
+    """Derive the language authorities from the C# one, with these tables (PROGRAMS and HOSTED_PORTS by default)."""
     root = Path(root)
+    programs = PROGRAMS if programs is None else programs
+    ports = HOSTED_PORTS if ports is None else ports
     authority_path = root / 'providers/host-provider-authority.json'
     authority = read(authority_path)
     unique(authority, authority_path.name)
     dependencies = {}
-    for dependency_id, profile_id in DEPENDENCIES.items():
+    for (dependency_id, operation_id), profile_id in programs.items():
         path = root / 'providers' / (dependency_id + '.dependency.json')
         dependency = read(path)
-        if len(dependency.get('operations', [])) != 1:
-            raise DerivationRefused(f'{path.name}: one operation is expected')
-        programs = dependency['operations'][0]['programs']
+        operation = operation_of(dependency, operation_id, path.name)
+        programs = operation['programs']
+        if profile_id == 'sfx-api-run-trace-encode.v2':
+            # The hosted v2 projection also returns the exact source text for estate indexing.
+            for language, invocation in ((CSHARP, 'value.Add'), ('java', 'value.put')):
+                programs[language].append({'invocation': invocation, 'arguments': [
+                    {'op': 'literal', 'value': 'nativeEvents'}, {'op': 'path', 'from': 'scope', 'path': 'events'}]})
         digest = source_digest(path)
         index = only(authority['declaredProviders'], profile_id)
         held = authority['declaredProviders'][index]
@@ -169,9 +219,9 @@ def derive(root=ROOT):
             if CSHARP in programs:
                 raise DerivationRefused(f'{profile_id}: {path.name} declares a csharp program the authority does not')
             first = next(language for language in LANGUAGES if language in programs)
-            authority['declaredProviders'][index] = entry_for(dependency, profile_id, first,
+            authority['declaredProviders'][index] = entry_for(dependency, operation, profile_id, first,
                                                               held['effectClassification'], digest)
-        dependencies[profile_id] = (dependency, digest)
+        dependencies[profile_id] = (dependency, operation, digest)
     derived_by_language = {}
     for language in LANGUAGES:
         derived = copy.deepcopy(authority)
@@ -183,13 +233,14 @@ def derive(root=ROOT):
             if modules is None:
                 raise DerivationRefused(f"no {language} module is declared for event port {port.get('platformCapabilityId')}")
             port['providerModule'], port['providerExport'] = modules[language]
-        for profile_id, (dependency, digest) in dependencies.items():
-            if language in dependency['operations'][0]['programs']:
+        for profile_id, (dependency, operation, digest) in dependencies.items():
+            if language in operation['programs']:
                 index = only(derived['declaredProviders'], profile_id)
                 classification = derived['declaredProviders'][index]['effectClassification']
-                derived['declaredProviders'][index] = entry_for(dependency, profile_id, language, classification, digest)
+                derived['declaredProviders'][index] = entry_for(dependency, operation, profile_id, language,
+                                                                classification, digest)
         if language == 'java':
-            without_built_in_read(derived, root)
+            without_built_in_read(derived, root, ports)
         derived['meaning'] = (f"The host's provider authority for its {language} kernels, derived from "
                               "providers/host-provider-authority.json by tools/derive-language-authorities.py: the same "
                               "overlay rules and graph sources, each event port's module the one SDA's "

@@ -5,23 +5,29 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import scenario.kernel.adapters.JsonDocuments;
 
 /**
  * JSON as the C# host modules hold it, over the Java kernel's value model (Map, List, String, Long or BigDecimal,
  * Boolean, null):
  * <ul>
- *   <li>{@link #parse} is {@code HostedAcceptance.Parse}: {@code JsonDocument.Parse} with a maximum depth of 128 and no
- *   comments or trailing commas. As in C#, text that is not JSON (or nests deeper) is refused as {@code JsonException}
- *   is, here {@link Malformed}, and a duplicate member name (after unescaping) as {@code InvalidDataException} is,
- *   here {@link InvalidData}. The modules catch the two differently.</li>
+ *   <li>{@link #parse} is {@code HostedAcceptance.Parse}, in its order: {@code JsonDocument.Parse} (depth 128, no
+ *   comments or trailing commas) refuses text that is not JSON as {@code JsonException}, here {@link Malformed}; then a
+ *   duplicate member name (after unescaping) is {@code InvalidDataException}, here {@link InvalidData}; then
+ *   {@code JsonNode.Parse}, at its default depth of 64, refuses deeper nesting as {@code JsonException}. The modules
+ *   catch the two differently. Numbers are read as the Java kernel reads them, keeping each one's spelling.</li>
  *   <li>{@link #write} is {@code JsonNode.ToJsonString()} with default options: members in their order, no whitespace,
  *   and strings escaped by {@code JavaScriptEncoder.Default}, which leaves only printable Basic Latin unescaped and
- *   escapes {@code " & ' + < > `} too.</li>
+ *   escapes {@code " & ' + < > `} too; an unpaired surrogate is written as U+FFFD, as the encoder replaces it. A parsed
+ *   number is written as it was spelled, as {@code JsonElement}'s raw value is.</li>
  *   <li>{@link #text} is the modules' {@code Text}: a string value, else empty.</li>
  * </ul>
  */
 public final class Json {
-    private static final int MAX_DEPTH = 128;
+    /** {@code JsonDocumentOptions.MaxDepth} of the first parse. */
+    private static final int SYNTAX_DEPTH = 128;
+    /** The default depth of {@code JsonNode.Parse}, the second parse. */
+    private static final int NODE_DEPTH = 64;
 
     private Json() {}
 
@@ -53,19 +59,13 @@ public final class Json {
 
     /**
      * {@code JsonValue.TryGetValue<int>}: a JSON integer literal within 32 bits, else null. As in C#, a number written
-     * with a fraction or an exponent ({@code 2.0}, {@code 1e2}) is not an int, and a string never is.
+     * with a fraction or an exponent ({@code 2.0}, {@code 1e0}) is not an int, and a string never is. The kernel reads
+     * only such numbers (and integers beyond 64 bits) as {@code BigDecimal}, so a {@code BigDecimal} is never an int.
      */
     public static Integer integer(Object value) {
         if (value instanceof Long || value instanceof Integer || value instanceof Short || value instanceof Byte) {
             long number = ((Number) value).longValue();
             return number >= Integer.MIN_VALUE && number <= Integer.MAX_VALUE ? (int) number : null;
-        }
-        if (value instanceof BigDecimal number && number.scale() == 0) {
-            try {
-                return number.intValueExact();
-            } catch (ArithmeticException outOfRange) {
-                return null;
-            }
         }
         return null;
     }
@@ -135,6 +135,11 @@ public final class Json {
 
     // ------------------------------------------------------------------ writing
 
+    /** The declared provider's json-text parameter preserves an already encoded string. */
+    public static String asJsonText(Object value) {
+        return value == null || value instanceof String ? (String) value : JsonDocuments.compact(value, Json::quote);
+    }
+
     /** {@code JsonNode.ToJsonString()} with default options. A null value is {@code null}. */
     public static String write(Object value) {
         StringBuilder text = new StringBuilder();
@@ -149,14 +154,9 @@ public final class Json {
             quote(string, text);
         } else if (value instanceof Boolean flag) {
             text.append(flag ? "true" : "false");
-        } else if (value instanceof Long || value instanceof Integer || value instanceof Short || value instanceof Byte) {
-            text.append(((Number) value).longValue());
-        } else if (value instanceof BigDecimal number) {
-            text.append(number.toString());
-        } else if (value instanceof Double || value instanceof Float) {
-            double number = ((Number) value).doubleValue();
-            if (!Double.isFinite(number)) throw new IllegalArgumentException("JSON cannot represent non-finite numbers");
-            text.append(BigDecimal.valueOf(number).stripTrailingZeros().toPlainString());
+        } else if (value instanceof Number) {
+            // The kernel's own number text: a parsed number keeps its spelling (1e-05, -0, 1.500).
+            text.append(JsonDocuments.compact(value));
         } else if (value instanceof Map<?, ?> map) {
             text.append('{');
             boolean first = true;
@@ -196,9 +196,12 @@ public final class Json {
                     if (Character.isSurrogate(c)) {
                         boolean paired = Character.isHighSurrogate(c) && index + 1 < value.length()
                             && Character.isLowSurrogate(value.charAt(index + 1));
-                        if (!paired) throw new IllegalArgumentException("Cannot write invalid UTF-16 text as JSON");
-                        escape(c, text);
-                        escape(value.charAt(++index), text);
+                        if (paired) {
+                            escape(c, text);
+                            escape(value.charAt(++index), text);
+                        } else {
+                            escape('\uFFFD', text);
+                        }
                     } else if (c < 0x20 || c > 0x7E || c == '"' || c == '&' || c == '\'' || c == '+' || c == '<'
                         || c == '>' || c == '`') {
                         escape(c, text);
@@ -220,7 +223,10 @@ public final class Json {
 
     // ------------------------------------------------------------------ parsing
 
-    /** {@code HostedAcceptance.Parse}: one JSON document, depth at most 128, no duplicate member names. */
+    /**
+     * {@code HostedAcceptance.Parse}: one JSON document. Its syntax is checked first (depth at most 128), then member
+     * names, then the depth {@code JsonNode.Parse} allows (64), so the refusal is the one C# raises first.
+     */
     public static Object parse(String source) {
         if (source == null) throw new Malformed("JSON text is required");
         Parser parser = new Parser(source);
@@ -228,12 +234,16 @@ public final class Json {
         Object value = parser.value(0);
         parser.space();
         if (parser.index != source.length()) throw new Malformed("Unexpected trailing content");
+        if (parser.duplicate) throw new InvalidData("Duplicate JSON key");
+        if (parser.deepest > NODE_DEPTH) throw new Malformed("Maximum depth exceeded");
         return value;
     }
 
     private static final class Parser {
         private final String source;
         private int index;
+        private boolean duplicate;
+        private int deepest;
 
         Parser(String source) {
             this.source = source;
@@ -261,7 +271,8 @@ public final class Json {
         }
 
         private Map<String, Object> object(int depth) {
-            if (depth > MAX_DEPTH) throw new Malformed("Maximum depth exceeded");
+            if (depth > SYNTAX_DEPTH) throw new Malformed("Maximum depth exceeded");
+            deepest = Math.max(deepest, depth);
             index++;
             Map<String, Object> members = new LinkedHashMap<>();
             space();
@@ -270,7 +281,7 @@ public final class Json {
                 space();
                 if (!peek('"')) throw new Malformed("Expected a member name at " + index);
                 String name = string();
-                if (members.containsKey(name)) throw new InvalidData("Duplicate JSON key");
+                if (members.containsKey(name)) duplicate = true;
                 space();
                 expect(':');
                 space();
@@ -283,7 +294,8 @@ public final class Json {
         }
 
         private List<Object> array(int depth) {
-            if (depth > MAX_DEPTH) throw new Malformed("Maximum depth exceeded");
+            if (depth > SYNTAX_DEPTH) throw new Malformed("Maximum depth exceeded");
+            deepest = Math.max(deepest, depth);
             index++;
             List<Object> items = new ArrayList<>();
             space();
@@ -342,27 +354,17 @@ public final class Json {
             } else {
                 throw new Malformed("Invalid number");
             }
-            boolean decimal = false;
             if (peek('.')) {
                 index++;
-                decimal = true;
                 if (!digits()) throw new Malformed("Invalid number");
             }
             if (peek('e') || peek('E')) {
                 index++;
-                decimal = true;
                 if (peek('+') || peek('-')) index++;
                 if (!digits()) throw new Malformed("Invalid number");
             }
-            String encoded = source.substring(start, index);
-            if (!decimal) {
-                try {
-                    return Long.parseLong(encoded);
-                } catch (NumberFormatException large) {
-                    return new BigDecimal(encoded);
-                }
-            }
-            return new BigDecimal(encoded);
+            // The kernel's number for this token, so it is written back as it was spelled (see write).
+            return JsonDocuments.parse(source.substring(start, index));
         }
 
         private boolean digits() {

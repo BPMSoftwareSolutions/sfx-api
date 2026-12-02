@@ -405,10 +405,16 @@ One more gap:
     [Local acceptance procedure](../README.md#run-local-language-acceptance)
   - The Java authority also binds the trusted channel (H2) and a declared-change runner (H3), both host Java code, as
     C# does them in its own code.
+  - Java programs for the ingress parser and compose, the child-process probe, run-trace encode and identity-login
+    open and derive, and Java ports of the ten C# host-module providers, are declared in the Java authority. They were
+    checked against C# on 2026-12-02 (uncommitted):
+    - **Byte-identical outputs:** the ingress parser (4,000 raw requests), compose and the probe, through SDA's C# and
+      Java interpreters; run-trace encode, on macOS and Linux. The parser's .NET `System.Uri` rules are a Java port
+      (`DotNetUri`) that matched .NET on about 1.17 million fuzzed inputs.
+    - **The content and publication ports:** they match the C# code on about 48,000 generated cases.
+    - **The acceptance port:** its 74 tests pass, including C#'s own checks.
   - The host's remaining parity work:
-    - Java programs for ingress-compose, run-trace-encode, identity-login open and derive, and child-process;
-    - Java ports of the providers that are C# code in Sfx.HostedProviders.dll: ingress-resolve, http-request,
-      acceptance-record, and the content and publication providers;
+    - comparing the identity programs' Argon2id tags with C#'s, which needs BouncyCastle run against Konscious;
     - running the same delivery through a C# kernel and a Java kernel against the live estate.
 - **A byte input.** Whether the kernel takes a byte input, so a request's bytes reach the ingress unchanged, has not been checked (host-facade.feature).
 

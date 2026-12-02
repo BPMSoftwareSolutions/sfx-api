@@ -1,0 +1,57 @@
+[
+  {
+    "name": "empty",
+    "events": [],
+    "nativeEvents": "[]",
+    "content": "iwCAW10D",
+    "digest": "RgElGWDOXflYDrNKbmJpyPRCdXc0bWkcSXwiD342HfI="
+  },
+  {
+    "name": "ordered events",
+    "events": [
+      {
+        "cursor": 3,
+        "payload": {
+          "count": 1.25,
+          "ok": false
+        }
+      },
+      {
+        "cursor": 4,
+        "payload": null
+      }
+    ],
+    "nativeEvents": "[{\"cursor\":3,\"payload\":{\"count\":1.25,\"ok\":false}},{\"cursor\":4,\"payload\":null}]",
+    "content": "G00AAMR3W5/6y0P4lqUqhoFaHCrIhUMGG3CugXGGqcx6Xqha5aEDMMGRcOTXLQ38sAd6AXsXMmFP8BC93YwQk9anahU=",
+    "digest": "41ULINc93agYj6cCI2R31yeNsWqx/InBeGAKR3P52FI="
+  },
+  {
+    "name": "JSON escaping",
+    "events": [
+      {
+        "note": "é日😀 <>&+'\"`\\\n\u000b",
+        "tags": [
+          true,
+          null
+        ]
+      }
+    ],
+    "nativeEvents": "[{\"note\":\"\\u00E9\\u65E5\\uD83D\\uDE00 \\u003C\\u003E\\u0026\\u002B\\u0027\\u0022\\u0060\\\\\\n\\u000B\",\"tags\":[true,null]}]",
+    "content": "G2wAAMSqOZXNnA5sAOWDUdlgEU91ChtwXpiBfRy//if3x3cnnVAB31Kr0pdU1+SO6jwQUIHc4ssqjTXZoALJOxWAkVC+y+EjXf996y686/U6/Ac=",
+    "digest": "JcYdfInehqsAmvIYsr6UvUqawIN7qhai1iMrigyA32w="
+  },
+  {
+    "name": "verbatim JSON text",
+    "events": " [ { \"n\": 1e-05, \"m\": -0, \"note\": \"é\" } ] ",
+    "nativeEvents": " [ { \"n\": 1e-05, \"m\": -0, \"note\": \"é\" } ] ",
+    "content": "GyoAAAT+c0f69vluK0iOtIVhJVkLIeFCpACSykFTQe6eiqGhwJOhuXZXoP/EpQE=",
+    "digest": "Ra88pBg4CVp7gOXJW90yzUG9PjJes18/Y9Y+F+oOWCs="
+  },
+  {
+    "name": "source number spellings",
+    "events": [{"n":1e-05,"m":-0,"f":1.500}],
+    "nativeEvents": "[{\"n\":1e-05,\"m\":-0,\"f\":1.500}]",
+    "content": "iw6AW3sibiI6MWUtMDUsIm0iOi0wLCJmIjoxLjUwMH1dAw==",
+    "digest": "aI0+0nnFNRm5Z0qvbO31xpVnjUnVbbp5a7Gv8Td2nt0="
+  }
+]

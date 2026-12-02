@@ -1112,6 +1112,864 @@
                   ]
                 }
               ]
+            },
+            "parsers": {
+              "java": {
+                "providerProfileId": "sfx-api-ingress-parser.v2",
+                "language": "java",
+                "module": "sfx.hosted.json.Json",
+                "providerAssembly": "/opt/sfx/providers/hosted/java/classes",
+                "effectClassification": "observation",
+                "operations": [
+                  {
+                    "operationId": "resolve-request",
+                    "parameters": [
+                      {
+                        "name": "raw",
+                        "source": "input",
+                        "path": "raw"
+                      },
+                      {
+                        "name": "requestExecutionId",
+                        "source": "input",
+                        "path": "requestExecutionId"
+                      },
+                      {
+                        "name": "executionPath",
+                        "source": "input",
+                        "path": "executionPath"
+                      }
+                    ],
+                    "result": {
+                      "from": "value"
+                    },
+                    "program": [
+                      {
+                        "bind": "requestPattern",
+                        "invocation": "static java.util.regex.Pattern.compile",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "(?d)(?:\\A([A-Z]+) (/[^ \\r\\n]*) [^\\r\\n]*\\r?\\n((?:[^\\r\\n]+\\r?\\n)*)\\r?\\n([\\s\\S]*)\\z|[\\s\\S]*)"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "requestMatcher",
+                        "invocation": "requestPattern.matcher",
+                        "arguments": [
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "raw"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "method",
+                        "invocation": "requestMatcher.replaceFirst",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "$1"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "target",
+                        "invocation": "requestMatcher.replaceFirst",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "$2"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "head",
+                        "invocation": "requestMatcher.replaceFirst",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "$3"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "body",
+                        "invocation": "requestMatcher.replaceFirst",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "$4"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "uri",
+                        "invocation": "static sfx.hosted.ingress.DotNetUri.parse",
+                        "arguments": [
+                          {
+                            "op": "join",
+                            "value": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "literal",
+                                  "value": "http://sfx-api.local"
+                                },
+                                {
+                                  "op": "path",
+                                  "from": "scope",
+                                  "path": "target"
+                                }
+                              ]
+                            },
+                            "separator": ""
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "path",
+                        "invocation": "uri.$computed.$read",
+                        "selector": {
+                          "op": "literal",
+                          "value": "LocalPath"
+                        }
+                      },
+                      {
+                        "bind": "segmentArray",
+                        "invocation": "path.split",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "/"
+                          },
+                          {
+                            "op": "literal",
+                            "value": -1
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "segmentList",
+                        "invocation": "static java.util.Arrays.asList",
+                        "arguments": [
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "segmentArray"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "segments",
+                        "invocation": "new java.util.ArrayList",
+                        "arguments": [
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "segmentList"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "query",
+                        "invocation": "uri.getComponents",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": 32
+                          },
+                          {
+                            "op": "literal",
+                            "value": 1
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "querySpaced",
+                        "invocation": "query.replace",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "+"
+                          },
+                          {
+                            "op": "literal",
+                            "value": "%20"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "queryQuoted",
+                        "invocation": "querySpaced.replaceAll",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "%(22|5[Cc])"
+                          },
+                          {
+                            "op": "literal",
+                            "value": "%5C%$1"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "queryControlled",
+                        "invocation": "queryQuoted.replaceAll",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "%([01][0-9A-Fa-f])"
+                          },
+                          {
+                            "op": "literal",
+                            "value": "%5Cu00$1"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "queryKeyed",
+                        "invocation": "queryControlled.replaceAll",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "(?:\\A|(?<=&))=[^&]*"
+                          },
+                          {
+                            "op": "literal",
+                            "value": ""
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "queryCollapsed",
+                        "invocation": "queryKeyed.replaceAll",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "&+"
+                          },
+                          {
+                            "op": "literal",
+                            "value": "&"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "queryTrimmed",
+                        "invocation": "queryCollapsed.replaceAll",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "\\A&|&\\z"
+                          },
+                          {
+                            "op": "literal",
+                            "value": ""
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "queryMembers",
+                        "invocation": "queryTrimmed.replaceAll",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "([^=&]+)(?:=([^&]*))?"
+                          },
+                          {
+                            "op": "literal",
+                            "value": "\"$1\":\"$2\""
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "queryJoined",
+                        "invocation": "queryMembers.replace",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "&"
+                          },
+                          {
+                            "op": "literal",
+                            "value": ","
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "queryUri",
+                        "invocation": "static sfx.hosted.ingress.DotNetUri.parse",
+                        "arguments": [
+                          {
+                            "op": "join",
+                            "value": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "literal",
+                                  "value": "http://sfx-api.local/?{"
+                                },
+                                {
+                                  "op": "path",
+                                  "from": "scope",
+                                  "path": "queryJoined"
+                                },
+                                {
+                                  "op": "literal",
+                                  "value": "}"
+                                }
+                              ]
+                            },
+                            "separator": ""
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "queryJson",
+                        "invocation": "queryUri.getComponents",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": 32
+                          },
+                          {
+                            "op": "literal",
+                            "value": 2
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "carrierPattern",
+                        "invocation": "static java.util.regex.Pattern.compile",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "(?imd)\\A(?:(?=[\\s\\S]*?^authorization:[ \\t]*bearer[ \\t]+((?-i:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=))[ \\t]*\\r?$)|(?=[\\s\\S]*?^coo[kKK]ie:(?:[^\\r\\n]*?;)?[ \\t]*(?-i:__Host-sfx-session)=((?-i:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=))[ \\t]*(?:;|\\r?$)))"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "carrier",
+                        "invocation": "carrierPattern.matcher",
+                        "arguments": [
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "head"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "carried",
+                        "invocation": "carrier.find"
+                      },
+                      {
+                        "bind": "carrierGroupsPattern",
+                        "invocation": "static java.util.regex.Pattern.compile",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "(?imd)\\A(?:(?=[\\s\\S]*?^authorization:[ \\t]*bearer[ \\t]+((?-i:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=))[ \\t]*\\r?$)|(?=[\\s\\S]*?^coo[kKK]ie:(?:[^\\r\\n]*?;)?[ \\t]*(?-i:__Host-sfx-session)=((?-i:[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=))[ \\t]*(?:;|\\r?$)))?[\\s\\S]*"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "carrierGroupsMatcher",
+                        "invocation": "carrierGroupsPattern.matcher",
+                        "arguments": [
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "head"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "bearer",
+                        "invocation": "carrierGroupsMatcher.replaceFirst",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "$1"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "cookieToken",
+                        "invocation": "carrierGroupsMatcher.replaceFirst",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "$2"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "decoder",
+                        "invocation": "static java.util.Base64.getDecoder"
+                      },
+                      {
+                        "bind": "carrierBytes",
+                        "invocation": "decoder.decode",
+                        "arguments": [
+                          {
+                            "op": "join",
+                            "value": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "path",
+                                  "from": "scope",
+                                  "path": "bearer"
+                                },
+                                {
+                                  "op": "path",
+                                  "from": "scope",
+                                  "path": "cookieToken"
+                                }
+                              ]
+                            },
+                            "separator": ""
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "hasher",
+                        "invocation": "static java.security.MessageDigest.getInstance",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "SHA-256"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "verifier",
+                        "invocation": "hasher.digest",
+                        "arguments": [
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "carrierBytes"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "sessionDigestBytes",
+                        "invocation": "hasher.digest",
+                        "arguments": [
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "verifier"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "encoder",
+                        "invocation": "static java.util.Base64.getEncoder"
+                      },
+                      {
+                        "bind": "sessionDigest",
+                        "invocation": "encoder.encodeToString",
+                        "arguments": [
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "sessionDigestBytes"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "sourcePattern",
+                        "invocation": "static java.util.regex.Pattern.compile",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "(?imd)\\A(?:(?=[\\s\\S]*?^x-client-ip:[ \\t]*([^\\t\\n\\x0B\\f\\r \\x85\\xA0  -     　,]+))|(?=[\\s\\S]*?^x-forwarded-for:[ \\t]*([^\\t\\n\\x0B\\f\\r \\x85\\xA0  -     　,]+)))?[\\s\\S]*"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "sourceMatcher",
+                        "invocation": "sourcePattern.matcher",
+                        "arguments": [
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "head"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "clientIp",
+                        "invocation": "sourceMatcher.replaceFirst",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "$1"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "forwarded",
+                        "invocation": "sourceMatcher.replaceFirst",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "$2"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "keyPattern",
+                        "invocation": "static java.util.regex.Pattern.compile",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "(?imd)\\A(?:[\\s\\S]*?^idempotency-[kKK]ey:[ \\t]*([^\\r\\n]*?)[ \\t]*\\r?$)?[\\s\\S]*"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "keyMatcher",
+                        "invocation": "keyPattern.matcher",
+                        "arguments": [
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "head"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "idempotencyKey",
+                        "invocation": "keyMatcher.replaceFirst",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "$1"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "lastEventPattern",
+                        "invocation": "static java.util.regex.Pattern.compile",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "(?imd)\\A(?:[\\s\\S]*?^last-event-id:[ \\t]*([^\\r\\n]*?)[ \\t]*\\r?$)?[\\s\\S]*"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "lastEventMatcher",
+                        "invocation": "lastEventPattern.matcher",
+                        "arguments": [
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "head"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "lastEventId",
+                        "invocation": "lastEventMatcher.replaceFirst",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "$1"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "headers",
+                        "invocation": "new java.util.LinkedHashMap"
+                      },
+                      {
+                        "invocation": "headers.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "idempotency-key"
+                          },
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "idempotencyKey"
+                          }
+                        ]
+                      },
+                      {
+                        "invocation": "headers.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "last-event-id"
+                          },
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "lastEventId"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "hostedAttemptPattern",
+                        "invocation": "static java.util.regex.Pattern.compile",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "(?imd)\\A(?:(?![\\s\\S]*^x-sfx-acceptance-attempt-id:[\\s\\S]*^x-sfx-acceptance-attempt-id:)[\\s\\S]*?^x-sfx-acceptance-attempt-id:[ \\t]*([^\\r\\n]*?)[ \\t]*\\r?$)?[\\s\\S]*"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "hostedAttemptMatcher",
+                        "invocation": "hostedAttemptPattern.matcher",
+                        "arguments": [
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "head"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "hostedAttempt",
+                        "invocation": "hostedAttemptMatcher.replaceFirst",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "$1"
+                          }
+                        ]
+                      },
+                      {
+                        "invocation": "headers.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "x-sfx-acceptance-attempt-id"
+                          },
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "hostedAttempt"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "hostedProfilePattern",
+                        "invocation": "static java.util.regex.Pattern.compile",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "(?imd)\\A(?:(?![\\s\\S]*^x-sfx-hosted-profile-digest:[\\s\\S]*^x-sfx-hosted-profile-digest:)[\\s\\S]*?^x-sfx-hosted-profile-digest:[ \\t]*([^\\r\\n]*?)[ \\t]*\\r?$)?[\\s\\S]*"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "hostedProfileMatcher",
+                        "invocation": "hostedProfilePattern.matcher",
+                        "arguments": [
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "head"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "hostedProfile",
+                        "invocation": "hostedProfileMatcher.replaceFirst",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "$1"
+                          }
+                        ]
+                      },
+                      {
+                        "invocation": "headers.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "x-sfx-hosted-profile-digest"
+                          },
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "hostedProfile"
+                          }
+                        ]
+                      },
+                      {
+                        "bind": "value",
+                        "invocation": "new java.util.LinkedHashMap"
+                      },
+                      {
+                        "invocation": "value.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "method"
+                          },
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "method"
+                          }
+                        ]
+                      },
+                      {
+                        "invocation": "value.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "segments"
+                          },
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "segments"
+                          }
+                        ]
+                      },
+                      {
+                        "invocation": "value.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "queryJson"
+                          },
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "queryJson"
+                          }
+                        ]
+                      },
+                      {
+                        "invocation": "value.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "body"
+                          },
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "body"
+                          }
+                        ]
+                      },
+                      {
+                        "invocation": "value.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "carried"
+                          },
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "carried"
+                          }
+                        ]
+                      },
+                      {
+                        "invocation": "value.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "sessionDigest"
+                          },
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "sessionDigest"
+                          }
+                        ]
+                      },
+                      {
+                        "invocation": "value.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "source"
+                          },
+                          {
+                            "op": "join",
+                            "value": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "path",
+                                  "from": "scope",
+                                  "path": "clientIp"
+                                },
+                                {
+                                  "op": "path",
+                                  "from": "scope",
+                                  "path": "forwarded"
+                                }
+                              ]
+                            },
+                            "separator": ""
+                          }
+                        ]
+                      },
+                      {
+                        "invocation": "value.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "headers"
+                          },
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "headers"
+                          }
+                        ]
+                      },
+                      {
+                        "invocation": "value.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "requestExecutionId"
+                          },
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "requestExecutionId"
+                          }
+                        ]
+                      },
+                      {
+                        "invocation": "value.put",
+                        "arguments": [
+                          {
+                            "op": "literal",
+                            "value": "executionPath"
+                          },
+                          {
+                            "op": "path",
+                            "from": "scope",
+                            "path": "executionPath"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           }
         },
@@ -2110,7 +2968,7 @@
       "event_id": "serve-http-request-requested",
       "responsibility": "the kernel resolves the request, runs the frontdoor and composes the response",
       "outcome_id": "serve-http-request-outcome",
-      "scenario_definition_digest": "EjluzEimMtUpyvhaxDA/pUXHUPRwONnb9/lJtjVYh0c="
+      "scenario_definition_digest": "FBfuqkWn+QTymm0EKdzBJigy6gQjZwhZMw5DBkIIAkw="
     }
   ]
 }

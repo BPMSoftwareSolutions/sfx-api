@@ -43,9 +43,14 @@ config={"operatorPrincipalId":operator,"profileDigest":pin,"requestKernelTimeout
         "receiptValidator":"/opt/sfx/providers/hosted/validate.py",
         "receiptExpression":read(ROOT / "providers/hosted/receipt-expression.json"),
         "observationProgram":(ROOT / "providers/host-acceptance.py").read_text(encoding="utf-8"),
+        # Each kernel language resolves the record provider it can load: C# reads provider, the others providers.<language>
+        # (providers/hosted/java's HostedAcceptance.retain for Java).
         "recordBinding":{"mechanicId":"sfx-api-host-acceptance-record-port.v1",
             "provider":{"providerProfileId":"sfx-api-host-acceptance-record","language":"csharp",
                 "type":"Sfx.HostedProviders.HostedAcceptance","assembly":"/opt/sfx/providers/hosted/Sfx.HostedProviders.dll","method":"Retain"},
+            "providers":{"java":{"providerProfileId":"sfx-api-host-acceptance-record","language":"java",
+                "providerModule":"sfx.hosted.acceptance.HostedAcceptance","providerExport":"retain",
+                "providerAssembly":"/opt/sfx/providers/hosted/java/classes"}},
             "configuration":{"recordDirectory":"/home/sjones/.local/share/sfx/hosted-acceptance",
                 "operatorPrincipalId":operator,"requestKernelTimeout":"195000"}}}
 doc=capability('accept-hosted-execution-profile')
@@ -198,9 +203,22 @@ parser={'providerProfileId':'sfx-api-ingress-parser.v2','language':'csharp',
     'factory':True,'effectClassification':'observation','operations':[{
         'operationId':operation['operationId'],'parameters':copy.deepcopy(operation['parameters']),
         'result':copy.deepcopy(operation['result']),'program':copy.deepcopy(program)}]}
+# The same parser in each other language the dependency declares a program for, which that kernel's ingress resolves.
+# Its module and assembly are the dependency's runtime for that language, the assembly as installed in the image.
+parsers={}
+for language,language_program in operation['programs'].items():
+    if language=='csharp': continue
+    runtime=dependency['runtimes'][language]
+    native={'module':runtime['package'],**({'export':runtime['export']} if 'export' in runtime else {}),
+            **({'providerAssembly':runtime['providerAssembly'].replace('../../','/opt/sfx/',1)} if 'providerAssembly' in runtime else {})}
+    parsers[language]={'providerProfileId':'sfx-api-ingress-parser.v2','language':language,**native,
+        'effectClassification':'observation','operations':[{'operationId':operation['operationId'],
+        'parameters':copy.deepcopy(operation['parameters']),'result':copy.deepcopy(operation['result']),
+        'program':copy.deepcopy(language_program)}]}
 for name in ('serve-http-request','resolve-http-request'):
     ingress_doc=capability(name)
-    binding(ingress_doc,'ingress')['configuration']={'requestKernelTimeout':config['requestKernelTimeout'],'parser':copy.deepcopy(parser)}
+    binding(ingress_doc,'ingress')['configuration']={'requestKernelTimeout':config['requestKernelTimeout'],'parser':copy.deepcopy(parser),
+        **({'parsers':copy.deepcopy(parsers)} if parsers else {})}
     save(ingress_doc)
 authority['declaredProviders'][:]=[p for p in authority['declaredProviders'] if p['providerProfileId']!='sfx-api-ingress-resolve.v2']
 authority['declaredProviders'].append({'providerProfileId':'sfx-api-ingress-resolve.v2','language':'csharp',

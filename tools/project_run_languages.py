@@ -7,6 +7,7 @@ import base64
 import copy
 import hashlib
 import json
+from pathlib import Path
 
 # Java comes last, so a run goes to a Java kernel only when no other language holds every provider it needs.
 PREFERENCE = ('csharp', 'node', 'python', 'java')
@@ -18,6 +19,16 @@ def run_languages(root):
     if unknown:
         raise ValueError('sfx-api.config.json runs workers in languages with no preference: ' + ', '.join(unknown))
     return [language for language in PREFERENCE if language in running]
+
+
+def derive_tables():
+    """tools/derive-language-authorities.py, for its tables of declared programs and host module ports."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('derive_language_authorities',
+                                                  Path(__file__).with_name('derive-language-authorities.py'))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def project(root, authority):
@@ -146,11 +157,16 @@ def project(root, authority):
     save(crossing)
 
     selector = capability('select-api-run-language')
-    # Host-added languages for multi-runtime dependencies augment Q1's current-language registry read.
+    # Host-added languages augment Q1's current-language registry read: each declared program's languages, and the
+    # Java ports of the C# host modules (both from tools/derive-language-authorities.py, which declares them).
     installed = {p['providerProfileId']: [p['language']] for p in authority['declaredProviders']}
-    for profile, dependency in [('sfx-api-host-bundle-read', 'sfx-api-host-bundle')]:
+    derivation = derive_tables()
+    for (dependency, operation_id), profile in derivation.PROGRAMS.items():
         definition = json.loads((root / 'providers' / (dependency + '.dependency.json')).read_bytes())
-        installed[profile] = list(definition['operations'][0]['programs'])
+        operation = next(o for o in definition['operations'] if o['operationId'] == operation_id)
+        installed[profile] = list(operation['programs'])
+    for profile in derivation.HOSTED_PORTS:
+        installed[profile] = ['csharp', 'java']
     installed[reader_id] = ['csharp']
     port(selector, 'answer').update(platformCapabilityId=reader_id + '-port.v1',
         configuration={'preference': runs['languagePreference'], 'providerLanguages': installed})

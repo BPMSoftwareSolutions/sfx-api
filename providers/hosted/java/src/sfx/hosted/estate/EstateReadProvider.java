@@ -189,6 +189,19 @@ public final class EstateReadProvider {
         return connection;
     }
 
+    /**
+     * One fresh, unpooled connection from a connection string a program holds (ProgramSql), by the driver at
+     * driverPath. As SqlClient does, the login waits the string's Connect Timeout, else 15 seconds.
+     */
+    static Connection connectString(String declared, String driverPath) throws Exception {
+        Properties properties = new Properties();
+        String url = jdbcUrl(declared, properties);
+        properties.putIfAbsent("loginTimeout", "15");
+        Connection connection = driver(driverPath).connect(url, properties);
+        if (connection == null) throw new SQLException("ESTATE_READ_DRIVER_REFUSED_URL");
+        return connection;
+    }
+
     private static Driver driver(Object driverPath) throws Exception {
         String path = driverPath instanceof String text ? text : "";
         synchronized (DRIVERS) {
@@ -229,6 +242,7 @@ public final class EstateReadProvider {
         put(properties, "hostNameInCertificate", first(keys, "hostnameincertificate", "host name in certificate"));
         put(properties, "authentication", first(keys, "authentication"));
         put(properties, "applicationName", first(keys, "application name", "app"));
+        put(properties, "loginTimeout", first(keys, "connect timeout", "connection timeout", "timeout"));
         return "jdbc:sqlserver://" + host + (port == null ? "" : ":" + port);
     }
 

@@ -102,49 +102,64 @@
                 "java"
               ],
               "sfx-api-ingress-compose.v2": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-api-run-trace-encode.v2": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-identity-login-open.v2": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-identity-login-derive.v2": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-api-host-child-process": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-api-content-selection": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-api-content-receipts": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-api-content-retained-reference": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-api-content-projection": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-api-content-package": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-api-publication-selection": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-api-publication-answer": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-api-host-http-request": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-api-host-acceptance-record": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-api-ingress-resolve.v2": [
-                "csharp"
+                "csharp",
+                "java"
               ],
               "sfx-api-acceptance-csharp-only": [
                 "csharp"
@@ -206,7 +221,7 @@
       "event_id": "select-api-run-language-requested",
       "responsibility": "Select workers from the compiled provider requirements of the closure.",
       "outcome_id": "select-api-run-language-outcome",
-      "scenario_definition_digest": "Exq/ZE/9yw9uWVP3YFU35oVJU6KewOkl/vH5WHrBW7M="
+      "scenario_definition_digest": "5ouChui8MA7PiiHDM1587Fji34tMPlcVULLygFOlKyQ="
     }
   ]
 }

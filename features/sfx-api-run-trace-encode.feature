@@ -118,7 +118,7 @@ Feature: A run's trace is encoded by a declared provider, as the run store's oth
       Then providers/sfx-api-run-trace.dependency.json declares the encode-chunk program for each runtime language the
         host's kernels run, and the host declares that language with its kernel in sfx-api.config.json
       And a kernel of a runtime the dependency declares no program for does not run the provider
-      # Today the dependency declares csharp, and the host's kernel is the linux-x64 install named in sfx-api.config.json.
+      # The dependency declares csharp and java. The host image stages their linux-x64 installs and the Java Brotli jars.
       # SDA's Python runtime refuses an undeclared language with PROVIDER_LANGUAGE_UNAVAILABLE
       # (adapters/declared_provider_operation.py:273-276 at SDA bcbdbec).
 

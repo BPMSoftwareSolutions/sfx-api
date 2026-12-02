@@ -6,6 +6,10 @@
     "csharp": {
       "package": "Microsoft.Data.SqlClient",
       "type": "Microsoft.Data.SqlClient.SqlConnection"
+    },
+    "java": {
+      "package": "org.bouncycastle.crypto.generators.Argon2BytesGenerator",
+      "providerAssembly": "../../providers/hosted/java/identity/identity-login.jar"
     }
   },
   "release": {
@@ -31,6 +35,13 @@
       "parallelism": 1,
       "saltBytes": 16,
       "tagBytes": 32
+    },
+    "bouncycastle": {
+      "package": "org.bouncycastle:bcprov-jdk18on",
+      "version": "1.87",
+      "url": "https://repo1.maven.org/maven2/org/bouncycastle/bcprov-jdk18on/1.87/bcprov-jdk18on-1.87.jar",
+      "sha256Base64": "EtLT3YKp7BXpLsfHlD7mT2CXxtwSwH6YTxaTt3Vluao=",
+      "loadedBy": "the Java programs: the image fetches it and checks its SHA-256 (deploy/Dockerfile), and providers/hosted/java/identity/identity-login.jar names it on its Class-Path"
     }
   },
   "operations": [
@@ -916,6 +927,579 @@
               }
             ]
           }
+        ],
+        "java": [
+          {
+            "bind": "connection",
+            "invocation": "static sfx.hosted.estate.ProgramSql.open",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "connectionString"
+              },
+              {
+                "op": "literal",
+                "value": "/opt/sfx/providers/hosted/java/mssql-jdbc.jar"
+              }
+            ],
+            "release": {
+              "invocation": "connection.close"
+            }
+          },
+          {
+            "bind": "begin",
+            "invocation": "connection.prepareStatement",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "SET NOCOUNT ON; EXEC [identity].begin_api_login @input=?;"
+              }
+            ],
+            "release": {
+              "invocation": "begin.close"
+            }
+          },
+          {
+            "invocation": "begin.setQueryTimeout",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 30
+              }
+            ]
+          },
+          {
+            "invocation": "begin.setString",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 1
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "login"
+              }
+            ]
+          },
+          {
+            "bind": "beginReader",
+            "invocation": "begin.executeQuery",
+            "release": {
+              "invocation": "beginReader.close"
+            }
+          },
+          {
+            "invocation": "beginReader.next"
+          },
+          {
+            "bind": "attemptId",
+            "invocation": "beginReader.getObject",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "attemptId"
+              }
+            ]
+          },
+          {
+            "bind": "allowed",
+            "invocation": "beginReader.getObject",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "allowed"
+              }
+            ]
+          },
+          {
+            "bind": "salt",
+            "invocation": "beginReader.getObject",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "salt"
+              }
+            ]
+          },
+          {
+            "bind": "expected",
+            "invocation": "beginReader.getObject",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "expected"
+              }
+            ]
+          },
+          {
+            "invocation": "beginReader.close"
+          },
+          {
+            "bind": "utf8",
+            "invocation": "static java.nio.charset.Charset.forName",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "UTF-8"
+              }
+            ]
+          },
+          {
+            "bind": "encodable",
+            "invocation": "password.replaceAll",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "[\\uD800-\\uDFFF]"
+              },
+              {
+                "op": "literal",
+                "value": "�"
+              }
+            ]
+          },
+          {
+            "bind": "passwordBytes",
+            "invocation": "encodable.getBytes",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "utf8"
+              }
+            ]
+          },
+          {
+            "bind": "saltBytes",
+            "invocation": "static sfx.hosted.estate.ProgramSql.bytes",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "salt"
+              }
+            ]
+          },
+          {
+            "bind": "builder",
+            "invocation": "new org.bouncycastle.crypto.params.Argon2Parameters$Builder",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "invocation": "builder.withVersion",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 19
+              }
+            ]
+          },
+          {
+            "invocation": "builder.withIterations",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "invocation": "builder.withMemoryAsKB",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 19456
+              }
+            ]
+          },
+          {
+            "invocation": "builder.withParallelism",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "invocation": "builder.withSalt",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "saltBytes"
+              }
+            ]
+          },
+          {
+            "bind": "parameters",
+            "invocation": "builder.build"
+          },
+          {
+            "bind": "argon",
+            "invocation": "new org.bouncycastle.crypto.generators.Argon2BytesGenerator"
+          },
+          {
+            "invocation": "argon.init",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "parameters"
+              }
+            ]
+          },
+          {
+            "bind": "tag",
+            "invocation": "static java.util.Arrays.copyOf",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "saltBytes"
+              },
+              {
+                "op": "literal",
+                "value": 32
+              }
+            ]
+          },
+          {
+            "invocation": "argon.generateBytes",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "passwordBytes"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "tag"
+              }
+            ]
+          },
+          {
+            "bind": "encoder",
+            "invocation": "static java.util.Base64.getEncoder"
+          },
+          {
+            "bind": "tagText",
+            "invocation": "encoder.encodeToString",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "tag"
+              }
+            ]
+          },
+          {
+            "bind": "equals",
+            "invocation": "static java.util.Objects.equals",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "expected"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "tagText"
+              }
+            ]
+          },
+          {
+            "bind": "random",
+            "invocation": "new java.security.SecureRandom"
+          },
+          {
+            "bind": "token",
+            "invocation": "static java.util.Arrays.copyOf",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "tag"
+              },
+              {
+                "op": "literal",
+                "value": 32
+              }
+            ]
+          },
+          {
+            "invocation": "random.nextBytes",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "token"
+              }
+            ]
+          },
+          {
+            "bind": "hasher",
+            "invocation": "static java.security.MessageDigest.getInstance",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "SHA-256"
+              }
+            ]
+          },
+          {
+            "bind": "verifierHash",
+            "invocation": "hasher.digest",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "token"
+              }
+            ]
+          },
+          {
+            "bind": "tokenText",
+            "invocation": "encoder.encodeToString",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "token"
+              }
+            ]
+          },
+          {
+            "bind": "complete",
+            "invocation": "connection.prepareStatement",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "SET NOCOUNT ON; EXEC [identity].complete_api_login @attempt_id=?,@allowed=?,@equals=?,@verifier_hash=?;"
+              }
+            ],
+            "release": {
+              "invocation": "complete.close"
+            }
+          },
+          {
+            "invocation": "complete.setQueryTimeout",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 30
+              }
+            ]
+          },
+          {
+            "invocation": "complete.setObject",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 1
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "attemptId"
+              }
+            ]
+          },
+          {
+            "invocation": "complete.setObject",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 2
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "allowed"
+              }
+            ]
+          },
+          {
+            "invocation": "complete.setObject",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 3
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "equals"
+              }
+            ]
+          },
+          {
+            "invocation": "complete.setObject",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 4
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "verifierHash"
+              }
+            ]
+          },
+          {
+            "bind": "completeReader",
+            "invocation": "complete.executeQuery",
+            "release": {
+              "invocation": "completeReader.close"
+            }
+          },
+          {
+            "invocation": "completeReader.next"
+          },
+          {
+            "bind": "disposition",
+            "invocation": "static sfx.hosted.estate.ProgramSql.value",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "completeReader"
+              },
+              {
+                "op": "literal",
+                "value": "disposition"
+              }
+            ]
+          },
+          {
+            "bind": "sessionId",
+            "invocation": "static sfx.hosted.estate.ProgramSql.value",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "completeReader"
+              },
+              {
+                "op": "literal",
+                "value": "sessionId"
+              }
+            ]
+          },
+          {
+            "bind": "principalId",
+            "invocation": "static sfx.hosted.estate.ProgramSql.value",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "completeReader"
+              },
+              {
+                "op": "literal",
+                "value": "principalId"
+              }
+            ]
+          },
+          {
+            "bind": "expiresAt",
+            "invocation": "static sfx.hosted.estate.ProgramSql.value",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "completeReader"
+              },
+              {
+                "op": "literal",
+                "value": "expiresAt"
+              }
+            ]
+          },
+          {
+            "bind": "value",
+            "invocation": "new java.util.LinkedHashMap"
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "disposition"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "disposition"
+              }
+            ]
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "sessionId"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "sessionId"
+              }
+            ]
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "principalId"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "principalId"
+              }
+            ]
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "expiresAt"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "expiresAt"
+              }
+            ]
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "token"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "tokenText"
+              }
+            ]
+          }
         ]
       }
     },
@@ -1446,6 +2030,191 @@
           },
           {
             "invocation": "value.Add",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "tag"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "tagText"
+              }
+            ]
+          }
+        ],
+        "java": [
+          {
+            "bind": "utf8",
+            "invocation": "static java.nio.charset.Charset.forName",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "UTF-8"
+              }
+            ]
+          },
+          {
+            "bind": "encodable",
+            "invocation": "password.replaceAll",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "[\\uD800-\\uDFFF]"
+              },
+              {
+                "op": "literal",
+                "value": "�"
+              }
+            ]
+          },
+          {
+            "bind": "passwordBytes",
+            "invocation": "encodable.getBytes",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "utf8"
+              }
+            ]
+          },
+          {
+            "bind": "saltBytes",
+            "invocation": "static sfx.hosted.estate.ProgramSql.bytes",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "salt"
+              }
+            ]
+          },
+          {
+            "bind": "builder",
+            "invocation": "new org.bouncycastle.crypto.params.Argon2Parameters$Builder",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "invocation": "builder.withVersion",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 19
+              }
+            ]
+          },
+          {
+            "invocation": "builder.withIterations",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "invocation": "builder.withMemoryAsKB",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 19456
+              }
+            ]
+          },
+          {
+            "invocation": "builder.withParallelism",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "invocation": "builder.withSalt",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "saltBytes"
+              }
+            ]
+          },
+          {
+            "bind": "parameters",
+            "invocation": "builder.build"
+          },
+          {
+            "bind": "argon",
+            "invocation": "new org.bouncycastle.crypto.generators.Argon2BytesGenerator"
+          },
+          {
+            "invocation": "argon.init",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "parameters"
+              }
+            ]
+          },
+          {
+            "bind": "tag",
+            "invocation": "static java.util.Arrays.copyOf",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "saltBytes"
+              },
+              {
+                "op": "literal",
+                "value": 32
+              }
+            ]
+          },
+          {
+            "invocation": "argon.generateBytes",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "passwordBytes"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "tag"
+              }
+            ]
+          },
+          {
+            "bind": "encoder",
+            "invocation": "static java.util.Base64.getEncoder"
+          },
+          {
+            "bind": "tagText",
+            "invocation": "encoder.encodeToString",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "tag"
+              }
+            ]
+          },
+          {
+            "bind": "value",
+            "invocation": "new java.util.LinkedHashMap"
+          },
+          {
+            "invocation": "value.put",
             "arguments": [
               {
                 "op": "literal",

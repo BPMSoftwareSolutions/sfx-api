@@ -7,6 +7,25 @@ ADD kernel-java.tar /opt/sfx/kernel/
 COPY kernel-java.classpath /kernel-java.classpath
 COPY providers/hosted/java/src/ /src/
 RUN find /src -name '*.java' > /sources && javac --release 17 -encoding UTF-8 -cp "$(cat /kernel-java.classpath)" -d /classes @/sources
+# The resolver opens one provider assembly. Its manifest locates the pinned Brotli jars beside it.
+WORKDIR /brotli
+RUN for artifact in brotli4j service native-linux-x86_64; do \
+      curl -fsSLO "https://repo.maven.apache.org/maven2/com/aayushatharva/brotli4j/$artifact/1.24.0/$artifact-1.24.0.jar" || exit 1; \
+    done \
+ && printf '%s\n' \
+      'cd0ac4425d2c8449723c93d66ec4379faf1093eb6609ede83e49947f90a772e8  brotli4j-1.24.0.jar' \
+      '2fee8a977d617c4904f3260eca8a294927ec5364026478f82014484e96e8bfa5  service-1.24.0.jar' \
+      '49e5c5bcefb2d4247d3a2859d15ae90086b4c4089e08f2a560b8ac011e61ab06  native-linux-x86_64-1.24.0.jar' | sha256sum -c - \
+ && echo 'Class-Path: brotli4j-1.24.0.jar service-1.24.0.jar native-linux-x86_64-1.24.0.jar' > /tmp/trace-manifest \
+ && jar --create --file trace-encoder.jar --manifest /tmp/trace-manifest -C /classes sfx/hosted/json
+# The Java programs of sfx-identity-login derive Argon2id with BouncyCastle, pinned by its SHA-256
+# (providers/sfx-identity-login.dependency.json, release.bouncycastle). Their assembly is an empty jar whose manifest
+# names BouncyCastle and the host classes (ProgramSql), so one class loader sees both.
+WORKDIR /identity
+RUN curl -fsSLO https://repo1.maven.org/maven2/org/bouncycastle/bcprov-jdk18on/1.87/bcprov-jdk18on-1.87.jar \
+ && echo '12d2d3dd82a9ec15e92ec7c7943ee64f6097c6dc12c07e984f1693b77565b9aa  bcprov-jdk18on-1.87.jar' | sha256sum -c - \
+ && echo 'Class-Path: bcprov-jdk18on-1.87.jar ../classes/' > /tmp/identity-manifest \
+ && mkdir /tmp/empty && jar --create --file identity-login.jar --manifest /tmp/identity-manifest -C /tmp/empty .
 FROM python:3.12-slim-bookworm
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
 COPY --from=java /opt/java/openjdk /opt/java/openjdk
@@ -25,6 +44,8 @@ COPY --chown=sjones:sjones boot/ /opt/sfx/kernel/
 COPY --chown=sjones:sjones providers/host-provider-authority*.json /opt/sfx/providers/
 COPY --chown=sjones:sjones providers/hosted/ /opt/sfx/providers/hosted/
 COPY --from=javaproviders --chown=sjones:sjones /classes /opt/sfx/providers/hosted/java/classes
+COPY --from=javaproviders --chown=sjones:sjones /brotli /opt/sfx/providers/hosted/java/brotli
+COPY --from=javaproviders --chown=sjones:sjones /identity /opt/sfx/providers/hosted/java/identity
 # The SQL Server driver the estate-read provider loads (driverPath in providers/sfx-sqlserver-read-provider.json),
 # pinned by its SHA-256.
 RUN curl -fsSLo /opt/sfx/providers/hosted/java/mssql-jdbc.jar \

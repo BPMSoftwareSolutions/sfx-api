@@ -227,7 +227,7 @@
                       },
                       "sha256Base64": {
                         "op": "literal",
-                        "value": "FRM0ZLXwSgmxS+gblVkrY+7XvuyYx8mU+VKttRuGdlI="
+                        "value": "QtzP6wnwppN2wsZ+M2FBdgzcFtcG8Ybj7ugY9Re3IEU="
                       },
                       "carry": {
                         "op": "path",
@@ -422,7 +422,7 @@
                       },
                       "pin": {
                         "op": "literal",
-                        "value": "sha256-base64:FRM0ZLXwSgmxS+gblVkrY+7XvuyYx8mU+VKttRuGdlI="
+                        "value": "sha256-base64:QtzP6wnwppN2wsZ+M2FBdgzcFtcG8Ybj7ugY9Re3IEU="
                       }
                     },
                     "value": {
@@ -1197,7 +1197,7 @@
           ]
         }
       ],
-      "sourceProviderDefinitionDigest": "sha256:02cc0d921e570a96dbf2c3b8044fd3a1a3d3560e2a0c4dc69944df821867c422"
+      "sourceProviderDefinitionDigest": "sha256:97453d71c3a8a33c36d18f9252163f1bf3b1d81cc8c1db4fdd330c29000b00d3"
     },
     {
       "providerProfileId": "sfx-api-run-trace-encode.v2",
@@ -1436,7 +1436,7 @@
           ]
         }
       ],
-      "sourceProviderDefinitionDigest": "sha256:fb82863d6dac2a8add1752d5ea8f24eab641135f9af2a5fc775953d07a4ecc0f"
+      "sourceProviderDefinitionDigest": "sha256:bfde0fb13fd772c197d2edfb22d70e105f981f816870254cf456565b30a28b31"
     },
     {
       "providerProfileId": "sfx-identity-login-open.v2",
@@ -2330,7 +2330,7 @@
           ]
         }
       ],
-      "sourceProviderDefinitionDigest": "sha256:d96129e4e176840370075f8ad25a6200c42551fcf4f4b203e9946dbf11f670ba"
+      "sourceProviderDefinitionDigest": "sha256:218c83e4d87f9f060b1c809e2f8359bbd7664db82d092b6db0a9791a57578fa4"
     },
     {
       "providerProfileId": "sfx-identity-login-derive.v2",
@@ -2881,7 +2881,7 @@
           ]
         }
       ],
-      "sourceProviderDefinitionDigest": "sha256:d96129e4e176840370075f8ad25a6200c42551fcf4f4b203e9946dbf11f670ba"
+      "sourceProviderDefinitionDigest": "sha256:218c83e4d87f9f060b1c809e2f8359bbd7664db82d092b6db0a9791a57578fa4"
     },
     {
       "providerProfileId": "sfx-api-host-child-process",
@@ -3073,7 +3073,7 @@
           ]
         }
       ],
-      "sourceProviderDefinitionDigest": "sha256:e00165030723dca2604255912f006659cb159012aaeac61f12a927288a93598a"
+      "sourceProviderDefinitionDigest": "sha256:366b5f1b46755fab4dca775a6c65d5f28202703b9fd478f9d41633e90df5a78f"
     },
     {
       "providerProfileId": "sfx-api-content-selection",

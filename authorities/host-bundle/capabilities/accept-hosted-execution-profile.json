@@ -5504,6 +5504,15 @@
                 "assembly": "/opt/sfx/providers/hosted/Sfx.HostedProviders.dll",
                 "method": "Retain"
               },
+              "providers": {
+                "java": {
+                  "providerProfileId": "sfx-api-host-acceptance-record",
+                  "language": "java",
+                  "providerModule": "sfx.hosted.acceptance.HostedAcceptance",
+                  "providerExport": "retain",
+                  "providerAssembly": "/opt/sfx/providers/hosted/java/classes"
+                }
+              },
               "configuration": {
                 "recordDirectory": "/home/sjones/.local/share/sfx/hosted-acceptance",
                 "operatorPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
@@ -5554,7 +5563,7 @@
       "event_id": "accept-hosted-execution-profile-requested",
       "responsibility": "The pinned operator starts request-path acceptance; the provider retains its typed result before returning it.",
       "outcome_id": "accept-hosted-execution-profile-outcome",
-      "scenario_definition_digest": "SoM6O1K5Tm3MW4Ysym+pIoPF8hZq0NrwH8MrMlsrfts="
+      "scenario_definition_digest": "QqRUR41nnI8OfSAlMvrbY4S0eH04qO2+YQOAmWr+mpE="
     }
   ]
 }

@@ -6,6 +6,10 @@
     "csharp": {
       "package": "System.IO.Compression.Brotli",
       "type": "System.IO.Compression.BrotliStream"
+    },
+    "java": {
+      "package": "com.aayushatharva.brotli4j.encoder.Encoder",
+      "providerAssembly": "../../providers/hosted/java/brotli/trace-encoder.jar"
     }
   },
   "operations": [
@@ -210,6 +214,212 @@
           },
           {
             "invocation": "value.Add",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "digest"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "digest"
+              }
+            ]
+          }
+        ],
+        "java": [
+          {
+            "bind": "events",
+            "invocation": "static sfx.hosted.json.Json.asJsonText",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "input",
+                "path": "events"
+              }
+            ]
+          },
+          {
+            "bind": "plain",
+            "invocation": "events.getBytes",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "UTF-8"
+              }
+            ]
+          },
+          {
+            "invocation": "static com.aayushatharva.brotli4j.Brotli4jLoader.ensureAvailability"
+          },
+          {
+            "bind": "mode",
+            "invocation": "static com.aayushatharva.brotli4j.encoder.Encoder$Mode.valueOf",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "GENERIC"
+              }
+            ]
+          },
+          {
+            "bind": "parameters",
+            "invocation": "static com.aayushatharva.brotli4j.encoder.Encoder$Parameters.create",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": 4
+              },
+              {
+                "op": "literal",
+                "value": 22
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "mode"
+              }
+            ]
+          },
+          {
+            "bind": "compressed",
+            "invocation": "compress",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "plain"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "parameters"
+              }
+            ]
+          },
+          {
+            "bind": "hasher",
+            "invocation": "static java.security.MessageDigest.getInstance",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "SHA-256"
+              }
+            ]
+          },
+          {
+            "bind": "hash",
+            "invocation": "hasher.digest",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "compressed"
+              }
+            ]
+          },
+          {
+            "bind": "base64",
+            "invocation": "static java.util.Base64.getEncoder"
+          },
+          {
+            "bind": "content",
+            "invocation": "base64.encodeToString",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "compressed"
+              }
+            ]
+          },
+          {
+            "bind": "digest",
+            "invocation": "base64.encodeToString",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "hash"
+              }
+            ]
+          },
+          {
+            "bind": "value",
+            "invocation": "new java.util.LinkedHashMap"
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "runId"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "runId"
+              }
+            ]
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "firstCursor"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "firstCursor"
+              }
+            ]
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "lastCursor"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "lastCursor"
+              }
+            ]
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "recordCount"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "recordCount"
+              }
+            ]
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "content"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "content"
+              }
+            ]
+          },
+          {
+            "invocation": "value.put",
             "arguments": [
               {
                 "op": "literal",

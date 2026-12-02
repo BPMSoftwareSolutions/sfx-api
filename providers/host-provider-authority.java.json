@@ -227,7 +227,7 @@
                       },
                       "sha256Base64": {
                         "op": "literal",
-                        "value": "FRM0ZLXwSgmxS+gblVkrY+7XvuyYx8mU+VKttRuGdlI="
+                        "value": "QtzP6wnwppN2wsZ+M2FBdgzcFtcG8Ybj7ugY9Re3IEU="
                       },
                       "carry": {
                         "op": "path",
@@ -422,7 +422,7 @@
                       },
                       "pin": {
                         "op": "literal",
-                        "value": "sha256-base64:FRM0ZLXwSgmxS+gblVkrY+7XvuyYx8mU+VKttRuGdlI="
+                        "value": "sha256-base64:QtzP6wnwppN2wsZ+M2FBdgzcFtcG8Ybj7ugY9Re3IEU="
                       }
                     },
                     "value": {
@@ -1085,8 +1085,8 @@
     {
       "mechanicId": "sfx-api-ingress-resolve-port.v2",
       "providerProfileId": "sfx-api-ingress-resolve.v2",
-      "providerProfileDigest": "sha256:c258e6cd212a03e6ae966d20dc0b7a714ba9c6d79f25b336731abaea5952b683",
-      "implementationRef": "sidefx:dependencies/sfx-api-ingress"
+      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "implementationRef": "providers/hosted/java/src/sfx/hosted/acceptance/HostedAcceptance.java#ingress"
     },
     {
       "mechanicId": "sfx-api-ingress-compose-port.v2",
@@ -1121,56 +1121,56 @@
     {
       "mechanicId": "sfx-api-content-selection-port.v1",
       "providerProfileId": "sfx-api-content-selection",
-      "providerProfileDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855",
-      "implementationRef": "providers/hosted/ContentProjection.cs#Prepare"
+      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "implementationRef": "providers/hosted/java/src/sfx/hosted/content/ContentProjection.java#prepare"
     },
     {
       "mechanicId": "sfx-api-content-receipts-port.v1",
       "providerProfileId": "sfx-api-content-receipts",
-      "providerProfileDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855",
-      "implementationRef": "providers/hosted/ContentProjection.cs#Receipts"
+      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "implementationRef": "providers/hosted/java/src/sfx/hosted/content/ContentProjection.java#receipts"
     },
     {
       "mechanicId": "sfx-api-content-retained-reference-port.v1",
       "providerProfileId": "sfx-api-content-retained-reference",
-      "providerProfileDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855",
-      "implementationRef": "providers/hosted/ContentProjection.cs#BodyReference"
+      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "implementationRef": "providers/hosted/java/src/sfx/hosted/content/ContentProjection.java#bodyReference"
     },
     {
       "mechanicId": "sfx-api-content-projection-port.v1",
       "providerProfileId": "sfx-api-content-projection",
-      "providerProfileDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855",
-      "implementationRef": "providers/hosted/ContentProjection.cs#Project"
+      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "implementationRef": "providers/hosted/java/src/sfx/hosted/content/ContentProjection.java#project"
     },
     {
       "mechanicId": "sfx-api-content-package-port.v1",
       "providerProfileId": "sfx-api-content-package",
-      "providerProfileDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855",
-      "implementationRef": "providers/hosted/ContentProjection.cs#PreparePublication"
+      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "implementationRef": "providers/hosted/java/src/sfx/hosted/content/ContentProjection.java#preparePublication"
     },
     {
       "mechanicId": "sfx-api-publication-selection-port.v1",
       "providerProfileId": "sfx-api-publication-selection",
-      "providerProfileDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855",
-      "implementationRef": "providers/hosted/PublicationProjection.cs#Prepare"
+      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "implementationRef": "providers/hosted/java/src/sfx/hosted/content/PublicationProjection.java#prepare"
     },
     {
       "mechanicId": "sfx-api-publication-answer-port.v1",
       "providerProfileId": "sfx-api-publication-answer",
-      "providerProfileDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855",
-      "implementationRef": "providers/hosted/PublicationProjection.cs#Answer"
+      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "implementationRef": "providers/hosted/java/src/sfx/hosted/content/PublicationProjection.java#answer"
     },
     {
       "mechanicId": "sfx-api-host-http-request-port.v1",
       "providerProfileId": "sfx-api-host-http-request",
-      "providerProfileDigest": "sha256:c258e6cd212a03e6ae966d20dc0b7a714ba9c6d79f25b336731abaea5952b683",
-      "implementationRef": "providers/hosted/HostedAcceptance.cs#Accept"
+      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "implementationRef": "providers/hosted/java/src/sfx/hosted/acceptance/HostedAcceptance.java#accept"
     },
     {
       "mechanicId": "sfx-api-host-acceptance-record-port.v1",
       "providerProfileId": "sfx-api-host-acceptance-record",
-      "providerProfileDigest": "sha256:c258e6cd212a03e6ae966d20dc0b7a714ba9c6d79f25b336731abaea5952b683",
-      "implementationRef": "providers/hosted/HostedAcceptance.cs#Read"
+      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "implementationRef": "providers/hosted/java/src/sfx/hosted/acceptance/HostedAcceptance.java#read"
     },
     {
       "mechanicId": "sfx-api-run-language-port.v1",
@@ -1205,7 +1205,7 @@
     {
       "mechanicId": "sfx-sqlserver-read-provider-port.v1",
       "providerProfileId": "sfx-sqlserver-read-provider.v1",
-      "providerProfileDigest": "sha256:ed6616ad041df34604e01b2dbcd10e99281c7881ac580bc2b196a5b15755e8d4",
+      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/estate/EstateReadProvider.java#create"
     }
   ],
@@ -1403,11 +1403,9 @@
     },
     {
       "providerProfileId": "sfx-api-ingress-compose.v2",
-      "language": "csharp",
-      "type": "System.Text.RegularExpressions.Regex",
-      "method": ".ctor",
-      "assembly": "System.Text.RegularExpressions",
-      "factory": true,
+      "language": "java",
+      "module": "sfx.hosted.json.Json",
+      "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
       "operations": [
         {
@@ -1440,40 +1438,88 @@
           },
           "program": [
             {
-              "bind": "statusText",
-              "invocation": "status.ToString"
-            },
-            {
-              "bind": "reason",
-              "invocation": "reasons.$computed.$read",
-              "selector": {
-                "op": "path",
-                "from": "scope",
-                "path": "statusText"
-              }
-            },
-            {
-              "bind": "encoding",
-              "invocation": "new System.Text.UTF8Encoding"
-            },
-            {
-              "bind": "length",
-              "invocation": "encoding.GetByteCount",
+              "bind": "body",
+              "invocation": "static sfx.hosted.json.Json.asJsonText",
               "arguments": [
                 {
                   "op": "path",
-                  "from": "scope",
+                  "from": "input",
                   "path": "body"
                 }
               ]
             },
             {
+              "bind": "statusText",
+              "invocation": "status.toString"
+            },
+            {
+              "bind": "reason",
+              "invocation": "reasons.getOrDefault",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "statusText"
+                },
+                {
+                  "op": "literal",
+                  "value": ""
+                }
+              ]
+            },
+            {
+              "bind": "encodable",
+              "invocation": "body.replaceAll",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "[\\uD800-\\uDFFF]"
+                },
+                {
+                  "op": "literal",
+                  "value": "�"
+                }
+              ]
+            },
+            {
+              "bind": "charset",
+              "invocation": "static java.nio.charset.Charset.forName",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "UTF-8"
+                }
+              ]
+            },
+            {
+              "bind": "bytes",
+              "invocation": "encodable.getBytes",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "charset"
+                }
+              ]
+            },
+            {
+              "bind": "length",
+              "invocation": "static java.lang.reflect.Array.getLength",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "bytes"
+                }
+              ]
+            },
+            {
               "bind": "lengthText",
-              "invocation": "length.ToString"
+              "invocation": "length.toString"
             },
             {
               "bind": "builder",
-              "invocation": "new System.Text.StringBuilder",
+              "invocation": "new java.lang.StringBuilder",
               "arguments": [
                 {
                   "op": "join",
@@ -1533,20 +1579,18 @@
             },
             {
               "bind": "raw",
-              "invocation": "builder.ToString"
+              "invocation": "builder.toString"
             }
           ]
         }
       ],
-      "sourceProviderDefinitionDigest": "sha256:02cc0d921e570a96dbf2c3b8044fd3a1a3d3560e2a0c4dc69944df821867c422"
+      "sourceProviderDefinitionDigest": "sha256:97453d71c3a8a33c36d18f9252163f1bf3b1d81cc8c1db4fdd330c29000b00d3"
     },
     {
       "providerProfileId": "sfx-api-run-trace-encode.v2",
-      "language": "csharp",
-      "type": "System.IO.Compression.BrotliStream",
-      "method": ".ctor",
-      "assembly": "System.IO.Compression.Brotli",
-      "factory": true,
+      "language": "java",
+      "module": "com.aayushatharva.brotli4j.encoder.Encoder",
+      "providerAssembly": "../../providers/hosted/java/brotli/trace-encoder.jar",
       "effectClassification": "observation",
       "operations": [
         {
@@ -1584,49 +1628,61 @@
           },
           "program": [
             {
-              "bind": "encoding",
-              "invocation": "new System.Text.UTF8Encoding"
-            },
-            {
-              "bind": "plain",
-              "invocation": "encoding.GetBytes",
+              "bind": "events",
+              "invocation": "static sfx.hosted.json.Json.asJsonText",
               "arguments": [
                 {
                   "op": "path",
-                  "from": "scope",
+                  "from": "input",
                   "path": "events"
                 }
               ]
             },
             {
-              "bind": "plainLength",
-              "invocation": "plain.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "Length"
-              }
-            },
-            {
-              "bind": "buffer",
-              "invocation": "new System.IO.MemoryStream"
-            },
-            {
-              "bind": "compressor",
-              "invocation": "new System.IO.Compression.BrotliStream, System.IO.Compression.Brotli",
+              "bind": "plain",
+              "invocation": "events.getBytes",
               "arguments": [
                 {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "buffer"
-                },
-                {
                   "op": "literal",
-                  "value": 0
+                  "value": "UTF-8"
                 }
               ]
             },
             {
-              "invocation": "compressor.Write",
+              "invocation": "static com.aayushatharva.brotli4j.Brotli4jLoader.ensureAvailability"
+            },
+            {
+              "bind": "mode",
+              "invocation": "static com.aayushatharva.brotli4j.encoder.Encoder$Mode.valueOf",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "GENERIC"
+                }
+              ]
+            },
+            {
+              "bind": "parameters",
+              "invocation": "static com.aayushatharva.brotli4j.encoder.Encoder$Parameters.create",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": 4
+                },
+                {
+                  "op": "literal",
+                  "value": 22
+                },
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "mode"
+                }
+              ]
+            },
+            {
+              "bind": "compressed",
+              "invocation": "compress",
               "arguments": [
                 {
                   "op": "path",
@@ -1634,50 +1690,65 @@
                   "path": "plain"
                 },
                 {
-                  "op": "literal",
-                  "value": 0
-                },
-                {
                   "op": "path",
                   "from": "scope",
-                  "path": "plainLength"
+                  "path": "parameters"
                 }
               ]
             },
             {
-              "invocation": "compressor.Dispose"
-            },
-            {
-              "bind": "content",
-              "invocation": "buffer.ToArray"
-            },
-            {
               "bind": "hasher",
-              "invocation": "new System.Security.Cryptography.SHA256Managed, System.Security.Cryptography"
+              "invocation": "static java.security.MessageDigest.getInstance",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "SHA-256"
+                }
+              ]
             },
             {
-              "bind": "digest",
-              "invocation": "hasher.ComputeHash",
+              "bind": "hash",
+              "invocation": "hasher.digest",
               "arguments": [
                 {
                   "op": "path",
                   "from": "scope",
-                  "path": "content"
+                  "path": "compressed"
+                }
+              ]
+            },
+            {
+              "bind": "base64",
+              "invocation": "static java.util.Base64.getEncoder"
+            },
+            {
+              "bind": "content",
+              "invocation": "base64.encodeToString",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "compressed"
+                }
+              ]
+            },
+            {
+              "bind": "digest",
+              "invocation": "base64.encodeToString",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "hash"
                 }
               ]
             },
             {
               "bind": "value",
-              "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": null
-                }
-              ]
+              "invocation": "new java.util.LinkedHashMap"
             },
             {
-              "invocation": "value.Add",
+              "invocation": "value.put",
               "arguments": [
                 {
                   "op": "literal",
@@ -1691,7 +1762,7 @@
               ]
             },
             {
-              "invocation": "value.Add",
+              "invocation": "value.put",
               "arguments": [
                 {
                   "op": "literal",
@@ -1705,7 +1776,7 @@
               ]
             },
             {
-              "invocation": "value.Add",
+              "invocation": "value.put",
               "arguments": [
                 {
                   "op": "literal",
@@ -1719,7 +1790,7 @@
               ]
             },
             {
-              "invocation": "value.Add",
+              "invocation": "value.put",
               "arguments": [
                 {
                   "op": "literal",
@@ -1733,7 +1804,7 @@
               ]
             },
             {
-              "invocation": "value.Add",
+              "invocation": "value.put",
               "arguments": [
                 {
                   "op": "literal",
@@ -1747,7 +1818,7 @@
               ]
             },
             {
-              "invocation": "value.Add",
+              "invocation": "value.put",
               "arguments": [
                 {
                   "op": "literal",
@@ -1761,7 +1832,7 @@
               ]
             },
             {
-              "invocation": "value.Add",
+              "invocation": "value.put",
               "arguments": [
                 {
                   "op": "literal",
@@ -1777,15 +1848,13 @@
           ]
         }
       ],
-      "sourceProviderDefinitionDigest": "sha256:fb82863d6dac2a8add1752d5ea8f24eab641135f9af2a5fc775953d07a4ecc0f"
+      "sourceProviderDefinitionDigest": "sha256:bfde0fb13fd772c197d2edfb22d70e105f981f816870254cf456565b30a28b31"
     },
     {
       "providerProfileId": "sfx-identity-login-open.v2",
-      "language": "csharp",
-      "type": "Microsoft.Data.SqlClient.SqlConnection",
-      "method": ".ctor",
-      "assembly": "Microsoft.Data.SqlClient",
-      "factory": true,
+      "language": "java",
+      "module": "org.bouncycastle.crypto.generators.Argon2BytesGenerator",
+      "providerAssembly": "../../providers/hosted/java/identity/identity-login.jar",
       "effectClassification": "observation",
       "operations": [
         {
@@ -1814,46 +1883,50 @@
           "program": [
             {
               "bind": "connection",
-              "invocation": "new SqlConnection",
+              "invocation": "static sfx.hosted.estate.ProgramSql.open",
               "arguments": [
                 {
                   "op": "path",
                   "from": "scope",
                   "path": "connectionString"
+                },
+                {
+                  "op": "literal",
+                  "value": "/opt/sfx/providers/hosted/java/mssql-jdbc.jar"
                 }
               ],
               "release": {
-                "invocation": "connection.DisposeAsync",
-                "await": true
+                "invocation": "connection.close"
               }
-            },
-            {
-              "invocation": "connection.OpenAsync",
-              "await": true
             },
             {
               "bind": "begin",
-              "invocation": "connection.CreateCommand",
-              "release": {
-                "invocation": "begin.DisposeAsync",
-                "await": true
-              }
-            },
-            {
-              "invocation": "begin.CommandText.$write",
+              "invocation": "connection.prepareStatement",
               "arguments": [
                 {
                   "op": "literal",
-                  "value": "SET NOCOUNT ON; EXEC [identity].begin_api_login @input=@input;"
+                  "value": "SET NOCOUNT ON; EXEC [identity].begin_api_login @input=?;"
+                }
+              ],
+              "release": {
+                "invocation": "begin.close"
+              }
+            },
+            {
+              "invocation": "begin.setQueryTimeout",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": 30
                 }
               ]
             },
             {
-              "invocation": "begin.Parameters.AddWithValue",
+              "invocation": "begin.setString",
               "arguments": [
                 {
                   "op": "literal",
-                  "value": "@input"
+                  "value": 1
                 },
                 {
                   "op": "path",
@@ -1864,470 +1937,95 @@
             },
             {
               "bind": "beginReader",
-              "invocation": "begin.ExecuteReaderAsync",
-              "await": true,
+              "invocation": "begin.executeQuery",
               "release": {
-                "invocation": "beginReader.DisposeAsync",
-                "await": true
+                "invocation": "beginReader.close"
               }
             },
             {
-              "invocation": "beginReader.ReadAsync",
-              "await": true
+              "invocation": "beginReader.next"
             },
             {
               "bind": "attemptId",
-              "invocation": "beginReader.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "attemptId"
-              }
+              "invocation": "beginReader.getObject",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "attemptId"
+                }
+              ]
             },
             {
               "bind": "allowed",
-              "invocation": "beginReader.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "allowed"
-              }
+              "invocation": "beginReader.getObject",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "allowed"
+                }
+              ]
             },
             {
               "bind": "salt",
-              "invocation": "beginReader.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "salt"
-              }
+              "invocation": "beginReader.getObject",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "salt"
+                }
+              ]
             },
             {
               "bind": "expected",
-              "invocation": "beginReader.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "expected"
-              }
-            },
-            {
-              "invocation": "beginReader.Close"
-            },
-            {
-              "bind": "http",
-              "invocation": "new System.Net.Http.HttpClient, System.Net.Http",
-              "release": {
-                "invocation": "http.Dispose"
-              }
-            },
-            {
-              "bind": "blakePackage",
-              "invocation": "http.GetByteArrayAsync",
+              "invocation": "beginReader.getObject",
               "arguments": [
                 {
                   "op": "literal",
-                  "value": "https://api.nuget.org/v3-flatcontainer/konscious.security.cryptography.blake2/1.1.1/konscious.security.cryptography.blake2.1.1.1.nupkg"
-                }
-              ],
-              "await": true
-            },
-            {
-              "bind": "argonPackage",
-              "invocation": "http.GetByteArrayAsync",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "https://api.nuget.org/v3-flatcontainer/konscious.security.cryptography.argon2/1.3.1/konscious.security.cryptography.argon2.1.3.1.nupkg"
-                }
-              ],
-              "await": true
-            },
-            {
-              "bind": "hasher",
-              "invocation": "new System.Security.Cryptography.SHA256Managed, System.Security.Cryptography",
-              "release": {
-                "invocation": "hasher.Dispose"
-              }
-            },
-            {
-              "bind": "blakeDigest",
-              "invocation": "hasher.ComputeHash",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakePackage"
+                  "value": "expected"
                 }
               ]
             },
             {
-              "bind": "argonDigest",
-              "invocation": "hasher.ComputeHash",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonPackage"
-                }
-              ]
-            },
-            {
-              "bind": "digests",
-              "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": null
-                }
-              ]
-            },
-            {
-              "invocation": "digests.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "blake"
-                },
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakeDigest"
-                }
-              ]
-            },
-            {
-              "invocation": "digests.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "argon"
-                },
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonDigest"
-                }
-              ]
-            },
-            {
-              "bind": "blakeDigestText",
-              "invocation": "digests.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "blake"
-              }
-            },
-            {
-              "bind": "argonDigestText",
-              "invocation": "digests.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "argon"
-              }
-            },
-            {
-              "bind": "trusted",
-              "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": null
-                }
-              ]
-            },
-            {
-              "invocation": "trusted.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "11hhi0zt984k0mVN6DD177PNVss7/IntkC1pq6VKUY8="
-                },
-                {
-                  "op": "literal",
-                  "value": "lib/net8.0/Konscious.Security.Cryptography.Blake2.dll"
-                }
-              ]
-            },
-            {
-              "invocation": "trusted.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "nhocunCPEKTaY1MoTkfRlrPaIDxUSLZKx4NWMNcxhVA="
-                },
-                {
-                  "op": "literal",
-                  "value": "lib/net8.0/Konscious.Security.Cryptography.Argon2.dll"
-                }
-              ]
-            },
-            {
-              "bind": "blakeEntryName",
-              "invocation": "trusted.$computed.$read",
-              "selector": {
-                "op": "path",
-                "from": "scope",
-                "path": "blakeDigestText"
-              }
-            },
-            {
-              "bind": "argonEntryName",
-              "invocation": "trusted.$computed.$read",
-              "selector": {
-                "op": "path",
-                "from": "scope",
-                "path": "argonDigestText"
-              }
-            },
-            {
-              "bind": "blakeMemory",
-              "invocation": "new System.IO.MemoryStream",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakePackage"
-                }
-              ],
-              "release": {
-                "invocation": "blakeMemory.Dispose"
-              }
-            },
-            {
-              "bind": "blakeArchive",
-              "invocation": "new System.IO.Compression.ZipArchive, System.IO.Compression",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakeMemory"
-                }
-              ],
-              "release": {
-                "invocation": "blakeArchive.Dispose"
-              }
-            },
-            {
-              "bind": "blakeEntry",
-              "invocation": "blakeArchive.GetEntry",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakeEntryName"
-                }
-              ]
-            },
-            {
-              "bind": "blakeEntryStream",
-              "invocation": "blakeEntry.Open",
-              "release": {
-                "invocation": "blakeEntryStream.Dispose"
-              }
-            },
-            {
-              "bind": "blakeAssembly",
-              "invocation": "new System.IO.MemoryStream",
-              "release": {
-                "invocation": "blakeAssembly.Dispose"
-              }
-            },
-            {
-              "invocation": "blakeEntryStream.CopyTo",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakeAssembly"
-                }
-              ]
-            },
-            {
-              "invocation": "blakeAssembly.Position.$write",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": 0
-                }
-              ]
-            },
-            {
-              "bind": "argonMemory",
-              "invocation": "new System.IO.MemoryStream",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonPackage"
-                }
-              ],
-              "release": {
-                "invocation": "argonMemory.Dispose"
-              }
-            },
-            {
-              "bind": "argonArchive",
-              "invocation": "new System.IO.Compression.ZipArchive, System.IO.Compression",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonMemory"
-                }
-              ],
-              "release": {
-                "invocation": "argonArchive.Dispose"
-              }
-            },
-            {
-              "bind": "argonEntry",
-              "invocation": "argonArchive.GetEntry",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonEntryName"
-                }
-              ]
-            },
-            {
-              "bind": "argonEntryStream",
-              "invocation": "argonEntry.Open",
-              "release": {
-                "invocation": "argonEntryStream.Dispose"
-              }
-            },
-            {
-              "bind": "argonAssembly",
-              "invocation": "new System.IO.MemoryStream",
-              "release": {
-                "invocation": "argonAssembly.Dispose"
-              }
-            },
-            {
-              "invocation": "argonEntryStream.CopyTo",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonAssembly"
-                }
-              ]
-            },
-            {
-              "invocation": "argonAssembly.Position.$write",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": 0
-                }
-              ]
-            },
-            {
-              "bind": "loader",
-              "invocation": "new System.Runtime.Loader.AssemblyLoadContext, System.Runtime.Loader",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "sfx-identity-login"
-                },
-                {
-                  "op": "literal",
-                  "value": false
-                }
-              ]
-            },
-            {
-              "invocation": "loader.LoadFromStream",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakeAssembly"
-                }
-              ]
-            },
-            {
-              "bind": "argonLibrary",
-              "invocation": "loader.LoadFromStream",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonAssembly"
-                }
-              ]
-            },
-            {
-              "bind": "argonType",
-              "invocation": "argonLibrary.GetType",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "Konscious.Security.Cryptography.Argon2id"
-                }
-              ]
-            },
-            {
-              "bind": "argonConstructors",
-              "invocation": "argonType.GetConstructors"
-            },
-            {
-              "bind": "argonConstructor",
-              "invocation": "argonConstructors.GetValue",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": 0
-                }
-              ]
+              "invocation": "beginReader.close"
             },
             {
               "bind": "utf8",
-              "invocation": "new System.Text.UTF8Encoding"
+              "invocation": "static java.nio.charset.Charset.forName",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "UTF-8"
+                }
+              ]
+            },
+            {
+              "bind": "encodable",
+              "invocation": "password.replaceAll",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "[\\uD800-\\uDFFF]"
+                },
+                {
+                  "op": "literal",
+                  "value": "�"
+                }
+              ]
             },
             {
               "bind": "passwordBytes",
-              "invocation": "utf8.GetBytes",
+              "invocation": "encodable.getBytes",
               "arguments": [
                 {
                   "op": "path",
                   "from": "scope",
-                  "path": "password"
+                  "path": "utf8"
                 }
               ]
             },
             {
-              "bind": "argonArguments",
-              "invocation": "new System.Collections.ArrayList"
-            },
-            {
-              "invocation": "argonArguments.Add",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "passwordBytes"
-                }
-              ]
-            },
-            {
-              "bind": "argonArgumentArray",
-              "invocation": "argonArguments.ToArray"
-            },
-            {
-              "bind": "argon",
-              "invocation": "argonConstructor.Invoke",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonArgumentArray"
-                }
-              ],
-              "release": {
-                "invocation": "argon.Dispose"
-              }
-            },
-            {
-              "invocation": "argon.Salt.$write",
+              "bind": "saltBytes",
+              "invocation": "static sfx.hosted.estate.ProgramSql.bytes",
               "arguments": [
                 {
                   "op": "path",
@@ -2337,16 +2035,8 @@
               ]
             },
             {
-              "invocation": "argon.MemorySize.$write",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": 19456
-                }
-              ]
-            },
-            {
-              "invocation": "argon.Iterations.$write",
+              "bind": "builder",
+              "invocation": "new org.bouncycastle.crypto.params.Argon2Parameters$Builder",
               "arguments": [
                 {
                   "op": "literal",
@@ -2355,7 +2045,34 @@
               ]
             },
             {
-              "invocation": "argon.DegreeOfParallelism.$write",
+              "invocation": "builder.withVersion",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": 19
+                }
+              ]
+            },
+            {
+              "invocation": "builder.withIterations",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "invocation": "builder.withMemoryAsKB",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": 19456
+                }
+              ]
+            },
+            {
+              "invocation": "builder.withParallelism",
               "arguments": [
                 {
                   "op": "literal",
@@ -2364,9 +2081,42 @@
               ]
             },
             {
-              "bind": "tag",
-              "invocation": "argon.GetBytes",
+              "invocation": "builder.withSalt",
               "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "saltBytes"
+                }
+              ]
+            },
+            {
+              "bind": "parameters",
+              "invocation": "builder.build"
+            },
+            {
+              "bind": "argon",
+              "invocation": "new org.bouncycastle.crypto.generators.Argon2BytesGenerator"
+            },
+            {
+              "invocation": "argon.init",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "parameters"
+                }
+              ]
+            },
+            {
+              "bind": "tag",
+              "invocation": "static java.util.Arrays.copyOf",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "saltBytes"
+                },
                 {
                   "op": "literal",
                   "value": 32
@@ -2374,21 +2124,12 @@
               ]
             },
             {
-              "bind": "derived",
-              "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+              "invocation": "argon.generateBytes",
               "arguments": [
                 {
-                  "op": "literal",
-                  "value": null
-                }
-              ]
-            },
-            {
-              "invocation": "derived.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "tag"
+                  "op": "path",
+                  "from": "scope",
+                  "path": "passwordBytes"
                 },
                 {
                   "op": "path",
@@ -2398,17 +2139,29 @@
               ]
             },
             {
+              "bind": "encoder",
+              "invocation": "static java.util.Base64.getEncoder"
+            },
+            {
               "bind": "tagText",
-              "invocation": "derived.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "tag"
-              }
+              "invocation": "encoder.encodeToString",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "tag"
+                }
+              ]
             },
             {
               "bind": "equals",
-              "invocation": "expected.Equals",
+              "invocation": "static java.util.Objects.equals",
               "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "expected"
+                },
                 {
                   "op": "path",
                   "from": "scope",
@@ -2418,43 +2171,47 @@
             },
             {
               "bind": "random",
-              "invocation": "new System.Security.Cryptography.RNGCryptoServiceProvider, System.Security.Cryptography",
-              "release": {
-                "invocation": "random.Dispose"
-              }
+              "invocation": "new java.security.SecureRandom"
             },
             {
               "bind": "token",
-              "invocation": "tag.Clone"
+              "invocation": "static java.util.Arrays.copyOf",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "tag"
+                },
+                {
+                  "op": "literal",
+                  "value": 32
+                }
+              ]
             },
             {
-              "invocation": "random.GetBytes",
+              "invocation": "random.nextBytes",
               "arguments": [
                 {
                   "op": "path",
                   "from": "scope",
                   "path": "token"
+                }
+              ]
+            },
+            {
+              "bind": "hasher",
+              "invocation": "static java.security.MessageDigest.getInstance",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "SHA-256"
                 }
               ]
             },
             {
               "bind": "verifierHash",
-              "invocation": "hasher.ComputeHash",
+              "invocation": "hasher.digest",
               "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "token"
-                }
-              ]
-            },
-            {
-              "invocation": "derived.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "token"
-                },
                 {
                   "op": "path",
                   "from": "scope",
@@ -2464,35 +2221,43 @@
             },
             {
               "bind": "tokenText",
-              "invocation": "derived.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "token"
-              }
-            },
-            {
-              "bind": "complete",
-              "invocation": "connection.CreateCommand",
-              "release": {
-                "invocation": "complete.DisposeAsync",
-                "await": true
-              }
-            },
-            {
-              "invocation": "complete.CommandText.$write",
+              "invocation": "encoder.encodeToString",
               "arguments": [
                 {
-                  "op": "literal",
-                  "value": "SET NOCOUNT ON; EXEC [identity].complete_api_login @attempt_id=@attempt_id,@allowed=@allowed,@equals=@equals,@verifier_hash=@verifier_hash;"
+                  "op": "path",
+                  "from": "scope",
+                  "path": "token"
                 }
               ]
             },
             {
-              "invocation": "complete.Parameters.AddWithValue",
+              "bind": "complete",
+              "invocation": "connection.prepareStatement",
               "arguments": [
                 {
                   "op": "literal",
-                  "value": "@attempt_id"
+                  "value": "SET NOCOUNT ON; EXEC [identity].complete_api_login @attempt_id=?,@allowed=?,@equals=?,@verifier_hash=?;"
+                }
+              ],
+              "release": {
+                "invocation": "complete.close"
+              }
+            },
+            {
+              "invocation": "complete.setQueryTimeout",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": 30
+                }
+              ]
+            },
+            {
+              "invocation": "complete.setObject",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": 1
                 },
                 {
                   "op": "path",
@@ -2502,11 +2267,11 @@
               ]
             },
             {
-              "invocation": "complete.Parameters.AddWithValue",
+              "invocation": "complete.setObject",
               "arguments": [
                 {
                   "op": "literal",
-                  "value": "@allowed"
+                  "value": 2
                 },
                 {
                   "op": "path",
@@ -2516,11 +2281,11 @@
               ]
             },
             {
-              "invocation": "complete.Parameters.AddWithValue",
+              "invocation": "complete.setObject",
               "arguments": [
                 {
                   "op": "literal",
-                  "value": "@equals"
+                  "value": 3
                 },
                 {
                   "op": "path",
@@ -2530,11 +2295,11 @@
               ]
             },
             {
-              "invocation": "complete.Parameters.AddWithValue",
+              "invocation": "complete.setObject",
               "arguments": [
                 {
                   "op": "literal",
-                  "value": "@verifier_hash"
+                  "value": 4
                 },
                 {
                   "op": "path",
@@ -2545,61 +2310,80 @@
             },
             {
               "bind": "completeReader",
-              "invocation": "complete.ExecuteReaderAsync",
-              "await": true,
+              "invocation": "complete.executeQuery",
               "release": {
-                "invocation": "completeReader.DisposeAsync",
-                "await": true
+                "invocation": "completeReader.close"
               }
             },
             {
-              "invocation": "completeReader.ReadAsync",
-              "await": true
+              "invocation": "completeReader.next"
             },
             {
               "bind": "disposition",
-              "invocation": "completeReader.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "disposition"
-              }
-            },
-            {
-              "bind": "sessionId",
-              "invocation": "completeReader.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "sessionId"
-              }
-            },
-            {
-              "bind": "principalId",
-              "invocation": "completeReader.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "principalId"
-              }
-            },
-            {
-              "bind": "expiresAt",
-              "invocation": "completeReader.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "expiresAt"
-              }
-            },
-            {
-              "bind": "value",
-              "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+              "invocation": "static sfx.hosted.estate.ProgramSql.value",
               "arguments": [
                 {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "completeReader"
+                },
+                {
                   "op": "literal",
-                  "value": null
+                  "value": "disposition"
                 }
               ]
             },
             {
-              "invocation": "value.Add",
+              "bind": "sessionId",
+              "invocation": "static sfx.hosted.estate.ProgramSql.value",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "completeReader"
+                },
+                {
+                  "op": "literal",
+                  "value": "sessionId"
+                }
+              ]
+            },
+            {
+              "bind": "principalId",
+              "invocation": "static sfx.hosted.estate.ProgramSql.value",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "completeReader"
+                },
+                {
+                  "op": "literal",
+                  "value": "principalId"
+                }
+              ]
+            },
+            {
+              "bind": "expiresAt",
+              "invocation": "static sfx.hosted.estate.ProgramSql.value",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "completeReader"
+                },
+                {
+                  "op": "literal",
+                  "value": "expiresAt"
+                }
+              ]
+            },
+            {
+              "bind": "value",
+              "invocation": "new java.util.LinkedHashMap"
+            },
+            {
+              "invocation": "value.put",
               "arguments": [
                 {
                   "op": "literal",
@@ -2613,7 +2397,7 @@
               ]
             },
             {
-              "invocation": "value.Add",
+              "invocation": "value.put",
               "arguments": [
                 {
                   "op": "literal",
@@ -2627,7 +2411,7 @@
               ]
             },
             {
-              "invocation": "value.Add",
+              "invocation": "value.put",
               "arguments": [
                 {
                   "op": "literal",
@@ -2641,7 +2425,7 @@
               ]
             },
             {
-              "invocation": "value.Add",
+              "invocation": "value.put",
               "arguments": [
                 {
                   "op": "literal",
@@ -2655,7 +2439,7 @@
               ]
             },
             {
-              "invocation": "value.Add",
+              "invocation": "value.put",
               "arguments": [
                 {
                   "op": "literal",
@@ -2671,15 +2455,13 @@
           ]
         }
       ],
-      "sourceProviderDefinitionDigest": "sha256:d96129e4e176840370075f8ad25a6200c42551fcf4f4b203e9946dbf11f670ba"
+      "sourceProviderDefinitionDigest": "sha256:218c83e4d87f9f060b1c809e2f8359bbd7664db82d092b6db0a9791a57578fa4"
     },
     {
       "providerProfileId": "sfx-identity-login-derive.v2",
-      "language": "csharp",
-      "type": "Microsoft.Data.SqlClient.SqlConnection",
-      "method": ".ctor",
-      "assembly": "Microsoft.Data.SqlClient",
-      "factory": true,
+      "language": "java",
+      "module": "org.bouncycastle.crypto.generators.Argon2BytesGenerator",
+      "providerAssembly": "../../providers/hosted/java/identity/identity-login.jar",
       "effectClassification": "observation",
       "operations": [
         {
@@ -2701,423 +2483,43 @@
           },
           "program": [
             {
-              "bind": "http",
-              "invocation": "new System.Net.Http.HttpClient, System.Net.Http",
-              "release": {
-                "invocation": "http.Dispose"
-              }
-            },
-            {
-              "bind": "blakePackage",
-              "invocation": "http.GetByteArrayAsync",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "https://api.nuget.org/v3-flatcontainer/konscious.security.cryptography.blake2/1.1.1/konscious.security.cryptography.blake2.1.1.1.nupkg"
-                }
-              ],
-              "await": true
-            },
-            {
-              "bind": "argonPackage",
-              "invocation": "http.GetByteArrayAsync",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "https://api.nuget.org/v3-flatcontainer/konscious.security.cryptography.argon2/1.3.1/konscious.security.cryptography.argon2.1.3.1.nupkg"
-                }
-              ],
-              "await": true
-            },
-            {
-              "bind": "hasher",
-              "invocation": "new System.Security.Cryptography.SHA256Managed, System.Security.Cryptography",
-              "release": {
-                "invocation": "hasher.Dispose"
-              }
-            },
-            {
-              "bind": "blakeDigest",
-              "invocation": "hasher.ComputeHash",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakePackage"
-                }
-              ]
-            },
-            {
-              "bind": "argonDigest",
-              "invocation": "hasher.ComputeHash",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonPackage"
-                }
-              ]
-            },
-            {
-              "bind": "digests",
-              "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": null
-                }
-              ]
-            },
-            {
-              "invocation": "digests.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "blake"
-                },
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakeDigest"
-                }
-              ]
-            },
-            {
-              "invocation": "digests.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "argon"
-                },
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonDigest"
-                }
-              ]
-            },
-            {
-              "bind": "blakeDigestText",
-              "invocation": "digests.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "blake"
-              }
-            },
-            {
-              "bind": "argonDigestText",
-              "invocation": "digests.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "argon"
-              }
-            },
-            {
-              "bind": "trusted",
-              "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": null
-                }
-              ]
-            },
-            {
-              "invocation": "trusted.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "11hhi0zt984k0mVN6DD177PNVss7/IntkC1pq6VKUY8="
-                },
-                {
-                  "op": "literal",
-                  "value": "lib/net8.0/Konscious.Security.Cryptography.Blake2.dll"
-                }
-              ]
-            },
-            {
-              "invocation": "trusted.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "nhocunCPEKTaY1MoTkfRlrPaIDxUSLZKx4NWMNcxhVA="
-                },
-                {
-                  "op": "literal",
-                  "value": "lib/net8.0/Konscious.Security.Cryptography.Argon2.dll"
-                }
-              ]
-            },
-            {
-              "bind": "blakeEntryName",
-              "invocation": "trusted.$computed.$read",
-              "selector": {
-                "op": "path",
-                "from": "scope",
-                "path": "blakeDigestText"
-              }
-            },
-            {
-              "bind": "argonEntryName",
-              "invocation": "trusted.$computed.$read",
-              "selector": {
-                "op": "path",
-                "from": "scope",
-                "path": "argonDigestText"
-              }
-            },
-            {
-              "bind": "blakeMemory",
-              "invocation": "new System.IO.MemoryStream",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakePackage"
-                }
-              ],
-              "release": {
-                "invocation": "blakeMemory.Dispose"
-              }
-            },
-            {
-              "bind": "blakeArchive",
-              "invocation": "new System.IO.Compression.ZipArchive, System.IO.Compression",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakeMemory"
-                }
-              ],
-              "release": {
-                "invocation": "blakeArchive.Dispose"
-              }
-            },
-            {
-              "bind": "blakeEntry",
-              "invocation": "blakeArchive.GetEntry",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakeEntryName"
-                }
-              ]
-            },
-            {
-              "bind": "blakeEntryStream",
-              "invocation": "blakeEntry.Open",
-              "release": {
-                "invocation": "blakeEntryStream.Dispose"
-              }
-            },
-            {
-              "bind": "blakeAssembly",
-              "invocation": "new System.IO.MemoryStream",
-              "release": {
-                "invocation": "blakeAssembly.Dispose"
-              }
-            },
-            {
-              "invocation": "blakeEntryStream.CopyTo",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakeAssembly"
-                }
-              ]
-            },
-            {
-              "invocation": "blakeAssembly.Position.$write",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": 0
-                }
-              ]
-            },
-            {
-              "bind": "argonMemory",
-              "invocation": "new System.IO.MemoryStream",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonPackage"
-                }
-              ],
-              "release": {
-                "invocation": "argonMemory.Dispose"
-              }
-            },
-            {
-              "bind": "argonArchive",
-              "invocation": "new System.IO.Compression.ZipArchive, System.IO.Compression",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonMemory"
-                }
-              ],
-              "release": {
-                "invocation": "argonArchive.Dispose"
-              }
-            },
-            {
-              "bind": "argonEntry",
-              "invocation": "argonArchive.GetEntry",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonEntryName"
-                }
-              ]
-            },
-            {
-              "bind": "argonEntryStream",
-              "invocation": "argonEntry.Open",
-              "release": {
-                "invocation": "argonEntryStream.Dispose"
-              }
-            },
-            {
-              "bind": "argonAssembly",
-              "invocation": "new System.IO.MemoryStream",
-              "release": {
-                "invocation": "argonAssembly.Dispose"
-              }
-            },
-            {
-              "invocation": "argonEntryStream.CopyTo",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonAssembly"
-                }
-              ]
-            },
-            {
-              "invocation": "argonAssembly.Position.$write",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": 0
-                }
-              ]
-            },
-            {
-              "bind": "loader",
-              "invocation": "new System.Runtime.Loader.AssemblyLoadContext, System.Runtime.Loader",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "sfx-identity-login"
-                },
-                {
-                  "op": "literal",
-                  "value": false
-                }
-              ]
-            },
-            {
-              "invocation": "loader.LoadFromStream",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "blakeAssembly"
-                }
-              ]
-            },
-            {
-              "bind": "argonLibrary",
-              "invocation": "loader.LoadFromStream",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonAssembly"
-                }
-              ]
-            },
-            {
-              "bind": "argonType",
-              "invocation": "argonLibrary.GetType",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "Konscious.Security.Cryptography.Argon2id"
-                }
-              ]
-            },
-            {
-              "bind": "argonConstructors",
-              "invocation": "argonType.GetConstructors"
-            },
-            {
-              "bind": "argonConstructor",
-              "invocation": "argonConstructors.GetValue",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": 0
-                }
-              ]
-            },
-            {
               "bind": "utf8",
-              "invocation": "new System.Text.UTF8Encoding"
+              "invocation": "static java.nio.charset.Charset.forName",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "UTF-8"
+                }
+              ]
+            },
+            {
+              "bind": "encodable",
+              "invocation": "password.replaceAll",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "[\\uD800-\\uDFFF]"
+                },
+                {
+                  "op": "literal",
+                  "value": "�"
+                }
+              ]
             },
             {
               "bind": "passwordBytes",
-              "invocation": "utf8.GetBytes",
+              "invocation": "encodable.getBytes",
               "arguments": [
                 {
                   "op": "path",
                   "from": "scope",
-                  "path": "password"
+                  "path": "utf8"
                 }
               ]
             },
             {
-              "bind": "argonArguments",
-              "invocation": "new System.Collections.ArrayList"
-            },
-            {
-              "invocation": "argonArguments.Add",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "passwordBytes"
-                }
-              ]
-            },
-            {
-              "bind": "argonArgumentArray",
-              "invocation": "argonArguments.ToArray"
-            },
-            {
-              "bind": "argon",
-              "invocation": "argonConstructor.Invoke",
-              "arguments": [
-                {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "argonArgumentArray"
-                }
-              ],
-              "release": {
-                "invocation": "argon.Dispose"
-              }
-            },
-            {
-              "invocation": "argon.Salt.$write",
+              "bind": "saltBytes",
+              "invocation": "static sfx.hosted.estate.ProgramSql.bytes",
               "arguments": [
                 {
                   "op": "path",
@@ -3127,16 +2529,8 @@
               ]
             },
             {
-              "invocation": "argon.MemorySize.$write",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": 19456
-                }
-              ]
-            },
-            {
-              "invocation": "argon.Iterations.$write",
+              "bind": "builder",
+              "invocation": "new org.bouncycastle.crypto.params.Argon2Parameters$Builder",
               "arguments": [
                 {
                   "op": "literal",
@@ -3145,7 +2539,34 @@
               ]
             },
             {
-              "invocation": "argon.DegreeOfParallelism.$write",
+              "invocation": "builder.withVersion",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": 19
+                }
+              ]
+            },
+            {
+              "invocation": "builder.withIterations",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": 2
+                }
+              ]
+            },
+            {
+              "invocation": "builder.withMemoryAsKB",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": 19456
+                }
+              ]
+            },
+            {
+              "invocation": "builder.withParallelism",
               "arguments": [
                 {
                   "op": "literal",
@@ -3154,9 +2575,42 @@
               ]
             },
             {
-              "bind": "tag",
-              "invocation": "argon.GetBytes",
+              "invocation": "builder.withSalt",
               "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "saltBytes"
+                }
+              ]
+            },
+            {
+              "bind": "parameters",
+              "invocation": "builder.build"
+            },
+            {
+              "bind": "argon",
+              "invocation": "new org.bouncycastle.crypto.generators.Argon2BytesGenerator"
+            },
+            {
+              "invocation": "argon.init",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "parameters"
+                }
+              ]
+            },
+            {
+              "bind": "tag",
+              "invocation": "static java.util.Arrays.copyOf",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "saltBytes"
+                },
                 {
                   "op": "literal",
                   "value": 32
@@ -3164,21 +2618,12 @@
               ]
             },
             {
-              "bind": "derived",
-              "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+              "invocation": "argon.generateBytes",
               "arguments": [
                 {
-                  "op": "literal",
-                  "value": null
-                }
-              ]
-            },
-            {
-              "invocation": "derived.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "tag"
+                  "op": "path",
+                  "from": "scope",
+                  "path": "passwordBytes"
                 },
                 {
                   "op": "path",
@@ -3188,25 +2633,26 @@
               ]
             },
             {
-              "bind": "tagText",
-              "invocation": "derived.$computed.$read",
-              "selector": {
-                "op": "literal",
-                "value": "tag"
-              }
+              "bind": "encoder",
+              "invocation": "static java.util.Base64.getEncoder"
             },
             {
-              "bind": "value",
-              "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+              "bind": "tagText",
+              "invocation": "encoder.encodeToString",
               "arguments": [
                 {
-                  "op": "literal",
-                  "value": null
+                  "op": "path",
+                  "from": "scope",
+                  "path": "tag"
                 }
               ]
             },
             {
-              "invocation": "value.Add",
+              "bind": "value",
+              "invocation": "new java.util.LinkedHashMap"
+            },
+            {
+              "invocation": "value.put",
               "arguments": [
                 {
                   "op": "literal",
@@ -3222,15 +2668,12 @@
           ]
         }
       ],
-      "sourceProviderDefinitionDigest": "sha256:d96129e4e176840370075f8ad25a6200c42551fcf4f4b203e9946dbf11f670ba"
+      "sourceProviderDefinitionDigest": "sha256:218c83e4d87f9f060b1c809e2f8359bbd7664db82d092b6db0a9791a57578fa4"
     },
     {
       "providerProfileId": "sfx-api-host-child-process",
-      "language": "csharp",
-      "type": "System.Diagnostics.Process",
-      "assembly": "System.Diagnostics.Process",
-      "method": ".ctor",
-      "factory": true,
+      "language": "java",
+      "module": "java.lang.ProcessBuilder",
       "effectClassification": "observation",
       "operations": [
         {
@@ -3249,262 +2692,227 @@
           "program": [
             {
               "bind": "start",
-              "invocation": "new System.Diagnostics.ProcessStartInfo, System.Diagnostics.Process"
-            },
-            {
-              "invocation": "start.FileName.$write",
+              "invocation": "new java.lang.ProcessBuilder",
               "arguments": [
                 {
-                  "op": "literal",
-                  "value": "/usr/bin/timeout"
+                  "op": "array",
+                  "items": [
+                    {
+                      "op": "literal",
+                      "value": "/usr/bin/timeout"
+                    },
+                    {
+                      "op": "literal",
+                      "value": "--kill-after=5"
+                    },
+                    {
+                      "op": "literal",
+                      "value": "120"
+                    },
+                    {
+                      "op": "literal",
+                      "value": "/usr/local/bin/python3"
+                    },
+                    {
+                      "op": "literal",
+                      "value": "-I"
+                    },
+                    {
+                      "op": "literal",
+                      "value": "-S"
+                    },
+                    {
+                      "op": "literal",
+                      "value": "-B"
+                    },
+                    {
+                      "op": "literal",
+                      "value": "-c"
+                    },
+                    {
+                      "op": "literal",
+                      "value": "\"\"\"Fixed probes of the hosted execution profile (contracts/sfx-api-hosted-csharp.v1.profile.json).\n\nThe C# program of sfx-api-host-child-process starts this script under /usr/bin/timeout with an empty environment.\nargv[1] names one probe; any other name is refused. argv[2] is the language of the program that started it, which only\nthat language's kernel can run. Each probe answers one JSON object and measures only what it reports.\n\"\"\"\nimport hashlib\nimport json\nimport os\nimport platform\nimport shutil\nimport subprocess\nimport sys\nimport sysconfig\nimport tempfile\nimport time\n\nPYTHON = \"/usr/local/bin/python3\"\nTIMEOUT = \"/usr/bin/timeout\"\nCONFIGURATION = \"/opt/sfx/sfx-api.config.json\"\nSETTINGS = \"/opt/sfx/authorities/host-bundle/capabilities/read-api-host-configuration.json\"\n\n\ndef remaining(pid):\n    \"\"\"Whether a process with this pid still runs: absent, or a zombie, is not running.\"\"\"\n    try:\n        with open(\"/proc/%d/stat\" % pid) as stat:\n            return stat.read().rsplit(\")\", 1)[1].split()[0] != \"Z\"\n    except OSError:\n        return False\n\n\ndef loadable_tags(major, minor, machine, glibc):\n    \"\"\"The wheel tags this interpreter can load, as the packaging specification derives them for manylinux.\"\"\"\n    tags = [\"py3-none-any\"]\n    if machine != \"x86_64\" or glibc < (2, 17):\n        return tags\n    for libc_minor in range(17, glibc[1] + 1):\n        platform_tag = \"manylinux_2_%d_%s\" % (libc_minor, machine)\n        tags.append(\"cp%d%d-cp%d%d-%s\" % (major, minor, major, minor, platform_tag))\n        tags.extend(\"cp%d%d-abi3-%s\" % (major, abi3, platform_tag) for abi3 in range(2, minor + 1))\n    return tags\n\n\ndef runtime(language):\n    import pwd\n    libc = os.confstr(\"CS_GNU_LIBC_VERSION\") or \"\"\n    glibc_text = libc.split()[-1] if libc.startswith(\"glibc \") else \"\"\n    glibc = tuple(int(part) for part in glibc_text.split(\".\")[:2]) if glibc_text else (0, 0)\n    major, minor = sys.version_info[:2]\n    storage = {\"path\": tempfile.gettempdir(), \"created\": False, \"written\": False, \"readBack\": False, \"deleted\": False}\n    data = os.urandom(65536)\n    handle, path = tempfile.mkstemp(prefix=\"sfx-acceptance-\")\n    storage[\"created\"] = True\n    with os.fdopen(handle, \"wb\") as file:\n        file.write(data)\n    storage[\"written\"] = True\n    with open(path, \"rb\") as file:\n        storage[\"readBack\"] = file.read() == data\n    os.remove(path)\n    storage[\"deleted\"] = not os.path.exists(path)\n    storage[\"freeBytes\"] = shutil.disk_usage(storage[\"path\"]).free\n    return {\"runtimeLanguage\": language, \"user\": pwd.getpwuid(os.getuid()).pw_name, \"uid\": os.getuid(),\n            \"environmentKeys\": sorted(os.environ), \"python\": {\n                \"path\": sys.executable, \"implementation\": sys.implementation.name, \"version\": platform.python_version(),\n                \"soabi\": sysconfig.get_config_var(\"SOABI\"), \"machine\": platform.machine(), \"glibcVersion\": glibc_text,\n                \"loadableTags\": loadable_tags(major, minor, platform.machine(), glibc)},\n            \"temporaryStorage\": storage}\n\n\ndef under_timeout(arguments, child):\n    \"\"\"Run child under timeout with these arguments: its exit code, elapsed time, pid and whether it remains.\"\"\"\n    started = time.monotonic()\n    process = subprocess.Popen([TIMEOUT] + arguments + [PYTHON, \"-I\", \"-S\", \"-B\", \"-c\", child],\n                               stdout=subprocess.PIPE, env={})\n    first = process.stdout.readline().decode(\"utf-8\", \"replace\").split()\n    exit_code = process.wait()\n    # A process ended by a signal is reported as the shell reports it, 128 plus the signal, as GNU timeout documents\n    # its exit statuses: timeout ends itself with the KILL it sends.\n    exit_code = 128 - exit_code if exit_code < 0 else exit_code\n    elapsed = int((time.monotonic() - started) * 1000)\n    pid = int(first[0]) if first else 0\n    time.sleep(0.2)\n    return {\"exitCode\": exit_code, \"elapsedMs\": elapsed, \"childPid\": pid,\n            \"childRemaining\": remaining(pid) if pid else True, \"readiness\": first[1:]}\n\n\ndef forced_termination(language):\n    child = (\"import os, signal, time\\n\"\n             \"signal.signal(signal.SIGTERM, signal.SIG_IGN)\\n\"\n             \"print(os.getpid(), 'ignoring', flush=True)\\n\"\n             \"time.sleep(60)\\n\")\n    measured = under_timeout([\"--kill-after=2\", \"2\"], child)\n    ignored = measured.pop(\"readiness\") == [\"ignoring\"]\n    return dict(measured, timeoutSeconds=2, killAfterSeconds=2, ignoredTermination=ignored)\n\n\ndef graceful_termination(language):\n    version = subprocess.run([TIMEOUT, \"--version\"], capture_output=True, env={}).stdout.decode(\"utf-8\", \"replace\")\n    child = (\"import os, time\\n\"\n             \"print(os.getpid(), 'running', flush=True)\\n\"\n             \"time.sleep(60)\\n\")\n    measured = under_timeout([\"2\"], child)\n    measured.pop(\"readiness\")\n    return dict(measured, timeoutSeconds=2, versionLine=version.splitlines()[0] if version else \"\")\n\n\ndef payload(language):\n    text = \"aé€😀abcdef\" * 393216\n    data = text.encode(\"utf-8\")\n    return {\"contractId\": \"hosted-execution-payload.v1\", \"payloadBytes\": len(data),\n            \"payloadSha256\": \"sha256:\" + hashlib.sha256(data).hexdigest(), \"payload\": text}\n\n\ndef hold(language):\n    started = time.time()\n    time.sleep(5)\n    return {\"heldMs\": int((time.time() - started) * 1000)}\n\n\ndef configuration(language):\n    \"\"\"The deployed facade configuration and the deployed bundle's declared host settings, read from their files.\n    settingsDigest is the SHA-256 of read-api-host-configuration's literal answer as canonical JSON (keys sorted, no\n    whitespace, UTF-8).\"\"\"\n    raw = open(CONFIGURATION, \"rb\").read()\n    host = json.loads(raw)\n    bound = lambda kind: int(host[kind][\"command\"][host[kind][\"command\"].index(\"--timeout\") + 1])\n    declared = json.loads(open(SETTINGS, \"rb\").read())\n    answer = next(binding[\"configuration\"][\"expression\"][\"value\"]\n                  for binding in declared[\"graphSource\"][\"interfaceAuthority\"][\"portBindings\"]\n                  if binding[\"portId\"] == \"read-api-host-configuration-answer\")\n    canonical = json.dumps(answer, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False).encode(\"utf-8\")\n    return {\"configurationDigest\": \"sha256:\" + hashlib.sha256(raw).hexdigest(),\n            \"settingsDigest\": \"sha256:\" + hashlib.sha256(canonical).hexdigest(),\n            \"request\": {\"kernels\": host[\"kernel\"][\"instances\"], \"waitForKernelMs\": answer[\"request\"][\"waitMilliseconds\"],\n                        \"deliveryBoundMs\": bound(\"kernel\"), \"answerBoundMs\": host[\"kernel\"][\"answerTimeoutMs\"]},\n            \"worker\": {\"deliveryBoundMs\": bound(\"workers\"), \"answerBoundMs\": host[\"workers\"][\"answerTimeoutMs\"],\n                       \"concurrentRuns\": host[\"workers\"][\"instances\"], \"waitingRuns\": answer[\"runs\"][\"queue\"][\"waiting\"]}}\n\n\nPROBES = {\"runtime\": runtime, \"forced-termination\": forced_termination, \"graceful-termination\": graceful_termination,\n          \"payload\": payload, \"hold\": hold, \"configuration\": configuration}\n\ntry:\n    name, language = sys.argv[1], sys.argv[2]\n    if name not in PROBES:\n        raise ValueError(\"PROBE_NOT_DECLARED\")\n    answer = dict(PROBES[name](language), probe=name, status=\"MEASURED\")\nexcept Exception as error:\n    answer = {\"probe\": sys.argv[1] if len(sys.argv) > 1 else \"\", \"status\": \"FAILED\", \"finding\": type(error).__name__ + \": \" + str(error)[:300]}\nprint(json.dumps(answer, ensure_ascii=False, separators=(\",\", \":\")))\n"
+                    },
+                    {
+                      "op": "path",
+                      "from": "scope",
+                      "path": "check"
+                    },
+                    {
+                      "op": "literal",
+                      "value": "java"
+                    }
+                  ]
                 }
               ]
             },
             {
-              "invocation": "start.UseShellExecute.$write",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": false
-                }
-              ]
+              "invocation": "start.environment.clear"
             },
             {
-              "invocation": "start.Environment.Clear"
+              "bind": "pipe",
+              "invocation": "start.redirectOutput"
             },
             {
-              "invocation": "start.ArgumentList.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "--kill-after=5"
-                }
-              ]
+              "invocation": "start.inheritIO"
             },
             {
-              "invocation": "start.ArgumentList.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "120"
-                }
-              ]
-            },
-            {
-              "invocation": "start.ArgumentList.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "/usr/local/bin/python3"
-                }
-              ]
-            },
-            {
-              "invocation": "start.ArgumentList.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "-I"
-                }
-              ]
-            },
-            {
-              "invocation": "start.ArgumentList.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "-S"
-                }
-              ]
-            },
-            {
-              "invocation": "start.ArgumentList.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "-B"
-                }
-              ]
-            },
-            {
-              "invocation": "start.ArgumentList.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "-c"
-                }
-              ]
-            },
-            {
-              "invocation": "start.ArgumentList.Add",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": "\"\"\"Fixed probes of the hosted execution profile (contracts/sfx-api-hosted-csharp.v1.profile.json).\n\nThe C# program of sfx-api-host-child-process starts this script under /usr/bin/timeout with an empty environment.\nargv[1] names one probe; any other name is refused. argv[2] is the language of the program that started it, which only\nthat language's kernel can run. Each probe answers one JSON object and measures only what it reports.\n\"\"\"\nimport hashlib\nimport json\nimport os\nimport platform\nimport shutil\nimport subprocess\nimport sys\nimport sysconfig\nimport tempfile\nimport time\n\nPYTHON = \"/usr/local/bin/python3\"\nTIMEOUT = \"/usr/bin/timeout\"\nCONFIGURATION = \"/opt/sfx/sfx-api.config.json\"\nSETTINGS = \"/opt/sfx/authorities/host-bundle/capabilities/read-api-host-configuration.json\"\n\n\ndef remaining(pid):\n    \"\"\"Whether a process with this pid still runs: absent, or a zombie, is not running.\"\"\"\n    try:\n        with open(\"/proc/%d/stat\" % pid) as stat:\n            return stat.read().rsplit(\")\", 1)[1].split()[0] != \"Z\"\n    except OSError:\n        return False\n\n\ndef loadable_tags(major, minor, machine, glibc):\n    \"\"\"The wheel tags this interpreter can load, as the packaging specification derives them for manylinux.\"\"\"\n    tags = [\"py3-none-any\"]\n    if machine != \"x86_64\" or glibc < (2, 17):\n        return tags\n    for libc_minor in range(17, glibc[1] + 1):\n        platform_tag = \"manylinux_2_%d_%s\" % (libc_minor, machine)\n        tags.append(\"cp%d%d-cp%d%d-%s\" % (major, minor, major, minor, platform_tag))\n        tags.extend(\"cp%d%d-abi3-%s\" % (major, abi3, platform_tag) for abi3 in range(2, minor + 1))\n    return tags\n\n\ndef runtime(language):\n    import pwd\n    libc = os.confstr(\"CS_GNU_LIBC_VERSION\") or \"\"\n    glibc_text = libc.split()[-1] if libc.startswith(\"glibc \") else \"\"\n    glibc = tuple(int(part) for part in glibc_text.split(\".\")[:2]) if glibc_text else (0, 0)\n    major, minor = sys.version_info[:2]\n    storage = {\"path\": tempfile.gettempdir(), \"created\": False, \"written\": False, \"readBack\": False, \"deleted\": False}\n    data = os.urandom(65536)\n    handle, path = tempfile.mkstemp(prefix=\"sfx-acceptance-\")\n    storage[\"created\"] = True\n    with os.fdopen(handle, \"wb\") as file:\n        file.write(data)\n    storage[\"written\"] = True\n    with open(path, \"rb\") as file:\n        storage[\"readBack\"] = file.read() == data\n    os.remove(path)\n    storage[\"deleted\"] = not os.path.exists(path)\n    storage[\"freeBytes\"] = shutil.disk_usage(storage[\"path\"]).free\n    return {\"runtimeLanguage\": language, \"user\": pwd.getpwuid(os.getuid()).pw_name, \"uid\": os.getuid(),\n            \"environmentKeys\": sorted(os.environ), \"python\": {\n                \"path\": sys.executable, \"implementation\": sys.implementation.name, \"version\": platform.python_version(),\n                \"soabi\": sysconfig.get_config_var(\"SOABI\"), \"machine\": platform.machine(), \"glibcVersion\": glibc_text,\n                \"loadableTags\": loadable_tags(major, minor, platform.machine(), glibc)},\n            \"temporaryStorage\": storage}\n\n\ndef under_timeout(arguments, child):\n    \"\"\"Run child under timeout with these arguments: its exit code, elapsed time, pid and whether it remains.\"\"\"\n    started = time.monotonic()\n    process = subprocess.Popen([TIMEOUT] + arguments + [PYTHON, \"-I\", \"-S\", \"-B\", \"-c\", child],\n                               stdout=subprocess.PIPE, env={})\n    first = process.stdout.readline().decode(\"utf-8\", \"replace\").split()\n    exit_code = process.wait()\n    # A process ended by a signal is reported as the shell reports it, 128 plus the signal, as GNU timeout documents\n    # its exit statuses: timeout ends itself with the KILL it sends.\n    exit_code = 128 - exit_code if exit_code < 0 else exit_code\n    elapsed = int((time.monotonic() - started) * 1000)\n    pid = int(first[0]) if first else 0\n    time.sleep(0.2)\n    return {\"exitCode\": exit_code, \"elapsedMs\": elapsed, \"childPid\": pid,\n            \"childRemaining\": remaining(pid) if pid else True, \"readiness\": first[1:]}\n\n\ndef forced_termination(language):\n    child = (\"import os, signal, time\\n\"\n             \"signal.signal(signal.SIGTERM, signal.SIG_IGN)\\n\"\n             \"print(os.getpid(), 'ignoring', flush=True)\\n\"\n             \"time.sleep(60)\\n\")\n    measured = under_timeout([\"--kill-after=2\", \"2\"], child)\n    ignored = measured.pop(\"readiness\") == [\"ignoring\"]\n    return dict(measured, timeoutSeconds=2, killAfterSeconds=2, ignoredTermination=ignored)\n\n\ndef graceful_termination(language):\n    version = subprocess.run([TIMEOUT, \"--version\"], capture_output=True, env={}).stdout.decode(\"utf-8\", \"replace\")\n    child = (\"import os, time\\n\"\n             \"print(os.getpid(), 'running', flush=True)\\n\"\n             \"time.sleep(60)\\n\")\n    measured = under_timeout([\"2\"], child)\n    measured.pop(\"readiness\")\n    return dict(measured, timeoutSeconds=2, versionLine=version.splitlines()[0] if version else \"\")\n\n\ndef payload(language):\n    text = \"aé€😀abcdef\" * 393216\n    data = text.encode(\"utf-8\")\n    return {\"contractId\": \"hosted-execution-payload.v1\", \"payloadBytes\": len(data),\n            \"payloadSha256\": \"sha256:\" + hashlib.sha256(data).hexdigest(), \"payload\": text}\n\n\ndef hold(language):\n    started = time.time()\n    time.sleep(5)\n    return {\"heldMs\": int((time.time() - started) * 1000)}\n\n\ndef configuration(language):\n    \"\"\"The deployed facade configuration and the deployed bundle's declared host settings, read from their files.\n    settingsDigest is the SHA-256 of read-api-host-configuration's literal answer as canonical JSON (keys sorted, no\n    whitespace, UTF-8).\"\"\"\n    raw = open(CONFIGURATION, \"rb\").read()\n    host = json.loads(raw)\n    bound = lambda kind: int(host[kind][\"command\"][host[kind][\"command\"].index(\"--timeout\") + 1])\n    declared = json.loads(open(SETTINGS, \"rb\").read())\n    answer = next(binding[\"configuration\"][\"expression\"][\"value\"]\n                  for binding in declared[\"graphSource\"][\"interfaceAuthority\"][\"portBindings\"]\n                  if binding[\"portId\"] == \"read-api-host-configuration-answer\")\n    canonical = json.dumps(answer, sort_keys=True, separators=(\",\", \":\"), ensure_ascii=False).encode(\"utf-8\")\n    return {\"configurationDigest\": \"sha256:\" + hashlib.sha256(raw).hexdigest(),\n            \"settingsDigest\": \"sha256:\" + hashlib.sha256(canonical).hexdigest(),\n            \"request\": {\"kernels\": host[\"kernel\"][\"instances\"], \"waitForKernelMs\": answer[\"request\"][\"waitMilliseconds\"],\n                        \"deliveryBoundMs\": bound(\"kernel\"), \"answerBoundMs\": host[\"kernel\"][\"answerTimeoutMs\"]},\n            \"worker\": {\"deliveryBoundMs\": bound(\"workers\"), \"answerBoundMs\": host[\"workers\"][\"answerTimeoutMs\"],\n                       \"concurrentRuns\": host[\"workers\"][\"instances\"], \"waitingRuns\": answer[\"runs\"][\"queue\"][\"waiting\"]}}\n\n\nPROBES = {\"runtime\": runtime, \"forced-termination\": forced_termination, \"graceful-termination\": graceful_termination,\n          \"payload\": payload, \"hold\": hold, \"configuration\": configuration}\n\ntry:\n    name, language = sys.argv[1], sys.argv[2]\n    if name not in PROBES:\n        raise ValueError(\"PROBE_NOT_DECLARED\")\n    answer = dict(PROBES[name](language), probe=name, status=\"MEASURED\")\nexcept Exception as error:\n    answer = {\"probe\": sys.argv[1] if len(sys.argv) > 1 else \"\", \"status\": \"FAILED\", \"finding\": type(error).__name__ + \": \" + str(error)[:300]}\nprint(json.dumps(answer, ensure_ascii=False, separators=(\",\", \":\")))\n"
-                }
-              ]
-            },
-            {
-              "invocation": "start.ArgumentList.Add",
+              "invocation": "start.redirectInput",
               "arguments": [
                 {
                   "op": "path",
                   "from": "scope",
-                  "path": "check"
+                  "path": "pipe"
                 }
               ]
             },
             {
-              "invocation": "start.ArgumentList.Add",
+              "invocation": "start.redirectOutput",
               "arguments": [
                 {
-                  "op": "literal",
-                  "value": "csharp"
-                }
-              ]
-            },
-            {
-              "invocation": "start.RedirectStandardInput.$write",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": true
-                }
-              ]
-            },
-            {
-              "invocation": "start.RedirectStandardOutput.$write",
-              "arguments": [
-                {
-                  "op": "literal",
-                  "value": true
+                  "op": "path",
+                  "from": "scope",
+                  "path": "pipe"
                 }
               ]
             },
             {
               "bind": "process",
-              "invocation": "new System.Diagnostics.Process, System.Diagnostics.Process",
+              "invocation": "start.start",
               "release": {
-                "invocation": "process.Dispose"
+                "invocation": "process.destroy"
               }
             },
             {
-              "invocation": "process.StartInfo.$write",
+              "invocation": "process.outputStream.close"
+            },
+            {
+              "bind": "output",
+              "invocation": "process.inputStream.readAllBytes"
+            },
+            {
+              "bind": "charset",
+              "invocation": "static java.nio.charset.Charset.forName",
               "arguments": [
                 {
-                  "op": "path",
-                  "from": "scope",
-                  "path": "start"
+                  "op": "literal",
+                  "value": "UTF-8"
                 }
               ]
             },
             {
-              "invocation": "process.Start"
-            },
-            {
-              "invocation": "process.StandardInput.Close"
-            },
-            {
               "bind": "value",
-              "invocation": "process.StandardOutput.ReadToEnd"
+              "invocation": "new java.lang.String",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "output"
+                },
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "charset"
+                }
+              ]
             },
             {
-              "invocation": "process.WaitForExit"
+              "invocation": "process.waitFor"
             }
           ]
         }
       ],
-      "sourceProviderDefinitionDigest": "sha256:e00165030723dca2604255912f006659cb159012aaeac61f12a927288a93598a"
+      "sourceProviderDefinitionDigest": "sha256:366b5f1b46755fab4dca775a6c65d5f28202703b9fd478f9d41633e90df5a78f"
     },
     {
       "providerProfileId": "sfx-api-content-selection",
-      "language": "csharp",
-      "type": "Sfx.HostedProviders.ContentProjection",
-      "assembly": "../../providers/hosted/Sfx.HostedProviders.dll",
-      "method": "Prepare",
+      "language": "java",
+      "providerModule": "sfx.hosted.content.ContentProjection",
+      "providerExport": "prepare",
+      "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855"
+      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
     },
     {
       "providerProfileId": "sfx-api-content-receipts",
-      "language": "csharp",
-      "type": "Sfx.HostedProviders.ContentProjection",
-      "assembly": "../../providers/hosted/Sfx.HostedProviders.dll",
-      "method": "Receipts",
+      "language": "java",
+      "providerModule": "sfx.hosted.content.ContentProjection",
+      "providerExport": "receipts",
+      "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855"
+      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
     },
     {
       "providerProfileId": "sfx-api-content-retained-reference",
-      "language": "csharp",
-      "type": "Sfx.HostedProviders.ContentProjection",
-      "assembly": "../../providers/hosted/Sfx.HostedProviders.dll",
-      "method": "BodyReference",
+      "language": "java",
+      "providerModule": "sfx.hosted.content.ContentProjection",
+      "providerExport": "bodyReference",
+      "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855"
+      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
     },
     {
       "providerProfileId": "sfx-api-content-projection",
-      "language": "csharp",
-      "type": "Sfx.HostedProviders.ContentProjection",
-      "assembly": "../../providers/hosted/Sfx.HostedProviders.dll",
-      "method": "Project",
+      "language": "java",
+      "providerModule": "sfx.hosted.content.ContentProjection",
+      "providerExport": "project",
+      "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855"
+      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
     },
     {
       "providerProfileId": "sfx-api-content-package",
-      "language": "csharp",
-      "type": "Sfx.HostedProviders.ContentProjection",
-      "assembly": "../../providers/hosted/Sfx.HostedProviders.dll",
-      "method": "PreparePublication",
+      "language": "java",
+      "providerModule": "sfx.hosted.content.ContentProjection",
+      "providerExport": "preparePublication",
+      "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855"
+      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
     },
     {
       "providerProfileId": "sfx-api-publication-selection",
-      "language": "csharp",
-      "type": "Sfx.HostedProviders.PublicationProjection",
-      "assembly": "../../providers/hosted/Sfx.HostedProviders.dll",
-      "method": "Prepare",
+      "language": "java",
+      "providerModule": "sfx.hosted.content.PublicationProjection",
+      "providerExport": "prepare",
+      "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855"
+      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
     },
     {
       "providerProfileId": "sfx-api-publication-answer",
-      "language": "csharp",
-      "type": "Sfx.HostedProviders.PublicationProjection",
-      "assembly": "../../providers/hosted/Sfx.HostedProviders.dll",
-      "method": "Answer",
+      "language": "java",
+      "providerModule": "sfx.hosted.content.PublicationProjection",
+      "providerExport": "answer",
+      "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855"
+      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
     },
     {
       "providerProfileId": "sfx-api-host-http-request",
-      "language": "csharp",
-      "type": "Sfx.HostedProviders.HostedAcceptance",
-      "assembly": "../../providers/hosted/Sfx.HostedProviders.dll",
-      "method": "Accept",
+      "language": "java",
+      "providerModule": "sfx.hosted.acceptance.HostedAcceptance",
+      "providerExport": "accept",
+      "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:c258e6cd212a03e6ae966d20dc0b7a714ba9c6d79f25b336731abaea5952b683"
+      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
     },
     {
       "providerProfileId": "sfx-api-host-acceptance-record",
-      "language": "csharp",
-      "type": "Sfx.HostedProviders.HostedAcceptance",
-      "assembly": "../../providers/hosted/Sfx.HostedProviders.dll",
-      "method": "Read",
+      "language": "java",
+      "providerModule": "sfx.hosted.acceptance.HostedAcceptance",
+      "providerExport": "read",
+      "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:c258e6cd212a03e6ae966d20dc0b7a714ba9c6d79f25b336731abaea5952b683"
+      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
     },
     {
       "providerProfileId": "sfx-api-ingress-resolve.v2",
-      "language": "csharp",
-      "type": "Sfx.HostedProviders.HostedAcceptance",
-      "assembly": "../../providers/hosted/Sfx.HostedProviders.dll",
-      "method": "Ingress",
+      "language": "java",
+      "providerModule": "sfx.hosted.acceptance.HostedAcceptance",
+      "providerExport": "ingress",
+      "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:c258e6cd212a03e6ae966d20dc0b7a714ba9c6d79f25b336731abaea5952b683"
+      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
     },
     {
       "providerProfileId": "sfx-api-acceptance-csharp-only",
@@ -3678,7 +3086,7 @@
       "factory": true,
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:ed6616ad041df34604e01b2dbcd10e99281c7881ac580bc2b196a5b15755e8d4"
+      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
     }
   ],
   "schedulerProviders": []
