@@ -81,6 +81,7 @@ public final class EstateReadProviderTests {
         Map<String, Object> reference = (Map<String, Object>) JsonDocuments.parse(Files.readString(Path.of(args[0])));
         values(reference);
         protocol();
+        changes();
         System.out.printf("ESTATE READ PROVIDER: tests %d, pass %d, fail %d%n", tests, tests - failures.size(), failures.size());
         if (!failures.isEmpty()) System.exit(1);
     }
@@ -184,7 +185,7 @@ public final class EstateReadProviderTests {
             Map<String, Object> answered = read(lifetime, "capability-authority", Map.of("capabilityId", "c"), null);
             read(lifetime, "capability-authority", Map.of("capabilityId", "d"), null);
             equal(List.of(
-                "connect", "SET ARITHABORT ON;", "autoCommit:false",
+                "connect", "SET ARITHABORT ON;", "begin",
                 "applock", "pin", "ground", "reuse", "definitions", "impersonate",
                 "read:SELECT capability", "read:SELECT capability"), estate.log, "statements");
             equal("sha256:" + "a".repeat(64), answered.get("snapshotId"), "snapshotId");
@@ -225,14 +226,14 @@ public final class EstateReadProviderTests {
             Lifetime second = new Lifetime();
             read(second, "capability-authority", Map.of("capabilityId", "c"), null);
             second.end();
-            equal(List.of("applock", "pin", "reuse", "impersonate", "read:SELECT capability", "revert", "rollback"),
+            equal(List.of("begin", "applock", "pin", "reuse", "impersonate", "read:SELECT capability", "revert", "rollback"),
                 estate.log, "no connect, no ground read, no definitions");
             estate.log.clear();
             estate.reuseKey = "k2";
             Lifetime third = new Lifetime();
             read(third, "capability-authority", Map.of("capabilityId", "c"), null);
             third.end();
-            equal(List.of("applock", "pin", "reuse", "ground", "definitions", "impersonate", "read:SELECT capability",
+            equal(List.of("begin", "applock", "pin", "reuse", "ground", "definitions", "impersonate", "read:SELECT capability",
                 "revert", "rollback"), estate.log, "a changed reuse key reads the ground again");
         });
 
@@ -286,6 +287,210 @@ public final class EstateReadProviderTests {
             equal("True", properties.getProperty("encrypt"), "encrypt");
         });
         EstateReadProvider.connector(null);
+    }
+
+    // ------------------------------------------------------------------ the declared-change runner (H3) against a scripted estate
+
+    // SDA's declared-change conformance authority and envelope (DeclaredChangeConformanceSuite.java at c7e5ccf).
+    private static final String CHANGE_AUTHORITY = """
+        {
+          "authorityId": "fixture-authority",
+          "reads": [
+            {"readId": "provider-admission", "sourceKind": "tsql", "classification": "observation", "statement": "SELECT 1"}
+          ],
+          "guardSuspensions": [
+            {
+              "guardSetId": "model-write-guards",
+              "guards": [{"schema": "model", "table": "provider", "trigger": "guard_provider"}],
+              "description": "fixture"
+            }
+          ],
+          "changeContracts": {
+            "provider-binding-change.v1": {
+              "type": "object",
+              "required": ["contractId", "providerId", "capabilityId", "preflight"],
+              "additionalProperties": true,
+              "properties": {
+                "contractId": {"const": "provider-binding-change.v1"},
+                "providerId": {"type": "string", "minLength": 1},
+                "capabilityId": {"type": "string", "minLength": 1},
+                "preflight": {"type": "object"}
+              }
+            },
+            "provider-binding-admission.v1": {
+              "type": "object",
+              "required": ["providerId", "capabilityId"],
+              "additionalProperties": true,
+              "properties": {
+                "providerId": {"type": "string", "minLength": 1},
+                "capabilityId": {"type": "string", "minLength": 1}
+              }
+            },
+            "provider-change-installed.v1": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {"type": "object", "required": ["disposition"], "properties": {"disposition": {"const": "INSTALLED"}}}
+              }
+            },
+            "provider-binding-admission-result.v1": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {"type": "object", "required": ["disposition"], "properties": {"disposition": {"const": "ADMITTED"}}}
+              }
+            }
+          },
+          "changeOperations": [
+            {
+              "changeId": "install-provider-binding-change",
+              "sourceKind": "tsql",
+              "classification": "effect",
+              "operation": {"kind": "procedure", "name": "model.install_provider_binding_change"},
+              "parameters": [
+                {"name": "document", "contract": "provider-binding-change.v1", "binding": "parameter", "encoding": "json"}
+              ],
+              "resultContract": "provider-change-installed.v1",
+              "scope": {"transaction": "required", "isolation": "serializable"},
+              "preconditions": [{"declaredGuardSuspension": "model-write-guards", "restoreRequired": true}]
+            }
+          ],
+          "changeKinds": [
+            {
+              "changeKind": "provider-binding",
+              "payloadContract": "provider-binding-change.v1",
+              "admissionId": "provider-binding-admission",
+              "install": {"changeId": "install-provider-binding-change", "parameterName": "document"},
+              "verification": {
+                "kind": "capability-invocation",
+                "capabilityPath": "capabilityId",
+                "inputPath": "preflight.input",
+                "expectedPath": "preflight.expected",
+                "dispositionPath": "route.resolvedDisposition"
+              }
+            }
+          ],
+          "changeAdmissions": [
+            {
+              "admissionId": "provider-binding-admission",
+              "lifecycle": "ADMITTED",
+              "changeKind": "provider-binding",
+              "payloadContract": "provider-binding-change.v1",
+              "payloadAdmissionContract": "provider-binding-admission.v1",
+              "changeId": "install-provider-binding-change",
+              "parameterName": "document",
+              "readId": "provider-admission",
+              "resultContract": "provider-binding-admission-result.v1",
+              "privileges": {
+                "executeProcedure": {"sourceKind": "tsql", "name": "model.install_provider_binding_change"},
+                "suspendGuardSets": ["model-write-guards"]
+              }
+            }
+          ]
+        }
+        """;
+
+    private static final String CHANGE = """
+        {
+          "contractId": "declared-change.v1",
+          "changeKind": "provider-binding",
+          "payload": {
+            "contractId": "provider-binding-change.v1",
+            "providerId": "fixture/provider",
+            "capabilityId": "fixture-capability",
+            "route": {"resolvedDisposition": "RESOLVED"},
+            "preflight": {"input": {"value": "O'Brien'; COMMIT; -- 雪"}, "expected": {"disposition": "RESOLVED"}}
+          }
+        }
+        """;
+
+    private static void changes() {
+        run("a preflight change runs as C#'s runner runs it, on its own serializable transaction, and rolls back", () -> {
+            Estate estate = changeEstate();
+            Map<String, Object> receipt = ChangeRunner.execute(changeConfiguration("preflight"), change());
+            equal(List.of("connect", "begin-serializable", "applock", "pin", "ground", "admission", "scope", "guard",
+                "DISABLE TRIGGER [model].[guard_provider] ON [model].[provider];", "install", "scope", "guard",
+                "ENABLE TRIGGER [model].[guard_provider] ON [model].[provider];", "guard", "rollback"), estate.log, "statements");
+            equal("EXEC @return_value=[model].[install_provider_binding_change] @document=@document;", estate.installCall, "the installer call");
+            equal("@return_value int OUTPUT,@document nvarchar(max)", estate.installDeclarations, "its declarations");
+            equal(ChangeRunner.json(change().get("payload")), estate.installed, "its one parameter is the payload as JSON text");
+            check(estate.installed.contains("O'Brien'; COMMIT; -- 雪"), "the payload's text reaches the installer as a value");
+            equal(List.of("contractId", "changeId", "changeKind", "authorityDigest", "parametersDigest", "modelId", "mode",
+                "disposition", "guardsRestored", "before", "result"), List.copyOf(receipt.keySet()), "C#'s receipt members");
+            equal("declared-change-receipt.v1", receipt.get("contractId"), "contractId");
+            equal("install-provider-binding-change", receipt.get("changeId"), "changeId");
+            equal("provider-binding", receipt.get("changeKind"), "changeKind");
+            equal("42", receipt.get("modelId"), "the pinned model as text");
+            equal("preflight", receipt.get("mode"), "mode");
+            equal("ROLLED_BACK", receipt.get("disposition"), "disposition");
+            equal(1, receipt.get("guardsRestored"), "guards restored");
+            equal("ADMITTED", ((Map<?, ?>) receipt.get("before")).get("disposition"), "the admitted before-state");
+            equal(List.of(List.of(Map.of("disposition", "INSTALLED"))), receipt.get("result"), "the installer's recordsets");
+            check(String.valueOf(receipt.get("authorityDigest")).startsWith("sha256:"), "authorityDigest");
+            check(String.valueOf(receipt.get("parametersDigest")).startsWith("sha256:"), "parametersDigest");
+            check(!estate.guardDisabled, "the guard is enabled again");
+        });
+
+        run("an install commits and is not rolled back", () -> {
+            Estate estate = changeEstate();
+            Map<String, Object> receipt = ChangeRunner.execute(changeConfiguration("install"), change());
+            equal("COMMITTED", receipt.get("disposition"), "disposition");
+            equal("commit", estate.log.get(estate.log.size() - 1), "committed last");
+            check(!estate.log.contains("rollback"), "no rollback after the commit");
+        });
+
+        run("a change with no valid mode or envelope is refused before it connects", () -> {
+            Estate estate = changeEstate();
+            refused("DECLARED_CHANGE_RUNNER_MODE_INVALID", () -> ChangeRunner.execute(changeConfiguration("apply"), change()));
+            Map<String, Object> extra = new LinkedHashMap<>(change());
+            extra.put("unexpected", true);
+            refused("DECLARED_CHANGE_ENVELOPE_INVALID", () -> ChangeRunner.execute(changeConfiguration("preflight"), extra));
+            Map<String, Object> grants = new LinkedHashMap<>(change());
+            grants.put("grantExecuteOn", List.of("model.ok", "not a name"));
+            refused("DECLARED_CHANGE_GRANT_TARGET_INVALID:provider-binding",
+                () -> ChangeRunner.execute(changeConfiguration("preflight"), grants));
+            equal(0, estate.connections, "no connection");
+        });
+
+        run("a held admission installs nothing and rolls back", () -> {
+            Estate estate = changeEstate();
+            estate.admission = "HELD";
+            refused("DECLARED_CHANGE_ADMISSION_HELD:provider-binding:NOT_READY",
+                () -> ChangeRunner.execute(changeConfiguration("preflight"), change()));
+            check(!estate.log.contains("install"), "nothing installed");
+            equal("rollback", estate.log.get(estate.log.size() - 1), "rolled back");
+        });
+
+        run("an installer that returns non-zero is rejected, its guard restored and the change rolled back", () -> {
+            Estate estate = changeEstate();
+            estate.installerReturn = 1;
+            refused("DECLARED_CHANGE_RESULT_REJECTED:install-provider-binding-change",
+                () -> ChangeRunner.execute(changeConfiguration("install"), change()));
+            check(estate.log.contains("ENABLE TRIGGER [model].[guard_provider] ON [model].[provider];"), "the guard re-enabled");
+            check(!estate.log.contains("commit"), "not committed");
+            equal("rollback", estate.log.get(estate.log.size() - 1), "rolled back");
+        });
+
+        run("an installer parameter is JSON text with its members in order and C#'s relaxed escaping", () ->
+            equal("{\"b\":[1,true,null],\"a\":\"<>&'\u96ea\\n\",\"c\":{}}",
+                ChangeRunner.json(JsonDocuments.parse("{\"b\":[1,true,null],\"a\":\"<>&'\u96ea\\n\",\"c\":{}}")), "json"));
+        EstateReadProvider.connector(null);
+    }
+
+    private static Estate changeEstate() {
+        Estate estate = new Estate();
+        estate.authority = CHANGE_AUTHORITY;
+        EstateReadProvider.connector(configuration -> estate.connect());
+        return estate;
+    }
+
+    private static Map<String, Object> changeConfiguration(String mode) {
+        return Map.of("mode", mode, "connectionEnvironment", "SFX_ESTATE_TEST", "requestTimeoutMs", 30000);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> change() {
+        return (Map<String, Object>) JsonDocuments.parse(CHANGE);
     }
 
     private static Map<String, Object> read(Lifetime lifetime, String readId, Object input, Map<String, Object> options) throws Exception {
@@ -342,7 +547,13 @@ public final class EstateReadProviderTests {
         int connections;
         String reuseKey = "k1";
         byte[] cookie = {9, 9, 9};
-        final String authority = "{\"reads\":["
+        String admission = "ADMITTED";
+        boolean guardDisabled;
+        int installerReturn;
+        String installCall;
+        String installDeclarations;
+        String installed;
+        String authority = "{\"reads\":["
             + "{\"readId\":\"reuse-generation\",\"sourceKind\":\"tsql\",\"statement\":\"SELECT reuse\"},"
             + "{\"readId\":\"capability-authority\",\"sourceKind\":\"tsql\",\"statement\":\"SELECT capability\"},"
             + "{\"readId\":\"json-read\",\"sourceKind\":\"json\",\"statement\":\"x\"},"
@@ -382,6 +593,7 @@ public final class EstateReadProviderTests {
             return proxy(Connection.class, (self, method, args) -> switch (method.getName()) {
                 case "createStatement" -> statement(null);
                 case "prepareStatement" -> statement((String) args[0]);
+                case "prepareCall" -> statement((String) args[0]);
                 case "setAutoCommit" -> {
                     log.add("autoCommit:" + args[0]);
                     yield null;
@@ -400,7 +612,8 @@ public final class EstateReadProviderTests {
             Map<Integer, Object> parameters = new LinkedHashMap<>();
             List<List<List<Column>>> results = new ArrayList<>();
             int[] cursor = {0};
-            Class<?> type = prepared == null ? Statement.class : PreparedStatement.class;
+            Class<?> type = prepared == null ? Statement.class
+                : prepared.startsWith("{call") ? java.sql.CallableStatement.class : PreparedStatement.class;
             return (Statement) proxy(type, (self, method, args) -> switch (method.getName()) {
                 case "setQueryTimeout", "close" -> null;
                 case "setNString", "setString", "setLong", "setBytes" -> {
@@ -427,12 +640,59 @@ public final class EstateReadProviderTests {
                     yield cursor[0] < results.size();
                 }
                 case "getUpdateCount" -> -1;
+                case "registerOutParameter" -> null;
+                case "getInt" -> installerReturn;
+                case "wasNull" -> false;
                 default -> throw new UnsupportedOperationException(method.getName());
             });
         }
 
         /** The estate's answer to one statement: its result sets, each a list of rows. */
         private List<List<List<Column>>> answer(String statement, Map<Integer, Object> parameters) {
+            if (statement.equals(EstateConnection.BEGIN)) {
+                log.add("begin");
+                return List.of();
+            }
+            if (statement.equals(EstateConnection.BEGIN_SERIALIZABLE)) {
+                log.add("begin-serializable");
+                return List.of();
+            }
+            if (statement.equals(EstateConnection.ROLLBACK)) {
+                log.add("rollback");
+                return List.of();
+            }
+            if (statement.equals(EstateConnection.COMMIT)) {
+                log.add("commit");
+                return List.of();
+            }
+            if (statement.equals(ChangeRunner.SCOPE)) {
+                log.add("scope");
+                return List.of(List.of(List.of(new Column("transaction_count", Types.INTEGER, "int", 1),
+                    new Column("transaction_state", Types.SMALLINT, "smallint", 1),
+                    new Column("isolation_level", Types.SMALLINT, "smallint", 4))));
+            }
+            if (statement.equals(ChangeRunner.GUARD_CALL)) {
+                log.add("guard");
+                equal(ChangeRunner.GUARD, parameters.get(1), "the guard statement");
+                equal(List.of("model", "provider", "guard_provider"), List.of(parameters.get(2), parameters.get(3), parameters.get(4)),
+                    "the guard's schema, table and trigger");
+                return List.of(List.of(List.of(new Column("object_id", Types.INTEGER, "int", 101),
+                    new Column("parent_id", Types.INTEGER, "int", 100),
+                    new Column("is_disabled", Types.BIT, "bit", guardDisabled),
+                    new Column("definition_digest", Types.VARCHAR, "varchar", "AB".repeat(32)))));
+            }
+            if (statement.startsWith("DISABLE TRIGGER ") || statement.startsWith("ENABLE TRIGGER ")) {
+                log.add(statement);
+                guardDisabled = statement.startsWith("DISABLE");
+                return List.of();
+            }
+            if (statement.equals(String.format(ChangeRunner.INSTALLER_CALL, ", ?"))) {
+                log.add("install");
+                installCall = (String) parameters.get(1);
+                installDeclarations = (String) parameters.get(2);
+                installed = (String) parameters.get(4);
+                return List.of(List.of(List.of(new Column("disposition", Types.NVARCHAR, "nvarchar", "INSTALLED"))));
+            }
             if (statement.equals(EstateConnection.SESSION_SETUP)) {
                 log.add(statement);
                 return List.of();
@@ -472,6 +732,14 @@ public final class EstateReadProviderTests {
                     return List.of(List.of(List.of(new Column("byte_length", Types.BIGINT, "bigint", (long) bytes.length),
                         new Column("content_digest", Types.VARCHAR, "varchar", digest),
                         new Column("content_bytes", Types.VARBINARY, "varbinary", bytes))));
+                }
+                if (declared.equals("SELECT 1")) {
+                    log.add("admission");
+                    check(parameters.get(6) == null, "a change pins no view definitions");
+                    return List.of(List.of(List.of(new Column("disposition", Types.NVARCHAR, "nvarchar", admission),
+                        new Column("reason", Types.NVARCHAR, "nvarchar", admission.equals("ADMITTED") ? null : "NOT_READY"),
+                        new Column("providerId", Types.NVARCHAR, "nvarchar", "fixture/provider"),
+                        new Column("capabilityId", Types.NVARCHAR, "nvarchar", "fixture-capability"))));
                 }
                 if (declared.equals("SELECT reuse")) {
                     log.add("reuse");
@@ -536,6 +804,7 @@ public final class EstateReadProviderTests {
                 last[0] = value;
                 return switch (method.getName()) {
                     case "getLong" -> value == null ? 0L : ((Number) value).longValue();
+                    case "getInt" -> value == null ? 0 : ((Number) value).intValue();
                     case "getString" -> value == null ? null : value.toString();
                     case "getBoolean" -> value != null && (Boolean) value;
                     case "getBigDecimal" -> value;

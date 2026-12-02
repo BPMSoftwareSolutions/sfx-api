@@ -401,8 +401,9 @@ One more gap:
     - it ran `probe-hosted-execution-java` through its Java-only provider;
     - its estate reads reached the estate-read step within one delivery lifetime.
   - Not yet verified: the image build, local acceptance in the container, and the estate itself.
+  - The Java authority also binds the trusted channel (H2) and a declared-change runner (H3), both host Java code, as
+    C# does them in its own code.
   - The host's remaining parity work:
-    - a Java declared-change runner (H3);
     - Java programs for ingress-compose, run-trace-encode, identity-login open and derive, and child-process;
     - Java ports of the providers that are C# code in Sfx.HostedProviders.dll: ingress-resolve, http-request,
       acceptance-record, and the content and publication providers;

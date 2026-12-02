@@ -11,7 +11,8 @@ The Java kernel has no built-in read (SDA D17). So the Java authority also:
   runnerGraphSource, so the configured form makes no read of its own (D13, amended at SDA 2026-12-01);
 - binds the port graph's step on sda-kernel-built-in-read.v1 to the host's Java estate-read provider instead
   (providers/sfx-sqlserver-read-provider.json, module providers/hosted/java), and declares that provider;
-- binds the trusted channel (providers/host-trusted-channel.json), whose material C# reads from its own environment.
+- binds the trusted channel (providers/host-trusted-channel.json), whose material C# reads from its own environment,
+  and the declared-change runner (providers/host-declared-change-runner.json), which C# runs in its own code.
 A Java graph that binds sda-kernel-built-in-read.v1 is refused at realization even when that step would not run.
 
 Every kernel refuses an authority that declares one provider profile twice, whatever the languages of the two entries:
@@ -47,6 +48,8 @@ LANGUAGES = ('node', 'python', 'java')
 # The module and export each SDA kernel loads for an event port, as SDA 797bd83's conformance binds the declared-read
 # port (host-provider-bindings-in-delivery, in each language's tests). Java's is the configured form of
 # RequestNamedCapabilityInvocationProvider.java at SDA 5d48c96, which its registry resolves from a .java module path.
+# The host-bound ports the Java authority binds (SDA H2, H3), each declared in one file.
+HOST_BOUND_PORTS = ('providers/host-trusted-channel.json', 'providers/host-declared-change-runner.json')
 PORT_MODULES = {
     'sda-kernel-declared-read-port.v1': {
         'node': ('request-named-capability-invocation-provider.mjs', 'invokeConfiguredCapability'),
@@ -126,11 +129,12 @@ def without_built_in_read(authority, root):
                                          'implementationRef': estate['sources'] + '/sfx/hosted/estate/EstateReadProvider.java#create'})
     authority['declaredProviders'].append({**copy.deepcopy(estate['declaredProvider']),
                                            'sourceProviderDefinitionDigest': digest})
-    # The trusted channel's material, which C# reads from its own environment (H2).
-    channel = read(root / 'providers/host-trusted-channel.json')['eventPort']
-    if any(port.get('platformCapabilityId') == channel['platformCapabilityId'] for port in authority['eventPorts']):
-        raise DerivationRefused(f"the authority already binds {channel['platformCapabilityId']}")
-    authority['eventPorts'].append(copy.deepcopy(channel))
+    # The host-bound ports, whose work C# does in its own code: the trusted channel (H2), the change runner (H3).
+    for declaration in HOST_BOUND_PORTS:
+        port = read(root / declaration)['eventPort']
+        if any(bound.get('platformCapabilityId') == port['platformCapabilityId'] for bound in authority['eventPorts']):
+            raise DerivationRefused(f"the authority already binds {port['platformCapabilityId']}")
+        authority['eventPorts'].append(copy.deepcopy(port))
 
 
 def unique(authority, name):

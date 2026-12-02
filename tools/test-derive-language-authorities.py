@@ -31,6 +31,11 @@ CHANNEL = {'platformCapabilityId': 'sda-kernel-trusted-channel-port.v1', 'kind':
            'providerModule': 'C', 'providerExport': 'material'}
 
 
+RUNNER_PORT = {'platformCapabilityId': 'sda-kernel-declared-change-runner-port.v1', 'kind': 'direct',
+               'invocation': 'configuration', 'providerModule': 'R', 'providerExport': 'execute',
+               'configuration': {'mode': 'preflight'}}
+
+
 def port_graph(read_step='sda-kernel-built-in-read.v1'):
     steps = [{'portId': 'bundle', 'platformCapabilityId': 'sfx-api-host-bundle-read-port.v1', 'configuration': {}}]
     if read_step:
@@ -54,6 +59,7 @@ class DeriveTest(unittest.TestCase):
         (root / 'providers/host-graph-runner.json').write_text(json.dumps({'graphSource': RUNNER}), encoding='utf-8')
         (root / 'providers/sfx-sqlserver-read-provider.json').write_text(json.dumps(ESTATE), encoding='utf-8')
         (root / 'providers/host-trusted-channel.json').write_text(json.dumps({'eventPort': CHANNEL}), encoding='utf-8')
+        (root / 'providers/host-declared-change-runner.json').write_text(json.dumps({'eventPort': RUNNER_PORT}), encoding='utf-8')
         authority = {
             'meaning': 'The host.',
             'eventPorts': [{'platformCapabilityId': port, 'kind': 'direct', 'invocation': 'configuration',
@@ -164,7 +170,7 @@ class DeriveTest(unittest.TestCase):
             # Nothing of it reaches the authority the other kernels boot with.
             self.assertNotIn('runnerGraphSource', csharp['eventPorts'][0]['configuration'])
             self.assertFalse(any(o['mechanicId'] == 'estate-read-port.v1' for o in csharp['overlayBindings']))
-            self.assertEqual(java['eventPorts'][1:], [CHANNEL])
+            self.assertEqual(java['eventPorts'][1:], [CHANNEL, RUNNER_PORT])
             self.assertEqual(len(csharp['eventPorts']), 1)
 
     def test_refuses_a_java_port_graph_without_one_built_in_read_step(self):

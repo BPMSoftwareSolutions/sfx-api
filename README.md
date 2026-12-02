@@ -376,6 +376,9 @@ providers give it C#'s reach (SDA docs/request-java-host-provider-parity.md):
   driver, pinned by its SHA-256.
 - **The trusted channel** is [providers/host-trusted-channel.json](providers/host-trusted-channel.json). It reads the
   same two variables C# reads.
+- **Declared changes** run through the host's change runner,
+  [providers/host-declared-change-runner.json](providers/host-declared-change-runner.json). It works as C#'s
+  `DeclaredChangeRunner` does, in the same `preflight` mode the C# kernels run in, so every change rolls back.
 - **The estate credential** comes from the App Service setting `SFX_ESTATE_CONNECTION_STRING`: a Key Vault reference
   to the connection string the vault holds as `DB_CONNECTION_STRING`. `kernelEnvironment` in the configuration maps
   it. The facade takes it out of its own environment and gives it only to the Java kernels, as

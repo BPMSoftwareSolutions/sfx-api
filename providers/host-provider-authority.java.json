@@ -1059,6 +1059,20 @@
       "providerModule": "sfx.hosted.channel.TrustedChannel",
       "providerExport": "material",
       "providerAssembly": "../../providers/hosted/java/classes"
+    },
+    {
+      "platformCapabilityId": "sda-kernel-declared-change-runner-port.v1",
+      "kind": "direct",
+      "invocation": "configuration",
+      "providerModule": "sfx.hosted.estate.ChangeRunner",
+      "providerExport": "execute",
+      "providerAssembly": "../../providers/hosted/java/classes",
+      "configuration": {
+        "mode": "preflight",
+        "connectionEnvironment": "DB_CONNECTION_STRING",
+        "driverPath": "/opt/sfx/providers/hosted/java/mssql-jdbc.jar",
+        "requestTimeoutMs": 600000
+      }
     }
   ],
   "overlayBindings": [
@@ -1191,7 +1205,7 @@
     {
       "mechanicId": "sfx-sqlserver-read-provider-port.v1",
       "providerProfileId": "sfx-sqlserver-read-provider.v1",
-      "providerProfileDigest": "sha256:43c57c08f1f73da9937c1206e316852298c0c776a77262c748da287f4f14983d",
+      "providerProfileDigest": "sha256:b5325480c31ada30724dea5d488698a4f41d3614f95d07698c3f8623d59037aa",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/estate/EstateReadProvider.java#create"
     }
   ],
@@ -3664,7 +3678,7 @@
       "factory": true,
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:43c57c08f1f73da9937c1206e316852298c0c776a77262c748da287f4f14983d"
+      "sourceProviderDefinitionDigest": "sha256:b5325480c31ada30724dea5d488698a4f41d3614f95d07698c3f8623d59037aa"
     }
   ],
   "schedulerProviders": []

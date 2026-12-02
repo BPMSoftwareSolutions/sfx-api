@@ -1,0 +1,17 @@
+{
+  "meaning": "The declared-change runner a Java kernel binds (SDA host-bound port sda-kernel-declared-change-runner-port.v1, H3). C# runs a declared change in its own code (DeclaredChangeRunner.cs, KV-001); a Java kernel binds providers/hosted/java's ChangeRunner.execute, which runs it as C# does: a fresh connection, one serializable transaction, the shared model pin, the kernel ground's authority, admission, the installer and guard restore through SDA's Java declared-change law, and C#'s receipt. Its mode is the one deploy/kernel-host.json gives the C# kernels (declaredChangeMode preflight: every change rolls back). Its connection is the estate-read provider's (providers/sfx-sqlserver-read-provider.json). tools/derive-language-authorities.py adds eventPort to providers/host-provider-authority.java.json only.",
+  "eventPort": {
+    "platformCapabilityId": "sda-kernel-declared-change-runner-port.v1",
+    "kind": "direct",
+    "invocation": "configuration",
+    "providerModule": "sfx.hosted.estate.ChangeRunner",
+    "providerExport": "execute",
+    "providerAssembly": "../../providers/hosted/java/classes",
+    "configuration": {
+      "mode": "preflight",
+      "connectionEnvironment": "DB_CONNECTION_STRING",
+      "driverPath": "/opt/sfx/providers/hosted/java/mssql-jdbc.jar",
+      "requestTimeoutMs": 600000
+    }
+  }
+}

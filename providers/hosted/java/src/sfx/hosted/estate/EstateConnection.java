@@ -44,6 +44,13 @@ public final class EstateConnection implements AutoCloseable {
           AND d.declared_id=N'sda-kernel-boot-data-access.v1'
         """;
     static final String SESSION_SETUP = "SET ARITHABORT ON;";
+    // C#'s SqlTransaction begins an explicit transaction. The JDBC driver's auto-commit off is implicit_transactions
+    // instead, under which the pin's EXEC sp_getapplock @LockOwner='Transaction' starts no transaction and is refused.
+    // So the connection stays in auto-commit and each envelope begins and ends its transaction itself.
+    static final String BEGIN = "BEGIN TRANSACTION;";
+    static final String BEGIN_SERIALIZABLE = "SET TRANSACTION ISOLATION LEVEL SERIALIZABLE; BEGIN TRANSACTION;";
+    static final String COMMIT = "COMMIT TRANSACTION;";
+    static final String ROLLBACK = "IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;";
     static final String PIN_APPLOCK = "DECLARE @r int; EXEC @r=sys.sp_getapplock @Resource='sidefx:model-write',"
         + "@LockMode='Shared',@LockOwner='Transaction',@LockTimeout=30000; "
         + "IF @r<0 THROW 51000,'Cannot pin inspection model',1;";
@@ -77,11 +84,34 @@ public final class EstateConnection implements AutoCloseable {
         this.connection = connection;
         this.queryRowLimit = queryRowLimit;
         this.timeoutSeconds = Math.max(1, (int) Math.ceil(Math.max(1, requestTimeoutMs) / 1000.0));
-        try (Statement setup = connection.createStatement()) {
-            setup.setQueryTimeout(timeoutSeconds);
-            setup.execute(SESSION_SETUP);
+        run(SESSION_SETUP);
+    }
+
+    /**
+     * A declared change's session (C# DeclaredChangeRunner): a fresh connection without the read session's setup.
+     * Its reads are not limited, as C#'s runner reads them.
+     */
+    static EstateConnection forChange(Connection connection, int requestTimeoutMs) {
+        return new EstateConnection(connection, requestTimeoutMs);
+    }
+
+    private EstateConnection(Connection connection, int requestTimeoutMs) {
+        this.connection = connection;
+        this.queryRowLimit = 0;
+        this.timeoutSeconds = Math.max(1, (int) Math.ceil(Math.max(1, requestTimeoutMs) / 1000.0));
+    }
+
+    /** One fixed batch on the connection. */
+    void run(String statement) throws SQLException {
+        try (Statement batch = connection.createStatement()) {
+            batch.setQueryTimeout(timeoutSeconds);
+            batch.execute(statement);
         }
-        connection.setAutoCommit(false);
+    }
+
+    /** Rolls the transaction back, as C#'s SqlTransaction does when it is not committed. */
+    void rollback() throws SQLException {
+        run(ROLLBACK);
     }
 
     boolean open() {
@@ -100,6 +130,7 @@ public final class EstateConnection implements AutoCloseable {
         Map<String, Object> pinned = null;
         byte[] cookie = null;
         try {
+            run(BEGIN);
             pinned = pin();
             Map<String, Object> authority;
             Map<String, Object> reuseRow;
@@ -131,7 +162,7 @@ public final class EstateConnection implements AutoCloseable {
                 }
             }
             try {
-                connection.rollback();
+                rollback();
             } catch (SQLException ignored) {
                 // The envelope's own failure is the cause.
             }
@@ -151,12 +182,57 @@ public final class EstateConnection implements AutoCloseable {
             reverted = false;
         }
         try {
-            connection.rollback();
+            rollback();
         } catch (SQLException failure) {
             reverted = false;
         }
         if (!reverted) close();
         return reverted && open();
+    }
+
+    // ------------------------------------------------------------------ a declared change's session
+
+    /**
+     * Begins a declared change (DeclaredChangeRunner.ExecuteAsync): a serializable transaction, the shared model pin
+     * and the kernel ground's authority. A change is not impersonated and pins no view definitions.
+     */
+    synchronized Map<String, Object> beginChange() throws Exception {
+        if (envelope != null) throw new IllegalStateException("DATABASE_RESIDENT_ENVELOPE_ALREADY_OPEN");
+        run(BEGIN_SERIALIZABLE);
+        Map<String, Object> pinned = pin();
+        envelope = new Envelope(pinned, groundAuthority(pinned), null);
+        return new LinkedHashMap<>(pinned);
+    }
+
+    Map<String, Object> changeAuthority() {
+        return envelope.authority();
+    }
+
+    /**
+     * One declared read on the change's data access (DataAccess.ReadBuiltInAsync over QueryPinnedAsync): the
+     * declared tsql statement on the pin, answering its recordsets alone, unlimited, as C#'s runner reads them.
+     */
+    synchronized Map<String, Object> changeRead(String readId, Object input) throws Exception {
+        Envelope active = envelope;
+        if (active == null) throw new IllegalStateException("DATABASE_RESIDENT_ENVELOPE_NOT_OPEN");
+        Map<String, Object> entry = declaredRead(active.authority(), readId);
+        String statement = declaredStatement(entry, readId);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("recordsets", SqlValues.forKernel(query(statement, input, active.pinned())));
+        checkResultMapping(entry, result, readId);
+        return result;
+    }
+
+    void commit() throws SQLException {
+        run(COMMIT);
+    }
+
+    Connection connection() {
+        return connection;
+    }
+
+    int timeoutSeconds() {
+        return timeoutSeconds;
     }
 
     @Override
@@ -373,7 +449,7 @@ public final class EstateConnection implements AutoCloseable {
         }
     }
 
-    private static List<Map<String, Object>> rows(ResultSet result) throws SQLException {
+    static List<Map<String, Object>> rows(ResultSet result) throws SQLException {
         ResultSetMetaData columns = result.getMetaData();
         int count = columns.getColumnCount();
         List<Map<String, Object>> rows = new ArrayList<>();

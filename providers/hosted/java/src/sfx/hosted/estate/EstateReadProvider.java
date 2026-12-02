@@ -60,6 +60,15 @@ public final class EstateReadProvider {
 
     private EstateReadProvider() {}
 
+    /** One fresh, unpooled connection (DatabaseConnectBoundary.Create), for a declared change. */
+    static Connection connect(Map<String, Object> configuration) {
+        try {
+            return connector.connect(configuration);
+        } catch (Exception failure) {
+            throw new IllegalStateException("DATABASE_CONNECTION_FAILED:" + failure.getClass().getSimpleName(), failure);
+        }
+    }
+
     /** Replaces how connections are opened (tests); null restores the JDBC driver. */
     public static void connector(Connector replacement) {
         connector = replacement == null ? EstateReadProvider::connectByDriver : replacement;

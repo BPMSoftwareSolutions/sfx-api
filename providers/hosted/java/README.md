@@ -19,7 +19,10 @@ mirrors C#'s `SqlResidentSessionGround` and `DatabaseResidentSession`:
 - **Per connection.** `SET ARITHABORT ON` runs once. The connection is private (no driver pooling) and
   is reused by later deliveries.
 - **Per envelope.**
-  1. Begin a transaction and take the shared `sidefx:model-write` applock and the model pin.
+  1. Begin a transaction and take the shared `sidefx:model-write` applock and the model pin. The transaction is an
+     explicit `BEGIN TRANSACTION`, as C#'s `SqlTransaction` begins it. The connection stays in auto-commit: the
+     driver's auto-commit off is `implicit_transactions`, under which `EXEC sp_getapplock @LockOwner='Transaction'`
+     starts no transaction and is refused. The envelope ends with `IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION`.
   2. Reuse the cached authority and view digest while the estate's `reuse-generation` row keeps its
      `reuse_key`.
   3. If the key changed, run the kernel ground's fixed read (digest-checked), the session policy's
@@ -35,6 +38,24 @@ mirrors C#'s `SqlResidentSessionGround` and `DatabaseResidentSession`:
 - **Values and digests.** These are C#'s, byte for byte (`SqlValues`). `tests/reference/` pins the
   outputs the C# kernel's `DatabaseReadSession` produces, and `tests/reference/csharp-reference`
   regenerates them.
+
+## The other host-bound ports
+
+The same module answers the two host-bound kernel ports whose work C# does in its own code:
+- **`sfx.hosted.estate.ChangeRunner.execute`**, the declared-change runner (H3, `DeclaredChangeRunner.cs` and
+  `SqlDeclaredChangeSession`):
+  1. It checks the envelope before it connects.
+  2. It opens one fresh connection, begins a serializable transaction, takes the shared pin and reads the kernel
+     ground's authority. It does not impersonate.
+  3. SDA's Java declared-change law prepares, admits and executes the change on that transaction, with C#'s
+     statements: the scope check, guard reads and toggles, the server instant, grant targets and `GRANT EXECUTE`.
+     The installer is called by parameter name with its return value, and its parameter is the payload as JSON text.
+  4. `install` commits and `preflight` rolls back. The receipt is C#'s.
+
+  The binding is in `providers/host-declared-change-runner.json`.
+- **`sfx.hosted.channel.TrustedChannel.material`**, the trusted channel (H2). It reads
+  `SDA_TRUSTED_INVOCATION_CHANNEL_KEY` and `SDA_TRUSTED_INVOCATION_KEY_ID`, as C#'s
+  `VerificationFromEnvironment` does. The binding is in `providers/host-trusted-channel.json`.
 
 ## Declaring it (Java provider authority)
 
@@ -67,14 +88,23 @@ javac --release 17 -cp "$KERNEL" -d out $(find src tests -name '*.java')
 java -ea -cp "$KERNEL:out" sfx.hosted.estate.EstateReadProviderTests tests/reference/normalization.reference.json
 ```
 
-The tests prove two things:
+The tests prove three things (67 cases):
 
 - **C#'s values and digests.** All 49 reference values, a row and a statement digest match.
-- **The protocol, against a scripted estate behind JDBC proxies.** Covered: one envelope per delivery,
-  reuse while the reuse key holds, a new ground when it changes, two concurrent deliveries on two
-  connections, C#'s refusals, an impersonation without a cookie, and an ADO.NET string converted to
-  JDBC.
+- **The read protocol, against a scripted estate behind JDBC proxies.** Covered:
+  - one explicit transaction per delivery;
+  - reuse while the reuse key holds, and a new ground when it changes;
+  - two concurrent deliveries on two connections;
+  - C#'s refusals, and an impersonation without a cookie;
+  - an ADO.NET string converted to JDBC.
+- **The change runner, on SDA's own declared-change fixture.** Covered:
+  - a preflight change's statements in C#'s order, its installer call and its receipt;
+  - an install that commits;
+  - refusals before connecting;
+  - a held admission;
+  - an installer that returns non-zero, with its guard restored;
+  - the installer parameter's JSON.
 
-They do not prove live acceptance. That needs this provider in the hosted image (the mssql-jdbc jar
+They do not prove live acceptance, including that the explicit transactions behave as above on a real server. That needs this provider in the hosted image (the mssql-jdbc jar
 and the connection credential) and the same delivery run through a C# kernel and a Java kernel
 against the estate.
