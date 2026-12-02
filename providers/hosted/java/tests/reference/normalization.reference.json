@@ -1,0 +1,259 @@
+{
+  "normalized": {
+    "null": {
+      "json": "null",
+      "stable": "null",
+      "hash": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "dbnull": {
+      "json": "null",
+      "stable": "null",
+      "hash": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    "datetime": {
+      "json": "\"2026-01-02T03:04:05.678Z\"",
+      "stable": "\"2026-01-02T03:04:05.678Z\"",
+      "hash": "sha256:55e0aaf42154591d9bb5063e7f062431a6c9c9d6d1efc284fc61dd977c2b96cd"
+    },
+    "date": {
+      "json": "\"2026-12-01T00:00:00.000Z\"",
+      "stable": "\"2026-12-01T00:00:00.000Z\"",
+      "hash": "sha256:c3e3af33468b760cb23abf229a9dc6651f4896f59b8975497c427a4a5d80aacb"
+    },
+    "datetimeoffset": {
+      "json": "\"2026-01-02T01:04:05.678Z\"",
+      "stable": "\"2026-01-02T01:04:05.678Z\"",
+      "hash": "sha256:96b409ee7d99a774d78cffd7a129edab7408f660e17ba076b5e87adba5470440"
+    },
+    "varbinary": {
+      "json": "{\"sqlType\":\"varbinary\",\"base64\":\"AAH\\u002B/w==\"}",
+      "stable": "{\"base64\":\"AAH+/w==\",\"sqlType\":\"varbinary\"}",
+      "hash": "sha256:c1e20e92fb4ea20a7b43ae90efa68e7c09abf1a41fb6675904f525e2ab3db411"
+    },
+    "decimal-12.50": {
+      "json": "12.5",
+      "stable": "12.5",
+      "hash": "sha256:b902cc4550838229a710bfec4c38cbc7eb11082367a409df9135e7f007a96bda"
+    },
+    "decimal-0.1": {
+      "json": "0.1",
+      "stable": "0.1",
+      "hash": "sha256:14be4b45f18e0d8c67b4f719b5144eee88497e413709d11d85b096d8e2346310"
+    },
+    "decimal-large": {
+      "json": "1.2345678901234567E+19",
+      "stable": "1.2345678901234567E+19",
+      "hash": "sha256:42979e279fc8b3d72668103cdbb5b990df81c669586bfd9f8de800238b0f3b04"
+    },
+    "decimal-tiny": {
+      "json": "1E-07",
+      "stable": "1E-07",
+      "hash": "sha256:9b20c58536b6c9d1f280cc4907fc535f5aa162d153c007abffef8aefd5c8096f"
+    },
+    "decimal-int": {
+      "json": "42",
+      "stable": "42",
+      "hash": "sha256:73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049"
+    },
+    "bit": {
+      "json": "true",
+      "stable": "true",
+      "hash": "sha256:b5bea41b6c623f7c09f1bf24dcae58ebab3c0cdd90ad966bc43a45b44867e12b"
+    },
+    "string": {
+      "json": "\"quote\\u0022 backslash\\\\ newline\\n tab\\t cr\\r bell\\u0007 esc\\u001B nul\\u0000 e\\u00E9 han\\u6F22 emoji\\uD83D\\uDE00 ls\\u2028 ps\\u2029 \\u003C\\u003E\\u0026\\u0027\\u002B\"",
+      "stable": "\"quote\\\" backslash\\\\ newline\\n tab\\t cr\\r bell\\u0007 esc\\u001B nul\\u0000 eé han漢 emoji\\uD83D\\uDE00 ls\\u2028 ps\\u2029 <>&'+\"",
+      "hash": "sha256:4f77586182d5d42625eac32256c66d148df1f684cd4933f769d8a09a297df06d"
+    },
+    "string-controls": {
+      "json": "\"bs\\b ff\\f del\\u007F nel\\u0085 nbsp\\u00A0 repl\\uFFFD lone\\uFFFD end\\u001F bom\\uFEFF zw\\u200B\"",
+      "stable": "\"bs\\b ff\\f del\\u007F nel\\u0085 nbsp\\u00A0 repl� lone\\uFFFD end\\u001F bom\\uFEFF zw​\"",
+      "hash": "sha256:2d7f98573e12bed700487eeb421e6871ee09edac32e393bf575ad3d08524a2ce"
+    },
+    "guid": {
+      "json": "\"0f8fad5b-d9cb-469f-a165-70867728950e\"",
+      "stable": "\"0f8fad5b-d9cb-469f-a165-70867728950e\"",
+      "hash": "sha256:9179ba0dc0bff74688ebc6b14235c737338ea6448b16d04fe363082fa643db03"
+    },
+    "tinyint": {
+      "json": "\"7\"",
+      "stable": "\"7\"",
+      "hash": "sha256:266aa5886067fbbc1a3a39fe432fc5bbf561abc90e4b8a322215ac17df6ce012"
+    },
+    "smallint": {
+      "json": "\"-12\"",
+      "stable": "\"-12\"",
+      "hash": "sha256:a9cecd2fc0ba51fb2e2fcad40ee3cf122b2753c3e27269f1ea00c4810d16f6ac"
+    },
+    "int": {
+      "json": "\"123456\"",
+      "stable": "\"123456\"",
+      "hash": "sha256:c2b3808e6ce1f7c81b916619b0a914d16a79b3bca835912be1d36444f5d546d3"
+    },
+    "bigint": {
+      "json": "\"9007199254740993\"",
+      "stable": "\"9007199254740993\"",
+      "hash": "sha256:dacffa2a18f34cc82e20f351e91f6b2116373fd0310870dacb062ddef9128684"
+    },
+    "real-0.1": {
+      "json": "0.1",
+      "stable": "0.1",
+      "hash": "sha256:14be4b45f18e0d8c67b4f719b5144eee88497e413709d11d85b096d8e2346310"
+    },
+    "real-1e20": {
+      "json": "1E+20",
+      "stable": "1E+20",
+      "hash": "sha256:7d7d3490329249ec323ce3603602f5bd394dc7e23769f0a9b5b906b7c59f96c2"
+    },
+    "real-1.5": {
+      "json": "1.5",
+      "stable": "1.5",
+      "hash": "sha256:9f29a130438b81170b92a42650f9a94291ecad60bd47af2a3886e75f7f728725"
+    },
+    "float-0.1": {
+      "json": "0.1",
+      "stable": "0.1",
+      "hash": "sha256:14be4b45f18e0d8c67b4f719b5144eee88497e413709d11d85b096d8e2346310"
+    },
+    "float-1e15": {
+      "json": "1000000000000000",
+      "stable": "1000000000000000",
+      "hash": "sha256:6a4ef24cb01aa0e97da4186c067128b828532db703db8872fa736a0cc0b363b1"
+    },
+    "float-1e14": {
+      "json": "100000000000000",
+      "stable": "100000000000000",
+      "hash": "sha256:7186c3316577cf7ee0568c6ff7f3227b5b3e4b498e7eabba4f6e3d908e2162f4"
+    },
+    "float-123456789012345": {
+      "json": "123456789012345",
+      "stable": "123456789012345",
+      "hash": "sha256:e27a7686b8028cfee7b57d954c3abccfb2a701968925f52bbd482e77be5de0bb"
+    },
+    "float-1e-5": {
+      "json": "1E-05",
+      "stable": "1E-05",
+      "hash": "sha256:073e9b36e0b1458ac456c1fd324f4e02d688ebb3bd2c27b485f1988939b6bff5"
+    },
+    "float-1e-4": {
+      "json": "0.0001",
+      "stable": "0.0001",
+      "hash": "sha256:e539aebac7fd2ed8aba8854fedeaa65436962f8ee1c82341b394698f085b6496"
+    },
+    "float-123.456": {
+      "json": "123.456",
+      "stable": "123.456",
+      "hash": "sha256:52dad41684065ccf8dd86bc21e739e57c750e4e1305f759956b7373308023eae"
+    },
+    "float-1e300": {
+      "json": "1E+300",
+      "stable": "1E+300",
+      "hash": "sha256:14281dc1a88fc44c094745de819ac76fd8adb890ec991c2d8adb97d49c3ec4b4"
+    },
+    "float-neg": {
+      "json": "-2.5",
+      "stable": "-2.5",
+      "hash": "sha256:20fb508cd069b7fbaf72c798394a7995c9a3ded09ccf19a294fdb9415fd03317"
+    },
+    "float-third": {
+      "json": "0.3333333333333333",
+      "stable": "0.3333333333333333",
+      "hash": "sha256:e965f1b975608cb0d1dad8c30d17e0fe1bdea42df938c0bdc29d75c97b45c44b"
+    },
+    "float-2^-1074": {
+      "json": "5E-324",
+      "stable": "5E-324",
+      "hash": "sha256:fe6da11ea01aaea61efcf8c9389d74ca7e068de71360be01e9e1fbbfdaf932eb"
+    },
+    "float-1e16": {
+      "json": "10000000000000000",
+      "stable": "10000000000000000",
+      "hash": "sha256:139eb393675707818651f879828a526159209ca3ad3b2f94f9f8ec8c4fb5e610"
+    },
+    "float-1e17": {
+      "json": "1E+17",
+      "stable": "1E+17",
+      "hash": "sha256:ac95dc803310c4a239874b3ee500fb8cd53bf896d34d9327ee947031e2d7a4bf"
+    },
+    "float-12345678901234567": {
+      "json": "12345678901234568",
+      "stable": "12345678901234568",
+      "hash": "sha256:94f3b57b6fdf9bd5bba6b80cfc77dc9d3abf844c876fecaf0bb0c714cf7568c8"
+    },
+    "float-9.5e16": {
+      "json": "95000000000000000",
+      "stable": "95000000000000000",
+      "hash": "sha256:c6d19eed5d61b1eec24bb060920569e4bdb94fee5e473200fcad9044d7cfdcd1"
+    },
+    "float-1.25e-5": {
+      "json": "1.25E-05",
+      "stable": "1.25E-05",
+      "hash": "sha256:27de7697b43b389655fd23724d54408245883032e4eb71e6238e2ba6e017a6e6"
+    },
+    "float-0.00012": {
+      "json": "0.00012",
+      "stable": "0.00012",
+      "hash": "sha256:382297ab2066860156eae559866d8083a45b963d86c6c35ea813f93b1dd94a99"
+    },
+    "float-negzero": {
+      "json": "-0",
+      "stable": "-0",
+      "hash": "sha256:ed79f26d03f412bde3db206601a698e0bb451bea9e3cc25289636ac17ea74b0a"
+    },
+    "float-1.7976931348623157e308": {
+      "json": "1.7976931348623157E+308",
+      "stable": "1.7976931348623157E+308",
+      "hash": "sha256:6dee4fcd6d4bfb9375343c0c41fac01a9a0f9f990c2dd35fddf9bf65ffe7de77"
+    },
+    "real-123456789": {
+      "json": "123456790",
+      "stable": "123456790",
+      "hash": "sha256:8ef9d62eb2287bf8a25ab101310903c9a0eb83bdca68b6e1cffe338dcc6a9e7d"
+    },
+    "real-1e8": {
+      "json": "100000000",
+      "stable": "100000000",
+      "hash": "sha256:e59bbea6227c578f97fc467bc62dc3407d4885693d74e6e970f6cab44158fef4"
+    },
+    "real-1e9": {
+      "json": "1E+09",
+      "stable": "1E+09",
+      "hash": "sha256:1a3b74096f52533a09beb068c54d0cf2b0990a4d95ef2b98647b1423791db3d4"
+    },
+    "real-1e-5": {
+      "json": "1E-05",
+      "stable": "1E-05",
+      "hash": "sha256:073e9b36e0b1458ac456c1fd324f4e02d688ebb3bd2c27b485f1988939b6bff5"
+    },
+    "real-0.3333": {
+      "json": "0.33333334",
+      "stable": "0.33333334",
+      "hash": "sha256:9cf9797be2f5dab5b806b85333ef675f082d2b98ac61d10b147c028f9a6660a4"
+    },
+    "decimal-1e16": {
+      "json": "10000000000000000",
+      "stable": "10000000000000000",
+      "hash": "sha256:139eb393675707818651f879828a526159209ca3ad3b2f94f9f8ec8c4fb5e610"
+    },
+    "decimal-neg": {
+      "json": "-0.005",
+      "stable": "-0.005",
+      "hash": "sha256:0e52206a94cb8023cba0ab139d0d854a01dc5980cd10bc081f3f1f76c896101e"
+    },
+    "time": {
+      "json": "\"01:02:03.4560000\"",
+      "stable": "\"01:02:03.4560000\"",
+      "hash": "sha256:2d55489c66abaae146017f474cf68bb0f31f9264bf8c7a172c6f7641288bceef"
+    },
+    "time-whole": {
+      "json": "\"13:00:00\"",
+      "stable": "\"13:00:00\"",
+      "hash": "sha256:4a994ff8b54a7bef04d70f896c87216637de442e00fe242c833598274128376f"
+    }
+  },
+  "row": {
+    "stable": "{\"b\":{\"x\":1.5,\"y\":2},\"m\":[1,null,\"x\"],\"z\":\"last\"}",
+    "hash": "sha256:c0b876e7d314b2804ac3b90eb0b8c88b3b8740a65e93d65f3e02dc15b20c275a"
+  },
+  "digestBytes": "sha256:e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+}

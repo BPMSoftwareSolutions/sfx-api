@@ -91,13 +91,15 @@
             "preference": [
               "csharp",
               "node",
-              "python"
+              "python",
+              "java"
             ],
             "providerLanguages": {
               "sfx-api-host-bundle-read": [
                 "csharp",
                 "node",
-                "python"
+                "python",
+                "java"
               ],
               "sfx-api-ingress-compose.v2": [
                 "csharp"
@@ -153,6 +155,9 @@
               "sfx-api-acceptance-python-only": [
                 "python"
               ],
+              "sfx-api-acceptance-java-only": [
+                "java"
+              ],
               "sfx-api-run-language": [
                 "csharp"
               ]
@@ -201,7 +206,7 @@
       "event_id": "select-api-run-language-requested",
       "responsibility": "Select workers from the compiled provider requirements of the closure.",
       "outcome_id": "select-api-run-language-outcome",
-      "scenario_definition_digest": "WgkTzpJS1s6Lz/HffD83OAobQnS0xGT9TkG5e6amrZo="
+      "scenario_definition_digest": "Exq/ZE/9yw9uWVP3YFU35oVJU6KewOkl/vH5WHrBW7M="
     }
   ]
 }

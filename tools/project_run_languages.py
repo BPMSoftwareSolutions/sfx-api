@@ -1,13 +1,28 @@
-"""Project run-language admission and its four probes into the same pinned bundle."""
+"""Project run-language admission and its probes into the same pinned bundle.
+
+The languages are the ones sfx-api.config.json gives workers, in PREFERENCE order: the order select-api-run-language
+tries them in, and the one the host checks its resident kernels against at startup.
+"""
 import base64
 import copy
 import hashlib
 import json
 
+# Java comes last, so a run goes to a Java kernel only when no other language holds every provider it needs.
+PREFERENCE = ('csharp', 'node', 'python', 'java')
+
+
+def run_languages(root):
+    running = json.loads((root / 'sfx-api.config.json').read_bytes())['workers']['instances']
+    unknown = sorted(set(running) - set(PREFERENCE))
+    if unknown:
+        raise ValueError('sfx-api.config.json runs workers in languages with no preference: ' + ', '.join(unknown))
+    return [language for language in PREFERENCE if language in running]
+
 
 def project(root, authority):
     directory = root / 'authorities/host-bundle/capabilities'
-    languages = ['csharp', 'node', 'python']
+    languages = run_languages(root)
 
     def read(name):
         return json.loads((directory / (name + '.json')).read_bytes())
@@ -78,8 +93,9 @@ def project(root, authority):
         dep = json.loads(file.read_bytes())
         program = dep['operations'][0]
         runtime = dep['runtimes'][lang]
+        # A Java operation program names its class and no export (SDA DeclaredProviderOperation.java).
         native = ({**runtime, 'factory': True} if lang == 'csharp'
-                  else {'module': runtime['package'], 'export': runtime['export']})
+                  else {'module': runtime['package'], **({'export': runtime['export']} if 'export' in runtime else {})})
         digest = 'sha256:' + hashlib.sha256(file.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
         replace('declaredProviders', 'providerProfileId', {
             'providerProfileId': profile, 'language': lang, **native, 'effectClassification': 'observation',

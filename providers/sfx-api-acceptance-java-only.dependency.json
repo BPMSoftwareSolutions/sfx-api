@@ -1,0 +1,54 @@
+{
+  "dependencyId": "sfx-api-acceptance-java-only",
+  "meaning": "A provider declared only for java. select-api-run-language sends a capability that binds it to a java worker, once sfx-api.config.json runs java workers; until then admission refuses it PROVIDER_LANGUAGE_UNAVAILABLE. Its program runs on SDA 5d48c96's Java operation interpreter as it stands (docs/request-sda-java-at-the-port.md).",
+  "objectGraphClosure": "object-graph.v1",
+  "runtimes": {
+    "java": {
+      "package": "java.util.LinkedHashMap"
+    }
+  },
+  "operations": [
+    {
+      "operationId": "answer",
+      "meaning": "Answer the provider profile and runtime language.",
+      "parameters": [],
+      "result": {
+        "from": "value"
+      },
+      "programs": {
+        "java": [
+          {
+            "bind": "value",
+            "invocation": "new java.util.LinkedHashMap"
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "providerProfileId"
+              },
+              {
+                "op": "literal",
+                "value": "sfx-api-acceptance-java-only"
+              }
+            ]
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "language"
+              },
+              {
+                "op": "literal",
+                "value": "java"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

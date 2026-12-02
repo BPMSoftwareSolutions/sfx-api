@@ -1,4 +1,9 @@
-"""Stage three Linux installs and derive their resident commands from the published manifests."""
+"""Stage one Linux install per kernel language and derive its resident command from its published manifest.
+
+The languages are the ones sfx-api.config.json gives workers, each staged from the same SDA revision:
+
+    python tools/stage-hosted-kernels.py <repo> <target> <csharp> <node> <python> <sda-checkout> [<java>]
+"""
 import hashlib
 import io
 import json
@@ -9,6 +14,11 @@ import subprocess
 import sys
 import tarfile
 
+ENTRY_ARGUMENTS = ['--stdin-envelope', '--config', 'kernel-host.json']
+# The interpreter each language's command starts with. An install manifest records the installing machine's own
+# interpreter path (entryInterpreter), so the image's is named here; C# runs its published entry point directly.
+INTERPRETERS = {'node': ['node'], 'python': ['python3', '-I', '-S', '-B'], 'java': ['java']}
+
 
 def runtime_authority(checkout, revision):
     archive = subprocess.check_output(['git', '-C', str(checkout), 'archive', revision, 'kernel/contracts', 'kernel/schemas'])
@@ -16,8 +26,26 @@ def runtime_authority(checkout, revision):
         return {item.name: files.extractfile(item).read() for item in files if item.isfile()}
 
 
+def entry_command(language, manifest, root, source):
+    """The resident command of one install at its image root: the manifest's entry arguments before the one-shot
+    envelope and boot configuration, which the host replaces with its own."""
+    args = manifest['entryArgs']
+    if args[-3:] != ENTRY_ARGUMENTS:
+        raise ValueError(f'Unexpected entry arguments in {source}')
+    command = ['./' + manifest['entryPoint']] if language == 'csharp' else list(INTERPRETERS[language])
+    if language == 'node':
+        command.extend('--allow-fs-read=' + path for path in
+                       (root + '/sfx-kernel-host.json', '/opt/sfx/providers', '/opt/sfx/authorities/host-bundle'))
+    command.extend(arg.replace('{installRoot}', root) for arg in args[:-3])
+    return command
+
+
 def stage(repo, target, installs, checkout):
     config = json.loads((repo / 'sfx-api.config.json').read_bytes())
+    running = set(config['workers']['instances'])
+    if set(installs) != running:
+        raise ValueError('Stage one install for each language sfx-api.config.json runs (' + ', '.join(sorted(running))
+                         + '), not ' + ', '.join(sorted(installs)))
     revision = None
     for language, source in installs.items():
         manifest = json.loads((source / 'kernel-install-manifest.json').read_bytes())
@@ -31,15 +59,7 @@ def stage(repo, target, installs, checkout):
             revision = manifest['sdaRevision']
             authority = runtime_authority(checkout, revision)
         root = '/opt/sfx/kernel/' + source.name
-        command = {'csharp': ['./' + manifest['entryPoint']], 'node': ['node'],
-                   'python': ['python3', '-I', '-S', '-B']}[language]
-        args = manifest['entryArgs']
-        if args[-3:] != ['--stdin-envelope', '--config', 'kernel-host.json']:
-            raise ValueError(f'Unexpected entry arguments in {source}')
-        if language == 'node':
-            command.extend('--allow-fs-read=' + path for path in
-                           (root + '/sfx-kernel-host.json', '/opt/sfx/providers', '/opt/sfx/authorities/host-bundle'))
-        command.extend(arg.replace('{installRoot}', root) for arg in args[:-3])
+        command = entry_command(language, manifest, root, source)
         config['languages'][language] = {'installDigest': digest, 'root': root, 'command': command}
         # npm file dependencies are relative Linux symlinks. A Windows tree
         # copy dereferences them, changing both ESM resolution and the install digest.
@@ -73,5 +93,8 @@ def stage(repo, target, installs, checkout):
 
 
 if __name__ == '__main__':
-    repo, target, csharp, node, python, checkout = map(Path, sys.argv[1:])
-    stage(repo, target, {'csharp': csharp, 'node': node, 'python': python}, checkout)
+    repo, target, csharp, node, python, checkout, *rest = map(Path, sys.argv[1:])
+    installs = {'csharp': csharp, 'node': node, 'python': python}
+    if rest:
+        installs['java'], = rest
+    stage(repo, target, installs, checkout)

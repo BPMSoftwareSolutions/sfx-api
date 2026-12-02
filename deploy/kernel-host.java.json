@@ -1,0 +1,5 @@
+{
+  "configurationType": "sfx-database-memory-runtime.v1",
+  "sdaRoot": ".",
+  "providerAuthorityPath": "../../providers/host-provider-authority.java.json"
+}

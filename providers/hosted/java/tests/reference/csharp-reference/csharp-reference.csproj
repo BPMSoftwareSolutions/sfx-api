@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <SdaRoot Condition="'$(SdaRoot)' == ''">../../../../../../../scenario-driven-architecture</SdaRoot>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(SdaRoot)/languages/csharp/src/ScenarioKernel/ScenarioKernel.csproj" />
+  </ItemGroup>
+</Project>

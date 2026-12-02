@@ -227,7 +227,7 @@
                       },
                       "sha256Base64": {
                         "op": "literal",
-                        "value": "yp1ETKkLpwQCwvD4rRCk9fYrasIQ4O5ne74h0YF8SgA="
+                        "value": "btjwUqoZOWEk152PYPOMhLEWeO3KI9NrL3hSV3gptxo="
                       },
                       "carry": {
                         "op": "path",
@@ -422,7 +422,7 @@
                       },
                       "pin": {
                         "op": "literal",
-                        "value": "sha256-base64:yp1ETKkLpwQCwvD4rRCk9fYrasIQ4O5ne74h0YF8SgA="
+                        "value": "sha256-base64:btjwUqoZOWEk152PYPOMhLEWeO3KI9NrL3hSV3gptxo="
                       }
                     },
                     "value": {
@@ -837,6 +837,12 @@
       "providerProfileId": "sfx-api-acceptance-python-only",
       "providerProfileDigest": "sha256:117929ec2675a58ff2faa3881af032d73c2fa3db325ab80d2cfec1d5d3a8367c",
       "implementationRef": "sidefx:dependencies/sfx-api-acceptance-python-only"
+    },
+    {
+      "mechanicId": "sfx-api-acceptance-java-only-port.v1",
+      "providerProfileId": "sfx-api-acceptance-java-only",
+      "providerProfileDigest": "sha256:ae0647daa7e0f3c938c2eebe3ba65a4cacddbf8b366345800aa0c21e3440fb96",
+      "implementationRef": "sidefx:dependencies/sfx-api-acceptance-java-only"
     }
   ],
   "declaredProviders": [
@@ -1052,7 +1058,7 @@
           ]
         }
       ],
-      "sourceProviderDefinitionDigest": "sha256:70003522cb4f8a011eee2005b5757a7541c7110747a643eeded7c3660aea1fb9"
+      "sourceProviderDefinitionDigest": "sha256:9ae8770ef92f00521ab92ab43421ad266812b52597e73c38855a7b2fd8de30d8"
     },
     {
       "providerProfileId": "sfx-api-ingress-compose.v2",
@@ -3274,6 +3280,54 @@
         }
       ],
       "sourceProviderDefinitionDigest": "sha256:117929ec2675a58ff2faa3881af032d73c2fa3db325ab80d2cfec1d5d3a8367c"
+    },
+    {
+      "providerProfileId": "sfx-api-acceptance-java-only",
+      "language": "java",
+      "module": "java.util.LinkedHashMap",
+      "effectClassification": "observation",
+      "sourceProviderDefinitionDigest": "sha256:ae0647daa7e0f3c938c2eebe3ba65a4cacddbf8b366345800aa0c21e3440fb96",
+      "operations": [
+        {
+          "operationId": "answer",
+          "parameters": [],
+          "result": {
+            "from": "value"
+          },
+          "program": [
+            {
+              "bind": "value",
+              "invocation": "new java.util.LinkedHashMap"
+            },
+            {
+              "invocation": "value.put",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "providerProfileId"
+                },
+                {
+                  "op": "literal",
+                  "value": "sfx-api-acceptance-java-only"
+                }
+              ]
+            },
+            {
+              "invocation": "value.put",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "language"
+                },
+                {
+                  "op": "literal",
+                  "value": "java"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "schedulerProviders": []

@@ -1,0 +1,21 @@
+{
+  "meaning": "The host's Java estate-read provider (providers/hosted/java, SDA docs/request-java-host-provider-parity.md section 3). A Java kernel has no built-in read (D17, KV-001), so the Java authority's answer-host-declared-read binds this provider where the other kernels' graphs bind sda-kernel-built-in-read.v1: every read the bundle does not hold reaches the estate as C#'s built-in reads reach it, one pinned, impersonated transaction per delivery lifetime (D18). tools/derive-language-authorities.py declares it in providers/host-provider-authority.java.json only; its profile digest is taken over the module's sources. The configuration is C#'s: the credential C# releases from its vault as DB_CONNECTION_STRING, read here from the environment variable of that name, and C#'s default row limit and request timeout (RuntimeConfiguration.cs).",
+  "mechanicId": "sfx-sqlserver-read-provider-port.v1",
+  "replaces": "sda-kernel-built-in-read.v1",
+  "sources": "providers/hosted/java/src",
+  "declaredProvider": {
+    "providerProfileId": "sfx-sqlserver-read-provider.v1",
+    "language": "java",
+    "providerModule": "sfx.hosted.estate.EstateReadProvider",
+    "providerExport": "create",
+    "factory": true,
+    "providerAssembly": "../../providers/hosted/java/classes",
+    "effectClassification": "observation"
+  },
+  "configuration": {
+    "connectionEnvironment": "DB_CONNECTION_STRING",
+    "driverPath": "/opt/sfx/providers/hosted/java/mssql-jdbc.jar",
+    "queryRowLimit": 1000,
+    "requestTimeoutMs": 600000
+  }
+}

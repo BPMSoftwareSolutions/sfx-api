@@ -1,0 +1,144 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "probe-hosted-execution-java",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "probe-hosted-execution-java",
+  "graphSource": {
+    "capabilityId": "probe-hosted-execution-java",
+    "rootScenarioId": "probe-hosted-execution-java",
+    "scenarios": [
+      {
+        "scenarioId": "probe-hosted-execution-java",
+        "input": {
+          "inputId": "probe-hosted-execution-java-request",
+          "contract": {
+            "contractId": "probe-hosted-execution-java-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "probe-hosted-execution-java-requested",
+          "executionAuthorityId": "probe-hosted-execution-java.v1"
+        },
+        "outcome": {
+          "outcomeId": "probe-hosted-execution-java-outcome",
+          "contract": {
+            "contractId": "hosted-execution-probe.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "probe-hosted-execution-java",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "executionAuthorities": [
+      {
+        "id": "probe-hosted-execution-java.v1",
+        "owningScenarioId": "probe-hosted-execution-java",
+        "operations": [
+          {
+            "operationId": "probe-hosted-execution-java.answer",
+            "kind": "invoke-port",
+            "portId": "probe-hosted-execution-java-answer"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "interfaces": [
+        {
+          "interfaceId": "probe-hosted-execution-java-cli",
+          "kind": "cli",
+          "rootScenarioId": "probe-hosted-execution-java",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "probe-hosted-execution-java-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "probe-hosted-execution-java-port",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "transformationAuthorityRef": "semantic-transformation.authority.json",
+            "transformationId": "probe-hosted-execution-java-transform.v1"
+          }
+        },
+        {
+          "portId": "probe-hosted-execution-java-answer",
+          "platformCapabilityId": "sfx-api-acceptance-java-only-port.v1",
+          "configuration": {
+            "providerId": "sfx-api-acceptance-java-only",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-api-acceptance-java-only"
+            }
+          }
+        }
+      ],
+      "projectionBindings": []
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "probe-hosted-execution-java-request.v1": {
+          "schemaRef": "probe-hosted-execution-java-request.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "hosted-execution-probe.v1": {
+          "schemaRef": "hosted-execution-probe.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "probe-hosted-execution-java-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "probe-hosted-execution-java",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "probe-hosted-execution-java",
+      "input_id": "probe-hosted-execution-java-request",
+      "event_id": "probe-hosted-execution-java-requested",
+      "responsibility": "Execute sfx-api-acceptance-java-only",
+      "outcome_id": "probe-hosted-execution-java-outcome",
+      "scenario_definition_digest": "AITuiVe8jVq1D07R9kSNPpy9pjrnVZJSDNkGdu5CAvc="
+    }
+  ]
+}

@@ -390,6 +390,23 @@ One more gap:
   ([request](../docs/request-sda-cross-language-invocation.md)). The CLI invocation contract admits the request member
   `crossings`. Every deployed kernel reads that contract from the estate's retained copy, so the deploy that brings these
   kernels also updates the retained copy; until then the serving host reads the old one unchanged.
+- **Java kernels in the host.** SDA `5d48c96` made Java an obligation language. The owner's direction of 2026-12-01:
+  "We need parity with C#, and I don't want to see anything less than that", delivered by host providers (SDA
+  docs/request-java-host-provider-parity.md). The host now runs a Java worker and a Java bridge (README.md, Deploying).
+  - SDA answered the host's request ([request](../docs/request-sda-java-at-the-port.md)) in `c7e5ccf`. Java's
+    null-outcome fix is in SDA's working tree, reviewed and replayed by all four kernels, but not committed. Staging
+    needs a clean install, so the image waits on that commit.
+  - Verified locally on 2026-12-02 with a Java kernel from SDA's working tree, laid out as the image holds it:
+    - a resident Java worker answered `read-api-host-configuration` with settings the facade carries;
+    - it ran `probe-hosted-execution-java` through its Java-only provider;
+    - its estate reads reached the estate-read step within one delivery lifetime.
+  - Not yet verified: the image build, local acceptance in the container, and the estate itself.
+  - The host's remaining parity work:
+    - a Java declared-change runner (H3);
+    - Java programs for ingress-compose, run-trace-encode, identity-login open and derive, and child-process;
+    - Java ports of the providers that are C# code in Sfx.HostedProviders.dll: ingress-resolve, http-request,
+      acceptance-record, and the content and publication providers;
+    - running the same delivery through a C# kernel and a Java kernel against the live estate.
 - **A byte input.** Whether the kernel takes a byte input, so a request's bytes reach the ingress unchanged, has not been checked (host-facade.feature).
 
 ## What sfx-platform owes

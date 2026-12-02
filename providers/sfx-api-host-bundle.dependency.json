@@ -1,6 +1,6 @@
 {
   "dependencyId": "sfx-api-host-bundle",
-  "meaning": "The host's pinned bundle, read by a declared provider so that no host code reads it. read-document reads one document of the bundle and answers it only when the SHA-256 of its exact bytes is the digest the caller names: the manifest under the pin, a capability's document under the digest the manifest names. A missing document, another digest, or bytes that are not UTF-8 fail the read. It opens no connection and holds no credential. The same read is declared for each kernel language the host runs: csharp, node and python, each from its language's standard library only, so that every kernel reads the bundle under the pin (host-facade.feature).",
+  "meaning": "The host's pinned bundle, read by a declared provider so that no host code reads it. read-document reads one document of the bundle and answers it only when the SHA-256 of its exact bytes is the digest the caller names: the manifest under the pin, a capability's document under the digest the manifest names. A missing document, another digest, or bytes that are not UTF-8 fail the read. It opens no connection and holds no credential. The same read is declared for each kernel language the host runs: csharp, node, python and java, each from its language's standard library only, so that every kernel reads the bundle under the pin (host-facade.feature). The java program's bare getInstance is java.security.MessageDigest's, and its static invocations need SDA's Java interpreter from docs/request-sda-java-at-the-port.md.",
   "objectGraphClosure": "object-graph.v1",
   "runtimes": {
     "csharp": {
@@ -14,6 +14,9 @@
     "python": {
       "package": "importlib",
       "export": "import_module"
+    },
+    "java": {
+      "package": "java.security.MessageDigest"
     }
   },
   "operations": [
@@ -649,6 +652,165 @@
                     ]
                   }
                 ]
+              }
+            ]
+          }
+        ],
+        "java": [
+          {
+            "bind": "stream",
+            "invocation": "new java.io.FileInputStream",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "path"
+              }
+            ],
+            "release": {
+              "invocation": "stream.close"
+            }
+          },
+          {
+            "bind": "content",
+            "invocation": "stream.readAllBytes"
+          },
+          {
+            "bind": "hasher",
+            "invocation": "getInstance",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "SHA-256"
+              }
+            ]
+          },
+          {
+            "bind": "digest",
+            "invocation": "hasher.digest",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "content"
+              }
+            ]
+          },
+          {
+            "bind": "encoder",
+            "invocation": "static java.util.Base64.getEncoder"
+          },
+          {
+            "bind": "actual",
+            "invocation": "encoder.encodeToString",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "digest"
+              }
+            ]
+          },
+          {
+            "bind": "pinned",
+            "invocation": "new java.util.HashMap"
+          },
+          {
+            "invocation": "pinned.put",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "expected"
+              },
+              {
+                "op": "literal",
+                "value": "pinned"
+              }
+            ]
+          },
+          {
+            "bind": "match",
+            "invocation": "pinned.$computed.$read",
+            "selector": {
+              "op": "path",
+              "from": "scope",
+              "path": "actual"
+            }
+          },
+          {
+            "bind": "matched",
+            "invocation": "match.toUpperCase"
+          },
+          {
+            "bind": "charset",
+            "invocation": "static java.nio.charset.Charset.forName",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "UTF-8"
+              }
+            ]
+          },
+          {
+            "bind": "decoder",
+            "invocation": "charset.newDecoder"
+          },
+          {
+            "bind": "bytes",
+            "invocation": "static java.nio.ByteBuffer.wrap",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "content"
+              }
+            ]
+          },
+          {
+            "bind": "chars",
+            "invocation": "decoder.decode",
+            "arguments": [
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "bytes"
+              }
+            ]
+          },
+          {
+            "bind": "text",
+            "invocation": "chars.toString"
+          },
+          {
+            "bind": "value",
+            "invocation": "new java.util.LinkedHashMap"
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "carry"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "carry"
+              }
+            ]
+          },
+          {
+            "invocation": "value.put",
+            "arguments": [
+              {
+                "op": "literal",
+                "value": "text"
+              },
+              {
+                "op": "path",
+                "from": "scope",
+                "path": "text"
               }
             ]
           }

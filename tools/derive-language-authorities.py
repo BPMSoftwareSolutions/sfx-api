@@ -1,9 +1,18 @@
 """Give each kernel language the host's provider authority.
 
 providers/host-provider-authority.json is the authority the C# kernels boot with, and the one the release build writes
-(tools/build-hosted-release.py). This tool, run after it, writes providers/host-provider-authority.node.json and
-providers/host-provider-authority.python.json from it: the same overlay rules and graph sources, with each event port's
-provider module the one SDA's kernel of that language loads, and the declared providers below in that language.
+(tools/build-hosted-release.py). This tool, run after it, writes providers/host-provider-authority.node.json,
+providers/host-provider-authority.python.json and providers/host-provider-authority.java.json from it: the same overlay
+rules and graph sources, with each event port's provider module the one SDA's kernel of that language loads, and the
+declared providers below in that language.
+
+The Java kernel has no built-in read (SDA D17). So the Java authority also:
+- carries the host's declared graph runner (providers/host-graph-runner.json) at the declared-read port as
+  runnerGraphSource, so the configured form makes no read of its own (D13, amended at SDA 2026-12-01);
+- binds the port graph's step on sda-kernel-built-in-read.v1 to the host's Java estate-read provider instead
+  (providers/sfx-sqlserver-read-provider.json, module providers/hosted/java), and declares that provider;
+- binds the trusted channel (providers/host-trusted-channel.json), whose material C# reads from its own environment.
+A Java graph that binds sda-kernel-built-in-read.v1 is refused at realization even when that step would not run.
 
 Every kernel refuses an authority that declares one provider profile twice, whatever the languages of the two entries:
 SDA's registry merge keys declaredProviders by providerProfileId alone (MechanicRegistry.cs:61-90,
@@ -34,13 +43,15 @@ DEPENDENCIES = {
     'sfx-api-acceptance-python-only': 'sfx-api-acceptance-python-only',
 }
 CSHARP = 'csharp'
-LANGUAGES = ('node', 'python')
+LANGUAGES = ('node', 'python', 'java')
 # The module and export each SDA kernel loads for an event port, as SDA 797bd83's conformance binds the declared-read
-# port (host-provider-bindings-in-delivery, in each language's tests).
+# port (host-provider-bindings-in-delivery, in each language's tests). Java's is the configured form of
+# RequestNamedCapabilityInvocationProvider.java at SDA 5d48c96, which its registry resolves from a .java module path.
 PORT_MODULES = {
     'sda-kernel-declared-read-port.v1': {
         'node': ('request-named-capability-invocation-provider.mjs', 'invokeConfiguredCapability'),
         'python': ('platform/request_named_capability_invocation_provider.py', 'invoke_configured_capability'),
+        'java': ('platform/RequestNamedCapabilityInvocationProvider.java', 'invokeConfiguredCapability'),
     },
 }
 
@@ -71,13 +82,55 @@ def only(declared, profile_id):
 def entry_for(dependency, profile_id, language, classification, digest):
     operation = dependency['operations'][0]
     runtime = dependency['runtimes'][language]
-    return {'providerProfileId': profile_id, 'language': language, 'module': runtime['package'],
-            'export': runtime['export'], 'effectClassification': classification,
+    # A Java operation program names its class (the package) and no export: its bare invocations are that class's
+    # static methods (SDA DeclaredProviderOperation.java).
+    native = {'module': runtime['package'], **({'export': runtime['export']} if 'export' in runtime else {})}
+    return {'providerProfileId': profile_id, 'language': language, **native, 'effectClassification': classification,
             'operations': [{'operationId': operation['operationId'],
                             'parameters': copy.deepcopy(operation['parameters']),
                             'result': copy.deepcopy(operation['result']),
                             'program': copy.deepcopy(operation['programs'][language])}],
             'sourceProviderDefinitionDigest': digest}
+
+
+def tree_digest(directory):
+    """SHA-256 over a module's source files, each named and LF-normalized, in path order."""
+    digest = hashlib.sha256()
+    for path in sorted(p for p in directory.rglob('*') if p.is_file()):
+        digest.update(path.relative_to(directory).as_posix().encode() + b'\0')
+        digest.update(hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).digest())
+    return 'sha256:' + digest.hexdigest()
+
+
+def without_built_in_read(authority, root):
+    """The Java authority's reads: the host's runner carried at the declared-read port, and the port graph's built-in
+    read step bound to the host's estate-read provider, declared once."""
+    runner = read(root / 'providers/host-graph-runner.json')['graphSource']
+    estate = read(root / 'providers/sfx-sqlserver-read-provider.json')
+    profile = estate['declaredProvider']['providerProfileId']
+    digest = tree_digest(root / estate['sources'])
+    replaced = 0
+    for port in authority.get('eventPorts', []):
+        if port.get('platformCapabilityId') != 'sda-kernel-declared-read-port.v1':
+            continue
+        port['configuration']['runnerGraphSource'] = copy.deepcopy(runner)
+        for binding in port['configuration']['graphSource']['interfaceAuthority']['portBindings']:
+            if binding.get('platformCapabilityId') == estate['replaces']:
+                binding['platformCapabilityId'] = estate['mechanicId']
+                binding['configuration'] = copy.deepcopy(estate['configuration'])
+                replaced += 1
+    if replaced != 1:
+        raise DerivationRefused(f"the declared-read port binds {estate['replaces']} {replaced} times, not once")
+    authority['overlayBindings'].append({'mechanicId': estate['mechanicId'], 'providerProfileId': profile,
+                                         'providerProfileDigest': digest,
+                                         'implementationRef': estate['sources'] + '/sfx/hosted/estate/EstateReadProvider.java#create'})
+    authority['declaredProviders'].append({**copy.deepcopy(estate['declaredProvider']),
+                                           'sourceProviderDefinitionDigest': digest})
+    # The trusted channel's material, which C# reads from its own environment (H2).
+    channel = read(root / 'providers/host-trusted-channel.json')['eventPort']
+    if any(port.get('platformCapabilityId') == channel['platformCapabilityId'] for port in authority['eventPorts']):
+        raise DerivationRefused(f"the authority already binds {channel['platformCapabilityId']}")
+    authority['eventPorts'].append(copy.deepcopy(channel))
 
 
 def unique(authority, name):
@@ -131,6 +184,8 @@ def derive(root=ROOT):
                 index = only(derived['declaredProviders'], profile_id)
                 classification = derived['declaredProviders'][index]['effectClassification']
                 derived['declaredProviders'][index] = entry_for(dependency, profile_id, language, classification, digest)
+        if language == 'java':
+            without_built_in_read(derived, root)
         derived['meaning'] = (f"The host's provider authority for its {language} kernels, derived from "
                               "providers/host-provider-authority.json by tools/derive-language-authorities.py: the same "
                               "overlay rules and graph sources, each event port's module the one SDA's "

@@ -128,19 +128,22 @@
                     "waitingByLanguage": {
                       "csharp": 64,
                       "node": 64,
-                      "python": 64
+                      "python": 64,
+                      "java": 64
                     }
                   },
                   "retainedEnded": 64,
                   "languagePreference": [
                     "csharp",
                     "node",
-                    "python"
+                    "python",
+                    "java"
                   ],
                   "bridgeWaiting": {
                     "csharp": 4,
                     "node": 4,
-                    "python": 4
+                    "python": 4,
+                    "java": 4
                   }
                 },
                 "streams": {
@@ -219,7 +222,7 @@
       "event_id": "read-api-host-configuration-requested",
       "responsibility": "the declared settings are read",
       "outcome_id": "read-api-host-configuration-outcome",
-      "scenario_definition_digest": "OF/kF3UfcT0WrPwa79F/Xf7rK3SX9hOvuUHmona0st8="
+      "scenario_definition_digest": "dYvw9uQAsgM5P201nc3s7EocqvqkmitBCbJzwH8PEGI="
     }
   ]
 }

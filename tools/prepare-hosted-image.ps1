@@ -2,6 +2,8 @@ param(
     [Parameter(Mandatory=$true)][string]$KernelRoot,
     [Parameter(Mandatory=$true)][string]$NodeKernelRoot,
     [Parameter(Mandatory=$true)][string]$PythonKernelRoot,
+    # sfx-api.config.json runs java workers, so staging needs a Java install; it refuses one for a language not run.
+    [Parameter(Mandatory=$true)][string]$JavaKernelRoot,
     [Parameter(Mandatory=$true)][string]$Destination,
     [string]$SdaRoot = (Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'scenario-driven-architecture')
 )
@@ -21,7 +23,9 @@ if ($LASTEXITCODE) { throw 'Bundle projection failed.' }
 & python -B (Join-Path $repo 'tools/derive-language-authorities.py')
 if ($LASTEXITCODE) { throw 'Language authority derivation failed.' }
 New-Item -ItemType Directory -Path $target | Out-Null
-& python -B (Join-Path $repo 'tools/stage-hosted-kernels.py') $repo $target $kernel (Resolve-Path -LiteralPath $NodeKernelRoot).Path (Resolve-Path -LiteralPath $PythonKernelRoot).Path $SdaRoot
+$installs = @($kernel, (Resolve-Path -LiteralPath $NodeKernelRoot).Path, (Resolve-Path -LiteralPath $PythonKernelRoot).Path, $SdaRoot)
+if ($JavaKernelRoot) { $installs += (Resolve-Path -LiteralPath $JavaKernelRoot).Path }
+& python -B (Join-Path $repo 'tools/stage-hosted-kernels.py') $repo $target @installs
 if ($LASTEXITCODE) { throw 'Kernel staging failed.' }
 foreach ($name in @('Dockerfile','start.sh')) {
     Copy-Item -LiteralPath (Join-Path $repo "deploy/$name") -Destination (Join-Path $target $name)
@@ -39,6 +43,11 @@ foreach ($name in @('validate.py','requirements.txt')) {
     Copy-Item -LiteralPath (Join-Path $repo "providers/hosted/$name") -Destination (Join-Path $target 'providers/hosted')
 }
 Copy-Item -LiteralPath (Join-Path $repo 'providers/hosted/bin/Release/net10.0/Sfx.HostedProviders.dll') -Destination (Join-Path $target 'providers/hosted')
+# The Java estate-read provider's sources; the image compiles them against the staged Java kernel (deploy/Dockerfile).
+if ($JavaKernelRoot) {
+    New-Item -ItemType Directory -Path (Join-Path $target 'providers/hosted/java') -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $repo 'providers/hosted/java/src') -Destination (Join-Path $target 'providers/hosted/java') -Recurse
+}
 New-Item -ItemType Directory -Path (Join-Path $target 'providers/content') -Force | Out-Null
 foreach ($name in @('package.py','requirements.txt')) {
     Copy-Item -LiteralPath (Join-Path $repo "providers/content/$name") -Destination (Join-Path $target 'providers/content')
@@ -63,6 +72,7 @@ host_digest=hashlib.sha256()
 for lang, install in json.loads((p/'sfx-api.config.json').read_bytes())['languages'].items():
  host_files.append('boot/'+install['root'].split('/')[-1]+'/sfx-kernel-host.json')
  if lang!='csharp': host_files.append('providers/host-provider-authority.'+lang+'.json')
+ if lang=='java': host_files.extend(sorted(x.relative_to(p).as_posix() for x in (p/'providers/hosted/java/src').rglob('*.java')))
 for name in host_files: host_digest.update((p/name).read_bytes())
 print('Host files: sha256:'+host_digest.hexdigest())
 print('Verified build context: '+str(p))

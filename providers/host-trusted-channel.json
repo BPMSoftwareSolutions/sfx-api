@@ -1,0 +1,11 @@
+{
+  "meaning": "The trusted channel a Java kernel reads (SDA host-bound port sda-kernel-trusted-channel-port.v1, H2). C# reads the channel's seal key from SDA_TRUSTED_INVOCATION_CHANNEL_KEY, and its key id from SDA_TRUSTED_INVOCATION_KEY_ID, itself; a Java kernel reads no environment of its own (KV-005), so the host binds providers/hosted/java's TrustedChannel.material, which reads the same two variables. With no key it answers null and a carried context is refused, as in C#. tools/derive-language-authorities.py adds eventPort to providers/host-provider-authority.java.json only.",
+  "eventPort": {
+    "platformCapabilityId": "sda-kernel-trusted-channel-port.v1",
+    "kind": "direct",
+    "invocation": "configuration",
+    "providerModule": "sfx.hosted.channel.TrustedChannel",
+    "providerExport": "material",
+    "providerAssembly": "../../providers/hosted/java/classes"
+  }
+}

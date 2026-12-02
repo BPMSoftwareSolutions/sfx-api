@@ -61,7 +61,8 @@
     "instances": {
       "csharp": 2,
       "node": 1,
-      "python": 1
+      "python": 1,
+      "java": 1
     },
     "arguments": [
       "--resident-envelopes",
@@ -76,7 +77,8 @@
     "instances": {
       "csharp": 1,
       "node": 1,
-      "python": 1
+      "python": 1,
+      "java": 1
     },
     "arguments": [
       "--resident-envelopes",
@@ -116,5 +118,10 @@
   "http": {
     "host": "0.0.0.0",
     "port": 8787
+  },
+  "kernelEnvironment": {
+    "java": {
+      "DB_CONNECTION_STRING": "SFX_ESTATE_CONNECTION_STRING"
+    }
   }
 }

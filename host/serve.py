@@ -36,6 +36,11 @@ each batch on a kernel of its own; the channel keeps each frame exactly as answe
 The facade's own configuration holds only how to listen and, for each kind of kernel, its command, its number of
 instances and its answer bound. Each language runs in its own kernel install root.
 
+A language whose kernels read a credential from their environment names it in kernelEnvironment: each of its variables
+and the host variable that holds it. Java's estate-read provider reads the estate connection that way, since a Java
+kernel has no credential store (SDA KV-005). The facade takes every such host variable out of its own environment
+before any kernel starts, so only that language's kernels hold it, and it does not listen when one is missing.
+
     python3 host/serve.py sfx-api.config.json
 """
 import collections
@@ -44,6 +49,7 @@ import datetime
 import http.server
 import itertools
 import json
+import os
 import queue
 import subprocess
 import sys
@@ -168,7 +174,9 @@ class Kernel:
         return delivery
 
     def start(self):
+        environment = self.kind.get('environment')
         self.process = subprocess.Popen(self.kind['command'], cwd=self.kind.get('root') or host['kernel']['root'],
+                                        env={**os.environ, **environment} if environment else None,
                                         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         self.lines = queue.Queue()
         self.stream = Stream()
@@ -991,7 +999,24 @@ def admit(kernel, answers, index):
     answers[index] = invoke(kernel, SETTINGS, {})
 
 
-def configured_kernels(role):
+def kernel_environments(config, environ):
+    """Each language's kernel environment from kernelEnvironment, each host variable named there taken out of environ.
+    A language the host runs whose variable is missing or empty stops the host; one it does not run gets nothing."""
+    declared = config.get('kernelEnvironment', {})
+    running = set(config.get('languages', {}))
+    taken = {name: environ.pop(name, None) for mapping in declared.values() for name in mapping.values()}
+    environments = {}
+    for language, mapping in declared.items():
+        if language not in running:
+            continue
+        missing = sorted(name for name in mapping.values() if not taken[name])
+        if missing:
+            sys.exit('[sfx-api] the %s kernels need %s in the host environment' % (language, ', '.join(missing)))
+        environments[language] = {variable: taken[name] for variable, name in mapping.items()}
+    return environments
+
+
+def configured_kernels(role, environments=None):
     kind = host[role]
     if 'languages' not in host:
         return [Kernel(kind) for _ in range(kind['instances'])]
@@ -999,15 +1024,18 @@ def configured_kernels(role):
     for language, count in kind['instances'].items():
         install = host['languages'][language]
         command = [*install['command'], *kind['arguments']]
-        result.extend(Kernel({**kind, **install, 'command': command}, language) for _ in range(count))
+        environment = (environments or {}).get(language)
+        result.extend(Kernel({**kind, **install, 'command': command, **({'environment': environment} if environment else {})},
+                             language) for _ in range(count))
     return result
 
 
 def main(config):
     global host, every, bridges, settings, kernels, bookkeepers, sessions, channel, runs
     host = config
-    every = {role: configured_kernels(role) for role in ('kernel', 'workers', 'publisher', 'drawings')}
-    every['bridges'] = configured_kernels('bridges') if 'languages' in host else []
+    environments = kernel_environments(config, os.environ)
+    every = {role: configured_kernels(role, environments) for role in ('kernel', 'workers', 'publisher', 'drawings')}
+    every['bridges'] = configured_kernels('bridges', environments) if 'languages' in host else []
     if len(every['publisher']) != 1 or len(every['drawings']) != 1:
         sys.exit('[sfx-api] the channel has one publisher and one drawing reader')
     started = every['kernel'] + every['publisher'] + every['drawings']

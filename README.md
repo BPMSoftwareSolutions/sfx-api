@@ -326,27 +326,60 @@ callers have no carrier yet (EV-014).
 
 ## Deploying
 
-### Build the three-kernel image locally
+### Build the four-kernel image locally
 
-Prepare three clean SDA Linux x64 installs from the same revision. The build reads their entry commands and digests
-from their install manifests. It archives each Linux tree with its relative npm symlinks intact. On Windows the
-archiving step uses the Ubuntu WSL distribution. The image also carries the command contracts and runtime schemas from
-that exact Git revision, including SDA's resident crossing contracts.
+Prepare four clean SDA Linux x64 installs from the same revision: C#, Node, Python and Java. The build reads their
+entry commands and digests from their install manifests. It archives each Linux tree with its relative npm symlinks
+intact. On Windows the archiving step uses the Ubuntu WSL distribution. The image also carries the command contracts
+and runtime schemas from that exact Git revision, including SDA's resident crossing contracts.
 
 ```powershell
 ./tools/prepare-hosted-image.ps1 -KernelRoot $csharpInstall -NodeKernelRoot $nodeInstall `
-    -PythonKernelRoot $pythonInstall -Destination $newContext -SdaRoot $sdaCheckout
-docker build -t sfx-api:three-kernel-local $newContext
+    -PythonKernelRoot $pythonInstall -JavaKernelRoot $javaInstall -Destination $newContext -SdaRoot $sdaCheckout
+docker build -t sfx-api:four-kernel-local $newContext
 ```
 
-One container serves one Pod. It starts two C# request kernels, a C# publisher, a C# drawing reader, two C# workers,
-one Node worker and one Python worker. Each language also gets a dedicated bridge kernel. All processes admit the
-pinned bundle before the HTTP listener opens. Run admission calls `select-api-run-language` before registration.
-Its plan comes from SDA's compiled provider requirements for the entry capability and the members of its closure.
-The facade queues the admitted run by language. A waiting kernel hands a nested envelope to the named bridge, and
-receives its delivery on the same invocation sequence. Each worker queue allows 64 waiting runs. Each bridge queue
-allows four waiting crossings. The [host configuration](sfx-api.config.json) and
+SDA's Java installer stages a Linux install from any machine:
+`java -cp <kernel classes> scenario.kernel.kernel.install.KernelInstall install --rid linux-x64 --output-dir <dir>`.
+
+One container serves one Pod. It starts:
+- two C# request kernels, a C# publisher and a C# drawing reader;
+- two C# workers and one Node, one Python and one Java worker;
+- a dedicated bridge kernel for each language.
+
+All processes admit the pinned bundle before the HTTP listener opens. Run admission calls `select-api-run-language`
+before registration. Its plan comes from SDA's compiled provider requirements for the entry capability and the members
+of its closure. The facade queues the admitted run by language. A waiting kernel hands a nested envelope to the named
+bridge, and receives its delivery on the same invocation sequence. Each worker queue allows 64 waiting runs. Each bridge
+queue allows four waiting crossings. The [host configuration](sfx-api.config.json) and
 [image preparation script](tools/prepare-hosted-image.ps1) define the local package.
+
+The host runs the kernel languages that [sfx-api.config.json](sfx-api.config.json) gives workers. The bundle's
+language preference, its per-language queue bounds and its language probes are projected from that list, in the order
+C#, Node, Python, Java. Java comes last, so a run goes to a Java kernel only when no other language holds every
+provider it needs. Staging refuses an install for a language the configuration does not run, and refuses to leave out
+one it does.
+
+#### The Java kernels
+
+A Java kernel has no built-in read, no vault and no environment reads of its own (SDA D17, KV-001, KV-005). Host
+providers give it C#'s reach (SDA docs/request-java-host-provider-parity.md):
+- **Boot configuration:** [deploy/kernel-host.java.json](deploy/kernel-host.java.json) names
+  `providers/host-provider-authority.java.json`, which `tools/derive-language-authorities.py` derives from the C#
+  authority.
+- **The declared-read port** carries the host's graph runner, [providers/host-graph-runner.json](providers/host-graph-runner.json).
+- **Bundle reads** run the Java program in [sfx-api-host-bundle](providers/sfx-api-host-bundle.dependency.json), under the
+  same pin.
+- **Estate reads** go to the host's Java estate-read provider, [providers/hosted/java](providers/hosted/java/README.md),
+  declared in [providers/sfx-sqlserver-read-provider.json](providers/sfx-sqlserver-read-provider.json). It answers them
+  exactly as C#'s built-in reads do. The image compiles it against the staged Java kernel and fetches the mssql-jdbc
+  driver, pinned by its SHA-256.
+- **The trusted channel** is [providers/host-trusted-channel.json](providers/host-trusted-channel.json). It reads the
+  same two variables C# reads.
+- **The estate credential** comes from the App Service setting `SFX_ESTATE_CONNECTION_STRING`: a Key Vault reference
+  to the connection string the vault holds as `DB_CONNECTION_STRING`. `kernelEnvironment` in the configuration maps
+  it. The facade takes it out of its own environment and gives it only to the Java kernels, as
+  `DB_CONNECTION_STRING`. Without it the host does not listen.
 
 ### Run local language acceptance
 
@@ -356,14 +389,15 @@ container engine. Set `CONTAINER_ENGINE=podman` to use Podman.
 ```sh
 dotnet publish providers/hosted/tests/Tests.csproj -c Release -r linux-x64 --self-contained \
     "-p:KernelRoot=$csharpInstall" -o "$publishedTests"
-sh tools/test-hosted-languages.sh sfx-api:three-kernel-local "$sdaCheckout" "$publishedTests"
+sh tools/test-hosted-languages.sh sfx-api:four-kernel-local "$sdaCheckout" "$publishedTests"
 ```
 
-The checks send loopback HTTP admissions for three single-language probes and one Node-to-Python crossing. They
-verify the worker digest, provider result and crossing trace. They also try an invalid session and an incompatible
-pair of providers. SDA reads the packaged host bundle and executes the graphs. Fixture rowsets supply the estate
-runner, session lookup, registration and observation projection. The fixture retains completion and trace writes in
-memory. The container runs with external networking disabled.
+The checks send loopback HTTP admissions for four single-language probes and one Node-to-Python crossing. They verify
+the worker digest, provider result and crossing trace. They also try an invalid session and an incompatible pair of
+providers. SDA reads the packaged host bundle and executes the graphs. Fixture rowsets supply the estate runner, session
+lookup, registration and observation projection. The Java worker runs SDA's own entry on the host's Java authority,
+with its estate-read step answered by a declared fixture program from the same rowsets. The fixture retains completion
+and trace writes in memory. The container runs with external networking disabled.
 
 ### Previously deployed App Service image
 

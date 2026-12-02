@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run the four HTTP probes inside the image with an isolated estate fixture.
+# Run the language probes and the crossing inside the image with an isolated estate fixture.
 set -eu
 image=${1:?expected image tag}
 sda=$(cd "${2:?expected SDA checkout}" && pwd)

@@ -2,6 +2,10 @@
 
 Arguments inside the image: SDA conformance runner fixture and the published Tests executable.
 The fixture supplies session lookup, SQL registration rowsets and in-memory evidence storage.
+
+The Java worker runs SDA's own entry on the host's Java authority. A Java kernel has no session to substitute, so the
+step that would reach the estate (sfx-sqlserver-read-provider.v1) is bound instead to a declared fixture program that
+answers the same rowsets. SFX_BASE replaces /opt/sfx, to run parts of this outside the image.
 """
 import importlib.util
 import base64
@@ -17,7 +21,7 @@ import tempfile
 import threading
 import uuid
 
-base = Path('/opt/sfx')
+base = Path(os.environ.get('SFX_BASE', '/opt/sfx'))
 spec = importlib.util.spec_from_file_location('serve', base / 'host/serve.py')
 serve = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(serve)
@@ -25,6 +29,24 @@ config = json.loads((base / 'sfx-api.config.json').read_bytes())
 bundle = base / 'authorities/host-bundle/capabilities'
 here = Path(__file__).resolve().parent
 prefix = 'probe-hosted-execution-'
+ESTATE_READ = 'sfx-sqlserver-read-provider.v1'
+# The command vocabulary a Java kernel's carrier reads from the estate for serve.py's invoke envelopes.
+VOCABULARY = {'operations': {'invoke': {'object': 'capability', 'verb': 'invoke', 'subject': True, 'execution': 'invocation',
+              'subjectField': 'capabilityId', 'input': 'optional', 'inputType': True}},
+              'defaultView': 'meaning', 'defaultFormat': 'text'}
+# Answers one declared read from the rows file under readId|capabilityId|authorityId ("null" for an absent member).
+# Its class is the kernel's own JsonDocuments, so the bare parse is its static method.
+JAVA_FIXTURE_PROGRAM = [
+    {'bind': 'stream', 'invocation': 'new java.io.FileInputStream',
+     'arguments': [{'op': 'path', 'from': 'scope', 'path': 'rowsFile'}], 'release': {'invocation': 'stream.close'}},
+    {'bind': 'bytes', 'invocation': 'stream.readAllBytes'},
+    {'bind': 'text', 'invocation': 'new java.lang.String',
+     'arguments': [{'op': 'path', 'from': 'scope', 'path': 'bytes'}, {'op': 'literal', 'value': 'UTF-8'}]},
+    {'bind': 'rows', 'invocation': 'parse', 'arguments': [{'op': 'path', 'from': 'scope', 'path': 'text'}]},
+    {'bind': 'answer', 'invocation': 'rows.$computed.$read', 'selector': {'op': 'join', 'separator': '|', 'value': {
+        'op': 'array', 'items': [{'op': 'path', 'from': 'scope', 'path': 'request.' + member}
+                                 for member in ('readId', 'input.capabilityId', 'input.authorityId')]}}},
+]
 
 
 def database_fixture(token):
@@ -84,6 +106,61 @@ def prepare_rows(fixture, token):
                                                 for key in reads]}}
 
 
+def java_rows(rows, install):
+    """The fixture's rowsets under the keys JAVA_FIXTURE_PROGRAM reads, with the reads a Java kernel sends through its
+    port that the other kernels make on their own session: its carrier's vocabulary and CLI contract, and its resident
+    generation. A read the fixture answers for any capability is keyed for each one the fixture holds."""
+    identity = {'snapshotId': 'local-language-test', 'projectionDigest': 'sha256:' + '0' * 64,
+                'viewDefinitionDigest': 'sha256:' + '1' * 64}
+
+    def content(document):
+        text = json.dumps(document, separators=(',', ':')).encode()
+        return {'recordsets': [[{'content_bytes': {'base64': base64.b64encode(text).decode()}}]], **identity}
+
+    reads = rows['reads']
+    keyed = {}
+    for read_id, answers in reads.items():
+        for capability, answer in answers.items():
+            keyed[read_id + '|' + (capability or 'null') + '|null'] = answer
+            if capability == '':
+                for held in reads['capability-authority']:
+                    keyed.setdefault(read_id + '|' + held + '|null', answer)
+    contract = json.loads((Path(install['root']) / 'kernel/contracts/cli/cli-invocation-contract.v1.json').read_bytes())
+    keyed['provider-authority|null|sda-kernel-command-operations.v1'] = content(VOCABULARY)
+    keyed['provider-authority|null|sda-kernel-cli-invocation-contract.v1'] = content(contract)
+    keyed['reuse-generation|null|null'] = {'recordsets': [[{'reuse_key': 'local-language-test'}]], **identity}
+    return keyed
+
+
+def java_boot(rows, install, directory):
+    """A boot configuration for a Java worker: the host's Java authority with its estate-read step answered by the
+    fixture program from rows."""
+    rows_file = directory / 'java-rows.json'
+    rows_file.write_text(json.dumps(java_rows(rows, install)), encoding='utf-8')
+    authority = json.loads((base / 'providers/host-provider-authority.java.json').read_bytes())
+    mechanic, = [rule['mechanicId'] for rule in authority['overlayBindings'] if rule['providerProfileId'] == ESTATE_READ]
+    authority['declaredProviders'] = [entry for entry in authority['declaredProviders']
+                                      if entry['providerProfileId'] != ESTATE_READ]
+    authority['declaredProviders'].append({
+        'providerProfileId': ESTATE_READ, 'language': 'java', 'module': 'scenario.kernel.adapters.JsonDocuments',
+        'effectClassification': 'observation', 'operations': [{
+            'operationId': 'read', 'result': {'from': 'answer'}, 'program': JAVA_FIXTURE_PROGRAM, 'parameters': [
+                {'name': 'request', 'source': 'input', 'path': ''},
+                {'name': 'rowsFile', 'source': 'configuration', 'path': 'rowsFile'}]}]})
+    steps = [binding for port in authority['eventPorts']
+             if port['platformCapabilityId'] == 'sda-kernel-declared-read-port.v1'
+             for binding in port['configuration']['graphSource']['interfaceAuthority']['portBindings']
+             if binding.get('platformCapabilityId') == mechanic]
+    assert len(steps) == 1, 'the Java declared-read graph has one estate-read step'
+    steps[0]['configuration'] = {'rowsFile': str(rows_file)}
+    authority_file = directory / 'java-authority.json'
+    authority_file.write_text(json.dumps(authority), encoding='utf-8')
+    boot = directory / 'java-boot.json'
+    boot.write_text(json.dumps({'configurationType': 'sfx-database-memory-runtime.v1', 'sdaRoot': install['root'],
+                                'providerAuthorityPath': str(authority_file)}), encoding='utf-8')
+    return boot
+
+
 def outcome(answer):
     if answer.get('disposition') != 'terminated':
         raise ValueError(str(answer.get('error') or answer)[:2000])
@@ -99,6 +176,12 @@ def check_cases(rows, executable, token):
         root = install['root']
         suffix = '' if language == 'csharp' else '.' + language
         authority = str(base / ('providers/host-provider-authority' + suffix + '.json'))
+        if language == 'java':
+            boot = java_boot(json.loads(rows.read_bytes()), install, rows.parent)
+            command = [*install['command'], '--resident-envelopes', '--config', str(boot), '--timeout', '90000']
+            kernel = serve.Kernel({**install, 'command': command, 'answerTimeoutMs': 90000}, language)
+            kernels.append(kernel)
+            return kernel
         if language == 'csharp':
             entry = [executable, 'local-read-session']
         else:
@@ -160,7 +243,7 @@ def check_cases(rows, executable, token):
             threading.Thread(target=serve.runs.work, args=(worker,), daemon=True).start()
         threading.Thread(target=server.serve_forever, daemon=True).start()
         assert submit('csharp', str(uuid.uuid4()), os.urandom(32))[0] in (401, 403), 'wrong session admitted'
-        for case in ('csharp', 'node', 'python', 'crossing', 'language-refusal'):
+        for case in ('csharp', 'node', 'python', 'java', 'crossing', 'language-refusal'):
             name = prefix + case
             ref = str(uuid.uuid4())
             status, reply = submit(case, ref, token)

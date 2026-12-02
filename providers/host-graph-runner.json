@@ -1,0 +1,334 @@
+{
+  "meaning": "The declared graph runner the host's Java authority carries at sda-kernel-declared-read-port.v1 as runnerGraphSource (SDA rule D13, amended at SDA c7e5ccf). The configured form then runs answer-host-declared-read through this runner and reads neither execution-delivery nor a runner's authority, which a Java kernel cannot read at the port (D17). It compiles the target's graph source and executes it. Its execute port binds the estate runner's SEJ rules: sda-authority-transformation-port.v1 and every value-graph operation to sda-semantic-value-graph-provider.v1, with the estate's profile digest, as SDA's conformance/declared-read-port/host-provider-bindings-in-delivery.v1.json records them. The host provider authority's own rules and declared providers join them (D15). tools/derive-language-authorities.py carries graphSource; edit it here.",
+  "graphSource": {
+    "capabilityId": "run-declared-graph",
+    "rootScenarioId": "run-declared-graph",
+    "executionAuthorities": [
+      {
+        "owningScenarioId": "run-declared-graph",
+        "operations": [
+          {
+            "kind": "invoke-port",
+            "portId": "compile"
+          },
+          {
+            "kind": "invoke-port",
+            "portId": "execute"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "portBindings": [
+        {
+          "portId": "compile",
+          "platformCapabilityId": "sda-semantic-execution-graph-compilation-port.v1",
+          "configuration": {}
+        },
+        {
+          "portId": "execute",
+          "platformCapabilityId": "sda-semantic-execution-graph-execution-port.v1",
+          "configuration": {
+            "overlayBindings": [
+              {
+                "mechanicId": "sda-authority-transformation-port.v1",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "object",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "literal",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "format",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "path",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "array",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "let",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "identity",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "base64-decode-utf8",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "equals",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "filter",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "length",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "try-parse-json",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "canonicalize",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "directed-graph-closure",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "escape-html",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "every",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "find",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "flat-map",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "greater-than",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "if",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "includes",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "intersects",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "join",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "json-stringify",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "lower-case",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "map",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "merge",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "object-values",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "parse-json",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "sha256",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "some",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "trim",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "unique",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "add",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "structural-equals",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "subtract",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "multiply",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "divide",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "modulo",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "lookup",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "call",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "refuse",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "matches",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "type",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "object-entries",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "object-from-entries",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "json-canonical",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              },
+              {
+                "mechanicId": "document-select",
+                "providerProfileId": "sda-semantic-value-graph-provider.v1",
+                "providerProfileDigest": "sha256:aca6d8863f8ab4557ab31692c6d67cb42a15a98ca2a38fab863db6c14f00d9fd",
+                "implementationRef": "sda-semantic-value-graph-provider.v1"
+              }
+            ],
+            "providers": []
+          }
+        }
+      ]
+    }
+  }
+}

@@ -12,11 +12,30 @@ spec.loader.exec_module(module)
 CSHARP = [{'bind': 'value', 'invocation': 'new X'}]
 NODE = [{'bind': 'value', 'invocation': 'createRequire'}]
 PYTHON = [{'bind': 'value', 'invocation': 'import_module'}]
+JAVA = [{'bind': 'value', 'invocation': 'new java.util.LinkedHashMap'}]
 
 
 def operation(program):
     return {'operationId': 'read-document', 'parameters': [{'name': 'path', 'source': 'input', 'path': 'path'}],
             'result': {'from': 'value'}, 'program': program}
+
+
+RUNNER = {'capabilityId': 'run-declared-graph', 'rootScenarioId': 'run-declared-graph'}
+ESTATE = {'mechanicId': 'estate-read-port.v1', 'replaces': 'sda-kernel-built-in-read.v1', 'sources': 'providers/hosted/java/src',
+          'declaredProvider': {'providerProfileId': 'estate-read', 'language': 'java', 'providerModule': 'E',
+                               'providerExport': 'create', 'factory': True, 'effectClassification': 'observation'},
+          'configuration': {'connectionEnvironment': 'DB_CONNECTION_STRING'}}
+
+
+CHANNEL = {'platformCapabilityId': 'sda-kernel-trusted-channel-port.v1', 'kind': 'direct', 'invocation': 'configuration',
+           'providerModule': 'C', 'providerExport': 'material'}
+
+
+def port_graph(read_step='sda-kernel-built-in-read.v1'):
+    steps = [{'portId': 'bundle', 'platformCapabilityId': 'sfx-api-host-bundle-read-port.v1', 'configuration': {}}]
+    if read_step:
+        steps.append({'portId': 'session', 'platformCapabilityId': read_step, 'configuration': {}})
+    return {'pin': 'p', 'interfaceAuthority': {'portBindings': steps}}
 
 
 def load(root, name):
@@ -28,13 +47,19 @@ def languages(authority):
 
 
 class DeriveTest(unittest.TestCase):
-    def fixture(self, root, csharp_in_authority=CSHARP, port='sda-kernel-declared-read-port.v1', extra=()):
-        (root / 'providers').mkdir()
+    def fixture(self, root, csharp_in_authority=CSHARP, port='sda-kernel-declared-read-port.v1', extra=(), java=None,
+                read_step='sda-kernel-built-in-read.v1'):
+        (root / 'providers/hosted/java/src/sfx').mkdir(parents=True)
+        (root / 'providers/hosted/java/src/sfx/E.java').write_text('class E {}\n', encoding='utf-8')
+        (root / 'providers/host-graph-runner.json').write_text(json.dumps({'graphSource': RUNNER}), encoding='utf-8')
+        (root / 'providers/sfx-sqlserver-read-provider.json').write_text(json.dumps(ESTATE), encoding='utf-8')
+        (root / 'providers/host-trusted-channel.json').write_text(json.dumps({'eventPort': CHANNEL}), encoding='utf-8')
         authority = {
             'meaning': 'The host.',
             'eventPorts': [{'platformCapabilityId': port, 'kind': 'direct', 'invocation': 'configuration',
                             'providerModule': 'bootstrap/RequestNamedCapabilityInvocationProvider.cs',
-                            'providerExport': 'InvokeConfiguredCapability', 'configuration': {'graphSource': {'pin': 'p'}}}],
+                            'providerExport': 'InvokeConfiguredCapability',
+                            'configuration': {'graphSource': port_graph(read_step)}}],
             'overlayBindings': [{'mechanicId': 'sfx-api-host-bundle-read-port.v1', 'providerProfileId': 'sfx-api-host-bundle-read'}],
             'declaredProviders': [
                 {'providerProfileId': 'sfx-api-host-bundle-read', 'language': 'csharp', 'type': 'X', 'method': '.ctor',
@@ -53,6 +78,9 @@ class DeriveTest(unittest.TestCase):
                   'operations': [{'operationId': 'read-document', 'parameters': operation([])['parameters'],
                                   'result': {'from': 'value'},
                                   'programs': {'csharp': CSHARP, 'node': NODE, 'python': PYTHON}}]}
+        if java is not None:
+            bundle['runtimes']['java'] = {'package': 'java.security.MessageDigest'}
+            bundle['operations'][0]['programs']['java'] = java
         (root / 'providers/sfx-api-host-bundle.dependency.json').write_text(json.dumps(bundle), encoding='utf-8')
         python_only = {'dependencyId': 'sfx-api-acceptance-python-only',
                        'runtimes': {'python': {'package': 'importlib', 'export': 'import_module'}},
@@ -65,9 +93,10 @@ class DeriveTest(unittest.TestCase):
             root = Path(directory)
             self.fixture(root)
             module.derive(root)
-            csharp, node, python = (load(root, 'host-provider-authority.json'),
-                                    load(root, 'host-provider-authority.node.json'),
-                                    load(root, 'host-provider-authority.python.json'))
+            csharp, node, python, java = (load(root, 'host-provider-authority.json'),
+                                          load(root, 'host-provider-authority.node.json'),
+                                          load(root, 'host-provider-authority.python.json'),
+                                          load(root, 'host-provider-authority.java.json'))
             self.assertEqual(languages(csharp), [('sfx-api-host-bundle-read', 'csharp'),
                                                  ('sfx-api-acceptance-python-only', 'python'), ('unrelated', 'csharp')])
             self.assertEqual(languages(node), [('sfx-api-host-bundle-read', 'node'),
@@ -82,17 +111,69 @@ class DeriveTest(unittest.TestCase):
             self.assertEqual((node['declaredProviders'][0]['module'], node['declaredProviders'][0]['operations'][0]['program']),
                              ('node:module', NODE))
             self.assertEqual(python['declaredProviders'][0]['operations'][0]['program'], PYTHON)
+            # The bundle read declares no java program here, so the Java authority keeps the C# entry, which a Java
+            # kernel refuses PROVIDER_LANGUAGE_UNAVAILABLE when a plan binds it. It adds the estate-read provider.
+            self.assertEqual(languages(java), [('sfx-api-host-bundle-read', 'csharp'),
+                                               ('sfx-api-acceptance-python-only', 'python'), ('unrelated', 'csharp'),
+                                               ('estate-read', 'java')])
             self.assertEqual(csharp['eventPorts'][0]['providerModule'], 'bootstrap/RequestNamedCapabilityInvocationProvider.cs')
-            for language, derived in (('node', node), ('python', python)):
+            for language, derived in (('node', node), ('python', python), ('java', java)):
                 port_module, export = module.PORT_MODULES['sda-kernel-declared-read-port.v1'][language]
                 self.assertEqual((derived['eventPorts'][0]['providerModule'], derived['eventPorts'][0]['providerExport']),
                                  (port_module, export))
+            for derived in (node, python):
                 self.assertEqual(derived['eventPorts'][0]['configuration'], csharp['eventPorts'][0]['configuration'])
                 self.assertEqual(derived['overlayBindings'], csharp['overlayBindings'])
+            self.assertEqual(csharp['eventPorts'][0]['configuration']['graphSource'], port_graph())
             before = [path.read_bytes() for path in sorted((root / 'providers').glob('host-provider-authority*.json'))]
             module.derive(root)
             after = [path.read_bytes() for path in sorted((root / 'providers').glob('host-provider-authority*.json'))]
             self.assertEqual(before, after)
+
+    def test_a_java_program_is_declared_by_its_class_with_no_export(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.fixture(root, java=JAVA)
+            module.derive(root)
+            java = load(root, 'host-provider-authority.java.json')
+            entry = java['declaredProviders'][0]
+            self.assertEqual((entry['providerProfileId'], entry['language'], entry['module']),
+                             ('sfx-api-host-bundle-read', 'java', 'java.security.MessageDigest'))
+            self.assertNotIn('export', entry)
+            self.assertEqual(entry['operations'][0]['program'], JAVA)
+            self.assertEqual(load(root, 'host-provider-authority.node.json')['declaredProviders'][0]['language'], 'node')
+            self.assertEqual(load(root, 'host-provider-authority.json')['declaredProviders'][0]['language'], 'csharp')
+
+    def test_java_carries_the_runner_and_reads_the_estate_through_the_host_provider(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.fixture(root)
+            module.derive(root)
+            csharp, java = load(root, 'host-provider-authority.json'), load(root, 'host-provider-authority.java.json')
+            configuration = java['eventPorts'][0]['configuration']
+            self.assertEqual(configuration['runnerGraphSource'], RUNNER)
+            steps = configuration['graphSource']['interfaceAuthority']['portBindings']
+            self.assertEqual([(s['portId'], s['platformCapabilityId']) for s in steps],
+                             [('bundle', 'sfx-api-host-bundle-read-port.v1'), ('session', 'estate-read-port.v1')])
+            self.assertEqual(steps[1]['configuration'], ESTATE['configuration'])
+            rule, = [o for o in java['overlayBindings'] if o['mechanicId'] == 'estate-read-port.v1']
+            entry, = [p for p in java['declaredProviders'] if p['providerProfileId'] == 'estate-read']
+            self.assertEqual(rule['providerProfileDigest'], entry['sourceProviderDefinitionDigest'])
+            self.assertEqual(rule['providerProfileDigest'], module.tree_digest(root / 'providers/hosted/java/src'))
+            self.assertTrue(entry['factory'])
+            # Nothing of it reaches the authority the other kernels boot with.
+            self.assertNotIn('runnerGraphSource', csharp['eventPorts'][0]['configuration'])
+            self.assertFalse(any(o['mechanicId'] == 'estate-read-port.v1' for o in csharp['overlayBindings']))
+            self.assertEqual(java['eventPorts'][1:], [CHANNEL])
+            self.assertEqual(len(csharp['eventPorts']), 1)
+
+    def test_refuses_a_java_port_graph_without_one_built_in_read_step(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.fixture(root, read_step=None)
+            with self.assertRaises(module.DerivationRefused):
+                module.derive(root)
+            self.assertFalse((root / 'providers/host-provider-authority.java.json').exists())
 
     def test_refuses_a_csharp_program_the_authority_does_not_carry(self):
         with tempfile.TemporaryDirectory() as directory:
