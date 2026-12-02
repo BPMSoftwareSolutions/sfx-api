@@ -4,3 +4,4 @@ node_modules/
 ./
 .*/
 /acceptance-output/
+__pycache__/
