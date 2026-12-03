@@ -1,0 +1,90 @@
+{
+  "authorityType": "semantic-transformation-authority.v1",
+  "transformations": [
+    {
+      "id": "list-retained-runs-prepare",
+      "expression": {
+        "op": "object",
+        "fields": {
+          "executionTarget": {"op":"literal","value":"sql-database-reader"},
+          "executionNamespace": {"op":"literal","value":"sidefx:capabilities"},
+          "executionScenario": {"op":"literal","value":"sql-database-reader"},
+          "inputType": {"op":"literal","value":"json"},
+          "dispatchRequest": {
+            "op": "object",
+            "fields": {
+              "dataSource": {"op":"literal","value":"sfx-identity-database"},
+              "statement": {"op":"literal","value":"SET NOCOUNT ON; EXEC evidence.list_run_summaries @input = @input;"},
+              "resultColumn": {"op":"literal","value":"value"},
+              "input": {"op":"path","path":""}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "list-retained-runs-select",
+      "expression": {
+        "op": "let",
+        "bindings": {
+          "page": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {"op":"type","value":{"op":"path","path":"result.value"}},
+              "right": {"op":"literal","value":"string"}
+            },
+            "then": {
+              "op": "let",
+              "bindings": {"parsed":{"op":"try-parse-json","value":{"op":"path","path":"result.value"},"stripBom":true}},
+              "value": {"op":"path","path":"value","from":"parsed"}
+            },
+            "else": {"op":"path","path":"result.value"}
+          }
+        },
+        "value": {
+          "op": "if",
+          "when": {
+            "op": "equals",
+            "left": {"op":"type","value":{"op":"path","path":"runs","from":"page"}},
+            "right": {"op":"literal","value":"array"}
+          },
+          "then": {
+            "op": "object",
+            "fields": {
+              "contractId": {"op":"literal","value":"retained-run-list.v1"},
+              "status": {"op":"literal","value":"READ"},
+              "runs": {"op":"path","path":"runs","from":"page"},
+              "before": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {"op":"type","value":{"op":"path","path":"before","from":"page"}},
+                  "right": {"op":"literal","value":"string"}
+                },
+                "then": {"op":"path","path":"before","from":"page"},
+                "else": {"op":"literal","value":null}
+              }
+            }
+          },
+          "else": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {"op":"type","value":{"op":"path","path":"result.code"}},
+              "right": {"op":"literal","value":"string"}
+            },
+            "then": {"op":"path","path":"result"},
+            "else": {
+              "op": "object",
+              "fields": {
+                "code": {"op":"literal","value":"RUN_LIST_UNAVAILABLE"},
+                "message": {"op":"literal","value":"RUN_LIST_UNAVAILABLE"}
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -155,6 +155,14 @@ operations.append({'operationId':'read-hosted-execution-acceptance','method':'GE
     'input':{'attemptId':'$path.attemptId','caller':{'kind':'$caller.kind','principalId':'$caller.principalId'}},
     'segments':{'0':'','1':'sfx','2':'v1','3':'hosted-execution','4':'acceptance','5':{'param':'attemptId'}},
     'meaning':'Read the named retained attempt through the same pinned operator binding. No probe credential or worker admission.'})
+# The caller's retained runs, newest first. Four segments, so /retained-runs/{runId} still resolves read-retained-run.
+operations[:]=[o for o in operations if o['operationId']!='list-retained-runs']
+operations.insert(next(i for i,o in enumerate(operations) if o['operationId']=='read-retained-run'),
+    {'operationId':'list-retained-runs','method':'GET','path':'/retained-runs','callers':['user'],
+     'resolves':{'kind':'capability','capabilityId':'list-retained-runs'},
+     'input':{'principalId':'$caller.principalId','capabilityId':'$query.capabilityId','before':'$query.before','limit':'$query.limit'},
+     'segments':{'0':'','1':'sfx','2':'v1','3':'retained-runs'},
+     'meaning':'List the runs of the caller the run store retains, newest first, of every capability or of the one named: run, capability, namespace, admission, completion, state and capture. A page holds limit runs (50, at most 200); before, the admission of its last run when an earlier one exists, reads the next.'})
 resolve=transforms['serve-resolve-request']['expression']
 if 'hostedResolution' in resolve.get('bindings',{}): resolve=resolve['bindings']['hostedResolution']
 def template_context(node):
@@ -244,8 +252,28 @@ timing['portId'] = timing['configuration']['transformationId'] = 'read-run-state
 ports.extend([timing, {**binding(state, 'read'), 'portId': 'read-run-state-bounds'}])
 save(state)
 
+# List the caller's retained runs through the identity database's declared read
+# (declarations/29), on read-run-state's prepare, declared read and select ports.
+runs = json.loads(json.dumps(state).replace('read-run-state', 'list-retained-runs'))
+graph = runs['graphSource']
+graph['semanticTransformations'] = read(ROOT / 'sej/list-retained-runs.sej.json')['transformations']
+steps = ('prepare', 'read', 'select')
+graph['executionAuthorities'][0]['operations'] = [
+    {'operationId': 'list-retained-runs.' + step, 'kind': 'invoke-port', 'portId': 'list-retained-runs-' + step}
+    for step in steps]
+graph['interfaceAuthority']['portBindings'][:] = [port for port in graph['interfaceAuthority']['portBindings']
+    if port['portId'] not in ('list-retained-runs-timing', 'list-retained-runs-bounds')]
+graph['contractAuthorities']['contracts']['list-retained-runs-request.v1']['schema'] = {
+    'type': 'object', 'additionalProperties': False, 'required': ['principalId'],
+    'properties': {'principalId': {'type': 'string', 'minLength': 1},
+                   'capabilityId': {'type': 'string', 'minLength': 1, 'maxLength': 512},
+                   'before': {'type': 'string', 'pattern': r'^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,7})?(Z|[+-]\d\d:\d\d)$'},
+                   'limit': {'type': 'string', 'pattern': r'^[1-9][0-9]{0,2}$'}}}
+runs['closure'][0]['responsibility'] = 'the kernel lists the caller\'s retained runs from the identity database, newest first'
+save(runs)
+
 manifest=read(BUNDLE/'manifest.json')
-for name in ('accept-hosted-execution-profile','read-hosted-execution-profile','read-hosted-execution-acceptance','serve-api-request','serve-http-request','resolve-http-request','read-api-host-configuration','admit-api-run-live','read-run-state'):
+for name in ('accept-hosted-execution-profile','read-hosted-execution-profile','read-hosted-execution-acceptance','serve-api-request','serve-http-request','resolve-http-request','read-api-host-configuration','admit-api-run-live','read-run-state','list-retained-runs'):
     docpath=BUNDLE/'capabilities'/(name+'.json')
     doc=read(docpath)
     # Closure identities track the final declaration, not a copied earlier one.

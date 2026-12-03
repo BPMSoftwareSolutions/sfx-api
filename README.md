@@ -22,6 +22,21 @@ after building the bundle. On staging, verify an existing completed run against 
 stored timestamps, an incomplete run, and a refusal for another principal. For run
 `9a0d4a0d-f2a4-474a-a568-360e0b41ce5d` the expected duration is 20.1370536 seconds.
 
+## Retained run list in the next release
+
+The identity database owner installs [the list read](declarations/29-list-retained-runs.identity.sql)
+before the API release. It reads the caller's rows of the run store and changes nothing. The hosted
+build projects [list-retained-runs](sej/list-retained-runs.sej.json) into the pinned bundle and adds
+the interface operation `list-retained-runs`: `GET /sfx/v1/retained-runs?capabilityId&before&limit`,
+for user callers. It answers `retained-run-list.v1`: the caller's runs, newest first, with capability,
+namespace, admission, completion, state, exit code and capture status, and `before` for the next page.
+A failed store read answers its failure, never an empty list
+([behavior](features/list-retained-runs.feature)).
+
+Run `node tools/tests/list-retained-runs.mjs <SDA-source-root> <projected-release-root>` after building
+the bundle. On staging, list the signed-in principal's runs and check them against the run store,
+narrow to one capability, follow `before` to the next page, and check that a run by its ID still reads.
+
 ## How the declared API works
 
 Every mechanic up to the profile schema boundary, the HTTP ingress included, is declared into the
