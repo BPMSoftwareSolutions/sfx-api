@@ -6,28 +6,149 @@
       "expression": {
         "op": "object",
         "fields": {
-          "executionTarget": { "op": "literal", "value": "read-run-evidence" },
-          "executionNamespace": { "op": "literal", "value": "sidefx:capabilities" },
-          "executionScenario": { "op": "literal", "value": "read-run-evidence" },
-          "inputType": { "op": "literal", "value": "json" },
-          "dispatchRequest": { "op": "path", "path": "" }
+          "executionTarget": {"op":"literal","value":"read-run-evidence"},
+          "executionNamespace": {"op":"literal","value":"sidefx:capabilities"},
+          "executionScenario": {"op":"literal","value":"read-run-evidence"},
+          "inputType": {"op":"literal","value":"json"},
+          "dispatchRequest": {"op":"path","path":""}
+        }
+      }
+    },
+    {
+      "id": "read-run-state-timing",
+      "expression": {
+        "op": "let",
+        "bindings": {
+          "authorized": {
+            "op": "if",
+            "when": {"op":"equals","left":{"op":"path","path":"result.status"},"right":{"op":"literal","value":"READ"}},
+            "then": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {"op":"path","path":"result.runId"},
+                "right": {"op":"path","path":"dispatchRequest.runId"}
+              },
+              "then": {
+                "op": "equals",
+                "left": {"op":"path","path":"result.run.runId"},
+                "right": {"op":"path","path":"result.runId"}
+              },
+              "else": {"op":"literal","value":false}
+            },
+            "else": {"op":"literal","value":false}
+          }
+        },
+        "value": {
+          "op": "object",
+          "fields": {
+            "answer": {
+              "op": "if",
+              "when": {"op":"equals","left":{"op":"path","path":"result.status"},"right":{"op":"literal","value":"READ"}},
+              "then": {
+                "op": "object",
+                "fields": {
+                  "status": {"op":"path","path":"result.status"},
+                  "runId": {"op":"path","path":"result.runId"},
+                  "run": {"op":"path","path":"result.run"}
+                }
+              },
+              "else": {"op":"path","path":"result"}
+            },
+            "executionTarget": {"op":"literal","value":"sql-database-reader"},
+            "executionNamespace": {"op":"literal","value":"sidefx:capabilities"},
+            "executionScenario": {"op":"literal","value":"sql-database-reader"},
+            "inputType": {"op":"literal","value":"json"},
+            "dispatchRequest": {
+              "op": "object",
+              "fields": {
+                "dataSource": {"op":"literal","value":"sfx-identity-database"},
+                "statement": {
+                  "op": "if",
+                  "when": {"op":"path","path":"","from":"authorized"},
+                  "then": {"op":"literal","value":"SET NOCOUNT ON; EXEC evidence.read_run_timing @input = @input;"},
+                  "else": {"op":"literal","value":"SELECT N'{}' AS value;"}
+                },
+                "resultColumn": {"op":"literal","value":"value"},
+                "input": {
+                  "op": "if",
+                  "when": {"op":"path","path":"","from":"authorized"},
+                  "then": {"op":"path","path":"dispatchRequest"},
+                  "else": {"op":"literal","value":{}}
+                }
+              }
+            }
+          }
         }
       }
     },
     {
       "id": "read-run-state-select",
       "expression": {
-        "op": "if",
-        "when": { "op": "equals", "left": { "op": "path", "path": "result.status" }, "right": { "op": "literal", "value": "READ" } },
-        "then": {
-          "op": "object",
-          "fields": {
-            "status": { "op": "path", "path": "result.status" },
-            "runId": { "op": "path", "path": "result.runId" },
-            "run": { "op": "path", "path": "result.run" }
+        "op": "let",
+        "bindings": {
+          "times": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {"op":"type","value":{"op":"path","path":"result.value"}},
+              "right": {"op":"literal","value":"string"}
+            },
+            "then": {
+              "op": "let",
+              "bindings": {"parsed":{"op":"try-parse-json","value":{"op":"path","path":"result.value"},"stripBom":true}},
+              "value": {"op":"path","path":"value","from":"parsed"}
+            },
+            "else": {"op":"path","path":"result.value"}
           }
         },
-        "else": { "op": "path", "path": "result" }
+        "value": {
+          "op": "if",
+          "when": {"op":"equals","left":{"op":"path","path":"answer.status"},"right":{"op":"literal","value":"READ"}},
+          "then": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {"op":"type","value":{"op":"path","path":"runId","from":"times"}},
+              "right": {"op":"literal","value":"string"}
+            },
+            "then": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {"op":"path","path":"runId","from":"times"},
+                "right": {"op":"path","path":"answer.run.runId"}
+              },
+              "then": {
+                "op": "merge",
+                "values": [
+                  {"op":"path","path":"answer"},
+                  {
+                    "op": "object",
+                    "fields": {
+                      "run": {
+                        "op": "merge",
+                        "values": [
+                          {"op":"path","path":"answer.run"},
+                          {
+                            "op": "object",
+                            "fields": {
+                              "admittedAt": {"op":"path","path":"admittedAt","from":"times"},
+                              "completedAt": {"op":"path","path":"completedAt","from":"times"}
+                            }
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "else": {"op":"path","path":"answer"}
+            },
+            "else": {"op":"path","path":"answer"}
+          },
+          "else": {"op":"path","path":"answer"}
+        }
       }
     }
   ]

@@ -7,6 +7,21 @@ The CLI admits declaration writers through this same API. The former composite s
 The interface, ingress, frontdoor and provider declarations live in the estate database. The kernel reads
 that authority at execution time. Rebuild the image for changes to the hosting facade, kernel or container.
 
+## Run timing in the next release
+
+The identity database owner installs [the timing read](declarations/28-read-run-timing.identity.sql)
+before the API release. Verify the identity reader can execute it. It reads the existing
+registration and completion rows for the caller without changing stored evidence.
+The hosted build projects [the run-state declaration](sej/read-run-state.sej.json)
+into the pinned bundle. For a completed, authorized run, `GET /sfx/v1/runs/{runId}`
+adds `run.admittedAt` and `run.completedAt` to the response. The observer's
+`startedAt` and `endedAt` retain their original meaning. Missing bounds remain unknown.
+
+Run `node tools/tests/run-state-timing.mjs <SDA-source-root> <projected-release-root>`
+after building the bundle. On staging, verify an existing completed run against the
+stored timestamps, an incomplete run, and a refusal for another principal. For run
+`9a0d4a0d-f2a4-474a-a568-360e0b41ce5d` the expected duration is 20.1370536 seconds.
+
 ## How the declared API works
 
 Every mechanic up to the profile schema boundary, the HTTP ingress included, is declared into the

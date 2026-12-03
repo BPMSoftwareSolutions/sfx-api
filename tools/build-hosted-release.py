@@ -228,8 +228,24 @@ next(b for b in authority['overlayBindings'] if b['providerProfileId']=='sfx-api
 
 from project_run_languages import project
 project(ROOT, authority)
+# Preserve the authorized evidence selection and add the identity store's
+# lifecycle bounds to its response. Reuse the existing declared read port.
+state = capability('read-run-state')
+graph = state['graphSource']
+graph['semanticTransformations'] = read(ROOT / 'sej/read-run-state.sej.json')['transformations']
+steps = ('prepare', 'read', 'timing', 'bounds', 'select')
+graph['executionAuthorities'][0]['operations'] = [
+    {'operationId': 'read-run-state.' + step, 'kind': 'invoke-port', 'portId': 'read-run-state-' + step}
+    for step in steps]
+ports = graph['interfaceAuthority']['portBindings']
+ports[:] = [port for port in ports if port['portId'] not in ('read-run-state-timing', 'read-run-state-bounds')]
+timing = copy.deepcopy(binding(state, 'select'))
+timing['portId'] = timing['configuration']['transformationId'] = 'read-run-state-timing'
+ports.extend([timing, {**binding(state, 'read'), 'portId': 'read-run-state-bounds'}])
+save(state)
+
 manifest=read(BUNDLE/'manifest.json')
-for name in ('accept-hosted-execution-profile','read-hosted-execution-profile','read-hosted-execution-acceptance','serve-api-request','serve-http-request','resolve-http-request','read-api-host-configuration','admit-api-run-live'):
+for name in ('accept-hosted-execution-profile','read-hosted-execution-profile','read-hosted-execution-acceptance','serve-api-request','serve-http-request','resolve-http-request','read-api-host-configuration','admit-api-run-live','read-run-state'):
     docpath=BUNDLE/'capabilities'/(name+'.json')
     doc=read(docpath)
     # Closure identities track the final declaration, not a copied earlier one.

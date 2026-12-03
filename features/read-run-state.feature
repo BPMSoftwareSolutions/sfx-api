@@ -67,6 +67,25 @@ Feature: A caller reads the state of its own run
       Then its input contract refuses it
       # read-run-state-request.v1: required runId, additionalProperties false.
 
+  Rule: Stored run boundaries and observer timestamps have separate meanings
+
+    @status:not-built
+    @capability:read-run-state
+    @provider:sql-database-reader
+    Scenario: A completed run carries its stored timestamps after the timing read is installed
+      Given the evidence read authorized the caller for the requested run
+      When the identity database returns admission and completion for that principal and run
+      Then the response run includes admittedAt and completedAt with their stored precision and offset
+      And startedAt and endedAt still describe the observer
+      And the stored run document and evidence digest are unchanged
+
+    @status:not-built
+    @capability:read-run-state
+    Scenario: Missing timing never supplies an inferred completion
+      Given the run has no matching completion row
+      When the caller reads the run
+      Then the original run state remains available without an inferred completedAt
+
   Rule: Every provider-dependent step names its provider binding and proves it
 
     @status:not-built
