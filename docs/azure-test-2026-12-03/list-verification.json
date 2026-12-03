@@ -1,0 +1,283 @@
+{
+  "origin": "https://sfx-api-test.azurewebsites.net",
+  "readAt": "2026-12-03T20:22:25.443Z",
+  "newestTen": {
+    "at": "2026-12-03T20:22:07.881Z",
+    "route": "/sfx/v1/retained-runs?limit=10",
+    "status": 200,
+    "ms": 1415,
+    "contractId": "retained-run-list.v1",
+    "readStatus": "READ",
+    "count": 10,
+    "before": "2026-12-03T11:53:24.8235228Z",
+    "runs": [
+      {
+        "runId": "44758593-f1f9-4b15-8efe-f95ed4780f17",
+        "capabilityId": "request-capability-from-objective-v3",
+        "namespaceId": "sidefx:capabilities",
+        "admittedAt": "2026-12-03T17:51:41.3592091Z",
+        "completedAt": "2026-12-03T17:54:18.4058878Z",
+        "state": "completed",
+        "exitCode": 0,
+        "captureStatus": "complete"
+      },
+      {
+        "runId": "154e69a0-0544-4e22-becb-4f2256676202",
+        "capabilityId": "request-capability-from-objective-v3",
+        "namespaceId": "sidefx:capabilities",
+        "admittedAt": "2026-12-03T17:13:46.4706148Z",
+        "completedAt": "2026-12-03T17:14:24.5637922Z",
+        "state": "completed",
+        "exitCode": 0,
+        "captureStatus": "complete"
+      },
+      {
+        "runId": "de9ad093-e83f-49f6-a796-d166f97a7acc",
+        "capabilityId": "request-capability-from-objective-v3",
+        "namespaceId": "sidefx:capabilities",
+        "admittedAt": "2026-12-03T17:09:01.3614238Z",
+        "completedAt": "2026-12-03T17:09:21.7184290Z",
+        "state": "completed",
+        "exitCode": 0,
+        "captureStatus": "complete"
+      },
+      {
+        "runId": "845e109f-4889-4a1c-8cbb-bb96628189c7",
+        "capabilityId": "request-capability-from-objective-v3",
+        "namespaceId": "sidefx:capabilities",
+        "admittedAt": "2026-12-03T16:58:05.2978787Z",
+        "completedAt": "2026-12-03T16:58:27.1685124Z",
+        "state": "completed",
+        "exitCode": 0,
+        "captureStatus": "complete"
+      },
+      {
+        "runId": "65ac862d-8170-484d-b10c-9e321ca17a01",
+        "capabilityId": "request-capability-from-objective-v3",
+        "namespaceId": "sidefx:capabilities",
+        "admittedAt": "2026-12-03T16:56:13.9747543Z",
+        "completedAt": "2026-12-03T16:56:34.4483559Z",
+        "state": "completed",
+        "exitCode": 0,
+        "captureStatus": "complete"
+      },
+      {
+        "runId": "9a0d4a0d-f2a4-474a-a568-360e0b41ce5d",
+        "capabilityId": "request-capability-from-objective-v3",
+        "namespaceId": "sidefx:capabilities",
+        "admittedAt": "2026-12-03T15:21:20.4644658Z",
+        "completedAt": "2026-12-03T15:21:40.6015194Z",
+        "state": "completed",
+        "exitCode": 0,
+        "captureStatus": "complete"
+      },
+      {
+        "runId": "319f2aaf-5bf2-4850-aafb-f6fa388d7e8f",
+        "capabilityId": "request-capability-from-objective-v3",
+        "namespaceId": "sidefx:capabilities",
+        "admittedAt": "2026-12-03T15:06:21.4655316Z",
+        "completedAt": "2026-12-03T15:06:47.7513055Z",
+        "state": "completed",
+        "exitCode": 0,
+        "captureStatus": "complete"
+      },
+      {
+        "runId": "ef3ac7f2-5b1e-4b65-b68e-1d76c899ed8d",
+        "capabilityId": "request-capability-from-objective-v3",
+        "namespaceId": "sidefx:capabilities",
+        "admittedAt": "2026-12-03T14:57:43.5120603Z",
+        "completedAt": "2026-12-03T14:58:26.6067602Z",
+        "state": "completed",
+        "exitCode": 0,
+        "captureStatus": "complete"
+      },
+      {
+        "runId": "95415105-f86b-40b9-aa44-16bb9340482f",
+        "capabilityId": "request-capability-from-objective-v3",
+        "namespaceId": "sidefx:capabilities",
+        "admittedAt": "2026-12-03T11:54:17.4570094Z",
+        "completedAt": "2026-12-03T11:55:15.5627125Z",
+        "state": "completed",
+        "exitCode": 0,
+        "captureStatus": "complete"
+      },
+      {
+        "runId": "e25bbe06-32a5-43ab-8dea-8200c308b0fe",
+        "capabilityId": "request-capability-from-objective-v3",
+        "namespaceId": "sidefx:capabilities",
+        "admittedAt": "2026-12-03T11:53:24.8235228Z",
+        "completedAt": "2026-12-03T11:53:51.2228317Z",
+        "state": "completed",
+        "exitCode": 0,
+        "captureStatus": "complete"
+      }
+    ],
+    "newestFirst": true
+  },
+  "paging": {
+    "first": {
+      "at": "2026-12-03T20:22:09.299Z",
+      "route": "/sfx/v1/retained-runs?limit=3",
+      "status": 200,
+      "ms": 1330,
+      "contractId": "retained-run-list.v1",
+      "readStatus": "READ",
+      "count": 3,
+      "before": "2026-12-03T17:09:01.3614238Z",
+      "runIds": [
+        "44758593-f1f9-4b15-8efe-f95ed4780f17",
+        "154e69a0-0544-4e22-becb-4f2256676202",
+        "de9ad093-e83f-49f6-a796-d166f97a7acc"
+      ]
+    },
+    "next": {
+      "at": "2026-12-03T20:22:10.629Z",
+      "route": "/sfx/v1/retained-runs?limit=3&before=2026-12-03T17%3A09%3A01.3614238Z",
+      "status": 200,
+      "ms": 1157,
+      "contractId": "retained-run-list.v1",
+      "readStatus": "READ",
+      "count": 3,
+      "before": "2026-12-03T15:21:20.4644658Z",
+      "runIds": [
+        "845e109f-4889-4a1c-8cbb-bb96628189c7",
+        "65ac862d-8170-484d-b10c-9e321ca17a01",
+        "9a0d4a0d-f2a4-474a-a568-360e0b41ce5d"
+      ]
+    },
+    "equalsFirstSixOfTen": true
+  },
+  "oneCapability": {
+    "at": "2026-12-03T20:22:11.786Z",
+    "route": "/sfx/v1/retained-runs?limit=5&capabilityId=request-capability-from-objective-v3",
+    "status": 200,
+    "ms": 1457,
+    "contractId": "retained-run-list.v1",
+    "readStatus": "READ",
+    "count": 5,
+    "before": "2026-12-03T16:56:13.9747543Z",
+    "capabilityId": "request-capability-from-objective-v3",
+    "everyRunMatches": true
+  },
+  "unknownCapability": {
+    "at": "2026-12-03T20:22:13.243Z",
+    "route": "/sfx/v1/retained-runs?capabilityId=no-such-capability",
+    "status": 200,
+    "ms": 1471,
+    "contractId": "retained-run-list.v1",
+    "readStatus": "READ",
+    "count": 0,
+    "before": null
+  },
+  "fullPage": {
+    "at": "2026-12-03T20:22:14.714Z",
+    "route": "/sfx/v1/retained-runs?limit=200",
+    "status": 200,
+    "ms": 1883,
+    "contractId": "retained-run-list.v1",
+    "readStatus": "READ",
+    "count": 200,
+    "before": "2026-11-21T17:44:10.2267601Z",
+    "byCapability": {
+      "request-capability-from-objective-v3": 13,
+      "generate-executive-financial-report": 3,
+      "ask-model": 152,
+      "ask-system-one": 32
+    },
+    "byState": {
+      "completed": 196,
+      "null": 1,
+      "failed": 3
+    },
+    "byCaptureStatus": {
+      "complete": 199,
+      "capturing": 1
+    },
+    "capturing": [
+      {
+        "runId": "5e541554-9988-a2b0-2cdd-76141f24a863",
+        "capabilityId": "ask-model",
+        "namespaceId": "sidefx:capabilities",
+        "admittedAt": "2026-11-21T23:05:15.0572778Z",
+        "completedAt": null,
+        "state": null,
+        "exitCode": null,
+        "captureStatus": "capturing"
+      }
+    ]
+  },
+  "noCaller": {
+    "at": "2026-12-03T20:22:16.597Z",
+    "status": 401,
+    "body": {
+      "error": {
+        "code": "CALLER_REQUIRED"
+      }
+    }
+  },
+  "outOfPattern": [
+    {
+      "at": "2026-12-03T20:22:17.530Z",
+      "route": "/sfx/v1/retained-runs?limit=0",
+      "status": 200,
+      "ms": 1152,
+      "contractId": "retained-run-list.v1",
+      "readStatus": "READ",
+      "count": 1,
+      "before": "2026-12-03T17:51:41.3592091Z"
+    },
+    {
+      "at": "2026-12-03T20:22:18.681Z",
+      "route": "/sfx/v1/retained-runs?limit=abc",
+      "status": 200,
+      "ms": 1120,
+      "contractId": "retained-run-list.v1",
+      "readStatus": "READ",
+      "count": 50,
+      "before": "2026-11-25T15:49:37.2204711Z"
+    },
+    {
+      "at": "2026-12-03T20:22:19.802Z",
+      "route": "/sfx/v1/retained-runs?limit=1000",
+      "status": 200,
+      "ms": 1348,
+      "contractId": "retained-run-list.v1",
+      "readStatus": "READ",
+      "count": 200,
+      "before": "2026-11-21T17:44:10.2267601Z"
+    },
+    {
+      "at": "2026-12-03T20:22:21.149Z",
+      "route": "/sfx/v1/retained-runs?before=yesterday",
+      "status": 200,
+      "ms": 2038,
+      "contractId": "retained-run-list.v1",
+      "readStatus": "READ",
+      "count": 0,
+      "before": null
+    },
+    {
+      "at": "2026-12-03T20:22:23.187Z",
+      "route": "/sfx/v1/retained-runs?foo=1&limit=2",
+      "status": 200,
+      "ms": 710,
+      "contractId": "retained-run-list.v1",
+      "readStatus": "READ",
+      "count": 2,
+      "before": "2026-12-03T17:13:46.4706148Z"
+    }
+  ],
+  "readById": {
+    "runId": "44758593-f1f9-4b15-8efe-f95ed4780f17",
+    "retainedRun": {
+      "status": 200,
+      "readStatus": "READ",
+      "runIdMatches": true
+    },
+    "runState": {
+      "status": 200,
+      "readStatus": "READ",
+      "state": "completed"
+    }
+  }
+}

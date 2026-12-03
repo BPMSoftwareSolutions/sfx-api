@@ -1,0 +1,96 @@
+{
+  "origin": "https://sfx-api-test.azurewebsites.net",
+  "probedAt": "2026-12-03T20:18:33.571Z",
+  "probes": [
+    {
+      "at": "2026-12-03T20:18:28.272Z",
+      "request": "GET /sfx/v1/nope",
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "OPERATION_NOT_DECLARED"
+        }
+      },
+      "ms": 1131,
+      "expected": "404 OPERATION_NOT_DECLARED",
+      "pass": true
+    },
+    {
+      "at": "2026-12-03T20:18:29.405Z",
+      "request": "GET /sfx/v1/session",
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "CALLER_REQUIRED"
+        }
+      },
+      "ms": 1082,
+      "expected": "401 CALLER_REQUIRED",
+      "pass": true
+    },
+    {
+      "at": "2026-12-03T20:18:30.487Z",
+      "request": "POST /sfx/v1/session {\"identifier\":\"\",\"password\":\"x\"}",
+      "status": 400,
+      "body": {
+        "status": "LOGIN_INPUT_INVALID"
+      },
+      "ms": 195,
+      "expected": "400 LOGIN_INPUT_INVALID",
+      "pass": true
+    },
+    {
+      "at": "2026-12-03T20:18:30.682Z",
+      "request": "POST /sfx/v1/session {\"identifier\":\"nobody@invalid\",\"password\":\"not-it\"}",
+      "status": 401,
+      "body": {
+        "status": "AUTHENTICATION_REJECTED"
+      },
+      "ms": 981,
+      "expected": "401 AUTHENTICATION_REJECTED",
+      "pass": true
+    },
+    {
+      "at": "2026-12-03T20:18:31.663Z",
+      "request": "POST /sfx/v1/hosted-execution/acceptance {}",
+      "status": 401,
+      "body": {
+        "contractId": "hosted-execution-invocation-error.v1",
+        "attemptId": "8ec0959a-8ff5-47a4-b0ea-1b55ad618474",
+        "outcome": "FAILED",
+        "stage": "caller",
+        "code": "CALLER_REQUIRED",
+        "httpStatus": 401,
+        "requestExecutionId": null,
+        "message": "The pinned operator session is required.",
+        "automaticRetry": false,
+        "receipt": null
+      },
+      "ms": 620,
+      "expected": "401 CALLER_REQUIRED",
+      "pass": true
+    }
+  ],
+  "listRead": {
+    "at": "2026-12-03T20:18:32.283Z",
+    "status": 200,
+    "contractId": "retained-run-list.v1",
+    "readStatus": "READ",
+    "runIds": [
+      "44758593-f1f9-4b15-8efe-f95ed4780f17",
+      "154e69a0-0544-4e22-becb-4f2256676202",
+      "de9ad093-e83f-49f6-a796-d166f97a7acc"
+    ],
+    "before": "2026-12-03T17:09:01.3614238Z",
+    "ms": 759
+  },
+  "listNoCaller": {
+    "at": "2026-12-03T20:18:33.041Z",
+    "status": 401,
+    "body": {
+      "error": {
+        "code": "CALLER_REQUIRED"
+      }
+    }
+  }
+}

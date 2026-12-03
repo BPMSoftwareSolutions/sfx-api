@@ -184,9 +184,9 @@ qualification ([baselines/README.md](baselines/README.md)). Under §4, here is w
 
 | Objective | Qualified evidence | Status |
 | --- | --- | --- |
-| `api-availability` | 1 eligible record (2 of 2 good, 2026-10-31); 1 unverified record (4 of 30 refused by host capacity, 2026-11-03 22:16) | incomplete |
+| `api-availability` | 1 eligible record (2 of 2 good, 2026-10-31); 2 unverified records (4 of 30 refused by host capacity, 2026-11-03 22:16; 4 of 58 failed during the dbc28dec swap, 2026-12-03) | incomplete |
 | `explicit-failure` | 1 unverified bad record (2026-11-05) | incomplete |
-| `release-integrity` | 3 unverified records: 5eb18bf bad, `9b626f66…` bad, ccb82ed good. Other releases from `24e8d51` on are unidentified. | incomplete |
+| `release-integrity` | 4 unverified records: 5eb18bf bad, `9b626f66…` bad, ccb82ed good, `dbc28dec…` good (2026-12-03). Other releases from `24e8d51` on are unidentified, or, like `2567c3d6…`, identified without a record. | incomplete |
 | `frontdoor-warm-latency` | 4 unverified samples. The ba0cdb4 sample at 22:16 had p50 1.35 s and p95 3.63 s, above both maxima. | incomplete |
 | `sign-in-refused-latency` | 2 unverified figures | incomplete |
 | `plan-memory` | 2 unverified readings: 78% on a57ebba before the 5eb18bf swap (over 64%), 60% after it | incomplete |

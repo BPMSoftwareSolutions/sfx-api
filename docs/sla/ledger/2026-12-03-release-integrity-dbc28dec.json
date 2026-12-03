@@ -1,0 +1,56 @@
+{
+  "schema": "sfx-api.sli-observation.v1",
+  "observationId": "baseline:2026-12-03-release-integrity-dbc28dec",
+  "eventId": "release:sha256:dbc28dec4a36440e547320e1369c86073f5223a7ac0a5c49cb80fe146e378126",
+  "catalogueVersion": "1.0",
+  "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+  "environment": { "name": "staging", "apiOrigin": "https://sfx-api-test.azurewebsites.net" },
+  "hostBuild": {
+    "sourceCommit": "f58bd20",
+    "imageDigest": "sha256:dbc28dec4a36440e547320e1369c86073f5223a7ac0a5c49cb80fe146e378126",
+    "bundlePin": "cJ6sh+0GT2dzBtWy4yNNVwb/LZVQ4w71/g5T/8Nggqo=",
+    "kernelDigest": null,
+    "hostFilesDigest": null
+  },
+  "slo": "release-integrity",
+  "source": "release-record",
+  "subject": "Release of list-retained-runs as a layer over the deployed image",
+  "observedAt": "2026-12-03T20:11:28Z",
+  "recordedAt": "2026-12-03T20:23:00Z",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "docs/azure-test-2026-12-03.md",
+    "docs/azure-test-2026-12-03/release-probes.json",
+    "docs/azure-test-2026-12-03/swap-probe.log",
+    "docs/azure-test-2026-12-03/platform-log.txt"
+  ],
+  "qualification": {
+    "status": "unverified",
+    "reason": "The image is f58bd20's layer over sha256:2567c3d684551fce0b3ae41fdf8332a4451779dbdfe5981fd0bcf4db606d0e0b and changes only four bundle files. The kernel and host files are the base image's, and neither digest is retained for it; the base image has no release record. The release probe set's responses are retained.",
+    "evidence": ["docs/azure-test-2026-12-03.md", "docs/automatic-call-chain-indexing.md"]
+  },
+  "detail": {
+    "build": "ACR run cafg in bpmaiengineacr, deploy/retained-run-list.Dockerfile, BASE_IMAGE the deployed digest; tag sfx-api:retained-run-list-f58bd20; bundle pin GM4LXkZSu7QqlnFO7nkiemPZbr2QqR1b6mfbnDuUn2k= replaced",
+    "timeline": [
+      "20:11:28 to 20:11:33 SFX_API_IMAGE_DIGEST set",
+      "20:11:41 restart on the previous image",
+      "20:11:50 to 20:11:59 image set",
+      "20:12:07 the previous image's warm-up abandoned after 18.06 s (ContainerStartupFailure)",
+      "20:12:10 site stopped",
+      "20:12:58 new image started",
+      "20:13:15 warm-up succeeded after 15.6 s; site started"
+    ],
+    "outage": "about 65 s, 20:12:10 to 20:13:15; 4 of 58 GET /sfx/v1/nope samples failed (2026-12-03-api-availability-dbc28dec-swap)",
+    "cause": "Two configuration changes: the image change arrived during the warm-up of the restart the digest setting caused",
+    "releaseProbes": [
+      "GET /sfx/v1/nope: 404 OPERATION_NOT_DECLARED",
+      "GET /sfx/v1/session, no caller: 401 CALLER_REQUIRED",
+      "POST /sfx/v1/session, empty identifier: 400 LOGIN_INPUT_INVALID",
+      "POST /sfx/v1/session, identifier no principal has: 401 AUTHENTICATION_REJECTED",
+      "POST /sfx/v1/hosted-execution/acceptance, no caller: 401 CALLER_REQUIRED"
+    ],
+    "rollback": "sha256:2567c3d684551fce0b3ae41fdf8332a4451779dbdfe5981fd0bcf4db606d0e0b, not used"
+  }
+}

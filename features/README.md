@@ -199,6 +199,7 @@ not served.
 | [revoke-api-session](revoke-api-session.feature) | revoke-api-session | 6 | | | | 1 | 3 | 2 | |
 | [read-api-estate-scopes](read-api-estate-scopes.feature) | read-api-estate-scopes | 3 | | | | | 2 | 1 | |
 | [read-run-state](read-run-state.feature) | read-run-state | 5 | | | | 1 | 2 | 2 | |
+| [list-retained-runs](list-retained-runs.feature) | list-retained-runs | 9 | | | 5 | | 2 | 2 | |
 | [read-run-output](read-run-output.feature) | read-run-output | 5 | | | 1 | | 2 | 2 | |
 | [read-run-graphs](read-run-graphs.feature) | read-run-graphs | 5 | | | | | 3 | 2 | |
 | [admit-api-run-live](admit-api-run-live.feature) | admit-api-run-live | 9 | 1 | | | | 3 | 6 | |
@@ -214,7 +215,7 @@ not served.
 | [read-estate-drawing-changes](read-estate-drawing-changes.feature) | read-estate-drawing-changes | 14 | | | | | 7 | 2 | 5 |
 | [capture-estate-live-observation](capture-estate-live-observation.feature) | capture-estate-live-observation | 13 | 2 | | | | 1 | 3 | 9 |
 | [durable-credential-vault](durable-credential-vault.feature) | the container's vault | 10 | 9 | | | | 2 | 6 | 2 |
-| **Total** | | **353** | **58** | **5** | **12** | **26** | **127** | **162** | **26** |
+| **Total** | | **362** | **58** | **5** | **17** | **26** | **129** | **164** | **26** |
 
 Findings: 26 hidden authority, 15 fallbacks and 29 misaligned.
 

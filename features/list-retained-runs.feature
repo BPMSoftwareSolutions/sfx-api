@@ -3,8 +3,8 @@
 # What this file is: the behavior of list-retained-runs, the capability GET /sfx/v1/retained-runs resolves to, written
 # as Gherkin. The sources are its declaration (sej/list-retained-runs.sej.json, projected by
 # tools/build-hosted-release.py), the identity read it calls (declarations/29-list-retained-runs.identity.sql) and the
-# interface operation list-retained-runs. Status tags as in read-run-state.feature; nothing here has run against the
-# estate or sfx-api-test yet.
+# interface operation list-retained-runs. Status tags as in read-run-state.feature. Released to sfx-api-test on
+# 2026-12-03; a proven scenario ran there, read with the owner's session (docs/azure-test-2026-12-03.md).
 #
 # Why: Explorer, in sfx-platform, lists runs of every capability and replays any of them on the capability it executed.
 # The run store retains every run; until this read, the API read a run only by its ID.
@@ -18,7 +18,7 @@ Feature: A caller lists its retained runs
 
   Rule: The run store lists the caller's own runs
 
-    @status:not-built
+    @status:proven
     @capability:list-retained-runs
     @provider:sql-database-reader
     Scenario: A signed-in caller lists its runs of every capability
@@ -29,19 +29,19 @@ Feature: A caller lists its retained runs
       And each run names its runId, capabilityId, namespaceId, admittedAt, completedAt, state, exitCode and captureStatus
       And admittedAt and completedAt are UTC instants with their stored precision
 
-    @status:not-built
+    @status:proven
     @capability:list-retained-runs
     Scenario: The list narrows to one capability
       When the caller reads GET /sfx/v1/retained-runs?capabilityId=<capability>
       Then only runs of that capability are listed
 
-    @status:not-built
+    @status:proven
     @capability:list-retained-runs
     Scenario: A run that has not completed is listed without an inferred completion
       Given a run with no completion row
       Then it is listed with captureStatus capturing and a null completedAt, state and exitCode
 
-    @status:not-built
+    @status:installed
     @capability:list-retained-runs
     Scenario: A machine caller has no principal to list
       When a machine caller reads GET /sfx/v1/retained-runs
@@ -49,14 +49,14 @@ Feature: A caller lists its retained runs
 
   Rule: A page is bounded and the next one is named
 
-    @status:not-built
+    @status:proven
     @capability:list-retained-runs
     Scenario: A page holds at most limit runs
       When the caller reads GET /sfx/v1/retained-runs?limit=<n>
       Then at most n runs are listed; without limit, at most 50; never more than 200
       And before is the admission of the last listed run when an earlier run exists, otherwise null
 
-    @status:not-built
+    @status:proven
     @capability:list-retained-runs
     Scenario: The next page starts before the last one
       When the caller reads GET /sfx/v1/retained-runs?before=<instant>
@@ -70,10 +70,12 @@ Feature: A caller lists its retained runs
       Then its input contract refuses it
       # list-retained-runs-request.v1: required principalId, additionalProperties false. The store also clamps limit
       # to 1..200 and lists nothing for an unreadable before.
+      # On sfx-api-test, 2026-12-03, the host answered these values instead of refusing them: limit=0 listed 1 run,
+      # limit=abc 50, limit=1000 200, before=yesterday none. The frontdoor carries only the declared members.
 
   Rule: Failures are said, never an empty list
 
-    @status:not-built
+    @status:installed
     @capability:list-retained-runs
     @provider:sql-database-reader
     Scenario: A store failure reaches the caller

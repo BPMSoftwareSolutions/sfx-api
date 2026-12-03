@@ -22,7 +22,11 @@ after building the bundle. On staging, verify an existing completed run against 
 stored timestamps, an incomplete run, and a refusal for another principal. For run
 `9a0d4a0d-f2a4-474a-a568-360e0b41ce5d` the expected duration is 20.1370536 seconds.
 
-## Retained run list in the next release
+## Retained run list
+
+Live on `sfx-api-test` since 2026-12-03, 20:13 UTC: image `sha256:dbc28dec…`, a layer of `f58bd20` over
+the deployed image `sha256:2567c3d6…`, which is also the rollback ([release record](docs/azure-test-2026-12-03.md)).
+The main build carries the same projection for the next full release.
 
 The identity database owner installs [the list read](declarations/29-list-retained-runs.identity.sql)
 before the API release. It reads the caller's rows of the run store and changes nothing. The hosted
@@ -36,6 +40,8 @@ A failed store read answers its failure, never an empty list
 Run `node tools/tests/list-retained-runs.mjs <SDA-source-root> <projected-release-root>` after building
 the bundle. On staging, list the signed-in principal's runs and check them against the run store,
 narrow to one capability, follow `before` to the next page, and check that a run by its ID still reads.
+The host answers a `limit` or `before` outside the request patterns instead of refusing it; the store
+clamps `limit` to 1 to 200 and lists nothing for an unreadable `before`.
 
 ## How the declared API works
 

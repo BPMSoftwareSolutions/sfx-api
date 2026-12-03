@@ -1,0 +1,35 @@
+{
+  "schema": "sfx-api.sli-observation.v1",
+  "observationId": "baseline:2026-12-03-api-availability-dbc28dec-swap",
+  "eventId": "baseline:2026-12-03-api-availability-dbc28dec-swap",
+  "catalogueVersion": "1.0",
+  "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+  "environment": { "name": "staging", "apiOrigin": "https://sfx-api-test.azurewebsites.net" },
+  "hostBuild": {
+    "sourceCommit": "f58bd20",
+    "imageDigest": "sha256:dbc28dec4a36440e547320e1369c86073f5223a7ac0a5c49cb80fe146e378126",
+    "bundlePin": "cJ6sh+0GT2dzBtWy4yNNVwb/LZVQ4w71/g5T/8Nggqo=",
+    "kernelDigest": null,
+    "hostFilesDigest": null
+  },
+  "slo": "api-availability",
+  "source": "probe",
+  "subject": "GET /sfx/v1/nope every 10 s through the release of dbc28dec",
+  "observedAt": "2026-12-03T20:11:22Z",
+  "recordedAt": "2026-12-03T20:23:00Z",
+  "good": 54,
+  "bad": 4,
+  "attribution": "host",
+  "excluded": 0,
+  "evidence": ["docs/azure-test-2026-12-03/swap-probe.log", "docs/azure-test-2026-12-03/platform-log.txt", "docs/azure-test-2026-12-03.md"],
+  "qualification": {
+    "status": "unverified",
+    "reason": "The samples span two images: 2567c3d6 until 20:12:02 and dbc28dec from 20:13:17; hostBuild names the released one. Only one route of the set was sampled, and per-request times are not retained. Each answer came within the probe's 9 s timeout, inside request-answer-bound. The three timed-out samples were abandoned at 9 s, so they are not shown to exceed 230 s; they are counted bad because App Service had stopped the site (20:12:10 to 20:13:15). The 503 at 20:12:12 came while the container started, which the contract attributes to the host.",
+    "evidence": ["docs/azure-test-2026-12-03/swap-probe.log", "docs/azure-test-2026-12-03/platform-log.txt"]
+  },
+  "detail": {
+    "routes": ["GET /sfx/v1/nope, no caller (404 OPERATION_NOT_DECLARED)"],
+    "window": "2026-12-03T20:11:22Z to 20:21:17Z, 58 samples",
+    "bad": ["20:12:12 503", "20:12:22 timeout", "20:12:40 timeout", "20:12:59 timeout"]
+  }
+}
