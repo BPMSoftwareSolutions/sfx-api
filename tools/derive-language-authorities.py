@@ -160,6 +160,10 @@ def without_built_in_read(authority, root, ports):
                                          'implementationRef': estate['sources'] + '/sfx/hosted/estate/EstateReadProvider.java#create'})
     authority['declaredProviders'].append({**copy.deepcopy(estate['declaredProvider']),
                                            'sourceProviderDefinitionDigest': digest})
+    authority['schedulerHostFactories'] = [{
+        'member': 'readQuery', 'providerModule': estate['declaredProvider']['providerModule'],
+        'providerAssembly': estate['declaredProvider']['providerAssembly'], 'providerExport': 'graphQuery',
+        'configuration': copy.deepcopy(estate['configuration']), 'sourceProviderDefinitionDigest': digest}]
     # The C# host modules, as their Java ports.
     for profile_id, (module, export) in ports.items():
         index = only(authority['declaredProviders'], profile_id)

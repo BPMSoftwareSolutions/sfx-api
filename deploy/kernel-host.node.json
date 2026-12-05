@@ -7,7 +7,9 @@
     "%LOCALAPPDATA%\\sfx\\vault": "${XDG_DATA_HOME:-~/.local/share}/sfx/vault"
   },
   "credentialStoreRealization": {
-    "providerProfileId": "linux-secret-service-credential-store-provider"
+    "providerProfileId": "linux-secret-service-credential-store-provider",
+    "module": "languages/typescript/runtimes/node/linux-secret-service-credential-store-provider.mjs",
+    "export": "createLinuxSecretServiceCredentialStoreRealization"
   },
   "providerAuthorityPath": "../../providers/host-provider-authority.node.json"
 }

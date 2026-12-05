@@ -54,3 +54,35 @@ def test_nested_crossing_cannot_wait_on_occupied_bridge(monkeypatch):
     result = serve.relay({'language': 'python', 'envelope': envelope}, None, time.monotonic() + 30, ('node',))
     assert result['errorCode'] == 'BRIDGE_QUEUE_FULL'
     assert slots.acquire(blocking=False)
+
+
+def test_crossing_uses_estate_operation_key_without_changing_the_request(monkeypatch):
+    class Bridge:
+        expected = {}
+        def deliver(self, message, deadline, path):
+            assert message['operation'] == 'invoke'
+            assert message['request'] is request
+            return {'disposition': 'terminated'}
+
+        def capture(self, message, deadline):
+            pass
+
+    request = {'object': 'capability', 'verb': 'invoke', 'subject': 'child', 'crossings': []}
+    source = {'operation': 'capability invoke', 'request': request}
+    pool = queue.Queue()
+    pool.put(Bridge())
+    monkeypatch.setattr(serve, 'bridges', {'python': (pool, threading.BoundedSemaphore(1))}, raising=False)
+    answer = serve.relay({'language': 'python', 'envelope': source}, None, time.monotonic() + 30, ('node',))
+    assert answer['disposition'] == 'terminated'
+    assert source['operation'] == 'capability invoke'
+
+
+def test_java_uses_one_vault_source_and_keeps_it_private(monkeypatch):
+    config = {'languages': {'java': {}, 'node': {}},
+              'kernelEnvironment': {'java': {'DB_CONNECTION_STRING': 'SFX_ESTATE_CONNECTION_STRING'}}}
+    monkeypatch.setattr(serve, 'java_estate_from_vault', lambda _: 'fixture')
+    env = {'SFX_JAVA_ESTATE_FROM_VAULT': '1'}
+    assert serve.kernel_environments(config, env) == {'java': {'DB_CONNECTION_STRING': 'fixture'}}
+    assert env == {}
+    with pytest.raises(SystemExit):
+        serve.kernel_environments(config, {'SFX_JAVA_ESTATE_FROM_VAULT': '1', 'SFX_ESTATE_CONNECTION_STRING': 'other'})

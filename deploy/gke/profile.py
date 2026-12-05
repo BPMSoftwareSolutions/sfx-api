@@ -1,4 +1,4 @@
-"""Build the GKE variant of the pinned v5 host or a separate v5 verifier."""
+"""Build GKE discovery and acceptance from the installed release, retaining v5 readback."""
 import base64
 import hashlib
 import json
@@ -40,6 +40,18 @@ def host(root):
     manifest = bundle / "manifest.json"
     old_pin = pin(manifest.read_bytes())
     index = json.loads(manifest.read_bytes())
+    config = json.loads((root / "sfx-api.config.json").read_bytes())
+    discovery = None
+    if "languages" in config:
+        import multilingual
+        # One coordinator, one large output transfer and one independent request.
+        config["kernel"]["instances"]["csharp"] = 3
+        (root / "sfx-api.config.json").write_bytes(encode(config))
+        discovery = multilingual.build(root, config, json.loads(updated))
+        sys.path.insert(0, str(root / "providers/schema-python"))
+        import jsonschema
+        schema = json.loads((profile.parent / "hosted-execution-profile.v2.schema.json").read_bytes())
+        jsonschema.Draft202012Validator(schema).validate(json.loads(discovery["profileText"]))
     for entry in index["capabilities"]:
         path = bundle / entry["document"]
         raw = path.read_bytes()
@@ -47,6 +59,13 @@ def host(root):
             raise ValueError(path)
         original = raw.decode()
         changed = adapt(original, digest) if OLD in original else original
+        if discovery:
+            changed = changed.replace("sha256:" + digest, discovery["profileDigest"])
+            for contract in ("hosted-execution-acceptance", "hosted-execution-acceptance-read-result"):
+                changed = changed.replace(contract + ".v1", contract + ".v2")
+            doc = multilingual.project(json.loads(changed), discovery)
+            if doc != json.loads(original):
+                changed = encode(doc).decode()
         if changed != original:
             doc = json.loads(changed)
             graph = json.dumps(doc["graphSource"], ensure_ascii=False, separators=(",", ":")).encode()
@@ -55,12 +74,16 @@ def host(root):
             path.write_bytes(encode(doc))
             entry["sha256Base64"] = pin(path.read_bytes())
     manifest.write_bytes(encode(index))
-    authority = root / "providers/host-provider-authority.json"
-    source = authority.read_text()
-    if old_pin not in source:
-        raise ValueError("Missing bundle pin")
-    authority.write_bytes(source.replace(old_pin, pin(manifest.read_bytes())).encode())
-    print(digest)
+    # Every resident kernel admits this same manifest through its own authority.
+    new_pin = pin(manifest.read_bytes())
+    for language in config.get("languages", {"csharp": {}}):
+        suffix = "" if language == "csharp" else "." + language
+        authority = root / "providers" / f"host-provider-authority{suffix}.json"
+        source = authority.read_text(encoding="utf-8")
+        if old_pin not in source:
+            raise ValueError(f"Missing bundle pin in {authority}")
+        authority.write_bytes(source.replace(old_pin, new_pin).encode())
+    print(discovery["profileDigest"] if discovery else digest)
 
 
 if __name__ == "__main__":

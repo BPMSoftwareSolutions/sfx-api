@@ -255,6 +255,13 @@ def relay(invocation, run, deadline, path):
             or not isinstance(envelope.get('request'), dict)
             or ('observation' in envelope and not isinstance(envelope['observation'], dict))):
         return failed('HOST_INVOCATION_REQUEST_INVALID')
+    # SDA names the nested operation "capability invoke". The estate keys
+    # this command by verb. Only translate the transport label, preserving
+    # the complete request (including any trusted digest) and observation.
+    request = envelope['request']
+    if (envelope.get('operation') == 'capability invoke' and request.get('object') == 'capability'
+            and request.get('verb') == 'invoke'):
+        envelope = {**envelope, 'operation': request['verb']}
     pool, slots = bridges[language]
     if not slots.acquire(blocking=False):
         return failed('BRIDGE_QUEUE_FULL')
@@ -840,8 +847,17 @@ class Facade(http.server.BaseHTTPRequestHandler):
         head, _, body = response.partition('\r\n\r\n')
         types = [value.strip() for name, _, value in (line.partition(':') for line in head.split('\r\n')[1:])
                  if name.strip().lower() == 'content-type']
+        def identified(raw_response):
+            # Bind a refused admission to the actual ingress execution, even though it has no run.
+            if not raw_response.startswith('HTTP/1.1 422 '):
+                return raw_response
+            headers, separator, content = raw_response.partition('\r\n\r\n')
+            lines = [line for line in headers.split('\r\n')
+                     if line.partition(':')[0].strip().lower() != 'x-sfx-request-execution-id']
+            return '\r\n'.join(lines + ['X-SFX-Request-Execution-Id: ' + request_id]) + separator + content
+
         if types != [DIRECTIVE]:
-            return self.write(response)
+            return self.write(identified(response))
         try:
             directive = json.loads(body)
         except ValueError:
@@ -861,7 +877,7 @@ class Facade(http.server.BaseHTTPRequestHandler):
                 return self.refuse(directive, 'execute-run')
             if runs.admit(directive['run']) == 'refused':
                 return self.write(settings['runs']['queue']['refusal'])
-        self.write(written)
+        self.write(identified(written))
 
     def write(self, response):
         """Write a response exactly as declared, and close the connection when it says so."""
@@ -999,12 +1015,36 @@ def admit(kernel, answers, index):
     answers[index] = invoke(kernel, SETTINGS, {})
 
 
+def java_estate_from_vault(config):
+    """Resolve the boot reference using the installed Python kernel and the unlocked Pod vault."""
+    program = """
+import sys
+from pathlib import Path
+sys.path[:0] = ['languages/python/src', 'languages/python/site-packages']
+from scenario_kernel.kernel.bootstrap.database_connect_boundary import connection_string
+from scenario_kernel.kernel.bootstrap.runtime_configuration import read_runtime_configuration
+value = connection_string(read_runtime_configuration(Path.cwd() / 'sfx-kernel-host.json'))
+sys.stdout.write(('Server=' if value.lower().startswith('tcp:') else '') + value)
+"""
+    result = subprocess.run([sys.executable, '-I', '-S', '-B', '-c', program],
+                            cwd=config['languages']['python']['root'], stdin=subprocess.DEVNULL,
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30)
+    if result.returncode or not result.stdout:
+        sys.exit('[sfx-api] the Java estate reference could not be released from the Pod vault')
+    return result.stdout.decode('utf-8')
+
+
 def kernel_environments(config, environ):
     """Each language's kernel environment from kernelEnvironment, each host variable named there taken out of environ.
     A language the host runs whose variable is missing or empty stops the host; one it does not run gets nothing."""
     declared = config.get('kernelEnvironment', {})
     running = set(config.get('languages', {}))
     taken = {name: environ.pop(name, None) for mapping in declared.values() for name in mapping.values()}
+    if environ.pop('SFX_JAVA_ESTATE_FROM_VAULT', '') == '1' and 'java' in running:
+        name = declared['java']['DB_CONNECTION_STRING']
+        if taken.get(name):
+            sys.exit('[sfx-api] configure only one source for the Java estate reference')
+        taken[name] = java_estate_from_vault(config)
     environments = {}
     for language, mapping in declared.items():
         if language not in running:

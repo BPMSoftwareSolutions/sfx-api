@@ -264,7 +264,17 @@ public final class EstateConnection implements AutoCloseable {
         if (Boolean.TRUE.equals(options.get("retainObjects"))) throw new IllegalStateException("DATABASE_READ_SESSION_MEMORY_ONLY");
         if (statement.isBlank()) throw new IllegalStateException("QUERY_TEXT_REQUIRED");
         if (rowLimit < 1 || rowLimit > MAXIMUM_ROW_LIMIT) throw new IllegalStateException("INVALID_QUERY_ROW_LIMIT");
-        Object input = request.get("input");
+        Map<String, Object> result = measuredRead(active, statement, request.get("input"), rowLimit);
+        checkResultMapping(entry, result, readId);
+        return result;
+    }
+
+    synchronized Map<String, Object> graphRead(String statement, Object input) throws Exception {
+        if (envelope == null) throw new IllegalStateException("DATABASE_RESIDENT_ENVELOPE_NOT_OPEN");
+        return measuredRead(envelope, statement, input, 1);
+    }
+
+    private Map<String, Object> measuredRead(Envelope active, String statement, Object input, int rowLimit) throws Exception {
         List<List<Map<String, Object>>> recordsets = query(statement, input, active.pinned());
         boolean truncated = false;
         List<Object> limited = new ArrayList<>();
@@ -295,7 +305,6 @@ public final class EstateConnection implements AutoCloseable {
         result.put("disposition", truncated ? "READ_QUERY_TRUNCATED" : "READ_QUERY_COMPLETE");
         result.put("recordsets", SqlValues.forKernel(limited));
         if (input != null) result.put("inputDigest", SqlValues.hashValue(input));
-        checkResultMapping(entry, result, readId);
         return result;
     }
 

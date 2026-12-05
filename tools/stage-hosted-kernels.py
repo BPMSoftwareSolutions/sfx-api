@@ -20,8 +20,12 @@ ENTRY_ARGUMENTS = ['--stdin-envelope', '--config', 'kernel-host.json']
 INTERPRETERS = {'node': ['node'], 'python': ['python3', '-I', '-S', '-B'], 'java': ['java']}
 
 
+FACT_KINDS = 'conformance/corpus/runtime-facts/execution-fact-kinds.v1.json'
+
+
 def runtime_authority(checkout, revision):
-    archive = subprocess.check_output(['git', '-C', str(checkout), 'archive', revision, 'kernel/contracts', 'kernel/schemas'])
+    archive = subprocess.check_output(['git', '-C', str(checkout), 'archive', revision, 'kernel/contracts', 'kernel/schemas',
+                                       FACT_KINDS])
     with tarfile.open(fileobj=io.BytesIO(archive)) as files:
         return {item.name: files.extractfile(item).read() for item in files if item.isfile()}
 
@@ -35,7 +39,9 @@ def entry_command(language, manifest, root, source):
     command = ['./' + manifest['entryPoint']] if language == 'csharp' else list(INTERPRETERS[language])
     if language == 'node':
         command.extend('--allow-fs-read=' + path for path in
-                       (root + '/sfx-kernel-host.json', '/opt/sfx/providers', '/opt/sfx/authorities/host-bundle'))
+                       (root + '/sfx-kernel-host.json', root + '/' + FACT_KINDS,
+                        '/opt/sfx/providers', '/opt/sfx/authorities/host-bundle',
+                        '/opt/sfx/node_modules'))
     command.extend(arg.replace('{installRoot}', root) for arg in args[:-3])
     return command
 
@@ -82,7 +88,8 @@ def stage(repo, target, installs, checkout):
         destination = target / 'boot' / source.name
         destination.mkdir(parents=True)
         # SDA's installers include semantic-authority. Delivery admission also
-        # opens contract and schema files relative to sdaRoot, including R5/R6.
+        # opens contract and schema files relative to sdaRoot. Fact producers also
+        # load the shared kind mapping at emission, including in resident runs.
         pin = hashlib.sha256()
         for name, data in sorted(authority.items()):
             present = source / name

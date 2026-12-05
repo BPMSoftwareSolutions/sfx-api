@@ -1291,7 +1291,7 @@
               "request": {
                 "properties": {
                   "kernels": {
-                    "const": 2
+                    "minimum": 2
                   },
                   "waitForKernelMs": {
                     "const": 30000

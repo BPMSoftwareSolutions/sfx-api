@@ -86,11 +86,28 @@ public final class EstateReadProvider {
             if (!(lifetime instanceof Consumer<?>)) throw new IllegalStateException("ESTATE_READ_DELIVERY_LIFETIME_MISSING");
             if (!(input instanceof Map<?, ?> request)) throw new IllegalStateException("DECLARED_READ_REQUEST_INVALID");
             Map<String, Object> configuration = configuration(graph);
-            return new SemanticExecutionGraphScheduler.ProviderOutcome(read(lifetime, configuration, cast(request)));
+            return new SemanticExecutionGraphScheduler.ProviderOutcome(onPin(lifetime, configuration, connection -> connection.read(cast(request))));
         };
     }
 
-    private static Object read(Object lifetime, Map<String, Object> configuration, Map<String, Object> request) throws Exception {
+    /** The graph read and the authority read share the delivery's impersonated, pinned transaction. */
+    public static scenario.kernel.platform.SemanticExecutionGraphDeclaredReadProvider.ReadQuery graphQuery(
+            Map<String, Object> context, Map<String, Object> configuration) {
+        // A command graph receives its declared reads. A configured port graph
+        // receives the same lifetime directly from its carrier.
+        Object lifetime = context.get("declaredReads") instanceof
+            scenario.kernel.kernel.bootstrap.DeclaredReadPort.DeclaredReads reads
+            ? reads.lifetime() : context.get(LIFETIME);
+        return (statement, options) -> {
+            if (!(lifetime instanceof Consumer<?>)) throw new IllegalStateException("ESTATE_READ_DELIVERY_LIFETIME_MISSING");
+            return onPin(lifetime, configuration, connection -> connection.graphRead(statement, options.get("input")));
+        };
+    }
+
+    @FunctionalInterface
+    private interface PinnedRead { Object run(EstateConnection connection) throws Exception; }
+
+    private static Object onPin(Object lifetime, Map<String, Object> configuration, PinnedRead read) throws Exception {
         Held held;
         synchronized (ENVELOPES) {
             held = ENVELOPES.computeIfAbsent(lifetime, ignored -> new Held());
@@ -119,7 +136,7 @@ public final class EstateReadProvider {
                 }
             }
             if (held.released) throw new IllegalStateException("DATABASE_RESIDENT_ENVELOPE_NOT_OPEN");
-            return held.connection.read(request);
+            return read.run(held.connection);
         }
     }
 

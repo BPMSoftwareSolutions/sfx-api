@@ -105,8 +105,8 @@ public static class HostedAcceptance
             File.Move(temporary, target, true);
         } finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
-    static JsonObject Record(string attempt, string status, string execution, string digest) => new() {
-        ["contractId"] = "hosted-execution-acceptance-read-result.v1", ["attemptId"] = attempt,
+    static JsonObject Record(string attempt, string status, string execution, string digest, string version) => new() {
+        ["contractId"] = "hosted-execution-acceptance-read-result." + version, ["attemptId"] = attempt,
         ["status"] = status, ["requestExecutionId"] = execution, ["profileDigest"] = digest
     };
     public static JsonNode Read(JsonNode input, GraphExecutionContext context, CancellationToken token)
@@ -115,7 +115,7 @@ public static class HostedAcceptance
         if (!Uuid.IsMatch(attempt)) return Error(Guid.NewGuid().ToString("D"), "dispatch", "ACCEPTANCE_REQUEST_INVALID", 400);
         if (!Caller(input, config)) return Error(attempt, "caller", "ACCEPTANCE_PRINCIPAL_REQUIRED", 403);
         if (!RequestPath(config)) return Error(attempt, "dispatch", "ACCEPTANCE_REQUEST_PATH_REQUIRED", 403);
-        try { return ReadRecord(Text(config["recordDirectory"]), attempt); }
+        try { return ReadRecord(Text(config["recordDirectory"]), attempt, Text(config["receiptVersion"]) == "v2" ? "v2" : "v1"); }
         catch { return Error(attempt, "execution", "ACCEPTANCE_RECORD_UNAVAILABLE", 503); }
     }
     public static JsonNode Retain(JsonNode input, GraphExecutionContext context, CancellationToken token)
@@ -135,12 +135,12 @@ public static class HostedAcceptance
         var outcome = await provider(new JsonObject { ["caller"] = Clone(invocation["caller"]), ["record"] = Clone(record) }, bound, token);
         if (Text(outcome.OutcomeValue?["disposition"]) != "STORED" || Text(outcome.OutcomeValue?["attemptId"]) != Text(record["attemptId"])) throw new IOException();
     }
-    public static JsonNode ReadRecord(string root, string attempt)
+    public static JsonNode ReadRecord(string root, string attempt, string version = "v1")
     {
         if (!Uuid.IsMatch(attempt)) throw new InvalidDataException();
         using var admission = Lock(root);
         var file = Path.Combine(root, attempt + ".json");
-        if (!File.Exists(file)) return new JsonObject { ["contractId"] = "hosted-execution-acceptance-read-result.v1", ["attemptId"] = attempt, ["status"] = "NOT_FOUND" };
+        if (!File.Exists(file)) return new JsonObject { ["contractId"] = "hosted-execution-acceptance-read-result." + version, ["attemptId"] = attempt, ["status"] = "NOT_FOUND" };
         var record = Parse(File.ReadAllText(file));
         if (Text(record["attemptId"]) != attempt) throw new InvalidDataException();
         if (Text(record["status"]) == "RUNNING") {
@@ -174,7 +174,8 @@ public static class HostedAcceptance
         if (admission is null) return Fail("dispatch", "ACCEPTANCE_BUSY", 409);
         using (admission) {
             if (File.Exists(file)) return Fail("dispatch", "ACCEPTANCE_REQUEST_INVALID", 409);
-            var record = Record(attempt, "RUNNING", execution, Text(config["profileDigest"]));
+            var version = Text(config["receiptVersion"]) == "v2" ? "v2" : "v1";
+            var record = Record(attempt, "RUNNING", execution, Text(config["profileDigest"]), version);
             try { await RetainRecord(record, invocation, config, context, token); Write(Path.Combine(root, "active.json"), new JsonObject { ["attemptId"] = attempt }); }
             catch { return Fail("execution", "ACCEPTANCE_RECORD_UNAVAILABLE", 503); }
             JsonNode result;
@@ -187,20 +188,20 @@ public static class HostedAcceptance
                 if (observations["deployment"]?["established"]?.GetValue<bool>() != true)
                     result = Error(attempt, "execution", "ACCEPTANCE_CLIENT_FAILED", 503, execution);
                 else result = new SemanticTransformationEngine().Transform(config["receiptExpression"]!.AsObject(), observations)!;
-                if (Text(result["contractId"]) != "hosted-execution-acceptance.v1" && Text(result["contractId"]) != "hosted-execution-invocation-error.v1")
+                if (Text(result["contractId"]) != "hosted-execution-acceptance." + version && Text(result["contractId"]) != "hosted-execution-invocation-error.v1")
                     result = Error(attempt, "execution", "ACCEPTANCE_CLIENT_FAILED", 503, execution);
-                if (Text(result["contractId"]) == "hosted-execution-acceptance.v1" && !await ValidateReceipt(result, config, token))
+                if (Text(result["contractId"]) == "hosted-execution-acceptance." + version && !await ValidateReceipt(result, config, token))
                     result = Error(attempt, "verification", "ACCEPTANCE_RECEIPT_INVALID", 502, execution);
             } catch (CredentialUnavailable) { result = Error(attempt, "credential", "ACCEPTANCE_CREDENTIAL_UNAVAILABLE", 503, execution); }
             catch (OperationCanceledException) { result = Error(attempt, "collection", "ACCEPTANCE_TRANSPORT_UNCERTAIN", 504, execution); }
             catch { result = Error(attempt, "execution", "ACCEPTANCE_CLIENT_FAILED", 503, execution); }
             try {
-                if (Text(result["contractId"]) == "hosted-execution-acceptance.v1") {
+                if (Text(result["contractId"]) == "hosted-execution-acceptance." + version) {
                     var bytes = Encoding.UTF8.GetBytes(result.ToJsonString());
                     record["status"] = "RECEIPT_AVAILABLE"; record["receiptByteLength"] = bytes.Length;
                     record["receiptSha256"] = Hash(bytes); record["receiptBytesBase64"] = Convert.ToBase64String(bytes); record["receipt"] = Clone(result);
                 } else if (Text(result["outcome"]) == "UNKNOWN") record["status"] = "UNKNOWN";
-                else record = new JsonObject { ["contractId"] = "hosted-execution-acceptance-read-result.v1", ["attemptId"] = attempt,
+                else record = new JsonObject { ["contractId"] = "hosted-execution-acceptance-read-result." + version, ["attemptId"] = attempt,
                     ["status"] = "FAILED", ["error"] = Clone(result) };
                 // Cancellation stops probes, but cannot skip the terminal record.
                 await RetainRecord(record, invocation, config, context, CancellationToken.None);

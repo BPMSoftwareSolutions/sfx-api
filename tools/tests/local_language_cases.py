@@ -80,6 +80,13 @@ def database_fixture(token):
     return doc
 
 
+def canonical_telemetry(path):
+    corpus = json.loads(Path(path).read_bytes())
+    # SDA renamed the observation-filter corpus member after the first hosted installs.
+    configurations = corpus['configurations'] if 'configurations' in corpus else corpus['authorities']
+    return configurations['canonical']
+
+
 def prepare_rows(fixture, token, telemetry_authority):
     runner = fixture['runDeclaredGraph']
     overlay = runner['interfaceAuthority']['portBindings'][1]['configuration']['overlayBindings']
@@ -295,6 +302,6 @@ if __name__ == '__main__':
     with tempfile.TemporaryDirectory() as directory:
         rows = Path(directory) / 'rows.json'
         token = os.urandom(32)
-        telemetry = json.loads(Path(sys.argv[3]).read_bytes())['authorities']['canonical']
+        telemetry = canonical_telemetry(sys.argv[3])
         rows.write_text(json.dumps(prepare_rows(json.loads(Path(sys.argv[1]).read_bytes()), token, telemetry)), encoding='utf-8')
         check_cases(rows, sys.argv[2], token)

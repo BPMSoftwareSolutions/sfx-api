@@ -109,7 +109,7 @@ walk(settings,json_envelope); save(settings)
 admit=capability('admit-api-run-live')
 answer=binding(admit,'answer')['configuration']['expression']
 fields=answer['bindings']['capability']['fields']
-fields['probeInput']=when({'op':'includes','in':lit(['probe-hosted-execution','probe-hosted-execution-language-refusal']),
+fields['probeInput']=when({'op':'includes','in':lit(['probe-hosted-execution'] + ['probe-hosted-execution-' + name for name in ('language-refusal', 'csharp', 'node', 'python', 'java', 'crossing')]),
     'value':ref('admission.subject','admitted')},
     when(equal(ref('admission.subject','admitted'),lit('probe-hosted-execution')),obj(check=ref('admission.input.check','admitted')),lit({})),lit(None))
 save(admit)

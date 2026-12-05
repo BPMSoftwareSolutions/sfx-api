@@ -61,10 +61,10 @@ def main():
         return str(opt / 'providers' / ('host-provider-authority' + ('' if language == 'csharp' else '.' + language) + '.json'))
 
     fixture = json.loads((sda / 'conformance/declared-read-port/host-provider-bindings-in-delivery.v1.json').read_bytes())
-    telemetry = json.loads((sda / 'conformance/corpus/kernel/observation-filter.v1.json').read_bytes())
+    telemetry = cases.canonical_telemetry(sda / 'conformance/corpus/kernel/observation-filter.v1.json')
     failed = 0
     with tempfile.TemporaryDirectory() as directory:
-        rows = cases.prepare_rows(fixture, os.urandom(32), telemetry['authorities']['canonical'])
+        rows = cases.prepare_rows(fixture, os.urandom(32), telemetry)
         rows_file = Path(directory) / 'rows.json'
         rows_file.write_text(json.dumps(rows), encoding='utf-8')
         for language in languages:

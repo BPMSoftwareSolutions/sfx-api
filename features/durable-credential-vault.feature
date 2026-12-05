@@ -1,5 +1,5 @@
 # The App Service scenarios preserve the owner's 2026-11-01 decisions.
-# The AKS scenarios record the staged migration agreed on 2026-11-30.
+# GKE staging uses the regional home claim described in deploy/gke/staging.yaml.
 # Tags, terms and the owner's direction are in features/README.md.
 # The legacy behaviour it restores: sfx-platform 094951f^, deploy/sda-kernel/README.md "Vault custody and restart",
 # deploy/sda-kernel/gateway.mjs (lines 39-45, 69-75) and deploy/sda-kernel/Dockerfile.
@@ -58,14 +58,11 @@ Feature: Credentials stored on the hosted API survive restarts, as on the legacy
 
   Rule: The first staging Pod keeps its vault and keyring on persistent /home
 
-    @approved:2026-11-30
-    @status:not-built
-    Scenario: /home is a persistent volume on the cluster
-      Given the host runs in a Kubernetes Pod (host-facade.feature)
-      Then /home is a persistent volume claim that outlives the Pod
-      And the host and the kernels stay in the image under /opt/sfx, so the volume hides neither
-      And start.sh seeds vault.json only when the volume has none, as on App Service
-      And at cutover credential writes are quiesced while the latest persisted App Service vault is transferred and verified on the volume
+    Scenario: The single GKE Pod keeps /home across replacement
+      Given the API container mounts the regional ReadWriteOnce claim home at /home
+      Then the sealed vault survives replacement of the Pod
+      And the kernels and host remain under /opt/sfx
+      And start.sh seeds vault.json from the vault Secret only when the file is absent or empty
 
     @status:not-built
     Scenario: A stored key survives the Pod's replacement
@@ -75,16 +72,15 @@ Feature: Credentials stored on the hosted API survive restarts, as on the legacy
       # Proven by store-credential's receipt and the entry's read after the restart, never by reading the vault's
       # plaintext.
 
-  Rule: Both staging Pods use one encrypted vault in Azure Blob Storage
+  Rule: A second serving Pod requires one shared encrypted vault
 
-    @approved:2026-11-30
     @status:not-built
     Scenario: The shared vault starts from the latest persisted credentials
       Given the current vault contains entries stored since bootstrap
       When credential writes are quiesced for migration
-      Then the vault provider transfers the latest encrypted vault to Blob Storage
-      And verifies that a stored probe entry resolves before directing all readers and writers to the blob and resuming writes
-      And each Pod initializes its own local keyring from the same versioned key material in Azure Key Vault using workload identity
+      Then the latest encrypted vault is transferred to shared storage with conditional writes
+      And each Pod initializes its local keyring from the same version of the key material
+      And both Pods resolve a stored probe entry before credential writes resume
 
     @approved:2026-11-30
     @status:not-built

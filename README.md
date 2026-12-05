@@ -1,13 +1,16 @@
 # sfx-api: the declared SideFX API
 
-This repository serves the declared SideFX HTTP API at `https://sfx-api-test.azurewebsites.net/sfx/v1`.
+Staging serves the declared SideFX HTTP API at `https://api-staging.sidefx.io/sfx/v1` on [GKE Autopilot](deploy/gke/README.md).
+The deployed v6 image runs C#, Node, Python and Java in one API container. See the [verified release](deploy/gke/README.md#verified-v6-release).
 The browser, desktop and installed operator CLI are clients maintained in [sfx-platform](https://github.com/BPMSoftwareSolutions/sfx-platform).
 The CLI admits declaration writers through this same API. The former composite staging slot is stopped.
 
 The interface, ingress, frontdoor and provider declarations live in the estate database. The kernel reads
 that authority at execution time. Rebuild the image for changes to the hosting facade, kernel or container.
 
-## Run timing in the next release
+## Run timing outside the GKE release
+
+GKE v6 keeps the existing authorized run-state read. The additional timestamps below remain experimental.
 
 The identity database owner installs [the timing read](declarations/28-read-run-timing.identity.sql)
 before the API release. Verify the identity reader can execute it. It reads the existing
@@ -27,6 +30,8 @@ stored timestamps, an incomplete run, and a refusal for another principal. For r
 Live on `sfx-api-test` since 2026-12-03, 20:13 UTC: image `sha256:dbc28dec…`, a layer of `f58bd20` over
 the deployed image `sha256:2567c3d6…`, which is also the rollback ([release record](docs/azure-test-2026-12-03.md)).
 The main build carries the same projection for the next full release.
+
+GKE v6 keeps the existing authorized run-state read. The additional timestamps below remain experimental.
 
 The identity database owner installs [the list read](declarations/29-list-retained-runs.identity.sql)
 before the API release. It reads the caller's rows of the run store and changes nothing. The hosted
@@ -369,6 +374,11 @@ entry commands and digests from their install manifests. It archives each Linux 
 intact. On Windows the archiving step uses the Ubuntu WSL distribution. The image also carries the command contracts
 and runtime schemas from that exact Git revision, including SDA's resident crossing contracts.
 
+Node loads the estate's declared provider modules at startup. Staging verifies the npm archive for
+`validator` 13.15.35 and reads the eight pinned flight foundation modules from the sibling `sfx-website`
+Git repository. Pass `-WebsiteRoot` if that repository is elsewhere. The build reads the pinned commit
+directly, so its checkout can be on any branch. The image keeps these packages in `/opt/sfx/node_modules`.
+
 ```powershell
 ./tools/prepare-hosted-image.ps1 -KernelRoot $csharpInstall -NodeKernelRoot $nodeInstall `
     -PythonKernelRoot $pythonInstall -JavaKernelRoot $javaInstall -Destination $newContext -SdaRoot $sdaCheckout
@@ -378,7 +388,7 @@ docker build -t sfx-api:four-kernel-local $newContext
 SDA's Java installer stages a Linux install from any machine:
 `java -cp <kernel classes> scenario.kernel.kernel.install.KernelInstall install --rid linux-x64 --output-dir <dir>`.
 
-One container serves one Pod. It starts:
+The API container starts the following kernels. The GKE build adds a third C# request kernel so the acceptance coordinator and large transfer can run alongside other requests.
 - two C# request kernels, a C# publisher and a C# drawing reader;
 - two C# workers and one Node, one Python and one Java worker;
 - a dedicated bridge kernel for each language.
@@ -426,10 +436,10 @@ providers give it C#'s reach (SDA docs/request-java-host-provider-parity.md):
   ([providers/hosted/java](providers/hosted/java/README.md#the-c-host-modules-ported)). Two capability documents
   embed the C# entry of a provider their port resolves. The release build gives each a per-language sibling:
   `parsers.java` and `recordBinding.providers.java`.
-- **The estate credential** comes from the App Service setting `SFX_ESTATE_CONNECTION_STRING`: a Key Vault reference
-  to the connection string the vault holds as `DB_CONNECTION_STRING`. `kernelEnvironment` in the configuration maps
-  it. The facade takes it out of its own environment and gives it only to the Java kernels, as
-  `DB_CONNECTION_STRING`. Without it the host does not listen.
+- **The estate credential** on GKE comes from the unlocked Pod vault. Set
+  `SFX_JAVA_ESTATE_FROM_VAULT=1` to use the installed Python boot resolver. Only the Java
+  kernels receive the released value as `DB_CONNECTION_STRING`. Other hosts can supply
+  `SFX_ESTATE_CONNECTION_STRING` instead. Startup rejects simultaneous sources.
 
 ### Run local language acceptance
 

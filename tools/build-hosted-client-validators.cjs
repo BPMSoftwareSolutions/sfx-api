@@ -17,6 +17,20 @@ const names = {
   readResultV2: 'hosted-execution-acceptance-read-result.v2', proofV2: 'hosted-execution-delivery-proof.v2'
 };
 for (const name of Object.values(names)) ajv.addSchema(JSON.parse(fs.readFileSync(path.join(root, 'contracts', name + '.schema.json'))));
+// Historical GKE v5 receipts remain independently pinned after v6 discovery.
+for (const kind of ['receipt', 'readResult', 'proof']) {
+  const name = names[kind];
+  const schema = fs.readFileSync(path.join(root, 'contracts', name + '.schema.json'), 'utf8')
+    .replaceAll('9760b6001d84576090a47a1ac02a4db5d728fdb1aea8cbef66b57376ff152f33', 'ac325e15e1d13dfdfc5e676f1b34c8172bcfbb86c6c46882f9226a0c91df1eb6')
+    .replaceAll('sfx-api-test.azurewebsites.net', 'api-staging.sidefx.io')
+    .replaceAll('sfx-api-test\\\\.azurewebsites\\\\.net', 'api-staging\\\\.sidefx\\\\.io')
+    .replaceAll('sfx-api-test', 'sfx-api-staging')
+    .replaceAll('hosted-execution-acceptance.v1.schema.json', 'hosted-execution-acceptance.gke.schema.json');
+  const projected = JSON.parse(schema);
+  names[kind + 'Gke'] = name.replace('.v1', '.gke');
+  projected.$id = names[kind + 'Gke'] + '.schema.json';
+  ajv.addSchema(projected);
+}
 const target = path.resolve(process.argv[2]);
 const temporary = path.join(root, '.tmp/hosted-client/generated.cjs');
 fs.writeFileSync(temporary, standalone(ajv, Object.fromEntries(Object.entries(names).map(([k, v]) => [k, v + '.schema.json']))));

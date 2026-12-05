@@ -300,9 +300,9 @@ the scenarios and this split.
 | Every selection scenario (select-api-run-language) | all of it | nothing |
 | The facade delivers the crossing it is handed and returns the delivery unchanged (host-language-crossing) | which capability crosses, to which language (select-api-run-language); the nested envelope and both lines (SDA R5, R6) | carrying the invocation line to a bridge kernel of its language and that kernel's delivery back as the answer line |
 | Crossings execute on bridge kernels, apart from the run workers (host-language-crossing) | how many crossings may wait (read-api-host-configuration) | the bridge kernels, from its configuration |
-| AKS staging starts with one serving Pod and keeps the 230 s ingress bound (host-facade) | nothing | shared Linux amd64 pool, ingress, readiness and Pod resources; distinct nodes when the second replica qualifies |
+| GKE staging starts with one serving Pod (host-facade) | nothing | Linux amd64, ingress, readiness and Pod resources; distinct nodes when the second replica qualifies |
 | A request about a run is answered the same on any Pod (host-facade) | read-run-state, read-run-output and open-api-run-stream reading the run store | nothing it holds per run; its own feature is owed |
-| The first Pod keeps /home across replacement; two Pods share one encrypted vault (durable-credential-vault) | credential storage and resolution through the vault provider | persistent volume for the first Pod, then conditional Blob writes and a local keyring per Pod |
+| The first Pod keeps /home across replacement; two Pods share one encrypted vault (durable-credential-vault) | credential storage and resolution through the vault provider | persistent volume for the first Pod, then conditional shared writes and a local keyring per Pod |
 
 ## Where the earlier features went
 
@@ -447,23 +447,16 @@ next request 68 s (abandoned-request-release). Freeing the kernel at once means 
 envelope. That costs a kernel start (no-kernel-start-on-request), and the envelope is not retried, because an envelope
 a kernel may have begun is never delivered again (host-facade.feature). Which holds when the two service levels meet?
 
-## Staging decisions of 2026-11-30
+## Staging on GKE since 2026-12-05
 
-The local Linux image has passed the C#, Node, Python and Node-to-Python probes through the authenticated loopback
-run API. The tests checked the selected worker and provider and the Python bridge digest in the crossing trace.
-The fixture supplies the estate session and storage. The deployed-host status in this index still refers to staging.
-[Local acceptance instructions](../README.md#run-local-language-acceptance)
+**Q3. Cluster.** One Pod serves in namespace `sfx-api` on GKE Autopilot cluster `sfx-api-staging` in
+`sidefx-514513`, `us-east4`. Its API container runs the facade and resident kernels. A health sidecar checks
+the facade socket. The deployed v6 release runs C#, Node, Python and Java workers and
+bridges. All four resolved the same estate document and passed hosted execution. [Host facade](host-facade.feature) · [Local acceptance](../README.md#run-local-language-acceptance)
 
-**Q3. Cluster.** The target is `sfx-api-staging`, a new East US 2 AKS cluster in a dedicated staging resource group
-in the BPM Software Solutions subscription. Provisioning waits for a monthly budget. Once funded, start with one
-serving Pod containing all three kernels on the shared Linux amd64 worker pool. [Host facade](host-facade.feature)
+**Q4. Endpoint.** Staging uses `https://api-staging.sidefx.io/sfx/v1`. The previous Azure API is available for
+rollback. V2 evidence uses the authenticated discovery origin. [GKE release](../deploy/gke/README.md)
 
-**Q4. Endpoint.** Qualify `https://api-staging.sidefx.io` with the existing `/sfx/v1` base path. App Service remains
-governed staging until candidate acceptance and cutover. Record the new origin and effective time in the SLA when
-consumers move. V2 evidence uses the authenticated discovery origin. [Host facade](host-facade.feature) ·
-[Hosted acceptance](hosted-execution-profile.feature)
-
-**Q5. Vault.** The first Pod uses persistent `/home`. Before two Pods serve, move the latest encrypted vault to one
-Azure blob with conditional writes. Each Pod obtains the same versioned key material for its own keyring through
-workload identity. Qualify concurrent writes, replacement and cross-Pod credential resolution, plus live and ended
-run reads from either Pod. [Durable credential vault](durable-credential-vault.feature) · [Host facade](host-facade.feature)
+**Q5. Vault.** The regional `home` claim persists the sealed vault across Pod replacement. Keep one replica until
+concurrent vault updates preserve both writers, a replacement can resolve the stored credentials, and either
+Pod can serve live and ended runs and their streams. [Durable credential vault](durable-credential-vault.feature)

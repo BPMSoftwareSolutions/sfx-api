@@ -848,7 +848,7 @@
                   "const": "host"
                 },
                 "proofContract": {
-                  "const": "hosted-execution-delivery-proof.v1"
+                  "const": "hosted-execution-delivery-proof.v2"
                 },
                 "evidence": {
                   "const": "live-supported-client-to-deployed-request-route"
@@ -916,7 +916,7 @@
                   "const": "hosted-execution-acceptance-read-request.v1"
                 },
                 "resultContract": {
-                  "const": "hosted-execution-acceptance-read-result.v1"
+                  "const": "hosted-execution-acceptance-read-result.v2"
                 },
                 "authorization": {
                   "const": "same-pinned-operator-binding"

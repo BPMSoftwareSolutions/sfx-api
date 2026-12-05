@@ -14,8 +14,10 @@
       "command": [
         "node",
         "--allow-fs-read=/opt/sfx/kernel/450d8bd3c041bc7cba97d94b0a7f1008e3cc4143f10e2ebe523d26e79d67a7ac/sfx-kernel-host.json",
+        "--allow-fs-read=/opt/sfx/kernel/450d8bd3c041bc7cba97d94b0a7f1008e3cc4143f10e2ebe523d26e79d67a7ac/conformance/corpus/runtime-facts/execution-fact-kinds.v1.json",
         "--allow-fs-read=/opt/sfx/providers",
         "--allow-fs-read=/opt/sfx/authorities/host-bundle",
+        "--allow-fs-read=/opt/sfx/node_modules",
         "--experimental-permission",
         "--allow-addons",
         "--allow-child-process",

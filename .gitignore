@@ -5,3 +5,9 @@ node_modules/
 .*/
 /acceptance-output/
 __pycache__/
+
+# Registry login files and Windows drive paths accidentally mapped into WSL.
+sfx-gcp-copy-auth.json
+**/.docker/config.json
+**/containers/auth.json
+/[A-Za-z]/

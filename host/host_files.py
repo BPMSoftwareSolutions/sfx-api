@@ -20,6 +20,13 @@ def host_files_digest(base, kernel_directory=None):
         files.append(boot / "sfx-kernel-host.json")
         if language != "csharp":
             files.append(f"providers/host-provider-authority.{language}.json")
+        if language == "node" and "--allow-fs-read=/opt/sfx/node_modules" in install.get("command", []):
+            modules = base / "node_modules"
+            for package in ("validator", "sfx-flight-foundation"):
+                if not (modules / package / "package.json").is_file():
+                    raise ValueError(f"Missing Node provider package {package}")
+                files.extend(sorted(path.relative_to(base).as_posix()
+                                    for path in (modules / package).rglob("*") if path.is_file()))
         if language == "java":
             sources = base / "providers/hosted/java/src"
             java_files = sorted(path.relative_to(base).as_posix() for path in sources.rglob("*.java"))

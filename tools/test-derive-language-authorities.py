@@ -22,7 +22,7 @@ def operation(program):
 
 RUNNER = {'capabilityId': 'run-declared-graph', 'rootScenarioId': 'run-declared-graph'}
 ESTATE = {'mechanicId': 'estate-read-port.v1', 'replaces': 'sda-kernel-built-in-read.v1', 'sources': 'providers/hosted/java/src',
-          'declaredProvider': {'providerProfileId': 'estate-read', 'language': 'java', 'providerModule': 'E',
+          'declaredProvider': {'providerProfileId': 'estate-read', 'language': 'java', 'providerModule': 'E', 'providerAssembly': 'classes',
                                'providerExport': 'create', 'factory': True, 'effectClassification': 'observation'},
           'configuration': {'connectionEnvironment': 'DB_CONNECTION_STRING'}}
 
@@ -178,6 +178,10 @@ class DeriveTest(unittest.TestCase):
             csharp, java = load(root, 'host-provider-authority.json'), load(root, 'host-provider-authority.java.json')
             configuration = java['eventPorts'][0]['configuration']
             self.assertEqual(configuration['runnerGraphSource'], RUNNER)
+            query, = java['schedulerHostFactories']
+            self.assertEqual((query['member'], query['providerExport']), ('readQuery', 'graphQuery'))
+            self.assertEqual(query['configuration'], ESTATE['configuration'])
+            self.assertNotIn('schedulerHostFactories', csharp)
             steps = configuration['graphSource']['interfaceAuthority']['portBindings']
             self.assertEqual([(s['portId'], s['platformCapabilityId']) for s in steps],
                              [('bundle', 'sfx-api-host-bundle-read-port.v1'), ('session', 'estate-read-port.v1')])

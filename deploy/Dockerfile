@@ -59,6 +59,8 @@ RUN python3 -m pip install --no-cache-dir --no-deps --target /opt/sfx/providers/
 COPY --chown=sjones:sjones authorities/host-bundle/ /opt/sfx/authorities/host-bundle/
 COPY --chown=sjones:sjones host/ /opt/sfx/host/
 COPY --chown=sjones:sjones sfx-api.config.json start.sh /opt/sfx/
+COPY node_modules/ /opt/sfx/node_modules/
+RUN cd /opt/sfx && node --input-type=module -e "import validator from 'validator'; import {composeRequest} from 'sfx-flight-foundation'; if (typeof validator.isEmail !== 'function' || typeof composeRequest !== 'function') process.exit(1)"
 RUN chmod 0755 /opt/sfx/start.sh /opt/sfx/kernel/*/KernelEntry
 WORKDIR /opt/sfx
 EXPOSE 8787

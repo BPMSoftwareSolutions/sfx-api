@@ -104,8 +104,10 @@ def deployment():
         image = os.environ.get("SFX_API_IMAGE_DIGEST", "")
         if not SHA256.match(image):
             raise ValueError("the deployer recorded no image digest (SFX_API_IMAGE_DIGEST)")
+        artifacts = ({"kernelArtifactDigests": {name: item["installDigest"] for name, item in installs.items()}}
+                     if installs else {"kernelArtifactDigest": "sha256:" + kernel})
         return {"established": True, "imageDigest": image, "bundleDigest": manifest_pin,
-                "kernelArtifactDigest": "sha256:" + kernel, "hostFilesDigest": digest}
+                **artifacts, "hostFilesDigest": digest}
     except (OSError, ValueError, KeyError, TypeError) as error:
         return {"established": False, "code": "ACCEPTANCE_DEPLOYMENT_UNESTABLISHED",
                 "message": type(error).__name__ + ": " + str(error)[:300]}
@@ -204,7 +206,7 @@ def follow(client, run_id):
         raise Failure("precondition", "ACCEPTANCE_SESSION_REJECTED", "the acceptance session is no longer admitted")
     if client.remaining() <= 1:
         raise Failure("collection", "ACCEPTANCE_BUDGET_EXHAUSTED", "the run was not followed: the acceptance budget ran out")
-    connection = http.client.HTTPSConnection(client.host, 443, timeout=min(client.remaining(), 60), context=client.context)
+    connection = http.client.HTTPSConnection(client.host, 443, timeout=client.remaining(), context=client.context)
     try:
         connection.request("GET", path, headers={"Accept": "text/event-stream", "Connection": "close",
                                                  "Authorization": "Bearer " + client.bearer})
@@ -214,7 +216,7 @@ def follow(client, run_id):
         if response.status != 200 or not (response.getheader("content-type") or "").startswith("text/event-stream"):
             response.read()
             raise Failure("collection", "ACCEPTANCE_STREAM_REFUSED", "the run's event stream answered %d" % response.status)
-        event = None
+        event, evidence = None, []
         while True:
             if client.remaining() <= 1:
                 raise Failure("collection", "ACCEPTANCE_BUDGET_EXHAUSTED", "the run did not end within the acceptance budget")
@@ -224,9 +226,14 @@ def follow(client, run_id):
             text = line.decode("utf-8", "replace").rstrip("\r\n")
             if text.startswith("event:"):
                 event = text[6:].strip()
+            elif text.startswith("data:") and event in ("run.started", "crossing-started", "crossing-ended"):
+                frame = json.loads(text[5:])
+                if frame["kind"] != event or not frame["eventId"].startswith("urn:sfx-api:run-event:" + run_id + ":"):
+                    raise Failure("verification", "ACCEPTANCE_RUN_IDENTITY", "Event belongs to another run")
+                evidence.append((event, frame["payload"]))
             elif not text:
                 if event == "end":
-                    return
+                    return evidence
                 if event == "session-ended":
                     client.authority_failed, client.bearer = True, None
                     raise Failure("collection", "ACCEPTANCE_SESSION_ENDED", "the acceptance session ended while its run was followed")
@@ -292,10 +299,12 @@ def error(failure, runs):
     return {"stage": failure.stage, "code": failure.code, "message": failure.message, "runIds": runs}
 
 
-def observe_checks(client, plan):
+def observe_checks(client, plan, collect=None):
     checks = {}
     pending = []
     for probe in plan["probes"]:
+        if "languages" in plan and probe["checkId"] == "T3":
+            continue
         attempt = str(uuid.uuid4())
         entry = {"attemptId": attempt, "runIds": [], "error": None}
         checks[probe["checkId"]] = entry
@@ -304,6 +313,8 @@ def observe_checks(client, plan):
             pending.append((probe, entry))
         except Failure as failure:
             entry["error"] = error(failure, [])
+    if collect:
+        checks.update(collect())
     for probe, entry in pending:
         run_id = entry["runIds"][0]
         try:
@@ -324,9 +335,80 @@ def observe_checks(client, plan):
                     raise Failure("execution", "ACCEPTANCE_PROBE_UNMEASURED", "the probe answered %s: %s" % (
                         produced.get("status"), str(produced.get("finding"))[:300]))
                 entry["output"] = produced
+                if probe["checkId"] == "T6" and "languages" in plan:
+                    entry["observed"] = {k: produced[k] for k in ("configurationDigest", "settingsDigest", "request", "worker")}
         except Failure as failure:
             entry["error"] = error(failure, entry["runIds"])
     return checks
+
+
+def admit_languages(client, plan):
+    """Admit each language independently, preserving every run ID even if a sibling fails."""
+    checks, pending = {}, []
+    for key, cases in (("T3", ["language-refusal"]), ("T8", plan["languages"]), ("T9", ["crossing"])):
+        attempt = str(uuid.uuid4())
+        entry = checks[key] = dict(attemptId=attempt, runIds=[], error=None, observed={})
+        for case in cases:
+            try:
+                subject = "probe-hosted-execution-" + case
+                probe = dict(capabilityId=subject, input={})
+                if key == "T3":
+                    status, headers, raw = client.request("admission", "POST", "/sfx/v1/runs",
+                        dict(object="capability", operation="observe", subject=subject, input={}),
+                        {"Idempotency-Key": attempt})
+                    response = json.loads(raw)
+                    if status != 422 or "runId" in response:
+                        raise ValueError("expected refusal before registration")
+                    reason = response["error"]
+                    entry["observed"] = dict(admissionExecutionId=headers["x-sfx-request-execution-id"],
+                        errorCode=reason["code"], capabilityId=reason["capabilityId"], registeredRun=False,
+                        providers=[dict(providerProfileId=p["providerProfileId"], declaredLanguages=p["languages"])
+                                   for p in reason["providers"]])
+                    continue
+                run = admit(client, probe, str(uuid.uuid4()))
+                entry["runIds"].append(run)
+                pending.append((key, case, probe, run))
+            except Failure as failure:
+                entry["error"] = error(failure, entry["runIds"])
+            except (KeyError, TypeError, ValueError):
+                entry["error"] = error(Failure("verification", "ACCEPTANCE_RUN_IDENTITY",
+                                               "Invalid admission evidence for " + case), entry["runIds"])
+
+    def collect():
+        for key, case, probe, run in pending:
+            entry, subject = checks[key], probe["capabilityId"]
+            try:
+                events = follow(client, run)
+                end = state(client, run, probe)
+                if end["state"] != "completed" or not end["outputAvailable"]:
+                    raise ValueError("probe did not complete with output")
+                result = output(client, run)
+                kinds = ["run.started"] + (["crossing-started", "crossing-ended"] if key == "T9" else [])
+                if [kind for kind, _ in events] != kinds:
+                    raise ValueError("missing or unexpected execution events")
+                started = events[0][1]
+                if key == "T8":
+                    entry["observed"][case] = dict(runId=run, capabilityId=subject, runStatus=end["state"].upper(),
+                        kernelLanguage=started["language"], kernelArtifactDigest=started["kernelArtifactDigest"],
+                        providerProfileId=result["providerProfileId"], providerLanguage=result["language"])
+                else:
+                    first, last = events[1][1], events[2][1]
+                    if (any(first[k] != last[k] for k in ("ref", "subject", "from", "to", "kernelArtifactDigest"))
+                            or first["ref"] != run or first["subject"] != "probe-hosted-execution-python"
+                            or first["from"] != started["language"] or last["disposition"] != "terminated"
+                            or result["language"] != last["to"]
+                            or started["kernelArtifactDigest"] != checks["T8"]["observed"]["node"]["kernelArtifactDigest"]):
+                        raise ValueError("crossing evidence does not match")
+                    entry["observed"] = dict(bridge="deployed", capabilityId=subject, outcome=end["state"].upper(),
+                        runId=run, kernelLanguage=started["language"], crossedTo=last["to"],
+                        bridgeKernelArtifactDigest=last["kernelArtifactDigest"], nestedProviderProfileId=result["providerProfileId"])
+            except Failure as failure:
+                entry["error"] = error(failure, entry["runIds"])
+            except (KeyError, TypeError, ValueError) as failure:
+                entry["error"] = error(Failure("verification", "ACCEPTANCE_RUN_IDENTITY",
+                    "Incomplete or inconsistent " + key + " evidence for " + case), entry["runIds"])
+        return checks
+    return collect
 
 
 def observe_concurrency(client, plan):
@@ -374,14 +456,27 @@ def main():
         # No probe is submitted without the session: every check is unobserved at its precondition.
         answer["session"] = {"disposition": "FAILED", "code": failure.code, "message": failure.message}
         answer["checks"] = {check: {"attemptId": str(uuid.uuid4()), "runIds": [], "error": error(failure, [])}
-                            for check in [probe["checkId"] for probe in plan["probes"]] + [plan["concurrency"]["checkId"]]}
+                            for check in [probe["checkId"] for probe in plan["probes"]] + [plan["concurrency"]["checkId"]] + (["T8", "T9"] if "languages" in plan else [])}
         answer["elapsedMs"] = int((time.monotonic() - STARTED) * 1000)
         return answer
     finally:
         session = None
     try:
-        answer["checks"] = observe_checks(client, plan)
-        answer["checks"][plan["concurrency"]["checkId"]] = observe_concurrency(client, plan)
+        if "languages" in plan:
+            # Start the large transfer first. GKE reserves a third request kernel
+            # so its readback can overlap the smaller reads and the hold checks.
+            from concurrent.futures import ThreadPoolExecutor
+            payload = [p for p in plan["probes"] if p.get("observe") == "payload"]
+            others = [p for p in plan["probes"] if p not in payload]
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                transfer = pool.submit(observe_checks, client, dict(plan, probes=payload))
+                collect = admit_languages(client, plan)
+                answer["checks"] = observe_checks(client, dict(plan, probes=others), collect)
+                answer["checks"][plan["concurrency"]["checkId"]] = observe_concurrency(client, plan)
+                answer["checks"].update(transfer.result())
+        else:
+            answer["checks"] = observe_checks(client, plan)
+            answer["checks"][plan["concurrency"]["checkId"]] = observe_concurrency(client, plan)
     finally:
         # The invoking session serves later acceptances until it expires: it is never revoked here.
         client.bearer = None

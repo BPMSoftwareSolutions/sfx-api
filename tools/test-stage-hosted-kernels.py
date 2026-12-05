@@ -26,7 +26,7 @@ def manifest_for(language, install):
     command, root = install['command'], install['root']
     if language == 'csharp':
         return {'entryPoint': command[0][2:], 'entryArgs': [*command[1:], *module.ENTRY_ARGUMENTS]}
-    skip = len(module.INTERPRETERS[language]) + (3 if language == 'node' else 0)
+    skip = len(module.INTERPRETERS[language]) + (5 if language == 'node' else 0)
     return {'entryArgs': [arg.replace(root, '{installRoot}') for arg in command[skip:]] + module.ENTRY_ARGUMENTS}
 
 
@@ -60,20 +60,29 @@ class StageTest(unittest.TestCase):
                      'providers/hosted/Sfx.HostedProviders.dll', 'providers/hosted/validate.py',
                      'contracts/validate-hosted-execution-receipt.py', 'providers/content/package.py',
                      'providers/content/requirements.txt', 'providers/host-provider-authority.java.json',
-                     'providers/hosted/java/src/Provider.java', 'boot/123/sfx-kernel-host.json')
+                     'providers/hosted/java/src/Provider.java', 'boot/123/sfx-kernel-host.json',
+                     'providers/host-provider-authority.node.json', 'boot/456/sfx-kernel-host.json',
+                     'node_modules/validator/package.json', 'node_modules/sfx-flight-foundation/package.json',
+                     'node_modules/sfx-flight-foundation/src/lib/flight-release.js')
             for name in names:
                 path = stage / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(name.encode())
             install = image / 'kernel/123'
-            config = {'languages': {'java': {'root': str(install)}}}
+            config = {'languages': {'java': {'root': str(install)},
+                                    'node': {'root': str(image / 'kernel/456'),
+                                             'command': ['node', '--allow-fs-read=/opt/sfx/node_modules']}}}
             (stage / 'sfx-api.config.json').write_text(json.dumps(config), encoding='utf-8')
             shutil.copytree(stage, image)
             (image / 'boot').rename(image / 'kernel')
             expected = digest(stage, 'boot')
             self.assertEqual(digest(image), expected)
-            (image / 'providers/hosted/java/src/Provider.java').write_bytes(b'changed')
-            self.assertNotEqual(digest(image), expected)
+            for name in ('providers/hosted/java/src/Provider.java',
+                         'node_modules/sfx-flight-foundation/src/lib/flight-release.js'):
+                with self.subTest(name=name):
+                    (image / name).write_bytes(b'changed')
+                    self.assertNotEqual(digest(image), expected)
+                    shutil.copyfile(stage / name, image / name)
 
     def test_refuses_unexpected_entry_arguments(self):
         with self.assertRaises(ValueError):

@@ -5,7 +5,8 @@ param(
     # sfx-api.config.json runs java workers, so staging needs a Java install; it refuses one for a language not run.
     [Parameter(Mandatory=$true)][string]$JavaKernelRoot,
     [Parameter(Mandatory=$true)][string]$Destination,
-    [string]$SdaRoot = (Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'scenario-driven-architecture')
+    [string]$SdaRoot = (Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'scenario-driven-architecture'),
+    [string]$WebsiteRoot = (Join-Path (Split-Path (Split-Path $PSScriptRoot)) 'sfx-website')
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot
@@ -23,7 +24,9 @@ if ($LASTEXITCODE) { throw 'Bundle projection failed.' }
 & python -B (Join-Path $repo 'tools/derive-language-authorities.py')
 if ($LASTEXITCODE) { throw 'Language authority derivation failed.' }
 New-Item -ItemType Directory -Path $target | Out-Null
-$installs = @($kernel, (Resolve-Path -LiteralPath $NodeKernelRoot).Path, (Resolve-Path -LiteralPath $PythonKernelRoot).Path, $SdaRoot)
+& python -B (Join-Path $repo 'tools/stage-node-providers.py') $WebsiteRoot (Join-Path $target 'node_modules')
+if ($LASTEXITCODE) { throw 'Node provider staging failed.' }
+$installs = @($kernel, (Resolve-Path -LiteralPath $NodeKernelRoot).ProviderPath, (Resolve-Path -LiteralPath $PythonKernelRoot).Path, $SdaRoot)
 if ($JavaKernelRoot) { $installs += (Resolve-Path -LiteralPath $JavaKernelRoot).Path }
 & python -B (Join-Path $repo 'tools/stage-hosted-kernels.py') $repo $target @installs
 if ($LASTEXITCODE) { throw 'Kernel staging failed.' }

@@ -1,0 +1,38 @@
+{
+  "commit": "5111a03552b28bd4e7b1468c56ed5b12c8c89bb9",
+  "entry": "src/lib/flight-release.js",
+  "modules": [
+    {
+      "path": "src/generated/flight.js",
+      "sha256": "2d25c62207321b0292bc7c9db353dfc5860ae30a8cf5077f3397351b51c78900"
+    },
+    {
+      "path": "src/generated/workbench-authoring.js",
+      "sha256": "b500161fada57aec604282c3717a9c3a2761e0be426ae45a9b2bce526120e864"
+    },
+    {
+      "path": "src/lib/authoring.js",
+      "sha256": "e56ea04aef3783bfe9544672cf78cb0707ce7e8c50e29be2778b19b30f07fce8"
+    },
+    {
+      "path": "src/lib/composition.js",
+      "sha256": "73624b0bc9a1ddb2d454628afe57ee6e517393481f589df971cfc64a510cb4aa"
+    },
+    {
+      "path": "src/lib/flight-release.js",
+      "sha256": "fa1797db3e3bfaa33603bda2cefa5477f75d58ebc896140b6a3e63c3cc7424b2"
+    },
+    {
+      "path": "src/lib/flight.js",
+      "sha256": "b6402eb4b9f494d45b73bd3850b52118790452be8177d07a21dafd0c942f206f"
+    },
+    {
+      "path": "src/lib/json-schema.js",
+      "sha256": "3f80b95754a0a0b6a88e37e58e81ee07d86bd34331e59b8e14df752aa5ea54db"
+    },
+    {
+      "path": "src/lib/schema-vocabulary.js",
+      "sha256": "2653ca927c45ff90fcbf1360393180a5ba675f419c1cfd15cd39a61cf1b41208"
+    }
+  ]
+}

@@ -33,7 +33,6 @@ printf '\n' | gnome-keyring-daemon --unlock --components=secrets >/dev/null
 gnome-keyring-daemon --start --components=secrets >/dev/null
 printf '%s' "$SFX_CREDENTIAL_VAULT_KEY" | secret-tool store --label sfx-credential-vault service sfx-credential-vault key 0f2fb3b502843c274efcadf4856f631a
 unset SFX_CREDENTIAL_VAULT_B64 SFX_CREDENTIAL_VAULT_KEY_RECORD_B64 SFX_CREDENTIAL_VAULT_KEY
-# SFX_ESTATE_CONNECTION_STRING (an App Service setting, a Key Vault reference to the estate connection the vault holds
-# as DB_CONNECTION_STRING) stays for the facade: a Java kernel has no vault, so the facade takes it out of its own
-# environment and gives it to the Java kernels alone (kernelEnvironment in sfx-api.config.json).
+# On GKE the facade resolves the Java estate reference from this unlocked vault.
+# Only the Java processes receive it through kernelEnvironment.
 exec python3 /opt/sfx/host/serve.py /opt/sfx/sfx-api.config.json

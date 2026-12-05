@@ -74,57 +74,36 @@ Feature: The host is a facade
       And every kernel runs with the environment the host then has
       # deploy/start.sh:35; host/serve.py:148.
 
-  Rule: The host runs as one container in each Kubernetes Pod
+  Rule: Each Kubernetes Pod runs one API application container
 
-    @approved:2026-11-30
-    @status:not-built
-    Scenario: Provisioning staging waits for an agreed monthly budget
-      Given the staging target is a new AKS cluster named sfx-api-staging in East US 2
-      And it has a dedicated staging resource group in the BPM Software Solutions subscription
-      When a monthly infrastructure budget has yet to be set
-      Then provisioning of the cluster and its supporting resources stays on hold
+    Scenario: Staging runs on GKE Autopilot
+      Given cluster sfx-api-staging in us-east4 in project sidefx-514513
+      When staging serves requests in namespace sfx-api
+      Then one Pod runs one linux-x64 API container on a Linux amd64 node
+      And a health sidecar checks the facade socket for the load balancer
+      And the Deployment replaces the Pod with the Recreate strategy
+      # deploy/gke/staging.yaml
 
-    @approved:2026-11-30
-    @status:not-built
-    Scenario: One sfx-api container runs in each Pod, on a Linux amd64 node
-      When the host is deployed to the cluster
-      Then the first deployment serves through one Pod on the shared Linux amd64 worker pool
-      And each Pod runs one linux-x64 sfx-api container with the C#, Node and Python kernels
-      And the facade in that container starts every kernel as a local subprocess, as it does today
-      # Proposed 2026-11-30. The owner's direction: "one sfx-api application container per Pod, with three resident SDA
-      # kernels inside it ... Use a shared Linux worker-node pool." The kernel install is linux-x64 (README.md, Deploying).
+    Scenario: The four-language image runs resident kernels in the API container
+      Given the image holds C#, Node, Python and Java SDA installs from the same revision under their digest-named roots
+      And it holds each runtime and its declared providers without credential material
+      When the facade starts
+      Then it starts local workers and bridges for every language
+      And C# serves requests, publishes events and reads drawings
+      And the worker language is selected for each run from its declared providers
 
-    @status:not-built
-    Scenario: The image holds each language's kernel, its runtime and the providers it may load, each pinned
-      Then the image holds the C#, Node and Python SDA kernel installs, each under its digest-named root
-      And the runtime and dependencies each kernel needs, and the provider modules or assemblies the host's provider authority declares for that language
-      And it holds no credential material
-      # The owner's direction: "Installing node, dotnet, and python alone would leave the SDA entry points and provider
-      # bindings unspecified." Each kernel's digest is named by the configuration ("The configuration names each
-      # language's kernel once") and by the hosted execution profile (hosted-execution-profile.feature). At 19145ad the
-      # image holds the C# kernel, Python for the facade and the providers, and no Node (deploy/Dockerfile).
-
-    @status:not-built
     Scenario: A Pod receives requests only once every kernel has admitted the host's bundle
-      Given the Pod's readiness probe opens a TCP connection to the facade's port
+      Given the Pod's readiness probe opens a TCP connection to port 8787
       When the host starts
-      Then the Pod is ready only once the facade listens
-      And the facade listens only once every kernel of every language has answered read-api-host-configuration
-      # Proposed 2026-11-30 for the owner's direction: "a readiness check that reflects whether all three have
-      # initialized with the expected release and can answer a lightweight declared invocation". The bundle is admitted
-      # under its pin, so a kernel of another release is refused at start ("Every kernel of every language admits the
-      # host's bundle before the facade listens"). A kernel that ends later is started again by its next envelope
-      # ("A kernel that does not answer fails its delivery"). A readiness answer that changes while the host runs would
-      # be a new directive verb, an extension that docs/sla/change-admission.md rule 2 qualifies; it is not proposed.
+      Then every configured kernel must answer read-api-host-configuration with the same supported settings
+      And only then does the facade listen
+      And the load balancer checks that listener through the health sidecar on port 8081
 
-    @status:not-built
     @slo:request-answer-bound
-    Scenario: The cluster's ingress keeps App Service's 230 s bound
-      When a request reaches the host through the cluster's ingress
-      Then the ingress waits up to 230 s for its answer, as App Service does
-      And "No request outlives App Service's 230 s bound" holds unchanged on the cluster
-      # Proposed, so that the SLA's request-answer-bound (docs/sla/host-sla.md) needs no new target. The request kernels'
-      # 195 s delivery bound and 198 s answer bound sit within it.
+    Scenario: The facade bounds each request within the GKE backend timeout
+      Given the GKE backend timeout is 3600 seconds
+      When the facade delivers a request
+      Then its request kernel has a 195 second delivery bound and a 198 second answer bound
 
     @status:not-built
     @slo:pod-resources
@@ -140,18 +119,34 @@ Feature: The host is a facade
       # (docs/sla/host-sla.md section 4 rule 10, "Measurement is declared"). Its feature is owed before it runs.
 
     @approved:2026-11-30
-    @status:not-built
-    Scenario: sfx-api-test keeps serving until the cluster's host has passed acceptance
-      Given https://sfx-api-test.azurewebsites.net is the governed staging origin during qualification
-      And the candidate serves /sfx/v1 over TLS at https://api-staging.sidefx.io
-      When the candidate passes T1 through T9 including execution in all three languages and the nested crossing
-      And sign-in, independent receipt readback and release integrity are verified at that origin
-      Then consumers move to https://api-staging.sidefx.io with the same /sfx/v1 base path
-      And the host SLA records that origin as governed staging from the effective cutover time
+    @status:installed
+    Scenario: The staging origin stays stable across the four-language release
+      Given clients use https://api-staging.sidefx.io/sfx/v1 on GKE
+      When a four-language image is qualified
+      Then discovery and receipt readback use that authenticated origin
+      And acceptance covers C#, Node, Python, Java and a nested language crossing
+      And the client verifies the retained receipt bytes and the earlier v5 receipt
+
+    Scenario Outline: Each released kernel executes and resolves against the estate
+      Given the deployed profile advertises the <language> kernel and its artifact digest
+      When its exclusive probe runs through the authenticated staging endpoint
+      Then the completed run names the <language> kernel, its advertised digest and its exclusive provider
+      And the estate retains admission and return facts under that run ID
+      And the same kernel resolves the installed count-declared-capabilities document
+      And the normalized result matches the other three kernels and the qualified local image
+      # T8 covers hosted execution. tools/tests/verify-resident-resolution.py checks the document.
+      # T9 separately exercises the Node to Python crossing under one run ID.
+
+      Examples:
+        | language |
+        | csharp   |
+        | node     |
+        | python   |
+        | java     |
 
   Rule: A second Pod serves once both Pods can answer for every run and use the same vault
 
-    @status:not-built
+    @status:installed
     Scenario: The cluster runs one ready Pod while runs live in one facade
       Given the facade holds its runs, their waiting queue and their streams in its own process
       Then the cluster runs one ready Pod

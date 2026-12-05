@@ -32,7 +32,9 @@ def validate_schema(value, name):
         raise ValueError("date-time validator unavailable; install contracts/tests/requirements.txt")
     Draft202012Validator.check_schema(schema)
     registry = Registry()
-    for filename in ("hosted-execution-acceptance.v1.schema.json", "hosted-execution-invocation-error.v1.schema.json"):
+    for filename in ("hosted-execution-acceptance.v1.schema.json", "hosted-execution-acceptance.v2.schema.json", "hosted-execution-invocation-error.v1.schema.json"):
+        if not (ROOT / filename).exists() and ".v2." in filename:
+            continue
         referenced = read(ROOT / filename)
         registry = registry.with_resource(referenced["$id"], Resource.from_contents(referenced))
     errors = list(Draft202012Validator(schema, format_checker=checker, registry=registry).iter_errors(value))
@@ -41,9 +43,50 @@ def validate_schema(value, name):
         raise ValueError("schema validation failed (%d violations)" % len(errors))
 
 
+def version(value, name):
+    return "v2" if value.get("contractId") == name + ".v2" else "v1"
+
+
+def profile_file(receipt):
+    return ROOT / ("sfx-api-hosted.v2.profile.json" if receipt.get("profileVersion") == 6 else "sfx-api-hosted-csharp.v1.profile.json")
+
+
+def verify_languages(receipt, profile):
+    deployment, checks = receipt["deployment"], receipt["checks"]
+    if receipt["invocation"]["expectedProfileDigest"] != receipt["profileDigest"]:
+        raise ValueError("request and receipt profile mismatch")
+    ids = [run for check in checks.values() for run in check["runIds"]]
+    if len(set(ids)) != len(ids) or receipt["evaluator"]["executionId"] in ids:
+        raise ValueError("reused probe identity")
+    pins = {x["language"]: "sha256:" + x["kernel"]["artifactDigest"] for x in profile["runtime"]["languages"]}
+    if deployment["host"] != profile["host"]["deployment"] or deployment["kernelArtifactDigests"] != pins:
+        raise ValueError("deployment differs from discovery")
+    limits = {x["language"]: {k: x[k] for k in ("concurrentRuns", "waitingRuns")}
+              for x in profile["executionPaths"]["worker"]["languages"]}
+    request = dict(profile["executionPaths"]["request"])
+    del request["platformBoundMs"]
+    if checks["T6"]["status"] == "PASSED" and (checks["T6"]["observed"]["worker"]["languages"] != limits
+                                               or checks["T6"]["observed"]["request"] != request):
+        raise ValueError("worker limits differ from discovery")
+    t8, t9 = checks["T8"], checks["T9"]
+    if t8["status"] == "PASSED":
+        cases = t8["observed"]
+        if (set(cases) != set(pins) or sorted(t8["runIds"]) != sorted(x["runId"] for x in cases.values())
+                or any(cases[n]["kernelArtifactDigest"] != pins[n] for n in pins)):
+            raise ValueError("language runs differ from discovery or admission")
+    if t9["status"] == "PASSED":
+        crossing = t9["observed"]
+        if (crossing["bridge"] != profile["providers"]["crossings"]["bridge"]
+                or crossing["bridgeKernelArtifactDigest"] != pins[crossing["crossedTo"]]
+                or t9["runIds"] != [crossing["runId"]]):
+            raise ValueError("crossing differs from discovery or admission")
+
+
 def validate_receipt(receipt):
-    validate_schema(receipt, "hosted-execution-acceptance.v1.schema.json")
-    profile_path = ROOT / "sfx-api-hosted-csharp.v1.profile.json"
+    validate_schema(receipt, "hosted-execution-acceptance." + version(receipt, "hosted-execution-acceptance") + ".schema.json")
+    profile_path = profile_file(receipt)
+    if receipt["profileVersion"] == 6:
+        verify_languages(receipt, read(profile_path))
     profile_digest = "sha256:" + hashlib.sha256(profile_path.read_bytes()).hexdigest()
     if receipt["profileDigest"] != profile_digest:
         raise ValueError("receipt profile digest differs from the local profile")
@@ -74,13 +117,13 @@ def validate_receipt(receipt):
 
 
 def validate_delivery_proof(proof, receipt_bytes):
-    validate_schema(proof, "hosted-execution-delivery-proof.v1.schema.json")
+    validate_schema(proof, "hosted-execution-delivery-proof." + version(proof, "hosted-execution-delivery-proof") + ".schema.json")
     receipt = proof["receipt"]
     validate_receipt(receipt)
     if not (proof["attemptId"] == proof["exchange"]["attemptId"] == receipt["invocation"]["attemptId"]):
         raise ValueError("invocation attempt identity mismatch")
     artifact = proof["receiptArtifact"]
-    profile = read(ROOT / "sfx-api-hosted-csharp.v1.profile.json")
+    profile = read(profile_file(receipt))
     expected_reference = profile["host"]["endpoint"] + profile["acceptance"]["invocation"]["readback"]["path"].replace("{attemptId}", proof["attemptId"])
     if artifact["reference"] != expected_reference:
         raise ValueError("receipt artifact reference does not name the declared attempt readback")
@@ -91,7 +134,7 @@ def validate_delivery_proof(proof, receipt_bytes):
 
 
 def validate_readback(record):
-    validate_schema(record, "hosted-execution-acceptance-read-result.v1.schema.json")
+    validate_schema(record, "hosted-execution-acceptance-read-result." + version(record, "hosted-execution-acceptance-read-result") + ".schema.json")
     if record["status"] == "FAILED":
         if record["attemptId"] != record["error"]["attemptId"]:
             raise ValueError("retained error attempt identity mismatch")
@@ -115,11 +158,11 @@ def main():
     if len(sys.argv) not in (2, 4) or len(sys.argv) == 4 and sys.argv[2] != "--receipt-artifact":
         raise ValueError("provide a receipt, or a delivery proof with --receipt-artifact PATH")
     receipt = read(sys.argv[1])
-    if receipt.get("contractId") == "hosted-execution-acceptance-read-result.v1":
+    if receipt.get("contractId") in ("hosted-execution-acceptance-read-result.v1", "hosted-execution-acceptance-read-result.v2"):
         validate_readback(receipt)
         print("Readback record validated; status=" + receipt["status"])
         return
-    if receipt.get("contractId") == "hosted-execution-delivery-proof.v1":
+    if receipt.get("contractId") in ("hosted-execution-delivery-proof.v1", "hosted-execution-delivery-proof.v2"):
         if len(sys.argv) != 4:
             raise ValueError("delivery proof requires the independently read receipt artifact")
         validate_delivery_proof(receipt, Path(sys.argv[3]).read_bytes())
