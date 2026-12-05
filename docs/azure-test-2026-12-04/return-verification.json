@@ -1,0 +1,81 @@
+{
+  "subject": "A source's return is published as it returns, past the diagnostic budget (features/read-observation-telemetry-authority.feature)",
+  "origin": "https://sfx-api-test.azurewebsites.net",
+  "image": "sha256:b5ac4438fc0e22dbaf75fd247baee0d3c32cd45927d1cd4e493082170949e04f",
+  "authority": { "capability": "read-observation-telemetry-authority", "documentDigest": "eb975af55e0f6bb4add1a7ecaf71eaae1c3ca3f55008b0e711ac9858244816cb", "declaredBy": "run ed23c4d5-e1dd-2dcc-6730-96e4a3a82ddb" },
+  "read": "Each run's retained events, state and output through the installed client: sfx-api run <runId> --events --json --auth user",
+  "terms": {
+    "lastDiagnosticShape": "the last event that is not a scenario-altitude cell testimony and carries inputShape, outcomeShape, requestShape, responseShape or modelResponse",
+    "returnsAfter": "scenario-altitude cell testimonies (cell:scenario:<capability>) after that cursor"
+  },
+  "runs": [
+    {
+      "runId": "45b4672f-c0ac-45d7-9653-07abff10b251",
+      "role": "before the release (dbc28dec), AVGO",
+      "objective": "Generate a financial performance report for AVGO",
+      "window": "2026-12-04T22:32:48.827Z to 22:34:08.428Z",
+      "events": 1919,
+      "lastDiagnosticShape": 335,
+      "returnsAfter": 32,
+      "returnsAfterWithOutcomeShape": 0,
+      "record": { "objectiveFulfillment": "FULFILLED", "recordDisposition": "COMMITTED" }
+    },
+    {
+      "runId": "9b617b54-6bfb-423d-8f18-96738b98fb88",
+      "role": "after the release, AVGO, from the desktop client while switching views",
+      "objective": "Generate a financial performance report for AVGO",
+      "window": "2026-12-04T23:55:40.538Z to 2026-12-05T00:01:46.886Z",
+      "events": 1914, "contiguous": true, "gaps": 0,
+      "lastDiagnosticShape": { "cursor": 337, "cellId": "cell:mechanic:fetch-finance15-module.result" },
+      "eventsAfter": 1577,
+      "eventsAfterWithAnyShape": 31,
+      "returnsAfter": 31,
+      "returnsAfterWithOutcomeShape": 31,
+      "whole": 12, "payloadRef": 19,
+      "returnsAfterWithAShapeOtherThanOutcome": 0,
+      "returnsAfterMissingRootParentCellOrOutcomeContract": 0,
+      "largestWholeExemptOutcomeBytes": 3014,
+      "largestExemptEventBytes": 5474,
+      "eventsOver65536Bytes": "8, all execution-graph-captured.v1",
+      "finance15": [
+        { "cursor": 337, "cellId": "cell:mechanic:fetch-finance15-module.result", "outcomeShape": "payload, 2064 bytes (the observation that crossed the budget)" },
+        { "cursor": 339, "cellId": "cell:scenario:fetch-finance15-module", "outcomeShape": "payload, 2064 bytes, equal to cursor 337's", "call": "fetch-financial-data" },
+        { "cursor": 501, "cellId": "cell:scenario:fetch-finance15-module", "outcomeShape": "payload, 3014 bytes", "call": "fetch-statistics; in 45b4672f this return carried no shape" }
+      ],
+      "desktop": { "chartPaintedMsAfterAdmission": 41400, "beforeOutputRead": true, "viewSwitches": 37, "runStreams": 1, "uiErrors": 0, "apiRequests": 48 },
+      "record": { "objectiveFulfillment": "UNVERIFIED", "recordDisposition": "terminated", "cause": "apply-declared-change.execute (sql-server-client-execute) under request-capability-from-objective-v3.record ran 280066 ms, 23:57:05.647 to 00:01:45.714, and failed (cursor 1897); the report itself was generated (childStatus GENERATED)" }
+    },
+    {
+      "runId": "04c8443b-4ed6-433a-b224-6786c005a444",
+      "role": "after the release, O'Reilly (the objective of 30a9ca71), from the desktop client while switching views",
+      "objective": "Generate a financial performance report for O'Reilly Auto Parts",
+      "window": "2026-12-05T00:05:09.655Z to 00:07:08.660Z",
+      "events": 3163, "contiguous": true, "gaps": 0,
+      "lastDiagnosticShape": { "cursor": 439, "cellId": "cell:mechanic:ask-system-one.answer-credential" },
+      "eventsAfter": 2724,
+      "eventsAfterWithAnyShape": 67,
+      "returnsAfter": 67,
+      "returnsAfterWithOutcomeShape": 67,
+      "whole": 36, "payloadRef": 31,
+      "returnsAfterWithAShapeOtherThanOutcome": 0,
+      "returnsAfterMissingRootParentCellOrOutcomeContract": 0,
+      "largestWholeExemptOutcomeBytes": 3109,
+      "largestExemptEventBytes": 5365,
+      "eventsOver65536Bytes": "8, all execution-graph-captured.v1",
+      "httpExchangesAfterWithAnyShape": "0 of 17",
+      "finance15": [
+        { "cursor": 709, "cellId": "cell:mechanic:fetch-finance15-module.result", "outcomeShape": "none: past the budget" },
+        { "cursor": 711, "cellId": "cell:scenario:fetch-finance15-module", "outcomeShape": "payload, 1951 bytes", "call": "fetch-financial-data", "at": "00:05:43.133Z" },
+        { "cursor": 871, "cellId": "cell:mechanic:fetch-finance15-module.result", "outcomeShape": "none: past the budget" },
+        { "cursor": 873, "cellId": "cell:scenario:fetch-finance15-module", "outcomeShape": "payload, 2905 bytes", "call": "fetch-statistics" }
+      ],
+      "desktop": { "chartPaintedMsAfterAdmission": 57636, "beforeOutputRead": true, "viewSwitches": 16, "runStreams": 1, "uiErrors": 0, "apiRequests": 54 },
+      "record": { "objectiveFulfillment": "NOT_FULFILLED", "recordDisposition": "COMMITTED", "childStatus": "DELIVERED" }
+    }
+  ],
+  "desktop": {
+    "client": "sfx-platform desktop, live-circuit served from its working tree; the return projection is committed there as 75b7d5c",
+    "driver": "sfx-platform desktop/.test-output/prove-return-past-budget.mjs (Playwright over the desktop app; not a declared capability)",
+    "screenshots": ["avgo-9b617b54-finance-live.png", "orly-04c8443b-finance-live.png"]
+  }
+}

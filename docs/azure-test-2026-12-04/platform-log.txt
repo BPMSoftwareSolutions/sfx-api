@@ -1,0 +1,66 @@
+# App Service platform log (sfx-api-test, ln1xsdlwk0001GQ), 2026-12-04 23:49:22 to 23:52:10 UTC: state and container lines; pipe and mount lines omitted.
+2026-12-04T23:49:22.0959630Z State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-12-04T23:49:24.7033315Z State: Starting, Action: StartingMsiContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-12-04T23:49:35.0493862Z State: Starting, Action: StartingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-12-04T23:49:35.0494896Z Container start method called.
+2026-12-04T23:49:35.0495212Z State: Starting, Action: PullingImage, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pulling image bpmaiengineacr.azurecr.io/sfx-api@sha256:dbc28dec4a36440e547320e1369c86073f5223a7ac0a5c49cb80fe146e378126 for sfx-api-test., DetailsLevel: INFO
+2026-12-04T23:49:35.0496550Z Pulling image: bpmaiengineacr.azurecr.io/sfx-api@sha256:dbc28dec4a36440e547320e1369c86073f5223a7ac0a5c49cb80fe146e378126.
+2026-12-04T23:49:35.8722271Z Container is starting.
+2026-12-04T23:49:35.8723138Z State: Starting, Action: MountingVolumes, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Mounting volumes for sfx-api-test., DetailsLevel: INFO
+2026-12-04T23:49:35.9684175Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Finished pulling container image and mounting volumes for sfx-api-test. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-12-04T23:49:35.9684771Z Creating container.
+2026-12-04T23:49:35.9715121Z Creating container with image: bpmaiengineacr.azurecr.io/sfx-api@sha256:dbc28dec4a36440e547320e1369c86073f5223a7ac0a5c49cb80fe146e378126 from registry: bpmaiengineacr.azurecr.io and fully qualified image name: bpmaiengineacr.azurecr.io/sfx-api@sha256:dbc28dec4a36440e547320e1369c86073f5223a7ac0a5c49cb80fe146e378126
+2026-12-04T23:49:36.9947495Z Starting container: 5a2282292a68_sfx-api-test.
+2026-12-04T23:49:37.0431031Z Starting watchers and probes.
+2026-12-04T23:49:37.0466390Z Starting metrics collection.
+2026-12-04T23:49:37.0467812Z Container is running.
+2026-12-04T23:49:37.0473688Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container sfx-api-test successfully created and is running., DetailsLevel: INFO
+2026-12-04T23:49:37.0915129Z Container start method finished after 2041 ms.
+2026-12-04T23:49:37.0916420Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container sfx-api-test successfully created and is running., DetailsLevel: INFO
+2026-12-04T23:49:37.0916831Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-12-04T23:50:22.4548957Z Site startup probe succeeded after 45.2986432 seconds.
+2026-12-04T23:50:22.9764848Z State: Starting, Action: WarmUpProbeSucceeded, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site startup probe succeeded after 45.2986432 seconds., DetailsLevel: INFO
+2026-12-04T23:50:23.5629207Z Site started.
+2026-12-04T23:50:23.5640410Z State: Started, Action: None, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 12/04/2026 23:50:23 (UTC), DetailsLevel: INFO
+2026-12-04T23:50:43.8458495Z State: Stopping, Action: StoppingSite, LastError: ContainerStartupFailure, LastErrorTimestamp: 12/03/2026 20:12:07, LastErrorDetails: The container did not complete startup successfully. Please inspect your container logs for more details., Details: Site started at 12/03/2026 20:13:15 (UTC), DetailsLevel: INFO
+2026-12-04T23:50:43.8690609Z State: Stopping, Action: StoppingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 12/03/2026 20:12:07, LastErrorDetails: The container did not complete startup successfully. Please inspect your container logs for more details., Details: Site started at 12/03/2026 20:13:15 (UTC), DetailsLevel: INFO
+2026-12-04T23:50:43.9142247Z Container is terminating. Grace period: 5 seconds.
+2026-12-04T23:50:44.1274515Z Stop and delete container. Retry count = 0
+2026-12-04T23:50:44.1276747Z Stopping container: 627d685c0dbc_sfx-api-test.
+2026-12-04T23:50:46.5362775Z Deleting container: 627d685c0dbc_sfx-api-test. Retry count = 0
+2026-12-04T23:50:47.0820654Z Container spec TerminationMessagePolicy  path 
+2026-12-04T23:50:47.0823901Z Container is terminated. Total time elapsed: 3168 ms.
+2026-12-04T23:50:47.8928491Z Site: sfx-api-test stopped.
+2026-12-04T23:51:12.0012314Z State: Starting, Action: EstablishingSiteNetworks, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-12-04T23:51:13.3077479Z State: Starting, Action: StartingMsiContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-12-04T23:51:22.1069608Z State: Starting, Action: StartingSiteContainers, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: , DetailsLevel: INFO
+2026-12-04T23:51:22.1070433Z Container start method called.
+2026-12-04T23:51:22.1070769Z State: Starting, Action: PullingImage, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pulling image bpmaiengineacr.azurecr.io/sfx-api@sha256:b5ac4438fc0e22dbaf75fd247baee0d3c32cd45927d1cd4e493082170949e04f for sfx-api-test., DetailsLevel: INFO
+2026-12-04T23:51:22.1072511Z Pulling image: bpmaiengineacr.azurecr.io/sfx-api@sha256:b5ac4438fc0e22dbaf75fd247baee0d3c32cd45927d1cd4e493082170949e04f.
+2026-12-04T23:51:25.4418486Z Image bpmaiengineacr.azurecr.io/sfx-api@sha256:b5ac4438fc0e22dbaf75fd247baee0d3c32cd45927d1cd4e493082170949e04f is pulled from registry bpmaiengineacr.azurecr.io
+2026-12-04T23:51:25.4419382Z Container is starting.
+2026-12-04T23:51:25.4420202Z State: Starting, Action: MountingVolumes, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Mounting volumes for sfx-api-test., DetailsLevel: INFO
+2026-12-04T23:51:25.4830033Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Finished pulling container image and mounting volumes for sfx-api-test. Allocatinng the rest of the container resources to finish container creation., DetailsLevel: INFO
+2026-12-04T23:51:25.4834923Z Creating container.
+2026-12-04T23:51:25.4874451Z Creating container with image: bpmaiengineacr.azurecr.io/sfx-api@sha256:b5ac4438fc0e22dbaf75fd247baee0d3c32cd45927d1cd4e493082170949e04f from registry: bpmaiengineacr.azurecr.io and fully qualified image name: bpmaiengineacr.azurecr.io/sfx-api@sha256:b5ac4438fc0e22dbaf75fd247baee0d3c32cd45927d1cd4e493082170949e04f
+2026-12-04T23:51:25.7479123Z Starting container: 79ad2da8a8f7_sfx-api-test.
+2026-12-04T23:51:25.7640459Z Starting watchers and probes.
+2026-12-04T23:51:25.7642005Z Starting metrics collection.
+2026-12-04T23:51:25.7642711Z Container is running.
+2026-12-04T23:51:25.7643415Z State: Starting, Action: CreatingContainer, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container sfx-api-test successfully created and is running., DetailsLevel: INFO
+2026-12-04T23:51:25.8000233Z Container start method finished after 3692 ms.
+2026-12-04T23:51:25.8001368Z State: Starting, Action: InitiatingSiteWarmUpProbe, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Container sfx-api-test successfully created and is running., DetailsLevel: INFO
+2026-12-04T23:51:25.8001591Z State: Starting, Action: WaitingForSiteWarmUpProbeSuccess, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Pinging warmup path to ensure container is ready to receive requests., DetailsLevel: INFO
+2026-12-04T23:51:46.3598018Z Site startup probe succeeded after 20.5078955 seconds.
+2026-12-04T23:51:46.4837256Z State: Starting, Action: WarmUpProbeSucceeded, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site startup probe succeeded after 20.5078955 seconds., DetailsLevel: INFO
+2026-12-04T23:51:46.6089969Z Site started.
+2026-12-04T23:51:46.6097167Z State: Started, Action: None, LastError: , LastErrorTimestamp: 01/01/0001 00:00:00, LastErrorDetails: , Details: Site started at 12/04/2026 23:51:46 (UTC), DetailsLevel: INFO
+2026-12-04T23:52:06.8411301Z State: Stopping, Action: StoppingSite, LastError: ContainerStartupFailure, LastErrorTimestamp: 12/03/2026 20:12:07, LastErrorDetails: The container did not complete startup successfully. Please inspect your container logs for more details., Details: Site started at 12/04/2026 23:50:23 (UTC), DetailsLevel: INFO
+2026-12-04T23:52:06.8415212Z State: Stopping, Action: StoppingSiteContainers, LastError: ContainerStartupFailure, LastErrorTimestamp: 12/03/2026 20:12:07, LastErrorDetails: The container did not complete startup successfully. Please inspect your container logs for more details., Details: Site started at 12/04/2026 23:50:23 (UTC), DetailsLevel: INFO
+2026-12-04T23:52:06.8416035Z Container is terminating. Grace period: 5 seconds.
+2026-12-04T23:52:06.8438842Z Stop and delete container. Retry count = 0
+2026-12-04T23:52:06.8439456Z Stopping container: 5a2282292a68_sfx-api-test.
+2026-12-04T23:52:08.9163194Z Deleting container: 5a2282292a68_sfx-api-test. Retry count = 0
+2026-12-04T23:52:09.2308622Z Container spec TerminationMessagePolicy  path 
+2026-12-04T23:52:09.2309753Z Container is terminated. Total time elapsed: 2389 ms.
+2026-12-04T23:52:09.8219949Z Site: sfx-api-test stopped.

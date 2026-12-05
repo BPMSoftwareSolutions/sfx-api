@@ -1,0 +1,151 @@
+{
+  "document": "sidefx-capability-authority.v1",
+  "capabilityId": "read-observation-telemetry-authority",
+  "meaning": {
+    "intent": "read the declared observation-channel telemetry authority",
+    "outcome": "the caller observes the declared scalar fields, the execution-fact envelope members, the bounded shape fields, the entry fields and the bounded object fields the observation channel may publish"
+  },
+  "cli": {
+    "input": {
+      "type": "json",
+      "contract": "observation-telemetry-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "contracts": [
+    {
+      "id": "observation-telemetry-request.v1",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://schemas.sidefx.local/contracts/observation-telemetry-request.v1.schema.json",
+        "title": "Observation telemetry request",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "contractId"
+        ],
+        "properties": {
+          "contractId": {
+            "const": "observation-telemetry-request.v1"
+          }
+        }
+      }
+    },
+    {
+      "id": "observation-telemetry-authority.v1",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$id": "https://schemas.sidefx.local/contracts/observation-telemetry-authority.v1.schema.json",
+        "title": "Observation telemetry authority",
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "authorityType",
+          "observationFields",
+          "entryFields",
+          "objectFields"
+        ],
+        "properties": {
+          "authorityType": {
+            "const": "observation-telemetry-authority.v1"
+          },
+          "observationFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "entryFields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "objectFields": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "providerEvidence",
+              "display"
+            ],
+            "properties": {
+              "providerEvidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "display": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "deniedMembers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "shapes": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "payloadByteBound": {
+                "type": "integer"
+              },
+              "eventByteBudget": {
+                "type": "integer"
+              },
+              "invocationByteBudget": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "scenarioId": "read-observation-telemetry-authority",
+      "name": "Read the observation telemetry authority",
+      "inputId": "observation-telemetry-request",
+      "inputContract": "observation-telemetry-request.v1",
+      "eventId": "observation-telemetry-authority-requested",
+      "eventAuthority": "read-observation-telemetry-authority.v1",
+      "outcomeId": "observation-telemetry-authority",
+      "outcomeContract": "observation-telemetry-authority.v1",
+      "terminal": true,
+      "root": true,
+      "given": "the current model",
+      "when": "the declared telemetry-authority read executes under the reader boundary",
+      "then": "the reading names the scalar testimony fields, the execution-fact envelope members, the display Entry fields, the declared shape fields with their payload bound and budgets, and the bounded provider-evidence fields the observation channel may publish",
+      "operations": [
+        {
+          "operationId": "read-observation-telemetry-authority.0",
+          "kind": "invoke-port",
+          "portId": "read-observation-telemetry-authority-port"
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "read-observation-telemetry-authority-port",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "\nSELECT (SELECT N'observation-telemetry-authority.v1' AS authorityType,\n JSON_QUERY(N'[\"observationType\",\"testimonyType\",\"phase\",\"status\",\"observedAt\",\"executionId\",\"cellExecutionId\",\"rootExecutionId\",\"parentCellExecutionId\",\"sourceCellExecutionId\",\"scenarioId\",\"stepId\",\"sequence\",\"logicalOrder\",\"cellId\",\"cellAltitude\",\"edgeId\",\"durationMilliseconds\",\"startedAt\",\"completedAt\",\"semanticRole\",\"responsibilityId\",\"responsibilityKind\",\"responsibilityOrdinal\",\"mechanicId\",\"mechanicPath\",\"childScenarioId\",\"parentScenarioId\",\"inputId\",\"eventId\",\"outcomeId\",\"outcomeContractId\",\"sourceCellId\",\"destinationCellId\",\"admissionDisposition\",\"semanticAddress\",\"outcomeClassification\",\"disposition\",\"outcomeVariant\",\"iterationId\",\"occurrenceId\",\"providerProfileId\",\"capabilityId\",\"namespaceId\",\"parentRootExecutionId\",\"invokingCellId\",\"invokingCellExecutionId\",\"kind\",\"occurredAt\",\"admissionRef\",\"authorityRevision\",\"correlationRef\",\"surface\",\"receiptRef\",\"authenticatedClientRef\",\"classification\",\"classificationBasis\",\"callerSuppliedLabel\"]') AS observationFields,\n JSON_QUERY(N'[\"status\",\"text\",\"note\",\"admission\",\"timing\"]') AS entryFields,\n JSON_QUERY(N'{\"providerEvidence\":[\"reachedStage\",\"exchangeCount\",\"transportDisposition\",\"redactionVerified\",\"httpStatus\"],\"display\":[\"entry\"],\"deniedMembers\":[\"authorization\",\"proxy-authorization\",\"x-api-key\",\"x-goog-api-key\",\"api_key\",\"apikey\",\"password\",\"passwd\",\"secret\",\"client_secret\",\"token\",\"access_token\",\"refresh_token\",\"credential\",\"credentials\",\"credentialReference\",\"opaqueCredentialBinding\",\"privateKey\",\"vaultKeyHandle\",\"environment\"],\"shapes\":{\"inputShape\":[\"contractId\",\"payload\",\"payloadRef\"],\"outcomeShape\":[\"contractId\",\"payload\",\"payloadRef\"],\"requestShape\":[\"method\",\"host\",\"path\",\"query\",\"headers\",\"bodyHash\",\"byteLength\"],\"responseShape\":[\"status\",\"headers\",\"body\",\"bodyRef\",\"byteLength\",\"bodyHash\",\"lineageId\",\"effectLineage\",\"providerProfileId\"],\"modelResponse\":[\"contractId\",\"payload\",\"payloadRef\",\"providerProfileId\",\"lineageId\",\"effectLineage\"]},\"payloadByteBound\":4096,\"eventByteBudget\":65536,\"invocationByteBudget\":524288}') AS objectFields\n FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) AS value",
+            "resultColumn": "value"
+          }
+        }
+      ]
+    }
+  ]
+}
