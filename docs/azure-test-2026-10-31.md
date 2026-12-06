@@ -41,8 +41,7 @@ cutover or a replacement acceptance verdict.
   (tag `sfx-api:32a5aeb`). ACR build: `caa7`, succeeded.
 - Kernel: `3988169345c45bb057763ed8fa57b9b5b0c24814c546da32401b63b2848ac224` (SDA `3296bc1`), which
   caches capability definitions per declared generation. The estate declares that generation since
-  sfx-embody `declare-declaration-generation` (change tracking on the 50 tables the definition reads
-  depend on).
+  2026-10-31 (change tracking on the 50 tables the definition reads depend on).
 
 Sequential requests from a workstation, alternating `GET /sfx/v1/nope` (404) and `GET /sfx/v1/session`
 without a credential (401). Server time is time to first byte minus the TLS handshake; nearest-rank

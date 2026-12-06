@@ -27,7 +27,7 @@ Tracker: project `declared-api-frontdoor`, task `daf-open-api-session` (IN_PROGR
 
 ## The boundary: everything declared up to the profile schema
 
-The profile schema is the boundary (sfx-embody `docs/the-boundary.md`). Everything above it is
+The profile schema is the boundary. Everything above it is
 declared rows in the estate, and the kernel resolves it; nothing is written as executable code.
 
 - **Declared (ours):** the capabilities (DSL), their inline SEJ, the interface authority, and every

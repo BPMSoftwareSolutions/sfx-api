@@ -7,9 +7,8 @@
 # sources are:
 # - the owner's directions of 2026-12-05 and 2026-12-06, quoted below;
 # - sej/serve-api-request.sej.json, operation read-circuit-details, at 14cdac7;
-# - the estate's declaration of the capability, sfx-embody sql/migrations/declare-capability-details-reading.sql:4196,
-#   and the installed generation of analysis.read_capability_details,
-#   sfx-embody sql/migrations/repair-capability-details-incomplete-count.sql (2026-10-10, sfx-embody daebfd7);
+# - the estate's declaration of the capability, and the installed generation of analysis.read_capability_details
+#   (its repair of 2026-10-10, repair-capability-details-incomplete-count);
 # - the ontology review's reads of 2026-12-05 through the API on staging, kept in sfx-platform
 #   docs/ontology-maintenance/evidence/2026-12-05/reads.json (untracked there).
 #
@@ -91,8 +90,7 @@ Feature: Every declared capability's details are read in full
       # procedure since sql/migrations/execution-narrative.sql (2026-10-04). The repair keeps the EMPTY row and lets the
       # key admit it (execution_operation_pk bigint NULL UNIQUE), as a preflight and commit migration pair copied from the
       # installed generation's source of record, as repair-capability-details-incomplete-count.sql was.
-      # Written and not applied, 2026-12-06: the pair is sfx-embody
-      # sql/migrations/repair-capability-details-empty-narration-key.sql and .commit.sql. Its procedure section is
+      # Written and not applied, 2026-12-06, as repair-capability-details-empty-narration-key. Its procedure section is
       # retained as engineering candidate sha256:8a9358b4... (draft-object-revision run 02bf1d80-bbc7-63a9-fec3-ce1ab032ce57,
       # retention runs 80115740-7d09-0d50-aac7-12b40e2190dc and 1348491a-374b-1303-831a-4aa9bf7560e0). The governed route
       # refused it: apply-engineering-change preflight, run 7e1f054c-0c74-eb81-54c1-a50845a2a25c, answered
@@ -135,9 +133,13 @@ Feature: Every declared capability's details are read in full
   # Settled 2026-12-06 by the owner ("approved, go with the SDA option and the details repair / stop coming back for
   # approval. We need to serve the frontend and we already have the direction."):
   #
-  # 1. The repair is applied to the staging estate, recorded as an sfx-embody migration pair and executed through the
-  #    estate's own governed engineering-change route (draft-object-revision, apply-engineering-change preflight then
-  #    commit, read back), which sfx-embody's AGENTS.md makes the only route for an ordinary repair.
+  # 1. The repair is applied to the staging estate through the estate's own governed engineering-change route
+  #    (draft-object-revision, apply-engineering-change preflight then commit, read back). On 2026-12-06 that route
+  #    refused it: its installer bounds a source at 131,072 characters and cannot change itself. The owner's direction
+  #    of the same day replaces the route: "The whole point of having the declarative API capability catalog is so that
+  #    we no longer need to build adhoc SQL CRUD operations." and "The capability catalogue should provide everything we
+  #    need to make SQL changes cleanly via the API." The repair is made through such a catalog capability, which is not
+  #    built yet.
   # 2. The screens' backends are published host capabilities, one feature each, answering what each screen reads today,
   #    the estate's answer as it comes, because the screens lay the review out themselves: list-ontology-declarations,
   #    read-ontology-declaration (over this capability) and read-ontology-topology, each with its own GET operation in

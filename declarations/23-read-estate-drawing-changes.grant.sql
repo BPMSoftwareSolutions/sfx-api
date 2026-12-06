@@ -7,8 +7,7 @@
 -- CHANGE TRACKING permission was denied on the object 'identity_namespace'", run e909dc95, 2026-11-02).
 --
 -- No estate-native path can grant it: the engineering-change writer refuses grant tokens by contract, the same gap
--- the estate tracks as ena-mechanic-execute-provisioning (BLOCKED 2026-10-17, docs/request-sda-declared-change-
--- provisioning.md in sfx-embody).
+-- the estate tracks as ena-mechanic-execute-provisioning (BLOCKED 2026-10-17).
 --
 -- The grant changes no data and adds no write permission: VIEW CHANGE TRACKING exposes only the primary keys and
 -- change versions of rows the reader can already SELECT. REVOKE VIEW CHANGE TRACKING ON ... FROM sidefx_reader

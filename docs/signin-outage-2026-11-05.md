@@ -30,8 +30,8 @@ The same probe with the authority and bundle of `f2bf96f` and of `db00da1` answe
 the correct answer for an identifier no principal has.
 
 The host was serving **its own copy of `open-api-session`** from the pinned bundle instead of the estate's definition.
-That copy's login step takes the identity database connection string as a plaintext input value. Since sfx-embody's
-`vault-reference-passing.sql` (2026-11-02, ADR-0019), the estate's carry port hands the leaf an *unopened* reference
+That copy's login step takes the identity database connection string as a plaintext input value. Since 2026-11-02
+(ADR-0019), the estate's carry port hands the leaf an *unopened* reference
 instead, and the leaf opens it inside its own call. The bundle's copy never receives a connection string, so
 `SqlConnection` has none. `serve-http-request` maps that unusable result to 503 `IDENTITY_UNAVAILABLE`.
 

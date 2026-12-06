@@ -46,7 +46,7 @@ Exclusions do not cancel delivery obligations under the product contract.
 
 - sfx-platform's surfaces: the hosted browser, the desktop, the installed CLI and installer publication.
 - The kernel's mechanics (scenario-driven-architecture).
-- The estate's declarations, its lifecycle and the accepted-change register (sfx-embody).
+- The consumer estate: its declarations and its governed changes.
 - Identity facts (sfx-dal).
 - Provider effects implemented outside this repo (sfx-providers).
 - Azure App Service itself. An outage it causes is excluded only with attribution evidence that matches the sample.
@@ -287,7 +287,6 @@ following is attainment:
 | Component | Obligation |
 | --- | --- |
 | sfx-api | Refuse unavailable operations with a named code. Keep session read, logout and revocation semantics stable. Provide stream cursors and gap signals. Provide run read-back by ID (platform §9). Supply the host build identity of every release for change measurement. Own the content delivery host's contract, authenticated admission, ticket and session transport, declared route resolution, security enforcement and deployment accountability ([content-delivery-boundary.v1][cdb]). |
-| sfx-embody | Own the accepted-change register and its classifications. Own content selection, publication eligibility and state, rendering profiles, recovery and delivery acceptance. |
 | sfx-dal | Own canonical principal, grant, audience and revocation facts. |
 | scenario-driven-architecture | Execute the declared mechanics. KV-001 moves the kernel's estate session to the host and retires `session-setup`. |
 | sfx-platform | Consume the API through published contracts. Its probe does not sample the API origin. |

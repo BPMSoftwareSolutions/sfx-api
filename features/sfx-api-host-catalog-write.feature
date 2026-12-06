@@ -5,7 +5,7 @@
 # a document only where none is, and the active pointer only from the object generation the publisher verified against.
 # The sources are:
 # - the owner's direction of 2026-12-05 (features/README.md, directions 16 and 20);
-# - sfx-embody's ADR-0019 (sql/migrations/vault-reference-passing.sql): a port carries a credential reference unopened,
+# - ADR-0019, the estate's credential-reference rule: a port carries a credential reference unopened,
 #   and the provider that consumes it opens the entry inside its own call;
 # - Cloud Storage's object generation preconditions, as the design's example uses them
 #   (`gcloud storage cp --if-generation-match=0`, docs/stable-evolvable-execution-surface.md:480).

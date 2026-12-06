@@ -31,7 +31,7 @@ This directory applies sfx-platform's `docs/sla` discipline (at `2df87d8`) to th
 | `slo-catalogue.json`, `catalogues/` | The same, keyed by the features' `@slo` ids. |
 | `measurement-contract.md` | The same envelope, adapted to a host: an API-only environment, a `hostBuild` binding, `quantiles` and `host` attribution. |
 | `ledger/`, `baselines/` | The same. Original records are pinned in place by commit and digest rather than copied. |
-| `change-admission.md`, `change-admission-policy.v1.json` | Applied, not mirrored: the policy is sfx-embody's. |
+| `change-admission.md`, `change-admission-policy.v1.json` | Applied, not mirrored: cited at sfx-platform. |
 | `primitive-inventory.v1.json` | `host-primitive-inventory.v1.json`. |
 | `content-delivery-boundary.v1.json` | Cited. sfx-api is its accountable owner. |
 | `git-comparison-receipt.md`, `tools/reconcile/`, `tools/slo/` | Not adopted. They are sfx-platform's tools, and here measurement, comparison and reporting must be declared capabilities ([host-sla.md §11](host-sla.md#11-measurement-capabilities-owed)). |

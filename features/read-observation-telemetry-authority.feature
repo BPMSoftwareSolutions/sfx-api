@@ -7,7 +7,7 @@
 # host projects each filtered observation unchanged (project-api-run-events.feature).
 # The sources are SDA's conformance corpus conformance/corpus/kernel/observation-filter.v1.json (rules 13 and 14, the
 # event and invocation budgets), SDA languages/csharp/src/ScenarioKernel/bootstrap/KernelObservation.cs:189-277 at
-# 19326cd3, the authority's installed statement in sfx-embody sql/migrations/extend-observation-telemetry-shapes.sql
+# 19326cd3, the authority's statement as installed in the estate
 # (shapes inputShape, outcomeShape, requestShape, responseShape, modelResponse; payloadByteBound 4096,
 # eventByteBudget 65536, invocationByteBudget 524288), and two staging runs sfx-platform saved on 2026-12-04
 # (desktop/.test-output/live-panel-diagnosis).

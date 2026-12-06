@@ -607,9 +607,8 @@ Warm, on WSL against the estate, `GET /sfx/v1/nope`, `GET /sfx/v1/session` and
 3.0 s of a 3.6 to 3.9 s kernel window, with session setup 0.25 to 0.29 s. That is about the earlier
 1.0 s and 1.8 s together. The reads cross from WSL to Azure SQL; from `sfx-api-test` each costs less.
 
-Since the estate declared `declaration_generation` (2026-10-31, sfx-embody
-`sql/migrations/declare-declaration-generation.sql`: change tracking on the 50 tables those reads
-depend on), the kernel holds the 15 definitions per generation. On WSL against the estate:
+Since the estate declared `declaration_generation` (2026-10-31: change tracking on the 50 tables
+those reads depend on), the kernel holds the 15 definitions per generation. On WSL against the estate:
 
 | | Before | After |
 | --- | --- | --- |
@@ -754,8 +753,8 @@ The local runtime for the declared API is WSL Ubuntu, with the same host facts a
 and the vault at `~/.local/share/sfx/vault/vault.json`. The estate's declared vault providers run
 there unchanged, so every capability runs locally as it does on Azure.
 
-- **Kernel:** built and installed from `C:\lab\repos\scenario-driven-architecture`
-  (`ScenarioKernel install --rid linux-x64 --estate C:\lab\repos\sfx-embody`) and placed at
+- **Kernel:** built and installed from `C:\lab\repos\scenario-driven-architecture` as a Linux
+  install (`--rid linux-x64`), the form `tools/stage-hosted-kernels.py` stages for the image, and placed at
   `/opt/sfx/kernel/<digest>/` with its entry executable, as in the container. The digest and that
   root are in [sfx-api.config.json](sfx-api.config.json).
 - **Vault:** the vault file holds the estate's credentials, `SFX_ESTATE_DATABASE` and

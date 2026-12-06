@@ -20,8 +20,8 @@ Feature: A circuit's drawing change is published on the channel
 
   How it emerged: the platform reuses a drawing until a run admission reports a new authority revision (sfx-platform
   live-circuit/circuit/circuit-scene.js), so a committed edit that no run follows is never seen. The estate's
-  declaration_generation moves on every committed write by any writer and never on a rolled-back one (sfx-embody
-  sql/migrations/declare-declaration-generation.sql). presentationDigest is the SHA-256 of the drawing that
+  declaration_generation moves on every committed write by any writer and never on a rolled-back one (declared
+  2026-10-31). presentationDigest is the SHA-256 of the drawing that
   read-live-scenario-circuit renders, so a new digest is known only by reading the drawing again.
 
   Background:
