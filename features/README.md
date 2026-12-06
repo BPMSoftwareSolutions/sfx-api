@@ -236,7 +236,7 @@ not served.
 | [read-ontology-change-set](read-ontology-change-set.feature) | published host capability, one kept change set | 4 | | | 2 |  | 1 | 1 | |
 | [submit-ontology-change-set](submit-ontology-change-set.feature) | proposed capability, a change set handed to the estate's governed change | 3 | | |  |  |  | 3 | |
 | [apply-estate-sql-change](apply-estate-sql-change.feature) | proposed capability, an estate SQL change through the API's catalog | 3 | | |  |  |  | 3 | |
-| [governed-estate-change](governed-estate-change.feature) | host behavior, a declared change committed only by a governed capability | 6 | | |  |  | 5 | 1 | |
+| [governed-estate-change](governed-estate-change.feature) | host behavior, a declared change committed only by a governed capability | 6 | | | 1 |  | 4 | 1 | |
 | [sfx-api-ingress-resolve](sfx-api-ingress-resolve.feature) | provider capability | 18 | | | 1 | 8 | 5 | 4 | |
 | [sfx-api-ingress-compose](sfx-api-ingress-compose.feature) | provider capability | 9 | | | 1 | 1 | 4 | 3 | |
 | [sfx-api-run-trace-encode](sfx-api-run-trace-encode.feature) | provider capability | 8 | | | 2 | 1 | 1 | 4 | |
@@ -268,7 +268,7 @@ not served.
 | [read-estate-drawing-changes](read-estate-drawing-changes.feature) | read-estate-drawing-changes | 14 | | | | | 7 | 2 | 5 |
 | [capture-estate-live-observation](capture-estate-live-observation.feature) | capture-estate-live-observation | 13 | 2 | | | | 1 | 3 | 9 |
 | [durable-credential-vault](durable-credential-vault.feature) | the container's vault | 10 | 9 | | | | 2 | 6 | 2 |
-| **Total** | | **476** | **57** | **5** | **39** | **33** | **149** | **224** | **26** |
+| **Total** | | **476** | **57** | **5** | **40** | **33** | **148** | **224** | **26** |
 
 Findings: 26 hidden authority, 15 fallbacks and 32 misaligned.
 

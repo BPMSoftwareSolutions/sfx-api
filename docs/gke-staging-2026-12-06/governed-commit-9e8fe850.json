@@ -1,0 +1,211 @@
+{
+ "about": "The first governed commit through the API, on staging revision 11. The host operator started apply-declared-change through POST /sfx/v1/runs (sfx-api client, capability observe, --events) with one project-tracking declared change: a task for this work in the estate's tracker, project declared-api-frontdoor. Kept: the input, the run's admission, start and exit, its output (the declared-change receipt), and the task as read-project-tracker read it back afterwards in run e831d78f-8f7f-b7f2-f453-c577daeaa4f4.",
+ "input": {
+  "contractId": "declared-change.v1",
+  "changeKind": "project-tracking",
+  "payload": {
+   "contractId": "project-tracking-change.v1",
+   "project": {
+    "projectId": "declared-api-frontdoor"
+   },
+   "tasks": [
+    {
+     "projectTaskId": "daf-governed-estate-change",
+     "description": "Governed estate change through the API: a declared change commits only in a run of a capability the host declares governed, started by a principal it authorizes; every other run's declared changes roll back.",
+     "requiredOutcome": "The catalog's declared-change writers (apply-declared-change and the model-* writers) commit for the host operator on a governed C# kernel booted with declaredChangeMode install; any other principal is refused 422 GOVERNED_CHANGE_NOT_AUTHORIZED; ordinary workers stay preflight.",
+     "capabilityRef": "admit-api-run-live",
+     "status": "IN_PROGRESS",
+     "statusDescription": "Released on staging revision 11 (image sha256:be27e6d0, sfx-api 1e8167a), acceptance 6eb8269b ACCEPTED. This task's own write is the lane's first governed commit, through apply-declared-change. Open: the acceptance outline in sfx-api features/governed-estate-change.feature.",
+     "executionEvidenceRef": "sfx-api deploy/gke/README.md (revisions 10 and 11); features/governed-estate-change.feature; docs/gke-staging-2026-12-06/governed-run-ba0091a2.json"
+    }
+   ],
+   "verificationCapabilityId": "read-project-tracker",
+   "preflight": {
+    "input": {},
+    "expected": {
+     "disposition": "terminated"
+    }
+   },
+   "route": {
+    "resolvedDisposition": "terminated"
+   }
+  }
+ },
+ "runId": "9e8fe850-8ec8-60c1-7447-ba8e6f5e77d3",
+ "state": {
+  "runId": "9e8fe850-8ec8-60c1-7447-ba8e6f5e77d3",
+  "state": "completed",
+  "capability": {
+   "object": "capability",
+   "operation": "observe",
+   "subject": "apply-declared-change",
+   "namespace": "sidefx:capabilities",
+   "probeInput": null,
+   "inputDigest": "sha256:d6e523d555faae130acf21760a6d38459a52556b3899b242242bb97e0b3e5dbe"
+  },
+  "exitCode": 0,
+  "startedAt": "2026-12-06T17:29:51.498Z",
+  "endedAt": "2026-12-06T17:29:57.241Z",
+  "partial": false,
+  "output": {
+   "available": true
+  }
+ },
+ "retainedEvents": 55,
+ "gaps": [],
+ "events": [
+  {
+   "eventId": "urn:sfx-api:run-event:9e8fe850-8ec8-60c1-7447-ba8e6f5e77d3:1",
+   "cursor": 1,
+   "at": "2026-12-06T17:29:51.498Z",
+   "kind": "run.admitted",
+   "payload": {
+    "capability": {
+     "object": "capability",
+     "operation": "observe",
+     "subject": "apply-declared-change",
+     "namespace": "sidefx:capabilities",
+     "probeInput": null,
+     "inputDigest": "sha256:d6e523d555faae130acf21760a6d38459a52556b3899b242242bb97e0b3e5dbe"
+    },
+    "admittedAt": "2026-12-06T17:29:51.4123675Z",
+    "authorityRevision": "19@sha256:9cdca80224acdff52ea4f5db8bd39d2640351373202951e7b601b7bebb9ee484"
+   }
+  },
+  {
+   "eventId": "urn:sfx-api:run-event:9e8fe850-8ec8-60c1-7447-ba8e6f5e77d3:2",
+   "cursor": 2,
+   "at": "2026-12-06T17:29:51.498Z",
+   "kind": "run.started",
+   "payload": {
+    "startedAt": "2026-12-06T17:29:51.498Z",
+    "pid": 465,
+    "language": "csharp",
+    "kernelArtifactDigest": "sha256:dee815757f6e0c3db5a6775dbf0b79c3f3171864aaebeefaef0ca0e7ebfce644",
+    "facadeInstance": "b2cac501-f412-47e3-ab15-e9c283d2f5a4",
+    "imageDigest": "sha256:be27e6d0e62b0aaba6ffbc0b27f80eb3ae83127c47a475b60830a89a531b0144",
+    "queue": "governed"
+   }
+  },
+  {
+   "eventId": "urn:sfx-api:run-event:9e8fe850-8ec8-60c1-7447-ba8e6f5e77d3:55",
+   "cursor": 55,
+   "at": "2026-12-06T17:29:57.241Z",
+   "kind": "run.exited",
+   "payload": {
+    "state": "completed",
+    "exitCode": 0,
+    "endedAt": "2026-12-06T17:29:57.241Z",
+    "authorities": [
+     {
+      "capabilityId": "apply-declared-change",
+      "scenarioId": "apply-declared-change",
+      "snapshotId": "sha256:1a770ac0795d10665a88166f8d8c968dc5b2d030fdfab2b837aa6071d135f9e9",
+      "projectionDigest": "sha256:8aae1f306ced5952333da0fb936d2f846081f8ed31b6f627a2099ad49cbbfdb0",
+      "viewDefinitionDigest": "sha256:78fe2aab76a7b3286b8d3ea1ec2f5430e3be56e4ef424329333787773c2e47ec"
+     },
+     {
+      "capabilityId": "run-declared-graph",
+      "scenarioId": "run-declared-graph",
+      "snapshotId": "sha256:1a770ac0795d10665a88166f8d8c968dc5b2d030fdfab2b837aa6071d135f9e9",
+      "projectionDigest": "sha256:8aae1f306ced5952333da0fb936d2f846081f8ed31b6f627a2099ad49cbbfdb0",
+      "viewDefinitionDigest": "sha256:78fe2aab76a7b3286b8d3ea1ec2f5430e3be56e4ef424329333787773c2e47ec"
+     },
+     {
+      "capabilityId": "read-observation-projection",
+      "scenarioId": "read-observation-projection",
+      "snapshotId": "sha256:1a770ac0795d10665a88166f8d8c968dc5b2d030fdfab2b837aa6071d135f9e9",
+      "projectionDigest": "sha256:8aae1f306ced5952333da0fb936d2f846081f8ed31b6f627a2099ad49cbbfdb0",
+      "viewDefinitionDigest": "sha256:78fe2aab76a7b3286b8d3ea1ec2f5430e3be56e4ef424329333787773c2e47ec"
+     }
+    ],
+    "capture": {
+     "records": 52,
+     "dropped": 0
+    }
+   }
+  }
+ ],
+ "output": {
+  "contractId": "declared-change-receipt.v1",
+  "changeId": "install-project-tracking",
+  "changeKind": "project-tracking",
+  "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+  "parametersDigest": "sha256:36b5fd413dc97f79251fb903621113221862b403aa3002a0d69c55747a1eeae7",
+  "modelId": "34",
+  "mode": "install",
+  "disposition": "COMMITTED",
+  "guardsRestored": 0,
+  "before": {
+   "disposition": "ADMITTED",
+   "reason": "project-tracking_ADMITTED"
+  },
+  "result": [
+   [
+    {
+     "result_set": "project_tracking_project",
+     "project_id": "declared-api-frontdoor",
+     "project_display_name": "Declared API and frontdoor",
+     "project_status": "ACTIVE",
+     "action": "UNCHANGED",
+     "modified_date": "2026-10-30T02:45:42.493+00:00"
+    }
+   ],
+   [
+    {
+     "result_set": "project_tracking_tasks",
+     "project_task_id": "daf-governed-estate-change",
+     "project_task_status": "IN_PROGRESS",
+     "action": "ADDED"
+    }
+   ],
+   [
+    {
+     "result_set": "project_tracking_summary",
+     "project_id": "declared-api-frontdoor",
+     "project_action": "UNCHANGED",
+     "tasks": "1",
+     "tasks_added": "1",
+     "tasks_updated": "0",
+     "tasks_unchanged": "0"
+    }
+   ]
+  ]
+ },
+ "readBack": {
+  "runId": "e831d78f-8f7f-b7f2-f453-c577daeaa4f4",
+  "task": [
+   {
+    "project_id": "declared-api-frontdoor",
+    "project_task_id": "daf-governed-estate-change",
+    "project_task_description": "Governed estate change through the API: a declared change commits only in a run of a capability the host declares governed, started by a principal it authorizes; every other run's declared changes roll back.",
+    "project_task_status": "IN_PROGRESS",
+    "project_task_status_description": "Released on staging revision 11 (image sha256:be27e6d0, sfx-api 1e8167a), acceptance 6eb8269b ACCEPTED. This task's own write is the lane's first governed commit, through apply-declared-change. Open: the acceptance outline in sfx-api features/governed-estate-change.feature.",
+    "required_outcome": "The catalog's declared-change writers (apply-declared-change and the model-* writers) commit for the host operator on a governed C# kernel booted with declaredChangeMode install; any other principal is refused 422 GOVERNED_CHANGE_NOT_AUTHORIZED; ordinary workers stay preflight.",
+    "execution_evidence_ref": "sfx-api deploy/gke/README.md (revisions 10 and 11); features/governed-estate-change.feature; docs/gke-staging-2026-12-06/governed-run-ba0091a2.json",
+    "capability_ref": "admit-api-run-live",
+    "taskRevision": 1,
+    "capabilities": [
+     {
+      "capabilityId": "admit-api-run-live",
+      "role": "PERFORM"
+     }
+    ],
+    "deferral_unattributed": false
+   }
+  ],
+  "summary": {
+   "projects": 40,
+   "tasks": 521,
+   "active_projects": 37,
+   "open_tasks": 250
+  },
+  "summaryBefore": {
+   "projects": 40,
+   "tasks": 520,
+   "active_projects": 37,
+   "open_tasks": 249,
+   "runId": "79d08431-3856-b745-00ec-ea49ccbddfdb"
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "sfx-api.sli-observation.v1",
+  "observationId": "baseline:2026-12-06-release-integrity-be27e6d0",
+  "eventId": "release:sha256:be27e6d0e62b0aaba6ffbc0b27f80eb3ae83127c47a475b60830a89a531b0144",
+  "catalogueVersion": "1.0",
+  "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+  "environment": {
+    "name": "staging",
+    "apiOrigin": "https://api-staging.sidefx.io"
+  },
+  "hostBuild": {
+    "sourceCommit": "1e8167a",
+    "imageDigest": "sha256:be27e6d0e62b0aaba6ffbc0b27f80eb3ae83127c47a475b60830a89a531b0144",
+    "bundlePin": "jcKkShti31A7epuwvgI6LMqVv6LPqJHkXtnvK1r9gmk=",
+    "kernelDigest": {
+      "csharp": "sha256:dee815757f6e0c3db5a6775dbf0b79c3f3171864aaebeefaef0ca0e7ebfce644",
+      "node": "sha256:1ebba73db31f91c4ebaee5701950752925d07ec38034345d59ed0776716606dd",
+      "python": "sha256:bb6ddc18af155293fd324c206aca715df9fe165cd9fec8436ebb7905eaa52ae3",
+      "java": "sha256:5863b9864f0efd6c361b88e8614a8e3d35ce8559cebf9a12d8274b4acb04b413"
+    },
+    "hostFilesDigest": "sha256:1e867f152f9fb17b3cfe13a91c24881740ecb7cb2b7a644b50864733aa649e7d"
+  },
+  "slo": "release-integrity",
+  "source": "release-record",
+  "subject": "GKE staging Deployment revision 11: the governed lane declares the catalog's declared-change writers (governed-estate-change.feature), and the first governed change commits through the API",
+  "observedAt": "2026-12-06T17:23:59Z",
+  "recordedAt": "2026-12-06T17:45:00Z",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "deploy/gke/README.md",
+    "docs/gke-staging-2026-12-06/acceptance-6eb8269b-receipt.json",
+    "docs/gke-staging-2026-12-06/acceptance-6eb8269b-readback.json",
+    "docs/gke-staging-2026-12-06/acceptance-6eb8269b-delivery-proof.json",
+    "docs/gke-staging-2026-12-06/governed-commit-9e8fe850.json"
+  ],
+  "qualification": {
+    "status": "unverified",
+    "reason": "The routes this release did not change were not probed again: the release changes only the bundle's governedChanges settings and the admission gate projected from them, which the acceptance attempt and the governed commit exercise. api-availability's measurement is not built (docs/sla/slo-catalogue.json), and no availability samples were taken during the swap. deploy/gke/staging.yaml's image reference was changed after the build and is committed with this record.",
+    "evidence": [
+      "docs/sla/slo-catalogue.json"
+    ]
+  },
+  "detail": {
+    "build": "Base build context image14 prepared from 1e8167a with revision 9's four kernels (SDA c919dab7); deploy/gke layer; tag sfx-api:r11-writers. Before it was applied, tools/test-hosted-languages.sh (csharp, node, python, java, the crossing and the language refusal) passed in the built image with the checks published as tests12. Facade tests (tools/tests, 20) and the hosted provider checks (providers/hosted/tests, 50) passed. Hosted profile sha256:421b9fb977b34c67bc214a2deb05e981300678dff248ade1c2112c208f70539e, unchanged.",
+    "timeline": [
+      "17:23:51 in-flight check: the api container at 87m CPU and no run since 17:11; no run in flight",
+      "17:23:59 kubectl apply: image and SFX_API_IMAGE_DIGEST set together; the Recreate strategy stops revision 10's Pod",
+      "17:24:37 Pod sfx-api-785bbfdddd-fg44d created",
+      "17:25:45 Pod ready, no restarts",
+      "17:26:17 acceptance attempt 6eb8269b executed",
+      "17:29:51 governed run 9e8fe850 started on queue governed, language csharp; 17:29:57 completed, receipt COMMITTED"
+    ],
+    "outage": "about 106 s, 17:23:59 to 17:25:45 (Pod ready), from the Recreate strategy; not sampled.",
+    "cause": "none",
+    "acceptance": "Attempt 6eb8269b-3741-4f66-806b-d14945cfa03c ACCEPTED, executed at 17:26:17, T1 to T9 PASSED, delivery proof FULFILLED (run 0fa4fb9f-56c1-cc2f-72d1-cc4e5365de4f).",
+    "governed": "apply-declared-change, started by the host operator with one project-tracking change, ran on the governed queue (run 9e8fe850-8ec8-60c1-7447-ba8e6f5e77d3) and answered declared-change-receipt.v1 mode install, disposition COMMITTED: task daf-governed-estate-change ADDED to project declared-api-frontdoor. read-project-tracker (run e831d78f-8f7f-b7f2-f453-c577daeaa4f4) read it back; the tracker went from 520 to 521 tasks.",
+    "rollback": "sha256:717e346bfeda1d9a4dc6b85b0b5d2f95aa00d49b705eaca0d61a134a5aa3a5df, not used"
+  }
+}

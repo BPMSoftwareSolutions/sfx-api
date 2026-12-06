@@ -6,7 +6,28 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 
 ## Host catalog
 
-Deployment revision 10 uses image
+Deployment revision 11 uses image
+`sha256:be27e6d0e62b0aaba6ffbc0b27f80eb3ae83127c47a475b60830a89a531b0144`,
+built from `1e8167a`. It is revision 10's host with one change to the bundle's
+settings: `governedChanges` declares the catalog's declared-change writers,
+`apply-declared-change` and the 43 `model-*` capabilities that each apply one
+declared change of their own kind, for the host operator, in place of
+`open-capability-change` and `seal-capability-change`. Its kernels and hosted
+profile are revision 9's. Its deployed host files digest is
+`sha256:1e867f152f9fb17b3cfe13a91c24881740ecb7cb2b7a644b50864733aa649e7d`
+and its bootstrap pin is
+`sha256-base64:jcKkShti31A7epuwvgI6LMqVv6LPqJHkXtnvK1r9gmk=`. Its release
+record is `docs/sla/ledger/2026-12-06-release-integrity-be27e6d0.json`.
+Staging was down for about 106 s while the Recreate strategy swapped the
+Pod. Attempt `6eb8269b-3741-4f66-806b-d14945cfa03c` is `ACCEPTED`, with T1
+through T9 `PASSED`. On this revision the first governed change committed
+through the API: run `9e8fe850-8ec8-60c1-7447-ba8e6f5e77d3`, the operator's
+`apply-declared-change` of one `project-tracking` change, started on the
+governed queue and answered `declared-change-receipt.v1` with mode `install`
+and disposition `COMMITTED`. `read-project-tracker` read the task back
+(`docs/gke-staging-2026-12-06/governed-commit-9e8fe850.json`).
+
+Deployment revision 10 used image
 `sha256:717e346bfeda1d9a4dc6b85b0b5d2f95aa00d49b705eaca0d61a134a5aa3a5df`,
 built from `efc7d85`. Its kernels and hosted profile are revision 9's. It
 adds the host's governed lane (`features/governed-estate-change.feature`):

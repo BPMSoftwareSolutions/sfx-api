@@ -1,8 +1,8 @@
 # The owner's record, 2026-12-06.
 #
 # What this file is: the behavior of the host's governed estate change, which lets a declared change commit to the
-# estate through the API, written as Gherkin. Built in 5aadf62 and efc7d85, released in staging revision 10
-# (deploy/gke/README.md). The sources are:
+# estate through the API, written as Gherkin. Built in 5aadf62, efc7d85 and aba2b2d, released in staging revisions 10
+# and 11 (deploy/gke/README.md). The sources are:
 # - the owner's directions of 2026-12-06: "The capability catalogue should provide everything we need to make SQL
 #   changes cleanly via the API", and "make sure we take care of what the frontend needs to get done. I'm not accepting
 #   any incomplete work. Everything is already approved.";
@@ -33,6 +33,7 @@
 #   envelope as "currently non-executable".
 #
 # Status tags:
+#   @status:proven         ran on staging, and the run is cited
 #   @status:installed      the host does this today, read from host/serve.py, tools/catalog_declarations.py and the
 #                          projected bundle at efc7d85, and checked by providers/hosted/tests and tools/tests
 #   @status:not-built      the owner's direction requires it; nothing implements it yet
@@ -80,7 +81,7 @@ Feature: A governed capability commits its declared changes to the estate, and n
 
   Rule: Only a governed capability, started by a principal it authorizes, commits
 
-    @status:installed
+    @status:proven
     @capability:admit-api-run-live
     @provider:read-api-host-configuration
     Scenario: A governed capability's run executes on a governed worker and its changes commit
@@ -88,9 +89,10 @@ Feature: A governed capability commits its declared changes to the estate, and n
       When the caller starts it through POST /sfx/v1/runs
       Then the run executes on a governed worker, and its run.started event names the queue governed
       And each declared change it makes commits, and its receipt answers disposition COMMITTED
-      # Run ba0091a2 (revision 10) shows the first Then: open-capability-change's run.started names queue governed,
-      # language csharp. The second waits on a governed capability whose declared change runs, which the change
-      # lifecycle cannot be (above).
+      # Proven on revision 11 by run 9e8fe850-8ec8-60c1-7447-ba8e6f5e77d3: the operator's apply-declared-change of one
+      # project-tracking change started on queue governed, language csharp, and answered declared-change-receipt.v1
+      # mode install, disposition COMMITTED; read-project-tracker (run e831d78f-8f7f-b7f2-f453-c577daeaa4f4) read the
+      # task back (docs/gke-staging-2026-12-06/governed-commit-9e8fe850.json).
 
     @status:installed
     @capability:admit-api-run-live
