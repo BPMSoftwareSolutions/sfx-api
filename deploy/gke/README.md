@@ -6,7 +6,35 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 
 ## Host catalog
 
-Deployment revision 11 uses image
+Deployment revision 12 uses image
+`sha256:072aceb0adeb248fc57e5ee8c46ca2392b86735fe8aa7f5e1d605582f867c2ab`,
+built from `c11fb82`. It is revision 11's host with one capability added to
+the bundle's `governedChanges`: `submit-ontology-change-set`
+(`features/submit-ontology-change-set.feature`), a catalog host capability
+that applies a change set through the estate's declared-change writers. Its
+kernels and hosted profile are revision 9's. Its deployed host files digest
+is `sha256:d7f45331390701a7c1f144f7f02d129cdf79dace36cec5f684d5eed6b10a05ad`
+and its bootstrap pin is
+`sha256-base64:hXKL65Uc4JmIHAWh8+HHvxzqKYPhfscKruHvVslZQ5g=`. Its release
+record is `docs/sla/ledger/2026-12-06-release-integrity-072aceb0.json`.
+Staging was down for at most 109 s while the Recreate strategy swapped the
+Pod. Attempt `d6683054-6e5b-48a1-a1b1-834fa891a3fa` is `ACCEPTED`, with T1
+through T9 `PASSED`. The active catalog is
+`sha256:329cf3c858cd52e2f96b3aed0b79a0264b6815465214aafdefc4caa593465931`,
+generation 19's capabilities and `submit-ontology-change-set`. The operator's
+submission `ebf1ac9b-2f04-1524-de34-cdd9d8153e81` ran on the governed queue
+and answered `SUBMITTED`, its writer's receipt `COMMITTED`
+(`docs/gke-staging-2026-12-06/submit-ontology-change-set-runs.json`).
+An earlier catalog, `sha256:52624341…`, also held
+`preview-ontology-change-set`. Its run `6e1c8d72` ran on an ordinary worker,
+but its nested writers committed instead of rolling back, and set
+`sql-database-reader`'s provider role to `platform`. That catalog was rolled
+back to generation 19 two minutes later and the preview withdrawn. The role
+stays `platform`, because no declared writer restores it
+(`features/governed-estate-change.feature`, finding
+`nested-declared-change-commits`).
+
+Deployment revision 11 used image
 `sha256:be27e6d0e62b0aaba6ffbc0b27f80eb3ae83127c47a475b60830a89a531b0144`,
 built from `1e8167a`. It is revision 10's host with one change to the bundle's
 settings: `governedChanges` declares the catalog's declared-change writers,

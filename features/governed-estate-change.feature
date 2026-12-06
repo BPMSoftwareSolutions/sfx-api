@@ -103,11 +103,21 @@ Feature: A governed capability commits its declared changes to the estate, and n
       Then admission answers 422 with GOVERNED_CHANGE_NOT_AUTHORIZED, naming the capability, and no run is admitted
 
     @status:installed
+    @finding:nested-declared-change-commits
     @capability:admit-api-run-live
     Scenario: Any other run's declared changes still roll back
       When a capability the host does not declare governed makes a declared change
       Then the run executes on a worker, its run.started event names no queue, and the change's receipt answers
         disposition ROLLED_BACK, as on revision 9
+      # Finding, staging revision 12, 2026-12-06: this does not hold for a declared change made by a nested
+      # invocation. Run 6e1c8d72-7e2d-34fa-96f9-b549ee5a25ac of preview-ontology-change-set (catalog generation 20)
+      # started with queue null on an ordinary C# worker. Its two nested apply-declared-change invocations, through
+      # generic-capability-invocation, answered mode install and disposition COMMITTED. The second set
+      # sql-database-reader's providerRole to platform (definition 268889), and the estate keeps it: no declared writer
+      # restores an earlier role, because model.declare_provider_role refuses PROVIDER_ROLE_STALE_DEFINITION (runs
+      # 65e911ad and 4ad8d51c on the governed queue). The kernel's nested invocation does not run its declared change
+      # under the worker's declaredChangeMode (SDA). Until it does, a capability that nests apply-declared-change
+      # commits on any worker, so the gate holds only for runs that start a writer directly.
 
     @status:installed
     @capability:admit-api-run-live

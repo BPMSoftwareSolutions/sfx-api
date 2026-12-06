@@ -10,7 +10,7 @@
 # - governed-estate-change.feature: a run of a capability the host does not declare governed executes on a worker booted
 #   with declaredChangeMode "preflight", where the kernel's declared-change runner runs each change in full and rolls it
 #   back, answering disposition ROLLED_BACK with the before-state and the installer's result sets;
-# - submit-ontology-change-set.feature, whose composition this capability shares.
+# - submit-ontology-change-set.feature, whose composition this capability would share.
 #
 # Status tags:
 #   @status:proven         ran on staging through the API, and the run is cited
@@ -39,9 +39,11 @@ Feature: A change set's preview runs every writer and keeps nothing
   not a governed capability: any signed-in caller may preview, and nothing is kept. It does not hold a change set for
   its checks, which the screens evaluate and submission requires.
 
-  How it is built (sfx-api, 2026-12-06): catalog/ontology/preview-ontology-change-set/capability.json, the same graph
-  as submit-ontology-change-set's with mode preflight, status PREVIEWED where every receipt is ROLLED_BACK, and no hold
-  for open checks. Its answer is ontology-change-set-submission.v1, as submission's.
+  Why it is not built (staging, 2026-12-06): it was built as submit-ontology-change-set's graph with mode preflight
+  (c11fb82) and published in catalog generation 20. Its first run, 6e1c8d72-7e2d-34fa-96f9-b549ee5a25ac, ran on an
+  ordinary worker, and its nested writers committed instead of rolling back (governed-estate-change.feature, finding
+  nested-declared-change-commits). The catalog was rolled back to generation 19 (run bb3da385) and the source removed.
+  A preview is built when a nested declared change runs under the worker's declaredChangeMode.
 
   Provider acceptance applies to every scenario that invokes a provider. Each required provider has one @provider:<id>
   tag on that scenario. For each expected call, acceptance compares the tag with the accepted binding for that scenario

@@ -1,0 +1,432 @@
+{
+ "about": "submit-ontology-change-set on staging revision 12 (image sha256:072aceb0, sfx-api c11fb82), 2026-12-06, through POST /sfx/v1/runs (sfx-api client, capability observe, --events) by the host operator. Kept per run: the input, start, exit and output. Also kept: the preview run whose nested writers committed on an ordinary worker (features/governed-estate-change.feature, finding nested-declared-change-commits), the catalog rollback that withdrew it, and the two governed runs that could not restore the provider's earlier role.",
+ "catalog": {
+  "generation20Withdrawn": "sha256:526243414fc8193144a4b27521489eedb40fac1aa8646a6d8aad5ec0c846435f",
+  "rollbackRun": "bb3da385-22a0-086f-9030-f1c696b1dfff",
+  "active": "sha256:329cf3c858cd52e2f96b3aed0b79a0264b6815465214aafdefc4caa593465931",
+  "activationRun": "bf2465db-1042-b150-ef60-6b0638b563e8"
+ },
+ "submitted": {
+  "runId": "ebf1ac9b-2f04-1524-de34-cdd9d8153e81",
+  "capability": "submit-ontology-change-set",
+  "input": {
+   "changeSet": {
+    "$schema": "contracts/change-set.schema.json",
+    "id": "cs-0906",
+    "title": "sql-database-reader's provider role",
+    "status": "awaiting-decision",
+    "finding": "The provider's declared role is the one the estate reads.",
+    "level": "identity",
+    "subject": {
+     "id": "sql-database-reader",
+     "kind": "provider",
+     "to": "providers?provider=sql-database-reader"
+    },
+    "targets": [
+     {
+      "key": "provider-sql-database-reader"
+     }
+    ],
+    "about": "Acceptance of submit- and preview-ontology-change-set on staging, 2026-12-06.",
+    "changes": [
+     {
+      "field": "role",
+      "current": "platform",
+      "proposed": "platform"
+     }
+    ],
+    "checks": [
+     {
+      "id": "role-read",
+      "title": "Declared role read",
+      "line": "The declared role is platform.",
+      "state": "passed"
+     }
+    ],
+    "recurrence": {
+     "rule": "provider-role-declared",
+     "scope": "catalogue",
+     "on": "warn"
+    },
+    "drafted": "2026-12-06",
+    "by": "sfx-api acceptance"
+   }
+  },
+  "state": "completed",
+  "exitCode": 0,
+  "started": {
+   "startedAt": "2026-12-06T18:25:25.917Z",
+   "language": "csharp",
+   "queue": "governed",
+   "imageDigest": "sha256:072aceb0adeb248fc57e5ee8c46ca2392b86735fe8aa7f5e1d605582f867c2ab",
+   "kernelArtifactDigest": "sha256:dee815757f6e0c3db5a6775dbf0b79c3f3171864aaebeefaef0ca0e7ebfce644"
+  },
+  "endedAt": "2026-12-06T18:25:43.227Z",
+  "nestedInvocations": 1,
+  "output": {
+   "contractId": "ontology-change-set-submission.v1",
+   "status": "SUBMITTED",
+   "code": null,
+   "mode": "install",
+   "changeSetId": "cs-0906",
+   "holds": [],
+   "openChecks": [],
+   "limit": 8,
+   "changes": [
+    {
+     "index": 0,
+     "field": "role",
+     "subject": "sql-database-reader",
+     "changeKind": "model-declare-provider-role",
+     "current": "platform",
+     "proposed": "platform",
+     "code": null,
+     "receipt": {
+      "contractId": "declared-change-receipt.v1",
+      "changeId": "install-model-declare-provider-role",
+      "changeKind": "model-declare-provider-role",
+      "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+      "parametersDigest": "sha256:0086ab0ad77037fa8c005db7cc726d29fc2d98c1b8063eeaaa5d3a67aa289932",
+      "modelId": "34",
+      "mode": "install",
+      "disposition": "COMMITTED",
+      "guardsRestored": 0,
+      "before": {
+       "disposition": "ADMITTED",
+       "reason": "model-declare-provider-role_ADMITTED"
+      },
+      "result": [
+       [
+        {
+         "result_set": "provider_role",
+         "provider_id": "sql-database-reader",
+         "action": "already_declared",
+         "provider_definition_pk": "572",
+         "definition_after": "268889",
+         "provider_role": "platform",
+         "definition_digest": "231092de965f43861a149b0aca3d433fdd59b8e4c10cf0f5c42ef9eddb2a1ef3"
+        }
+       ]
+      ]
+     }
+    }
+   ],
+   "recurrence": {
+    "rule": "provider-role-declared",
+    "scope": "catalogue",
+    "on": "warn",
+    "registered": false,
+    "code": "ONTOLOGY_RECURRENCE_UNREGISTERED"
+   }
+  }
+ },
+ "held": {
+  "runId": "cec8b1a5-b8ae-0d87-f2bd-239eeea3a08f",
+  "capability": "submit-ontology-change-set",
+  "input": {
+   "changeSet": {
+    "$schema": "contracts/change-set.schema.json",
+    "id": "cs-0907",
+    "title": "sql-database-reader's provider role",
+    "status": "awaiting-decision",
+    "finding": "The provider's declared role is the one the estate reads.",
+    "level": "identity",
+    "subject": {
+     "id": "sql-database-reader",
+     "kind": "provider",
+     "to": "providers?provider=sql-database-reader"
+    },
+    "targets": [
+     {
+      "key": "provider-sql-database-reader"
+     }
+    ],
+    "about": "Acceptance of submit- and preview-ontology-change-set on staging, 2026-12-06.",
+    "changes": [
+     {
+      "field": "intent",
+      "current": "Read SQL.",
+      "proposed": "Read the estate."
+     }
+    ],
+    "checks": [
+     {
+      "id": "role-read",
+      "title": "Declared role read",
+      "line": "The declared role is overlay.",
+      "state": "pending"
+     }
+    ],
+    "recurrence": {
+     "rule": "provider-role-declared",
+     "scope": "catalogue",
+     "on": "warn"
+    },
+    "drafted": "2026-12-06",
+    "by": "sfx-api acceptance"
+   }
+  },
+  "state": "completed",
+  "exitCode": 0,
+  "started": {
+   "startedAt": "2026-12-06T18:26:08.421Z",
+   "language": "csharp",
+   "queue": "governed",
+   "imageDigest": "sha256:072aceb0adeb248fc57e5ee8c46ca2392b86735fe8aa7f5e1d605582f867c2ab",
+   "kernelArtifactDigest": "sha256:dee815757f6e0c3db5a6775dbf0b79c3f3171864aaebeefaef0ca0e7ebfce644"
+  },
+  "endedAt": "2026-12-06T18:26:18.129Z",
+  "nestedInvocations": 0,
+  "output": {
+   "contractId": "ontology-change-set-submission.v1",
+   "status": "HELD",
+   "code": "ONTOLOGY_CHANGE_SET_HELD",
+   "mode": "install",
+   "changeSetId": "cs-0907",
+   "holds": [
+    "ONTOLOGY_CHANGE_SET_CHECKS_OPEN",
+    "ONTOLOGY_CHANGE_UNWRITABLE"
+   ],
+   "openChecks": [
+    "role-read"
+   ],
+   "limit": 8,
+   "changes": [
+    {
+     "index": 0,
+     "field": "intent",
+     "subject": "sql-database-reader",
+     "changeKind": null,
+     "current": "Read SQL.",
+     "proposed": "Read the estate.",
+     "code": "ONTOLOGY_CHANGE_UNWRITABLE",
+     "receipt": null
+    }
+   ],
+   "recurrence": {
+    "rule": "provider-role-declared",
+    "scope": "catalogue",
+    "on": "warn",
+    "registered": false,
+    "code": "ONTOLOGY_RECURRENCE_UNREGISTERED"
+   }
+  }
+ },
+ "previewCommitted": {
+  "runId": "6e1c8d72-7e2d-34fa-96f9-b549ee5a25ac",
+  "capability": "preview-ontology-change-set",
+  "input": {
+   "changeSet": {
+    "$schema": "contracts/change-set.schema.json",
+    "id": "cs-0903",
+    "title": "sql-database-reader's provider role",
+    "status": "awaiting-decision",
+    "finding": "The provider's declared role is the one the estate reads.",
+    "level": "identity",
+    "subject": {
+     "id": "sql-database-reader",
+     "kind": "provider",
+     "to": "providers?provider=sql-database-reader"
+    },
+    "targets": [
+     {
+      "key": "provider-sql-database-reader"
+     }
+    ],
+    "about": "Acceptance of submit- and preview-ontology-change-set on staging, 2026-12-06.",
+    "changes": [
+     {
+      "field": "role",
+      "current": "overlay",
+      "proposed": "overlay"
+     },
+     {
+      "field": "role",
+      "current": "overlay",
+      "proposed": "platform"
+     }
+    ],
+    "checks": [
+     {
+      "id": "role-read",
+      "title": "Declared role read",
+      "line": "The declared role is overlay.",
+      "state": "passed"
+     }
+    ],
+    "recurrence": {
+     "rule": "provider-role-declared",
+     "scope": "catalogue",
+     "on": "warn"
+    },
+    "drafted": "2026-12-06",
+    "by": "sfx-api acceptance"
+   }
+  },
+  "state": "completed",
+  "exitCode": 0,
+  "started": {
+   "startedAt": "2026-12-06T18:13:53.916Z",
+   "language": "csharp",
+   "queue": null,
+   "imageDigest": "sha256:072aceb0adeb248fc57e5ee8c46ca2392b86735fe8aa7f5e1d605582f867c2ab",
+   "kernelArtifactDigest": "sha256:dee815757f6e0c3db5a6775dbf0b79c3f3171864aaebeefaef0ca0e7ebfce644"
+  },
+  "endedAt": "2026-12-06T18:14:34.530Z",
+  "nestedInvocations": 2,
+  "output": {
+   "contractId": "ontology-change-set-submission.v1",
+   "status": "INCOMPLETE",
+   "code": "ONTOLOGY_CHANGE_SET_INCOMPLETE",
+   "mode": "preflight",
+   "changeSetId": "cs-0903",
+   "holds": [],
+   "openChecks": [],
+   "limit": 8,
+   "changes": [
+    {
+     "index": 0,
+     "field": "role",
+     "subject": "sql-database-reader",
+     "changeKind": "model-declare-provider-role",
+     "current": "overlay",
+     "proposed": "overlay",
+     "code": null,
+     "receipt": {
+      "contractId": "declared-change-receipt.v1",
+      "changeId": "install-model-declare-provider-role",
+      "changeKind": "model-declare-provider-role",
+      "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+      "parametersDigest": "sha256:a1a9a884f10fa6f26cbd311cd28e5f7cb4411b47017b9883aaa3176e79ef5b11",
+      "modelId": "34",
+      "mode": "install",
+      "disposition": "COMMITTED",
+      "guardsRestored": 0,
+      "before": {
+       "disposition": "ADMITTED",
+       "reason": "model-declare-provider-role_ADMITTED"
+      },
+      "result": [
+       [
+        {
+         "result_set": "provider_role",
+         "provider_id": "sql-database-reader",
+         "action": "already_declared",
+         "provider_definition_pk": "572",
+         "definition_after": "247764",
+         "provider_role": "overlay",
+         "definition_digest": "3ff89846d85215b1353caad4fb0f3d5ce2e90321a04daec57d6abe52e2b5b645"
+        }
+       ]
+      ]
+     }
+    },
+    {
+     "index": 1,
+     "field": "role",
+     "subject": "sql-database-reader",
+     "changeKind": "model-declare-provider-role",
+     "current": "overlay",
+     "proposed": "platform",
+     "code": null,
+     "receipt": {
+      "contractId": "declared-change-receipt.v1",
+      "changeId": "install-model-declare-provider-role",
+      "changeKind": "model-declare-provider-role",
+      "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+      "parametersDigest": "sha256:0086ab0ad77037fa8c005db7cc726d29fc2d98c1b8063eeaaa5d3a67aa289932",
+      "modelId": "34",
+      "mode": "install",
+      "disposition": "COMMITTED",
+      "guardsRestored": 0,
+      "before": {
+       "disposition": "ADMITTED",
+       "reason": "model-declare-provider-role_ADMITTED"
+      },
+      "result": [
+       [
+        {
+         "result_set": "provider_role",
+         "provider_id": "sql-database-reader",
+         "action": "role_declared",
+         "provider_definition_pk": "572",
+         "definition_after": "268889",
+         "provider_role": "platform",
+         "definition_digest": "231092de965f43861a149b0aca3d433fdd59b8e4c10cf0f5c42ef9eddb2a1ef3"
+        }
+       ]
+      ]
+     }
+    }
+   ],
+   "recurrence": {
+    "rule": "provider-role-declared",
+    "scope": "catalogue",
+    "on": "warn",
+    "registered": false,
+    "code": "ONTOLOGY_RECURRENCE_UNREGISTERED"
+   }
+  }
+ },
+ "restoreRefused": [
+  {
+   "runId": "65e911ad-9a17-3aee-25c2-e68c2b08e81f",
+   "input": {
+    "contractId": "declared-change.v1",
+    "changeKind": "model-declare-provider-role",
+    "payload": {
+     "contractId": "model-declare-provider-role-change.v1",
+     "provider_id": "sql-database-reader",
+     "role": "overlay",
+     "expected_definition_digest": "231092de965f43861a149b0aca3d433fdd59b8e4c10cf0f5c42ef9eddb2a1ef3",
+     "on_conflict": "REPLACE",
+     "verificationCapabilityId": "read-harness-authoring-state",
+     "preflight": {
+      "input": {
+       "changeKind": "model-declare-provider-role",
+       "includeDefinitions": false
+      },
+      "expected": {
+       "disposition": "terminated"
+      }
+     },
+     "route": {
+      "resolvedDisposition": "terminated"
+     }
+    }
+   },
+   "queue": "governed",
+   "state": "failed",
+   "code": "PROVIDER_ROLE_STALE_DEFINITION"
+  },
+  {
+   "runId": "4ad8d51c-66df-b484-ad32-ba2c2c62a9aa",
+   "input": {
+    "contractId": "declared-change.v1",
+    "changeKind": "model-declare-provider-role",
+    "payload": {
+     "contractId": "model-declare-provider-role-change.v1",
+     "provider_id": "sql-database-reader",
+     "role": "overlay",
+     "on_conflict": "REPLACE",
+     "verificationCapabilityId": "read-harness-authoring-state",
+     "preflight": {
+      "input": {
+       "changeKind": "model-declare-provider-role",
+       "includeDefinitions": false
+      },
+      "expected": {
+       "disposition": "terminated"
+      }
+     },
+     "route": {
+      "resolvedDisposition": "terminated"
+     }
+    }
+   },
+   "queue": "governed",
+   "state": "failed",
+   "code": "PROVIDER_ROLE_STALE_DEFINITION"
+  }
+ ]
+}

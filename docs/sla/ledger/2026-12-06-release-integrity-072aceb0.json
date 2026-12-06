@@ -1,0 +1,64 @@
+{
+ "schema": "sfx-api.sli-observation.v1",
+ "observationId": "baseline:2026-12-06-release-integrity-072aceb0",
+ "eventId": "release:sha256:072aceb0adeb248fc57e5ee8c46ca2392b86735fe8aa7f5e1d605582f867c2ab",
+ "catalogueVersion": "1.0",
+ "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+ "environment": {
+  "name": "staging",
+  "apiOrigin": "https://api-staging.sidefx.io"
+ },
+ "hostBuild": {
+  "sourceCommit": "c11fb82",
+  "imageDigest": "sha256:072aceb0adeb248fc57e5ee8c46ca2392b86735fe8aa7f5e1d605582f867c2ab",
+  "bundlePin": "hXKL65Uc4JmIHAWh8+HHvxzqKYPhfscKruHvVslZQ5g=",
+  "kernelDigest": {
+   "csharp": "sha256:dee815757f6e0c3db5a6775dbf0b79c3f3171864aaebeefaef0ca0e7ebfce644",
+   "node": "sha256:1ebba73db31f91c4ebaee5701950752925d07ec38034345d59ed0776716606dd",
+   "python": "sha256:bb6ddc18af155293fd324c206aca715df9fe165cd9fec8436ebb7905eaa52ae3",
+   "java": "sha256:5863b9864f0efd6c361b88e8614a8e3d35ce8559cebf9a12d8274b4acb04b413"
+  },
+  "hostFilesDigest": "sha256:d7f45331390701a7c1f144f7f02d129cdf79dace36cec5f684d5eed6b10a05ad"
+ },
+ "slo": "release-integrity",
+ "source": "release-record",
+ "subject": "GKE staging Deployment revision 12: submit-ontology-change-set joins the governed lane (submit-ontology-change-set.feature) and applies a change set through the estate's declared-change writers",
+ "observedAt": "2026-12-06T18:05:07Z",
+ "recordedAt": "2026-12-06T18:40:00Z",
+ "good": 1,
+ "bad": 0,
+ "excluded": 0,
+ "evidence": [
+  "deploy/gke/README.md",
+  "docs/gke-staging-2026-12-06/acceptance-d6683054-receipt.json",
+  "docs/gke-staging-2026-12-06/acceptance-d6683054-readback.json",
+  "docs/gke-staging-2026-12-06/acceptance-d6683054-delivery-proof.json",
+  "docs/gke-staging-2026-12-06/submit-ontology-change-set-runs.json"
+ ],
+ "qualification": {
+  "status": "unverified",
+  "reason": "The routes this release did not change were not probed again: the release adds one capability to the bundle's governedChanges, which the acceptance attempt and the submission runs exercise. api-availability's measurement is not built (docs/sla/slo-catalogue.json), and no availability samples were taken during the swap. deploy/gke/staging.yaml's image reference was changed after the build and is committed with this record.",
+  "evidence": [
+   "docs/sla/slo-catalogue.json"
+  ]
+ },
+ "detail": {
+  "build": "Base build context image15 prepared from c11fb82 with revision 9's four kernels (SDA c919dab7); deploy/gke layer; tag sfx-api:r12-submit. Before it was applied, tools/test-hosted-languages.sh (csharp, node, python, java, the crossing and the language refusal) passed in the built image with the checks published as tests13. The governed lane tests (tools/tests/test_governed_lane.py, 9) and the hosted provider checks (providers/hosted/tests, 55) passed. Hosted profile sha256:421b9fb977b34c67bc214a2deb05e981300678dff248ade1c2112c208f70539e, unchanged.",
+  "timeline": [
+   "18:04 in-flight check: no run in the facade's log for the last hour; the api container at 388m CPU",
+   "18:05:07 kubectl apply: image and SFX_API_IMAGE_DIGEST set together; the Recreate strategy stops revision 11's Pod",
+   "18:05:50 Pod sfx-api-65fcd5b7d4-sndgf created",
+   "18:06:56 Pod ready, no restarts",
+   "18:07:29 acceptance attempt d6683054 executed",
+   "18:12 catalog sha256:52624341 (submit and preview) activated; 18:14 preview run 6e1c8d72 committed on an ordinary worker; 18:16 catalog rolled back to sha256:9cdca802 (run bb3da385)",
+   "18:23 catalog sha256:329cf3c8 (submit only) activated (run bf2465db)",
+   "18:25:25 submission ebf1ac9b on queue governed: SUBMITTED, receipt COMMITTED, already_declared"
+  ],
+  "outage": "at most 109 s, 18:05:07 to 18:06:56 (Pod ready), from the Recreate strategy; not sampled.",
+  "cause": "none",
+  "acceptance": "Attempt d6683054-6e5b-48a1-a1b1-834fa891a3fa ACCEPTED, executed at 18:07:29, T1 to T9 PASSED, delivery proof FULFILLED (run d693d080-664c-032b-fe89-7c2d9517f68b).",
+  "governed": "submit-ontology-change-set, started by the host operator, ran on the governed queue (run ebf1ac9b-2f04-1524-de34-cdd9d8153e81) and applied its one change through a nested apply-declared-change: receipt mode install, disposition COMMITTED, writer action already_declared. A held change set (run cec8b1a5) answered HELD with no nested invocation.",
+  "incident": "preview-ontology-change-set's run 6e1c8d72-7e2d-34fa-96f9-b549ee5a25ac, on an ordinary worker (queue null), committed its nested declared changes (mode install) instead of rolling them back, and set sql-database-reader's providerRole from overlay to platform. The catalog was rolled back within about 2 minutes and the preview withdrawn; the role remains platform, since model.declare_provider_role refuses to restore an existing definition (PROVIDER_ROLE_STALE_DEFINITION, runs 65e911ad and 4ad8d51c). Recorded as governed-estate-change.feature's finding nested-declared-change-commits.",
+  "rollback": "sha256:be27e6d0e62b0aaba6ffbc0b27f80eb3ae83127c47a475b60830a89a531b0144, not used"
+ }
+}

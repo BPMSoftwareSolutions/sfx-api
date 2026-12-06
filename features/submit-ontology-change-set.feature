@@ -1,4 +1,5 @@
-# The owner's record, 2026-12-06 (approved: "go ahead, build submit-ontology-change-set").
+# The owner's record, 2026-12-06 (approved: "go ahead, build submit-ontology-change-set"). Built in c11fb82; released
+# in staging revision 12 and catalog sha256:329cf3c858cd52e2f96b3aed0b79a0264b6815465214aafdefc4caa593465931.
 #
 # What this file is: the behavior of submit-ontology-change-set, which applies a change set the ontology maintenance
 # screens drafted to the estate through the catalog's declared-change writers, written as Gherkin. It is a host
@@ -57,8 +58,8 @@ Feature: A change set is applied to the estate through the catalog's declared-ch
   - Authority: submit-ontology-change-set is a governed capability (read-api-host-configuration, governedChanges), so
     it commits only for the principals the host authorizes; any other principal is refused 422
     GOVERNED_CHANGE_NOT_AUTHORIZED before anything runs. Submitting is the approval the screens ask for.
-  - Preview: preview-ontology-change-set composes the same changes and runs each writer on an ordinary worker, where
-    it rolls back (preview-ontology-change-set.feature).
+  - Preview: not built (preview-ontology-change-set.feature): a nested declared change commits on an ordinary worker
+    today (governed-estate-change.feature, finding nested-declared-change-commits).
   - Scope and preconditions: a change is applied only by a writer that changes exactly its field of its declaration.
     A change set is applied whole or not at all: if any change has no writer, no decided value or a value its writer
     refuses, or any check has not passed, it is held and nothing is applied.
@@ -85,7 +86,7 @@ Feature: A change set is applied to the estate through the catalog's declared-ch
 
   Rule: A change set whose every change has a writer, and whose checks passed, is applied
 
-    @status:not-built
+    @status:proven
     @capability:submit-ontology-change-set
     @provider:apply-declared-change
     Scenario: Each change is applied by its writer and commits
@@ -94,8 +95,11 @@ Feature: A change set is applied to the estate through the catalog's declared-ch
       Then each change is applied through apply-declared-change by its writer, on the governed queue
       And the answer is ontology-change-set-submission.v1, status SUBMITTED and code null, with each change's
         declared-change-receipt.v1, disposition COMMITTED
+      # Staging revision 12, catalog sha256:329cf3c858cd52e2f96b3aed0b79a0264b6815465214aafdefc4caa593465931, run
+      # ebf1ac9b-2f04-1524-de34-cdd9d8153e81 (docs/gke-staging-2026-12-06/submit-ontology-change-set-runs.json): queue governed, one nested apply-declared-change, receipt mode
+      # install, disposition COMMITTED, writer action already_declared (the role was already the proposed one).
 
-    @status:not-built
+    @status:installed
     @capability:submit-ontology-change-set
     Scenario Outline: A change set that cannot be applied whole is held, and nothing is applied
       Given a change set with <defect>
@@ -110,24 +114,30 @@ Feature: A change set is applied to the estate through the catalog's declared-ch
         | a role change to a value other than overlay or platform      | the change, code ONTOLOGY_CHANGE_VALUE_INVALID              |
         | a check whose state is not passed                            | the open checks, code ONTOLOGY_CHANGE_SET_CHECKS_OPEN       |
         | more than 8 changes                                          | code ONTOLOGY_CHANGE_SET_TOO_LARGE                          |
+      # Run cec8b1a5-b8ae-0d87-f2bd-239eeea3a08f (docs/gke-staging-2026-12-06/submit-ontology-change-set-runs.json) proved two rows together: an intent change and a pending check
+      # answered HELD with holds ONTOLOGY_CHANGE_SET_CHECKS_OPEN and ONTOLOGY_CHANGE_UNWRITABLE, and no nested
+      # invocation ran. The other rows are the same expression, not run.
 
-    @status:not-built
+    @status:installed
     @capability:submit-ontology-change-set
     Scenario: What is not a change set is refused
       When the host's operator submits something keep-ontology-change-set would refuse
       Then the answer is status REFUSED, code ONTOLOGY_CHANGE_SET_INVALID, and no writer runs
 
-    @status:not-built
+    @status:installed
     @capability:submit-ontology-change-set
     @provider:apply-declared-change
     Scenario: A writer that does not commit leaves the submission incomplete, naming every receipt
-      Given a change set whose second change's writer refuses or rolls back
+      Given a change set whose second change's writer rolls back or answers no receipt
       When the host's operator submits it
       Then the answer is status INCOMPLETE, code ONTOLOGY_CHANGE_SET_INCOMPLETE, with each change's receipt as answered
+      # A writer that refuses throws in its transaction: run directly, apply-declared-change then fails its run with the
+      # writer's code in the run's events (runs 65e911ad and 4ad8d51c, PROVIDER_ROLE_STALE_DEFINITION). A nested
+      # refusal inside a submission has not been run.
 
   Rule: Only the host's governed principals submit
 
-    @status:not-built
+    @status:installed
     @capability:admit-api-run-live
     @provider:read-api-host-configuration
     Scenario: A principal the host does not authorize is refused before anything runs
@@ -137,7 +147,7 @@ Feature: A change set is applied to the estate through the catalog's declared-ch
 
   Rule: Each field is applied only by a writer that changes exactly that field
 
-    @status:not-built
+    @status:proven
     @capability:submit-ontology-change-set
     @provider:apply-declared-change
     Scenario: A provider's role is applied by model-declare-provider-role
@@ -149,12 +159,15 @@ Feature: A change set is applied to the estate through the catalog's declared-ch
       # model.declare_provider_role (read 2026-12-06) changes only providerRole: it re-mints the provider's definition
       # with that one member changed, carries its implementation rows to the new definition, answers already_declared
       # when the role is already the proposed one, and refuses PROVIDER_ROLE_INVALID for any role but overlay or
-      # platform, and PROVIDER_ROLE_CONFLICT when a role is declared and on_conflict is not REPLACE. Its only guard on
+      # platform, and PROVIDER_ROLE_CONFLICT when a role is declared and on_conflict is not REPLACE. Run ebf1ac9b applied
+      # it as model-declare-provider-role with on_conflict REPLACE. It cannot restore a role whose definition
+      # already exists, because the re-mint resolves to that older definition and it refuses
+      # PROVIDER_ROLE_STALE_DEFINITION (runs 65e911ad and 4ad8d51c). Its only guard on
       # the declared role is that conflict: with REPLACE it does not compare the declared role with the change's
       # current value. The declaration a role change names must be a provider: the writer answers
       # PROVIDER_ROLE_PROVIDER_NOT_FOUND for any other.
 
-    @status:not-built
+    @status:installed
     @capability:submit-ontology-change-set
     Scenario Outline: A field the estate has no exact writer for is held until it has one
       Given a change set with a <field> change to a <kind>
@@ -181,7 +194,7 @@ Feature: A change set is applied to the estate through the catalog's declared-ch
 
   Rule: The change set's recurrence rule is answered with the submission
 
-    @status:not-built
+    @status:proven
     @capability:submit-ontology-change-set
     Scenario: The recurrence rule is answered as not registered
       When a change set is submitted
@@ -189,11 +202,11 @@ Feature: A change set is applied to the estate through the catalog's declared-ch
         ONTOLOGY_RECURRENCE_UNREGISTERED
       # No estate capability registers a rule that warns or blocks future declarations at publication (searched
       # 2026-12-06: the catalog's 862 capabilities and the 93 declared-change kinds). The rule is registered when one
-      # exists.
+      # exists. Runs ebf1ac9b and cec8b1a5 answered it so.
 
   Rule: Every provider-dependent step names its provider binding and proves it
 
-    @status:not-built
+    @status:proven
     @capability:submit-ontology-change-set
     @provider:apply-declared-change
     Scenario: Each step of a submission honors its provider binding, proved by the run
@@ -202,6 +215,7 @@ Feature: A change set is applied to the estate through the catalog's declared-ch
         | apply each change              | apply-declared-change, through generic-capability-invocation.v1   | declared-change-receipt.v1 for the change's kind, mode install       | the nested invocation and its returned outcome in the run    |
       When a change set is submitted
       Then each call produces the result its binding requires
+      # Run ebf1ac9b retained one nested-capability-invocation.v1 of apply-declared-change and its receipt.
 
   Rule: Acceptance holds only for what the runs prove
 

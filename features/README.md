@@ -234,7 +234,8 @@ not served.
 | [keep-ontology-change-set](keep-ontology-change-set.feature) | published host capability, keeps a change set draft as a run's output | 3 | | | 2 |  |  | 1 | |
 | [list-ontology-change-sets](list-ontology-change-sets.feature) | published host capability, the Change sets list | 4 | | | 2 |  | 1 | 1 | |
 | [read-ontology-change-set](read-ontology-change-set.feature) | published host capability, one kept change set | 4 | | | 2 |  | 1 | 1 | |
-| [submit-ontology-change-set](submit-ontology-change-set.feature) | proposed capability, a change set handed to the estate's governed change | 3 | | |  |  |  | 3 | |
+| [submit-ontology-change-set](submit-ontology-change-set.feature) | published host capability, governed: a change set applied through the estate's declared-change writers | 10 | | | 4 |  | 5 | 1 | |
+| [preview-ontology-change-set](preview-ontology-change-set.feature) | proposed capability, a change set's writers run and rolled back | 6 | | | | | | 6 | |
 | [apply-estate-sql-change](apply-estate-sql-change.feature) | proposed capability, an estate SQL change through the API's catalog | 3 | | |  |  |  | 3 | |
 | [governed-estate-change](governed-estate-change.feature) | host behavior, a declared change committed only by a governed capability | 6 | | | 1 |  | 4 | 1 | |
 | [sfx-api-ingress-resolve](sfx-api-ingress-resolve.feature) | provider capability | 18 | | | 1 | 8 | 5 | 4 | |
@@ -268,7 +269,7 @@ not served.
 | [read-estate-drawing-changes](read-estate-drawing-changes.feature) | read-estate-drawing-changes | 14 | | | | | 7 | 2 | 5 |
 | [capture-estate-live-observation](capture-estate-live-observation.feature) | capture-estate-live-observation | 13 | 2 | | | | 1 | 3 | 9 |
 | [durable-credential-vault](durable-credential-vault.feature) | the container's vault | 10 | 9 | | | | 2 | 6 | 2 |
-| **Total** | | **476** | **57** | **5** | **40** | **33** | **148** | **224** | **26** |
+| **Total** | | **489** | **57** | **5** | **44** | **33** | **153** | **228** | **26** |
 
 Findings: 26 hidden authority, 15 fallbacks and 32 misaligned.
 
@@ -463,9 +464,11 @@ Where the design departs from the record, checked on 2026-12-05:
     `GET /ontology/reviews`, the caller's six newest;
   - call 3, change sets: the API keeps a draft, not the estate. keep-ontology-change-set keeps it as a run's output,
     list-ontology-change-sets answers `GET /ontology/change-sets` and read-ontology-change-set answers
-    `GET /ontology/change-sets/{runId}`. Submitting hands a change set to the estate's governed change
-    (open-capability-change); that, validation and the recurrence rule are not built
-    (submit-ontology-change-set.feature).
+    `GET /ontology/change-sets/{runId}`. submit-ontology-change-set, a governed capability (staging revision 12),
+    applies a change set whole through the estate's declared-change writers, or holds it; a provider's role is the
+    only field with an exact writer, and the recurrence rule is answered as not registered
+    (submit-ontology-change-set.feature). A preview is not built: a nested declared change committed on an ordinary
+    worker (preview-ontology-change-set.feature; governed-estate-change.feature, nested-declared-change-commits).
   The hosted kernel passes a refuse inside a transformation through as the cell's input instead of failing the run, so
   each of these answers a refusal as a value (read-ontology-declaration-set.feature).
 
