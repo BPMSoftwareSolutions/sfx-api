@@ -1,0 +1,24 @@
+{
+  "operationId": "read-ontology-topology",
+  "method": "GET",
+  "path": "/ontology/topology",
+  "callers": [
+    "machine",
+    "user"
+  ],
+  "resolves": {
+    "kind": "capability",
+    "capabilityId": "read-ontology-topology",
+    "outputContractId": "estate-topology-result.v1"
+  },
+  "input": {},
+  "meaning": "The estate topology the ontology maintenance screens draw: the estate topology read (read-estate-execution-topology) within 500 capabilities and 2000 relationships, as it answers, through the host catalog's read-ontology-topology.",
+  "telemetry": "ontology.topology",
+  "segments": {
+    "0": "",
+    "1": "sfx",
+    "2": "v1",
+    "3": "ontology",
+    "4": "topology"
+  }
+}

@@ -1,0 +1,192 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "read-ontology-topology",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "read-ontology-topology",
+  "graphSource": {
+    "capabilityId": "read-ontology-topology",
+    "rootScenarioId": "read-ontology-topology",
+    "scenarios": [
+      {
+        "scenarioId": "read-ontology-topology",
+        "input": {
+          "inputId": "read-ontology-topology-request",
+          "contract": {
+            "contractId": "read-ontology-topology-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "read-ontology-topology-requested",
+          "executionAuthorityId": "read-ontology-topology.v1"
+        },
+        "outcome": {
+          "outcomeId": "read-ontology-topology-outcome",
+          "contract": {
+            "contractId": "estate-topology-result.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "read-ontology-topology",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "executionAuthorities": [
+      {
+        "id": "read-ontology-topology.v1",
+        "owningScenarioId": "read-ontology-topology",
+        "operations": [
+          {
+            "operationId": "read-ontology-topology.prepare",
+            "kind": "invoke-port",
+            "portId": "read-ontology-topology-prepare"
+          },
+          {
+            "operationId": "read-ontology-topology.read",
+            "kind": "invoke-port",
+            "portId": "read-ontology-topology-read"
+          },
+          {
+            "operationId": "read-ontology-topology.answer",
+            "kind": "invoke-port",
+            "portId": "read-ontology-topology-answer"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "interfaces": [
+        {
+          "interfaceId": "read-ontology-topology-cli",
+          "kind": "cli",
+          "rootScenarioId": "read-ontology-topology",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "read-ontology-topology-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "read-ontology-topology-prepare",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "object",
+              "fields": {
+                "executionTarget": {
+                  "op": "literal",
+                  "value": "read-estate-execution-topology"
+                },
+                "executionNamespace": {
+                  "op": "literal",
+                  "value": "sidefx:capabilities"
+                },
+                "executionScenario": {
+                  "op": "literal",
+                  "value": "read-estate-execution-topology"
+                },
+                "inputType": {
+                  "op": "literal",
+                  "value": "json"
+                },
+                "dispatchRequest": {
+                  "op": "literal",
+                  "value": {
+                    "capabilityLimit": 500,
+                    "relationshipLimit": 2000
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "portId": "read-ontology-topology-read",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "generic-capability-invocation",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        {
+          "portId": "read-ontology-topology-answer",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "path",
+              "path": "result"
+            }
+          }
+        }
+      ],
+      "projectionBindings": []
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "read-ontology-topology-request.v1": {
+          "schemaRef": "read-ontology-topology-request.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "estate-topology-result.v1": {
+          "schemaRef": "estate-topology-result.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "read-ontology-topology-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "read-ontology-topology",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "read-ontology-topology",
+      "input_id": "read-ontology-topology-request",
+      "event_id": "read-ontology-topology-requested",
+      "responsibility": "Read the estate topology an ontology maintenance screen draws, as the estate topology read answers it.",
+      "outcome_id": "read-ontology-topology-outcome",
+      "scenario_definition_digest": "aaIhVXYZOQ8AikhWaeSDQGauN423KNhHUdmMvlFNZtQ="
+    }
+  ]
+}

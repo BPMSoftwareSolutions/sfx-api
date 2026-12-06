@@ -1,0 +1,187 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "list-ontology-declarations",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "list-ontology-declarations",
+  "graphSource": {
+    "capabilityId": "list-ontology-declarations",
+    "rootScenarioId": "list-ontology-declarations",
+    "scenarios": [
+      {
+        "scenarioId": "list-ontology-declarations",
+        "input": {
+          "inputId": "list-ontology-declarations-request",
+          "contract": {
+            "contractId": "list-ontology-declarations-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "list-ontology-declarations-requested",
+          "executionAuthorityId": "list-ontology-declarations.v1"
+        },
+        "outcome": {
+          "outcomeId": "list-ontology-declarations-outcome",
+          "contract": {
+            "contractId": "ontology-declarations.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "list-ontology-declarations",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "executionAuthorities": [
+      {
+        "id": "list-ontology-declarations.v1",
+        "owningScenarioId": "list-ontology-declarations",
+        "operations": [
+          {
+            "operationId": "list-ontology-declarations.prepare",
+            "kind": "invoke-port",
+            "portId": "list-ontology-declarations-prepare"
+          },
+          {
+            "operationId": "list-ontology-declarations.read",
+            "kind": "invoke-port",
+            "portId": "list-ontology-declarations-read"
+          },
+          {
+            "operationId": "list-ontology-declarations.answer",
+            "kind": "invoke-port",
+            "portId": "list-ontology-declarations-answer"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "interfaces": [
+        {
+          "interfaceId": "list-ontology-declarations-cli",
+          "kind": "cli",
+          "rootScenarioId": "list-ontology-declarations",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "list-ontology-declarations-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "list-ontology-declarations-prepare",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "object",
+              "fields": {
+                "executionTarget": {
+                  "op": "literal",
+                  "value": "list-capabilities"
+                },
+                "executionNamespace": {
+                  "op": "literal",
+                  "value": "sidefx:capabilities"
+                },
+                "executionScenario": {
+                  "op": "literal",
+                  "value": "list-capabilities"
+                },
+                "inputType": {
+                  "op": "literal",
+                  "value": "json"
+                },
+                "dispatchRequest": {
+                  "op": "literal",
+                  "value": {}
+                }
+              }
+            }
+          }
+        },
+        {
+          "portId": "list-ontology-declarations-read",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "generic-capability-invocation",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        {
+          "portId": "list-ontology-declarations-answer",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "path",
+              "path": "result"
+            }
+          }
+        }
+      ],
+      "projectionBindings": []
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "list-ontology-declarations-request.v1": {
+          "schemaRef": "list-ontology-declarations-request.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "ontology-declarations.v1": {
+          "schemaRef": "ontology-declarations.v1.schema.json",
+          "schema": {}
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "list-ontology-declarations-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "list-ontology-declarations",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "list-ontology-declarations",
+      "input_id": "list-ontology-declarations-request",
+      "event_id": "list-ontology-declarations-requested",
+      "responsibility": "List the estate declarations an ontology maintenance screen reviews, as the estate catalogue answers them.",
+      "outcome_id": "list-ontology-declarations-outcome",
+      "scenario_definition_digest": "jx9uIzQS0OfxaHxs1uMpncVG6BYpvrkeH3Tn8SgWq0I="
+    }
+  ]
+}

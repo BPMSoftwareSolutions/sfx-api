@@ -1,0 +1,27 @@
+{
+  "operationId": "list-ontology-declarations",
+  "method": "GET",
+  "path": "/ontology/declarations",
+  "callers": [
+    "machine",
+    "user"
+  ],
+  "resolves": {
+    "kind": "capability",
+    "capabilityId": "list-ontology-declarations"
+  },
+  "input": {},
+  "meaning": "The estate declarations the ontology maintenance screens review: the estate catalogue (list-capabilities) as it answers, through the host catalog's list-ontology-declarations.",
+  "cache": {
+    "ttlMilliseconds": 30000,
+    "refresh": "$query.refresh"
+  },
+  "telemetry": "ontology.declarations",
+  "segments": {
+    "0": "",
+    "1": "sfx",
+    "2": "v1",
+    "3": "ontology",
+    "4": "declarations"
+  }
+}

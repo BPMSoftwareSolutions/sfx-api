@@ -1,0 +1,207 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "read-ontology-declaration",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "read-ontology-declaration",
+  "graphSource": {
+    "capabilityId": "read-ontology-declaration",
+    "rootScenarioId": "read-ontology-declaration",
+    "scenarios": [
+      {
+        "scenarioId": "read-ontology-declaration",
+        "input": {
+          "inputId": "read-ontology-declaration-request",
+          "contract": {
+            "contractId": "read-ontology-declaration-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "read-ontology-declaration-requested",
+          "executionAuthorityId": "read-ontology-declaration.v1"
+        },
+        "outcome": {
+          "outcomeId": "read-ontology-declaration-outcome",
+          "contract": {
+            "contractId": "capability-details.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "read-ontology-declaration",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "executionAuthorities": [
+      {
+        "id": "read-ontology-declaration.v1",
+        "owningScenarioId": "read-ontology-declaration",
+        "operations": [
+          {
+            "operationId": "read-ontology-declaration.prepare",
+            "kind": "invoke-port",
+            "portId": "read-ontology-declaration-prepare"
+          },
+          {
+            "operationId": "read-ontology-declaration.read",
+            "kind": "invoke-port",
+            "portId": "read-ontology-declaration-read"
+          },
+          {
+            "operationId": "read-ontology-declaration.answer",
+            "kind": "invoke-port",
+            "portId": "read-ontology-declaration-answer"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "interfaces": [
+        {
+          "interfaceId": "read-ontology-declaration-cli",
+          "kind": "cli",
+          "rootScenarioId": "read-ontology-declaration",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "read-ontology-declaration-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "read-ontology-declaration-prepare",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "object",
+              "fields": {
+                "executionTarget": {
+                  "op": "literal",
+                  "value": "read-capability-details"
+                },
+                "executionNamespace": {
+                  "op": "literal",
+                  "value": "sidefx:capabilities"
+                },
+                "executionScenario": {
+                  "op": "literal",
+                  "value": "read-capability-details"
+                },
+                "inputType": {
+                  "op": "literal",
+                  "value": "json"
+                },
+                "dispatchRequest": {
+                  "op": "object",
+                  "fields": {
+                    "capabilityId": {
+                      "op": "path",
+                      "path": "capabilityId"
+                    },
+                    "namespaceId": {
+                      "op": "path",
+                      "path": "namespaceId"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "portId": "read-ontology-declaration-read",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "generic-capability-invocation",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        {
+          "portId": "read-ontology-declaration-answer",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "path",
+              "path": "result"
+            }
+          }
+        }
+      ],
+      "projectionBindings": []
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "read-ontology-declaration-request.v1": {
+          "schemaRef": "read-ontology-declaration-request.v1.schema.json",
+          "schema": {
+            "type": "object",
+            "required": [
+              "capabilityId"
+            ],
+            "properties": {
+              "capabilityId": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "capability-details.v1": {
+          "schemaRef": "capability-details.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "read-ontology-declaration-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "read-ontology-declaration",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "read-ontology-declaration",
+      "input_id": "read-ontology-declaration-request",
+      "event_id": "read-ontology-declaration-requested",
+      "responsibility": "Read one estate declaration in full for an ontology maintenance screen, as the estate details read answers it.",
+      "outcome_id": "read-ontology-declaration-outcome",
+      "scenario_definition_digest": "1LkqvvD3JOVuCUsTSHYw29n6YwOcxkaqpUekkT6poVU="
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "operationId": "read-ontology-declaration",
+  "method": "GET",
+  "path": "/ontology/declarations/{capabilityId}",
+  "callers": [
+    "machine",
+    "user"
+  ],
+  "resolves": {
+    "kind": "capability",
+    "capabilityId": "read-ontology-declaration",
+    "outputContractId": "capability-details.v1",
+    "timeoutMilliseconds": 90000
+  },
+  "input": {
+    "capabilityId": "$path.capabilityId",
+    "namespaceId": "$query.namespaceId"
+  },
+  "meaning": "One estate declaration read in full for the ontology maintenance screens: the estate details read (read-capability-details) as it answers, every set included, through the host catalog's read-ontology-declaration.",
+  "cache": {
+    "ttlMilliseconds": 30000,
+    "refresh": "$query.refresh"
+  },
+  "telemetry": "ontology.declaration",
+  "segments": {
+    "0": "",
+    "1": "sfx",
+    "2": "v1",
+    "3": "ontology",
+    "4": "declarations",
+    "5": {
+      "param": "capabilityId"
+    }
+  }
+}
