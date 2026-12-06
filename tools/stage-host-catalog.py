@@ -1,9 +1,14 @@
-"""Partition the generated declarations and pin the bootstrap in every staged kernel."""
+"""Partition the generated declarations and pin the bootstrap in every staged kernel.
+
+The content operations keep their declared segments: the frontdoor joins only a published operation that declares them.
+"""
 import base64
 import hashlib
 import json
 from pathlib import Path
 import sys
+
+import catalog_declarations as cd
 
 
 def read(path):
@@ -37,24 +42,17 @@ def stage(repo, target):
     routes = carry['expression']['fields']['result']['fields']['value']['fields']['interface']['value']['operations']
     operations = [op for op in routes if op['resolves'].get('capabilityId') in published]
     routes[:] = [op for op in routes if op not in operations]
-    for operation in operations:
-        operation.pop('segments', None)
     candidate = {
         'operation': 'publish',
         'capabilities': [{'document': documents[name], 'fixtures': []} for name in sorted(published)],
         'operations': operations,
     }
     manifest['capabilities'] = [entry for entry in manifest['capabilities'] if entry['capabilityId'] not in published]
-    publisher = documents['publish-host-capabilities']['graphSource']
-    binding = next(p for p in publisher['interfaceAuthority']['portBindings'] if p['portId'].endswith('-open'))
-    settings = binding['configuration']
-    settings['bootstrapCapabilities'] = sorted(set(documents) - published)
-    settings['bootstrapOperations'] = [{key: op[key] for key in ('operationId', 'method', 'path')} for op in routes]
+    # The publisher refuses a catalog that shadows the image's own capabilities or routes, and admits an anonymous
+    # route only when the image does; the frontdoor joins a published anonymous route on the same condition.
     public = [op for op in operations if 'anonymous' in op['callers']]
-    settings['publicOperations'] = public
-    for port in front['interfaceAuthority']['portBindings']:
-        if port['platformCapabilityId'] == 'sfx-api-catalog-interface-port.v1':
-            port['configuration']['publicOperations'] = public
+    cd.fill_bootstrap(documents['publish-host-capabilities'], set(documents) - published, routes, public)
+    cd.interface(documents['serve-api-request'], public)
 
     (bundle / 'capabilities').mkdir(parents=True)
     for entry in manifest['capabilities']:

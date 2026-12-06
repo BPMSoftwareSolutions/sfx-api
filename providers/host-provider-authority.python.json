@@ -354,7 +354,7 @@
                       },
                       "sha256Base64": {
                         "op": "literal",
-                        "value": "pVYe6odt3tRuv746ssaf2ZjpCy7o3ke5RocXGCpk2mg="
+                        "value": "OPmwG71GZW4Ghfu+ZoxbCVflHwF2aK3O0KOajf9T7W4="
                       },
                       "carry": {
                         "op": "path",
@@ -625,7 +625,7 @@
                         },
                         "else": {
                           "op": "literal",
-                          "value": "sha256-base64:pVYe6odt3tRuv746ssaf2ZjpCy7o3ke5RocXGCpk2mg="
+                          "value": "sha256-base64:OPmwG71GZW4Ghfu+ZoxbCVflHwF2aK3O0KOajf9T7W4="
                         }
                       }
                     },
@@ -1005,30 +1005,6 @@
       "implementationRef": "sidefx:dependencies/sfx-api-host-child-process"
     },
     {
-      "mechanicId": "sfx-api-host-catalog-read-port.v1",
-      "providerProfileId": "sfx-api-host-catalog-read",
-      "providerProfileDigest": "sha256:aa21d8ef40ce891bd70d64fce502790ee13c179b0052eb4bac250adc33d97136",
-      "implementationRef": "providers/hosted/catalog_snapshot.py#read"
-    },
-    {
-      "mechanicId": "sfx-api-catalog-interface-port.v1",
-      "providerProfileId": "sfx-api-catalog-interface",
-      "providerProfileDigest": "sha256:cac8c2c8fa722fa6b4717428b311568f2cfeca4f2c22eb8058a46c0bc36f27eb",
-      "implementationRef": "providers/hosted/CatalogRoutes.cs#Create"
-    },
-    {
-      "mechanicId": "sfx-api-host-catalog-write-port.v1",
-      "providerProfileId": "sfx-api-host-catalog-write",
-      "providerProfileDigest": "sha256:6c2c40d4558ff483be37d5531931710ac07821b8541fd7aa247c3412949f62ac",
-      "implementationRef": "providers/hosted/CatalogPublication.cs#Create"
-    },
-    {
-      "mechanicId": "sfx-api-catalog-evolution-port.v1",
-      "providerProfileId": "sfx-api-catalog-evolution",
-      "providerProfileDigest": "sha256:b7de92064a27eb9acd721034c05b886df80efa571f8bf5a419afe167afe34d73",
-      "implementationRef": "providers/hosted/CatalogEvolution.cs#Create"
-    },
-    {
       "mechanicId": "sfx-api-content-selection-port.v1",
       "providerProfileId": "sfx-api-content-selection",
       "providerProfileDigest": "sha256:fa72aa7637ec0f0a2a38bea517e744c818dc0c31e7165a11d0c56adc0a3ad855",
@@ -1085,8 +1061,44 @@
     {
       "mechanicId": "sfx-api-run-language-port.v1",
       "providerProfileId": "sfx-api-run-language",
-      "providerProfileDigest": "sha256:8c8d9e9c4b7df1fa7f9de4edaea84e663ffb3867a11ca9d69d7b315da6fcc91c",
+      "providerProfileDigest": "sha256:24c164e34e33f9ad89bc68fc8a3ee7f95e22923e32a76ee3998bcd442245e276",
       "implementationRef": "providers/hosted/RunLanguage.cs#Create"
+    },
+    {
+      "mechanicId": "sfx-api-host-catalog-read-port.v1",
+      "providerProfileId": "sfx-api-host-catalog-read",
+      "providerProfileDigest": "sha256:aa21d8ef40ce891bd70d64fce502790ee13c179b0052eb4bac250adc33d97136",
+      "implementationRef": "providers/hosted/catalog_snapshot.py#read"
+    },
+    {
+      "mechanicId": "sfx-api-host-catalog-write-port.v1",
+      "providerProfileId": "sfx-api-host-catalog-write",
+      "providerProfileDigest": "sha256:b37a11deb3ec713a1bd13782930b8de3f5f862d0048cd688fe5a09823f2ac658",
+      "implementationRef": "providers/hosted/CatalogStore.cs#Create"
+    },
+    {
+      "mechanicId": "sfx-api-catalog-interface-port.v1",
+      "providerProfileId": "sfx-api-catalog-interface",
+      "providerProfileDigest": "sha256:76866003e3e0439889c1b26c50447f39b23b1d7a6ca1b7e347a5eb7e3a3427c1",
+      "implementationRef": "providers/hosted/CatalogInterface.cs#Create"
+    },
+    {
+      "mechanicId": "sfx-api-delivery-facts-port.v1",
+      "providerProfileId": "sfx-api-delivery-facts",
+      "providerProfileDigest": "sha256:2db6726040236a855afe614fbd9fff84ee8eeee8dff4d26f11cc118638670f57",
+      "implementationRef": "providers/hosted/HostFacts.cs#Create"
+    },
+    {
+      "mechanicId": "sfx-api-run-trace-port.v1",
+      "providerProfileId": "sfx-api-run-trace-decode",
+      "providerProfileDigest": "sha256:e94e63d87a1d2f21448fda59bec0cb0d2d3923ab7b936ba5b38f041b689f0ad1",
+      "implementationRef": "providers/hosted/RunTrace.cs#Create"
+    },
+    {
+      "mechanicId": "sfx-api-contained-host-invocation.v1",
+      "providerProfileId": "sfx-api-contained-host-invocation",
+      "providerProfileDigest": "sha256:ea4e3b94858322f72d70180d508cbb107e907fa9f1a7b6be8f1da2e14443247c",
+      "implementationRef": "providers/hosted/ContainedInvocation.cs#Create"
     },
     {
       "mechanicId": "sfx-api-acceptance-csharp-only-port.v1",

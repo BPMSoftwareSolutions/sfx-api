@@ -9,8 +9,22 @@ import hashlib
 import json
 from pathlib import Path
 
+import catalog_declarations as cd
+
 # Java comes last, so a run goes to a Java kernel only when no other language holds every provider it needs.
 PREFERENCE = ('csharp', 'node', 'python', 'java')
+
+HOST_MODULES = tuple({'profile': profile, 'mechanic': mechanic, 'module': module, 'effect': effect}
+                     for profile, mechanic, module, effect in (
+    ('sfx-api-run-language', 'sfx-api-run-language-port.v1', 'RunLanguage', 'observation'),
+    ('sfx-api-host-catalog-read', 'sfx-api-host-catalog-read-port.v1', 'CatalogReadPort', 'observation'),
+    ('sfx-api-host-catalog-write', 'sfx-api-host-catalog-write-port.v1', 'CatalogStore', 'effect'),
+    ('sfx-api-catalog-interface', 'sfx-api-catalog-interface-port.v1', 'CatalogInterface', 'observation'),
+    ('sfx-api-delivery-facts', 'sfx-api-delivery-facts-port.v1', 'HostFacts', 'observation'),
+    ('sfx-api-run-trace-decode', 'sfx-api-run-trace-port.v1', 'RunTrace', 'observation'),
+    ('sfx-api-contained-host-invocation', 'sfx-api-contained-host-invocation.v1', 'ContainedInvocation', 'effect')))
+# Host modules whose decisions moved into the declarations.
+RETIRED_MODULES = ('sfx-api-catalog-evolution',)
 
 
 def run_languages(root):
@@ -88,14 +102,21 @@ def project(root, authority):
     save(settings)
 
     reader_id = 'sfx-api-run-language'
-    source = root / 'providers/hosted/RunLanguage.cs'
-    digest = 'sha256:' + hashlib.sha256(source.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
-    replace('schedulerProviders', 'providerProfileId', {
-        'providerProfileId': reader_id, 'providerAssembly': 'hosted/Sfx.HostedProviders.dll',
-        'providerModule': 'Sfx.HostedProviders.RunLanguage', 'providerExport': 'Create',
-        'factory': True, 'effectClassification': 'observation'})
-    replace('overlayBindings', 'mechanicId', {'mechanicId': reader_id + '-port.v1', 'providerProfileId': reader_id,
-            'providerProfileDigest': digest, 'implementationRef': 'providers/hosted/RunLanguage.cs#Create'})
+    # The C# host modules the host's own declarations bind. Each is mechanical: run selection, the catalog store's
+    # reads and writes, the frontdoor's catalog read, facts about the delivery, trace decoding and a contained host
+    # invocation. The rules that use them are declared (tools/catalog_declarations.py).
+    for module in HOST_MODULES:
+        source = root / 'providers/hosted' / (module['module'] + '.cs')
+        digest = 'sha256:' + hashlib.sha256(source.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+        replace('schedulerProviders', 'providerProfileId', {
+            'providerProfileId': module['profile'], 'providerAssembly': 'hosted/Sfx.HostedProviders.dll',
+            'providerModule': 'Sfx.HostedProviders.' + module['module'], 'providerExport': 'Create',
+            'factory': True, 'effectClassification': module['effect']})
+        replace('overlayBindings', 'mechanicId', {
+            'mechanicId': module['mechanic'], 'providerProfileId': module['profile'], 'providerProfileDigest': digest,
+            'implementationRef': 'providers/hosted/' + module['module'] + '.cs#Create'})
+    for section, key in (('schedulerProviders', 'providerProfileId'), ('overlayBindings', 'providerProfileId')):
+        authority[section][:] = [entry for entry in authority[section] if entry[key] not in RETIRED_MODULES]
 
     # The dependency is the single authority for each probe's program.
     for lang in languages:
@@ -167,17 +188,12 @@ def project(root, authority):
         installed[profile] = list(operation['programs'])
     for profile in derivation.HOSTED_PORTS:
         installed[profile] = ['csharp', 'java']
-    installed[reader_id] = ['csharp']
-    installed['sfx-api-catalog-interface'] = ['csharp']
-    installed['sfx-api-host-catalog-write'] = ['csharp']
-    installed['sfx-api-catalog-evolution'] = ['csharp']
+    for module in HOST_MODULES:
+        installed[module['profile']] = ['csharp']
     settings = port(read('read-api-host-configuration'), 'answer')['configuration']['expression']['value']
     operator = settings['hostCatalog']['operatorPrincipalId']
-    admission = {'operatorPrincipalId': operator, 'capabilities': ['publish-host-capabilities', 'verify-capability-evolution'],
-                 'ingressChain': ['serve-http-request', 'serve-api-request', 'admit-api-run-live', 'select-api-run-language']}
     port(selector, 'answer').update(platformCapabilityId=reader_id + '-port.v1',
-        configuration={'preference': runs['languagePreference'], 'providerLanguages': installed,
-                       'operatorAdmission': admission})
+        configuration={'preference': runs['languagePreference'], 'providerLanguages': installed})
     selector = json.loads(json.dumps(selector).replace('hosted-execution-probe.v1', 'api-run-language.v1'))
     selector['closure'][0]['responsibility'] = 'Select workers from the compiled provider requirements of the closure.'
     save(selector)
@@ -187,7 +203,7 @@ def project(root, authority):
         operations[:0] = [operation(admit, 'select-prepare', expression(dispatch(selector['capabilityId'], ref('')))),
                           operation(admit, 'select', invoke)]
     prepare = port(admit, 'register-prepare')['configuration']
-    sql = prepare['expression']
+    sql = cd.ungated(prepare['expression'])
     if sql['op'] == 'if':
         sql = sql['else']
     sql['fields']['dispatchRequest']['fields']['input'] = ref('result.registration')
@@ -205,13 +221,11 @@ def project(root, authority):
         request = request['values'][0]
     request['fields']['crossings'] = ref('admission.crossings', 'admitted')
     revision = ref('admission.authorityRevision', 'admitted')
-    publication = {'op': 'equals', 'left': ref('admission.subject', 'admitted'),
-                   'right': lit('publish-host-capabilities')}
-    publication_input = obj(admissionReference=ref('admission.input.admissionReference', 'admitted'),
-                            runId=ref('runId', 'admitted'))
     envelope['request'] = {'op': 'merge', 'values': [request, {
-        'op': 'if', 'when': revision, 'then': obj(authorityRevision=revision), 'else': obj()}, {
-        'op': 'if', 'when': publication, 'then': obj(input=publication_input), 'else': obj()}]}
+        'op': 'if', 'when': revision, 'then': obj(authorityRevision=revision), 'else': obj()},
+        cd.operator_run_input()]}
+    # Only the host catalog's operator is admitted to the catalog's operator capabilities.
+    cd.admission(admit, operator)
     save(admit)
 
     events = read('project-api-run-events')

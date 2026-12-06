@@ -128,12 +128,19 @@ Feature: A host capability changes on the serving host with no change to the hos
     @capability:verify-capability-evolution
     @provider:read-run-output
     @provider:read-run-trace-chunks
+    @provider:sfx-api-host-catalog-read-port.v1
+    @provider:sfx-api-contained-host-invocation.v1
     Scenario: A retired capability is refused at admission on the same host instance
       Given a step whose activation run activated a catalog that no longer names the evolving capability
-      And an admission of it after that activation
       When verify-capability-evolution verifies the attempt
-      Then the admission was refused with CAPABILITY_NOT_DECLARED and no run was registered
+      Then the catalog that step activated, read from the catalog store, does not name the evolving capability
+      And the verifier's own admission selection of it, under that catalog's revision on the same host, is refused with
+        CAPABILITY_NOT_DECLARED naming that revision, so no run of it can be registered
       And the activation run names the same host instance as every earlier run of the attempt
+      # Replaces the operator's admission refusal reference, which named no revision and was local to one host. The
+      # selection is select-api-run-language, the step every admission takes before registration (admit-api-run-live),
+      # run through run-host-catalog-fixture under the retired step's revision. Without that refusal the step fails
+      # RETIREMENT_UNPROVEN.
 
   Rule: The receipt is the evidence, and it holds only what the runs prove
 
@@ -177,6 +184,20 @@ Feature: A host capability changes on the serving host with no change to the hos
       # The interval is read-api-host-configuration's. The catalogue entry (docs/sla/slo-catalogue.json) is added when this
       # feature is approved.
 
+  Rule: The verifier's judgment is its declared graph, and its providers decide nothing
+
+    @status:not-built
+    @capability:verify-capability-evolution
+    Scenario: Every check and property of the receipt is decided by the verifier's declared graph
+      When verify-capability-evolution verifies an attempt
+      Then the attempt's form, the evidence of each run, the host instance, each step's catalog and outcome, retirement,
+        the six properties and the disposition are decided by its graph source
+      And its providers only read runs, decode their trace chunks, read the catalog store, report facts about the host and
+        run a declared host invocation
+      # Direction 23. Generated from tools/catalog_declarations.py into the bootstrap bundle. The trace decode is
+      # providers/hosted/RunTrace.cs: Brotli and the chunk records are code, the cursor chain and event identity checks
+      # are the graph's.
+
   Rule: Every provider-dependent step names its provider binding and proves it
 
     @status:not-built
@@ -184,12 +205,20 @@ Feature: A host capability changes on the serving host with no change to the hos
     @provider:read-run-output
     @provider:read-run-state
     @provider:read-run-trace-chunks
+    @provider:sfx-api-run-trace-port.v1
+    @provider:sfx-api-host-catalog-read-port.v1
+    @provider:sfx-api-delivery-facts-port.v1
+    @provider:sfx-api-contained-host-invocation.v1
     Scenario: Each step of the verification honors its provider binding, proved by the run
       Given the verification depends on these provider bindings:
         | calls                                   | provider capability the step needs                              | result it must produce here                                                              | run evidence that proves it                                     |
+        | read the host it runs on                | sfx-api-delivery-facts-port.v1                                  | its invocation chain, the image digest recorded, the host files digest and the bootstrap pin | the invocation and outcome in the verifier's run             |
         | read each activation receipt            | read-run-output, through generic-capability-invocation.v1       | host-catalog-receipt.v1: the catalog activated, the one before, the operator             | the read's invocation and returned outcome in the verifier's run |
         | read each run's state and timing        | read-run-state, through generic-capability-invocation.v1        | the run's state, admittedAt and endedAt, so an invocation is shown to follow its activation | the same                                                      |
-        | read each run's admission and start     | read-run-trace-chunks, through generic-capability-invocation.v1 | run.admitted with the catalog generation; run.started with pid, language, kernel install digest, image digest and facade instance | the same |
+        | read each run's trace chunks            | read-run-trace-chunks, through generic-capability-invocation.v1 | every chunk of the run's retained trace, with its cursors and digest                     | the same                                                        |
+        | decode the chunks                       | sfx-api-run-trace-port.v1                                       | each chunk's cursor and event identity in order; run.admitted with the catalog generation; run.started with pid, language, kernel install digest, image digest and facade instance; run.exited | the same |
+        | read each activated catalog             | sfx-api-host-catalog-read-port.v1                               | the catalog under its digest, verified                                                   | the same                                                        |
+        | select a retired capability             | sfx-api-contained-host-invocation.v1, running select-api-run-language under the step's revision | CAPABILITY_NOT_DECLARED naming that revision                 | the same                                                        |
         | read each invocation's output           | read-run-output, through generic-capability-invocation.v1       | the evolving capability's outcome, to compare with the step's expected outcome           | the same                                                        |
       When verify-capability-evolution verifies an attempt
       Then each call produces the result its binding requires

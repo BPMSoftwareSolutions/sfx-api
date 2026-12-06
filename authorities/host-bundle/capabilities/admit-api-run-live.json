@@ -109,101 +109,254 @@
           "platformCapabilityId": "sda-authority-transformation-port.v1",
           "configuration": {
             "expression": {
-              "op": "if",
-              "when": {
-                "op": "path",
-                "path": "result.error"
+              "op": "let",
+              "bindings": {
+                "host-catalog-operator-gate": {
+                  "op": "literal",
+                  "value": [
+                    "publish-host-capabilities",
+                    "verify-capability-evolution"
+                  ]
+                }
               },
-              "then": {
-                "op": "object",
-                "fields": {
-                  "executionTarget": {
-                    "op": "literal",
-                    "value": "answer-api-response"
+              "value": {
+                "op": "if",
+                "when": {
+                  "op": "if",
+                  "when": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "result.error"
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": false
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": true
+                    }
                   },
-                  "executionNamespace": {
-                    "op": "literal",
-                    "value": "sidefx:capabilities"
-                  },
-                  "executionScenario": {
-                    "op": "literal",
-                    "value": "answer-api-response"
-                  },
-                  "inputType": {
-                    "op": "literal",
-                    "value": "json"
-                  },
-                  "dispatchRequest": {
-                    "op": "object",
-                    "fields": {
-                      "contractId": {
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "includes",
+                      "in": {
                         "op": "literal",
-                        "value": "api-response.v1"
+                        "value": [
+                          "publish-host-capabilities",
+                          "verify-capability-evolution"
+                        ]
                       },
-                      "disposition": {
-                        "op": "literal",
-                        "value": "RESPONDED"
-                      },
-                      "status": {
-                        "op": "literal",
-                        "value": 422
-                      },
-                      "headers": {
-                        "op": "literal",
-                        "value": {
-                          "content-type": "application/json; charset=utf-8"
+                      "value": {
+                        "op": "path",
+                        "path": "result.registration.admission.subject"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "if",
+                        "when": {
+                          "op": "structural-equals",
+                          "left": {
+                            "op": "path",
+                            "path": "result.registration.principalId"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "565de6d4-ebcd-408b-9359-04d21dc62183"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": false
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": true
                         }
                       },
-                      "body": {
-                        "op": "object",
-                        "fields": {
-                          "error": {
-                            "op": "path",
-                            "path": "result.error"
+                      "then": {
+                        "op": "literal",
+                        "value": true
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "then": {
+                  "op": "object",
+                  "fields": {
+                    "executionTarget": {
+                      "op": "literal",
+                      "value": "answer-api-response"
+                    },
+                    "executionNamespace": {
+                      "op": "literal",
+                      "value": "sidefx:capabilities"
+                    },
+                    "executionScenario": {
+                      "op": "literal",
+                      "value": "answer-api-response"
+                    },
+                    "inputType": {
+                      "op": "literal",
+                      "value": "json"
+                    },
+                    "dispatchRequest": {
+                      "op": "object",
+                      "fields": {
+                        "contractId": {
+                          "op": "literal",
+                          "value": "api-response.v1"
+                        },
+                        "disposition": {
+                          "op": "literal",
+                          "value": "RESPONDED"
+                        },
+                        "status": {
+                          "op": "literal",
+                          "value": 422
+                        },
+                        "headers": {
+                          "op": "literal",
+                          "value": {
+                            "content-type": "application/json; charset=utf-8"
+                          }
+                        },
+                        "body": {
+                          "op": "object",
+                          "fields": {
+                            "error": {
+                              "op": "object",
+                              "fields": {
+                                "code": {
+                                  "op": "literal",
+                                  "value": "HOST_CATALOG_OPERATOR_REQUIRED"
+                                },
+                                "capabilityId": {
+                                  "op": "path",
+                                  "path": "result.registration.admission.subject"
+                                }
+                              }
+                            }
                           }
                         }
                       }
                     }
                   }
-                }
-              },
-              "else": {
-                "op": "object",
-                "fields": {
-                  "executionTarget": {
-                    "op": "literal",
-                    "value": "sql-database-reader"
+                },
+                "else": {
+                  "op": "if",
+                  "when": {
+                    "op": "path",
+                    "path": "result.error"
                   },
-                  "executionNamespace": {
-                    "op": "literal",
-                    "value": "sidefx:capabilities"
-                  },
-                  "executionScenario": {
-                    "op": "literal",
-                    "value": "sql-database-reader"
-                  },
-                  "inputType": {
-                    "op": "literal",
-                    "value": "json"
-                  },
-                  "dispatchRequest": {
+                  "then": {
                     "op": "object",
                     "fields": {
-                      "dataSource": {
+                      "executionTarget": {
                         "op": "literal",
-                        "value": "sfx-identity-database"
+                        "value": "answer-api-response"
                       },
-                      "statement": {
+                      "executionNamespace": {
                         "op": "literal",
-                        "value": "SET NOCOUNT ON; DECLARE @principal_id uniqueidentifier = TRY_CONVERT(uniqueidentifier, JSON_VALUE(@input, '$.principalId')); DECLARE @session_id uniqueidentifier = TRY_CONVERT(uniqueidentifier, JSON_VALUE(@input, '$.sessionId')); DECLARE @object nvarchar(64) = COALESCE(JSON_VALUE(@input, '$.admission.object'), N'capability'); DECLARE @operation nvarchar(64) = COALESCE(JSON_VALUE(@input, '$.admission.operation'), N'observe'); DECLARE @capability_id nvarchar(512) = JSON_VALUE(@input, '$.admission.subject'); DECLARE @namespace_id nvarchar(256) = COALESCE(JSON_VALUE(@input, '$.admission.namespace'), N'sidefx:capabilities'); DECLARE @header_key nvarchar(4000) = NULLIF(JSON_VALUE(@input, '$.idempotencyKey'), N''); DECLARE @body_key nvarchar(4000) = NULLIF(JSON_VALUE(@input, '$.admission.idempotencyKey'), N''); IF @header_key IS NOT NULL AND @body_key IS NOT NULL AND @header_key <> @body_key THROW 51000, 'IDEMPOTENCY_KEY_CONFLICT', 1; DECLARE @key nvarchar(4000) = COALESCE(@header_key, @body_key); IF @object <> N'capability' OR @operation NOT IN (N'observe', N'invoke') OR @capability_id IS NULL OR LEN(@capability_id) = 0 THROW 51000, 'ADMISSION_INVALID', 1; IF @capability_id IN (N'accept-hosted-execution-profile') THROW 51000, 'ADMISSION_REQUEST_PATH_ONLY', 1; IF @key IS NOT NULL AND (LEN(@key) = 0 OR LEN(@key) > 200) THROW 51000, 'IDEMPOTENCY_KEY_INVALID', 1; DECLARE @run_id varchar(128) = CASE WHEN @key IS NULL THEN LOWER(CONVERT(varchar(36), NEWID())) ELSE LOWER(CONVERT(varchar(36), CONVERT(uniqueidentifier, SUBSTRING(HASHBYTES('SHA2_256', CONCAT(N'sfx-api-admission:', CONVERT(nvarchar(36), @principal_id), N':', @key)), 1, 16)))) END; DECLARE @before datetime2(7) = SYSUTCDATETIME(); DECLARE @r TABLE(run_id varchar(128), admitted_at datetime2(7)); BEGIN TRY INSERT @r EXEC evidence.register_run @run_id = @run_id, @principal_id = @principal_id, @session_id = @session_id, @capability_id = @capability_id, @namespace_id = @namespace_id, @writer_id = 'sfx-api'; END TRY BEGIN CATCH IF ERROR_MESSAGE() = 'EVIDENCE_CONFLICT' AND @key IS NOT NULL THROW 51000, 'IDEMPOTENCY_KEY_CONFLICT', 1; THROW; END CATCH; SELECT (SELECT r.run_id AS runId, CONVERT(datetimeoffset(7), r.admitted_at) AS admittedAt, CONVERT(bit, CASE WHEN r.admitted_at < @before THEN 1 ELSE 0 END) AS replayed, @operation AS operation, @namespace_id AS namespace, JSON_QUERY(@input, '$.admission') AS admission FROM @r r FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS value;"
+                        "value": "sidefx:capabilities"
                       },
-                      "resultColumn": {
+                      "executionScenario": {
                         "op": "literal",
-                        "value": "value"
+                        "value": "answer-api-response"
                       },
-                      "input": {
-                        "op": "path",
-                        "path": "result.registration"
+                      "inputType": {
+                        "op": "literal",
+                        "value": "json"
+                      },
+                      "dispatchRequest": {
+                        "op": "object",
+                        "fields": {
+                          "contractId": {
+                            "op": "literal",
+                            "value": "api-response.v1"
+                          },
+                          "disposition": {
+                            "op": "literal",
+                            "value": "RESPONDED"
+                          },
+                          "status": {
+                            "op": "literal",
+                            "value": 422
+                          },
+                          "headers": {
+                            "op": "literal",
+                            "value": {
+                              "content-type": "application/json; charset=utf-8"
+                            }
+                          },
+                          "body": {
+                            "op": "object",
+                            "fields": {
+                              "error": {
+                                "op": "path",
+                                "path": "result.error"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "object",
+                    "fields": {
+                      "executionTarget": {
+                        "op": "literal",
+                        "value": "sql-database-reader"
+                      },
+                      "executionNamespace": {
+                        "op": "literal",
+                        "value": "sidefx:capabilities"
+                      },
+                      "executionScenario": {
+                        "op": "literal",
+                        "value": "sql-database-reader"
+                      },
+                      "inputType": {
+                        "op": "literal",
+                        "value": "json"
+                      },
+                      "dispatchRequest": {
+                        "op": "object",
+                        "fields": {
+                          "dataSource": {
+                            "op": "literal",
+                            "value": "sfx-identity-database"
+                          },
+                          "statement": {
+                            "op": "literal",
+                            "value": "SET NOCOUNT ON; DECLARE @principal_id uniqueidentifier = TRY_CONVERT(uniqueidentifier, JSON_VALUE(@input, '$.principalId')); DECLARE @session_id uniqueidentifier = TRY_CONVERT(uniqueidentifier, JSON_VALUE(@input, '$.sessionId')); DECLARE @object nvarchar(64) = COALESCE(JSON_VALUE(@input, '$.admission.object'), N'capability'); DECLARE @operation nvarchar(64) = COALESCE(JSON_VALUE(@input, '$.admission.operation'), N'observe'); DECLARE @capability_id nvarchar(512) = JSON_VALUE(@input, '$.admission.subject'); DECLARE @namespace_id nvarchar(256) = COALESCE(JSON_VALUE(@input, '$.admission.namespace'), N'sidefx:capabilities'); DECLARE @header_key nvarchar(4000) = NULLIF(JSON_VALUE(@input, '$.idempotencyKey'), N''); DECLARE @body_key nvarchar(4000) = NULLIF(JSON_VALUE(@input, '$.admission.idempotencyKey'), N''); IF @header_key IS NOT NULL AND @body_key IS NOT NULL AND @header_key <> @body_key THROW 51000, 'IDEMPOTENCY_KEY_CONFLICT', 1; DECLARE @key nvarchar(4000) = COALESCE(@header_key, @body_key); IF @object <> N'capability' OR @operation NOT IN (N'observe', N'invoke') OR @capability_id IS NULL OR LEN(@capability_id) = 0 THROW 51000, 'ADMISSION_INVALID', 1; IF @capability_id IN (N'accept-hosted-execution-profile') THROW 51000, 'ADMISSION_REQUEST_PATH_ONLY', 1; IF @key IS NOT NULL AND (LEN(@key) = 0 OR LEN(@key) > 200) THROW 51000, 'IDEMPOTENCY_KEY_INVALID', 1; DECLARE @run_id varchar(128) = CASE WHEN @key IS NULL THEN LOWER(CONVERT(varchar(36), NEWID())) ELSE LOWER(CONVERT(varchar(36), CONVERT(uniqueidentifier, SUBSTRING(HASHBYTES('SHA2_256', CONCAT(N'sfx-api-admission:', CONVERT(nvarchar(36), @principal_id), N':', @key)), 1, 16)))) END; DECLARE @before datetime2(7) = SYSUTCDATETIME(); DECLARE @r TABLE(run_id varchar(128), admitted_at datetime2(7)); BEGIN TRY INSERT @r EXEC evidence.register_run @run_id = @run_id, @principal_id = @principal_id, @session_id = @session_id, @capability_id = @capability_id, @namespace_id = @namespace_id, @writer_id = 'sfx-api'; END TRY BEGIN CATCH IF ERROR_MESSAGE() = 'EVIDENCE_CONFLICT' AND @key IS NOT NULL THROW 51000, 'IDEMPOTENCY_KEY_CONFLICT', 1; THROW; END CATCH; SELECT (SELECT r.run_id AS runId, CONVERT(datetimeoffset(7), r.admitted_at) AS admittedAt, CONVERT(bit, CASE WHEN r.admitted_at < @before THEN 1 ELSE 0 END) AS replayed, @operation AS operation, @namespace_id AS namespace, JSON_QUERY(@input, '$.admission') AS admission FROM @r r FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS value;"
+                          },
+                          "resultColumn": {
+                            "op": "literal",
+                            "value": "value"
+                          },
+                          "input": {
+                            "op": "path",
+                            "path": "result.registration"
+                          }
+                        }
                       }
                     }
                   }
@@ -686,15 +839,18 @@
                                           {
                                             "op": "if",
                                             "when": {
-                                              "op": "equals",
-                                              "left": {
+                                              "op": "includes",
+                                              "in": {
+                                                "op": "literal",
+                                                "value": [
+                                                  "publish-host-capabilities",
+                                                  "verify-capability-evolution"
+                                                ]
+                                              },
+                                              "value": {
                                                 "op": "path",
                                                 "path": "admission.subject",
                                                 "from": "admitted"
-                                              },
-                                              "right": {
-                                                "op": "literal",
-                                                "value": "publish-host-capabilities"
                                               }
                                             },
                                             "then": {
@@ -703,10 +859,48 @@
                                                 "input": {
                                                   "op": "object",
                                                   "fields": {
-                                                    "admissionReference": {
+                                                    "command": {
+                                                      "op": "if",
+                                                      "when": {
+                                                        "op": "structural-equals",
+                                                        "left": {
+                                                          "op": "type",
+                                                          "value": {
+                                                            "op": "path",
+                                                            "path": "admission.input",
+                                                            "from": "admitted"
+                                                          }
+                                                        },
+                                                        "right": {
+                                                          "op": "literal",
+                                                          "value": "string"
+                                                        }
+                                                      },
+                                                      "then": {
+                                                        "op": "lookup",
+                                                        "value": {
+                                                          "op": "try-parse-json",
+                                                          "value": {
+                                                            "op": "path",
+                                                            "path": "admission.input",
+                                                            "from": "admitted"
+                                                          }
+                                                        },
+                                                        "path": {
+                                                          "op": "literal",
+                                                          "value": "value"
+                                                        }
+                                                      },
+                                                      "else": {
+                                                        "op": "path",
+                                                        "path": "admission.input",
+                                                        "from": "admitted"
+                                                      }
+                                                    },
+                                                    "principalId": {
                                                       "op": "path",
-                                                      "path": "admission.input.admissionReference",
-                                                      "from": "admitted"
+                                                      "path": "principalId",
+                                                      "from": "root"
                                                     },
                                                     "runId": {
                                                       "op": "path",
@@ -890,7 +1084,7 @@
       "event_id": "admit-api-run-live-requested",
       "responsibility": "the run store registers the run",
       "outcome_id": "admit-api-run-live-outcome",
-      "scenario_definition_digest": "rZMPoud6j81QmLPMIemyr74syEFIxa8zF9fzwzENxTQ="
+      "scenario_definition_digest": "PJtkhtuu27gF30KuAv+GB/f7lv3lw1nq2Wsd5vpv5Os="
     }
   ]
 }

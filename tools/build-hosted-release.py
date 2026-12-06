@@ -229,8 +229,18 @@ authority['declaredProviders'].append({'providerProfileId':'sfx-api-ingress-reso
     'method':'Ingress','effectClassification':'observation','sourceProviderDefinitionDigest':source})
 next(b for b in authority['overlayBindings'] if b['providerProfileId']=='sfx-api-ingress-resolve.v2')['providerProfileDigest']=source
 
-from project_run_languages import project
+from project_run_languages import HOST_MODULES, project
 project(ROOT, authority)
+# The host catalog's publisher and evolution verifier, declared (tools/catalog_declarations.py) against the catalog
+# the host's settings bind. stage-host-catalog.py fills in the image's bootstrap partition.
+import catalog_declarations
+host_catalog = binding(capability('read-api-host-configuration'), 'answer')['configuration']['expression']['value']['hostCatalog']
+save(catalog_declarations.publisher(host_catalog))
+save(catalog_declarations.verifier(host_catalog))
+# The frontdoor joins the active catalog's routes after its own. stage-host-catalog.py names the public routes.
+front_door = capability('serve-api-request')
+catalog_declarations.interface(front_door, [])
+save(front_door)
 # Preserve the authorized evidence selection and add the identity store's
 # lifecycle bounds to its response. Reuse the existing declared read port.
 state = capability('read-run-state')
@@ -252,7 +262,8 @@ save(state)
 save(list_capability(state, read(ROOT / 'sej/list-retained-runs.sej.json')['transformations']))
 
 manifest=read(BUNDLE/'manifest.json')
-for name in ('accept-hosted-execution-profile','read-hosted-execution-profile','read-hosted-execution-acceptance','serve-api-request','serve-http-request','resolve-http-request','read-api-host-configuration','admit-api-run-live','read-run-state','list-retained-runs'):
+for name in ('accept-hosted-execution-profile','read-hosted-execution-profile','read-hosted-execution-acceptance','serve-api-request','serve-http-request','resolve-http-request','read-api-host-configuration','admit-api-run-live','read-run-state','list-retained-runs',
+             'publish-host-capabilities','verify-capability-evolution'):
     docpath=BUNDLE/'capabilities'/(name+'.json')
     doc=read(docpath)
     # Closure identities track the final declaration, not a copied earlier one.
@@ -269,8 +280,7 @@ def repin(value):
         value['fields']['sha256Base64']=lit(bundle_pin.removeprefix('sha256-base64:'))
 walk(authority,repin)
 for overlay in authority['overlayBindings']:
-    if overlay['providerProfileId'] in ('sfx-api-host-catalog-read', 'sfx-api-host-catalog-write',
-                                         'sfx-api-catalog-interface', 'sfx-api-catalog-evolution', 'sfx-api-run-language'):
+    if overlay['providerProfileId'] in {module['profile'] for module in HOST_MODULES}:
         source_path = ROOT / overlay['implementationRef'].split('#')[0]
         overlay['providerProfileDigest'] = 'sha256:' + hashlib.sha256(source_path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 write(ROOT/'providers/host-provider-authority.json',authority)

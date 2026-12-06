@@ -4,7 +4,7 @@
 # the host's own capabilities change: it stores a candidate catalog and its documents in the host's catalog store,
 # verifies the candidate whole, and activates it, or rolls back by activating an earlier catalog. It is a bootstrap
 # capability, kept in the image, so no publication can take away the way back. The sources are:
-# - the owner's directions of 2026-12-05 (features/README.md, directions 14 to 22);
+# - the owner's directions of 2026-12-05 (features/README.md, directions 14 to 23);
 # - the design it endorses, docs/stable-evolvable-execution-surface.md, sections 6 to 8: immutable artifacts, an
 #   admitted catalog that names exact digests, controlled activation and rollback through catalog changes;
 # - hosted-execution-profile.feature:254-266: the operator binding the host bundle carries, which this capability reuses;
@@ -39,6 +39,8 @@ Feature: The host's capabilities change by publication to its catalog store, nev
   admitted execution substrate shall require no modification, rebuild or redeployment of the API host." (14)
   "We're building out the frontend designs now, so BFF (backends for frontends) will be seemless." and "the
   sfx-platform will be where the maintenance screens get implemented." (21, 22)
+  "Let's address the remaining limitations, especially moving publication policy out of C# and into declared
+  capabilities, then rerun acceptance testing." (23)
 
   Provider acceptance applies to every scenario that invokes a provider. Each required provider has one @provider:<id>
   tag on that scenario. For each expected call, acceptance compares the tag with the accepted binding for that scenario
@@ -149,21 +151,51 @@ Feature: The host's capabilities change by publication to its catalog store, nev
       # The serving host must never be broken by what it serves (features/README.md, the 2026-11-03 settlement). The
       # design's section 10: the pinned host bundle keeps "Bootstrap and stable hosting capabilities".
 
+  Rule: The rules of publication are declarations, and its providers decide nothing
+
+    @status:not-built
+    @capability:publish-host-capabilities
+    Scenario: Every decision of a publication is made by the publisher's declared graph
+      When the operator publishes, activates, rolls back or reads
+      Then who may act, what a candidate may name, which routes it may add, its lineage, the verification of every
+        capability and fixture, the receipt and every refusal code are decided by publish-host-capabilities' graph source
+      And its providers only read and write the catalog store, report facts about the delivery and run a declared host
+        invocation, each answering what it read, wrote or ran
+      # Direction 23. The graph source is generated from tools/catalog_declarations.py into the bootstrap bundle; the
+      # providers are providers/hosted/CatalogStore.cs, CatalogReadPort.cs, HostFacts.cs and ContainedInvocation.cs.
+      # admit-api-run-live refuses another principal's admission of the publisher with HOST_CATALOG_OPERATOR_REQUIRED, and
+      # gives the run the admitted principal beside its command (admit-api-run-live.json, its register-prepare and answer).
+
+    @status:not-built
+    @capability:publish-host-capabilities
+    @provider:sfx-api-contained-host-invocation.v1
+    Scenario: A failing fixture is judged by the declaration, not by the run failing
+      When a fixture's run under the candidate fails
+      Then the contained host invocation answers what the failed delivery answered, its code and message, as a value
+      And the publisher refuses the activation with HOST_CATALOG_FIXTURE_FAILED, naming the capability, and the pointer
+        does not move
+      # SDA's graph has no declared containment for a failed operation: a scenario's failure transition leaves its scenario
+      # cell, and a failed operation never reaches it ("What waits on SDA"). Until it has, this one provider contains the
+      # failure. It runs SDA's own host invocation (sda-kernel-host-invocation.v1) and decides nothing.
+
   Rule: Every provider-dependent step names its provider binding and proves it
 
     @status:not-built
     @capability:publish-host-capabilities
     @provider:sfx-api-host-catalog-write-port.v1
     @provider:sfx-api-host-catalog-read-port.v1
+    @provider:sfx-api-delivery-facts-port.v1
+    @provider:sfx-api-contained-host-invocation.v1
     @provider:read-api-host-configuration
     Scenario: Each step of a publication honors its provider binding, proved by the run
       Given the publisher depends on these provider bindings:
-        | calls                                  | provider capability the step needs        | result it must produce here                                  | run evidence that proves it                          |
-        | read the operator binding and the store | read-api-host-configuration               | the operator's principal id, the bucket and the credential reference | the settings' digest in the publisher's run      |
-        | store each document and the candidate  | sfx-api-host-catalog-write-port.v1        | WRITTEN or EXISTING under each digest                        | each invocation and outcome in the publisher's run   |
-        | read the pointer and the candidate     | sfx-api-host-catalog-read-port.v1         | the pointer's object generation; the candidate, verified     | the same                                             |
-        | run each fixture under the candidate   | the fixture's capability, through generic-capability-invocation.v1 | the fixture's expected outcome                 | each fixture run, named in the receipt               |
-        | move the pointer                       | sfx-api-host-catalog-write-port.v1        | the new object generation, or HOST_CATALOG_CHANGED           | the invocation and outcome in the publisher's run    |
+        | calls                                   | provider capability the step needs        | result it must produce here                                  | run evidence that proves it                          |
+        | read the operator binding and the store | read-api-host-configuration, through generic-capability-invocation.v1 | the operator's principal id, the bucket and the credential reference | the invocation and outcome in the publisher's run |
+        | read the delivery's own facts           | sfx-api-delivery-facts-port.v1            | the delivery's invocation chain and catalog revision          | the same                                             |
+        | store each document and the candidate   | sfx-api-host-catalog-write-port.v1        | WRITTEN or EXISTING under each digest                        | each invocation and outcome in the publisher's run   |
+        | read the pointer, lineage and candidate | sfx-api-host-catalog-read-port.v1         | the pointer's object generation; each document, verified under its digest | the same                                |
+        | select each capability's kernel and run each fixture under the candidate | sfx-api-contained-host-invocation.v1, running select-api-run-language and run-host-catalog-fixture under the candidate's revision | the selected language, or the fixture's outcome, or what its failed delivery answered | each invocation and outcome in the publisher's run, the fixture's named in the receipt |
+        | move the pointer                        | sfx-api-host-catalog-write-port.v1        | the new object generation, or HOST_CATALOG_CHANGED           | the invocation and outcome in the publisher's run    |
       When the operator publishes and activates a candidate
       Then each call produces the result its binding requires
 

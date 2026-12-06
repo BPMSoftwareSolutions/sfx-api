@@ -36,14 +36,7 @@ public static class RunLanguage
                 return new GraphProviderOutcome(Refusal("HOST_CATALOG_STALE", id));
             var refusal = Refusal("CAPABILITY_NOT_DECLARED", id);
             refusal["error"]!["namespaceId"] = selection["namespaceId"]!.DeepClone();
-            if (admission != null && config["operatorAdmission"] is JsonObject policy &&
-                CatalogGrant.Authorized(policy, carrier.InvocationChain, input!.AsObject()))
-                refusal["error"]!["refusalReference"] = CatalogGrant.Record(new JsonObject {
-                    ["operatorPrincipalId"] = input["principalId"]!.DeepClone(),
-                    ["capabilityId"] = "refused-admission", ["subject"] = id,
-                    ["authorityRevision"] = carrier.DataAccess.AuthorityRevision,
-                    ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["code"] = "CAPABILITY_NOT_DECLARED"
-                });
+            refusal["error"]!["authorityRevision"] = carrier.DataAccess.AuthorityRevision;
             return new GraphProviderOutcome(refusal);
         }
         if (bundle.Closure["recordsets"]?[0] is not JsonArray closure)
@@ -71,10 +64,6 @@ public static class RunLanguage
             request["admission"]!.AsObject().Remove("authorityRevision");
             if (carrier.DataAccess.AuthorityRevision is string revision)
                 request["admission"]!["authorityRevision"] = revision;
-            if (config["operatorAdmission"] is JsonObject policy &&
-                policy["capabilities"]!.AsArray().Any(item => (string?)item == id) &&
-                !CatalogGrant.Admit(policy, carrier.InvocationChain, request.AsObject()))
-                return new GraphProviderOutcome(Refusal("HOST_CATALOG_OPERATOR_REQUIRED", id));
             request["admission"]!["language"] = plan["language"]!.DeepClone();
             request["admission"]!["crossings"] = plan["crossings"]!.DeepClone();
             plan["registration"] = request;

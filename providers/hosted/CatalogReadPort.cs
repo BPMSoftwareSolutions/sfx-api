@@ -11,8 +11,17 @@ public static class CatalogReadPort
         { Timeout = TimeSpan.FromSeconds(5) };
     static readonly ConcurrentDictionary<(string Bucket, int Refresh, int Stale), CatalogReader> Readers = new();
 
+    // Bound at the declared-read port, it answers the router's reads. Bound with a declared
+    // store operation (a publisher's read of the pointer, documents or lineage), it reads the store.
     public static GraphProvider Create(CarrierContext? carrier) => async (input, context, ct) =>
     {
+        var operation = CatalogStore.Configuration(context);
+        if (operation?["operation"] is JsonValue declared)
+        {
+            if (!CatalogStore.Reads.Contains(declared.GetValue<string>()))
+                throw new InvalidOperationException("HOST_CATALOG_OPERATION_INVALID");
+            return new GraphProviderOutcome(await CatalogStore.Run(operation, input, ct));
+        }
         var binding = context.Configuration?["binding"]?["configuration"]
             ?? throw new InvalidOperationException("HOST_CATALOG_CONFIGURATION_MISSING");
         var (reader, store) = Source(binding);

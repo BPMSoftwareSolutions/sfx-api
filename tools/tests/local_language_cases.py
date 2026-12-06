@@ -71,7 +71,11 @@ def database_fixture(token):
                    admission=path('input.admission')))
     graph = json.loads((bundle / 'admit-api-run-live.json').read_bytes())['graphSource']
     prep = next(b for b in graph['interfaceAuthority']['portBindings'] if b['portId'].endswith('-register-prepare'))
-    sql = prep['configuration']['expression']['else']['fields']['dispatchRequest']['fields']['statement']
+    expression = prep['configuration']['expression']
+    # The host catalog's operator gate wraps the registration (tools/catalog_declarations.py, admission).
+    if expression.get('op') == 'let' and 'host-catalog-operator-gate' in expression.get('bindings', {}):
+        expression = expression['value']['else']
+    sql = expression['else']['fields']['dispatchRequest']['fields']['statement']
     answer = when(equal(path('statement'), literal('SET NOCOUNT ON; EXEC [identity].resolve_api_session @input = @input;')),
         identity, when(equal(path('statement'), sql), when(equal(path('input.principalId'), literal(principal)),
         register, {'op': 'refuse', 'code': 'EVIDENCE_SESSION_REQUIRED'}), {'op': 'refuse', 'code': 'UNEXPECTED_FIXTURE_SQL'}))

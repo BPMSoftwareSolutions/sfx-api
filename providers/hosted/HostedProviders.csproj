@@ -13,10 +13,11 @@
     <Compile Include="CatalogReader.cs" />
     <Compile Include="CatalogAccess.cs" />
     <Compile Include="CatalogReadPort.cs" />
-    <Compile Include="CatalogRoutes.cs" />
-    <Compile Include="CatalogGrant.cs" />
-    <Compile Include="CatalogPublication.cs" />
-    <Compile Include="CatalogEvolution.cs" />
+    <Compile Include="CatalogStore.cs" />
+    <Compile Include="CatalogInterface.cs" />
+    <Compile Include="HostFacts.cs" />
+    <Compile Include="RunTrace.cs" />
+    <Compile Include="ContainedInvocation.cs" />
     <Compile Include="ContentProjection.cs" />
     <Compile Include="PublicationProjection.cs" />
     <Reference Include="ScenarioKernel.Adapters"><HintPath>$(KernelRoot)/ScenarioKernel.Adapters.dll</HintPath><Private>false</Private></Reference>

@@ -37,6 +37,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from project_run_languages import HOST_MODULES  # noqa: E402
 
 # Each declared program the host declares for more than the C# kernels: its dependency and operation, and the provider
 # profile that declares it.
@@ -49,6 +51,10 @@ PROGRAMS = {
     ('sfx-identity-login', 'derive-tag'): 'sfx-identity-login-derive.v2',
     ('sfx-api-acceptance-python-only', 'answer'): 'sfx-api-acceptance-python-only',
 }
+# Every host module but the catalog read, which each language's kernel ports (catalog_snapshot.py, catalog_read.mjs,
+# CatalogRead.java), so every resident kernel resolves the active catalog.
+CSHARP_HOST_MODULES = frozenset(module['profile'] for module in HOST_MODULES) - {'sfx-api-host-catalog-read'}
+
 # The C# host modules (providers/hosted/*.cs, Sfx.HostedProviders.dll) and their Java ports in providers/hosted/java,
 # which the Java authority declares in their place: profile -> (class, export).
 HOSTED_PORTS = {
@@ -230,10 +236,9 @@ def derive(root=ROOT, programs=None, ports=None):
     for language in LANGUAGES:
         derived = copy.deepcopy(authority)
         if 'schedulerProviders' in derived:
+            # The C# host modules only a C# kernel loads; select-api-run-language sends their runs there.
             derived['schedulerProviders'] = [p for p in derived['schedulerProviders']
-                                             if p['providerProfileId'] not in ('sfx-api-run-language', 'sfx-api-catalog-interface',
-                                                                             'sfx-api-host-catalog-write',
-                                                                             'sfx-api-catalog-evolution')]
+                                             if p['providerProfileId'] not in CSHARP_HOST_MODULES]
             for provider in derived['schedulerProviders']:
                 if provider['providerProfileId'] != 'sfx-api-host-catalog-read':
                     continue

@@ -86,6 +86,11 @@ Given the same day, after the first features of 2026-12-05 had put cloud storage
 21. "We're building out the frontend designs now, so BFF (backends for frontends) will be seemless."
 22. "Keep in mind that the sfx-platform will be where the maintenance screens get implemented."
 
+Given the same day, after the catalog was deployed to staging:
+
+23. "Let's address the remaining limitations, especially moving publication policy out of C# and into declared
+    capabilities, then rerun acceptance testing."
+
 Direction 20 places cloud storage: it holds the host's own capabilities, isolated from the estate, which stays the
 consumer's and the ontology's. That keeps direction 3, because nothing of the host goes into the estate. It replaces the
 2026-11-03 settlement that the host's declarations ship inside the image, except for the bootstrap bundle that reads,
@@ -547,6 +552,13 @@ One more gap:
     - comparing the identity programs' Argon2id tags with C#'s, which needs BouncyCastle run against Konscious;
     - running the same delivery through a C# kernel and a Java kernel against the live estate.
 - **A byte input.** Whether the kernel takes a byte input, so a request's bytes reach the ingress unchanged, has not been checked (host-facade.feature).
+- **Declared containment of a failed operation.** Found on 2026-12-05 while moving publication into declarations
+  (direction 23). A failed operation cell selects only `failure` edges or a matching variant. It never reaches its
+  scenario's failure transition, which leaves the scenario cell (SDA `29a2e01c`, SemanticExecutionGraphScheduler). A
+  for-each body that throws fails the fold. So a declaration cannot judge a fixture's failure. Until SDA declares
+  containment, the host's `sfx-api-contained-host-invocation.v1` (providers/hosted/ContainedInvocation.cs) runs SDA's
+  `sda-kernel-host-invocation.v1` and answers a failed delivery's code and message as a value
+  (publish-host-capabilities.feature, verify-capability-evolution.feature). Each fixture run is still its own delivery.
 
 ## What sfx-platform owes
 

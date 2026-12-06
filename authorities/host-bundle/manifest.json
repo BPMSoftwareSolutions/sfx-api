@@ -11,7 +11,7 @@
       "capabilityId": "admit-api-run-live",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/admit-api-run-live.json",
-      "sha256Base64": "twJ1BBv8L3OtgmNH5Wo3Pv/h+eJ9u7f9OiauDmaxWfY="
+      "sha256Base64": "Q6DHAdpCo3Zji4qbZsaHRxbU3jqUvJqAnnVsfL0xGok="
     },
     {
       "capabilityId": "answer-api-response",
@@ -113,7 +113,7 @@
       "capabilityId": "publish-host-capabilities",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/publish-host-capabilities.json",
-      "sha256Base64": "ts9IPdFGf9NOzn/FcmiXwxJ8/MMrgtZbUo3cym+cKwo="
+      "sha256Base64": "2mhpS6Um6INHcSiCetHW3Q7wmh9H0FyyC3+1Sc5K8dU="
     },
     {
       "capabilityId": "read-api-content-asset",
@@ -275,7 +275,7 @@
       "capabilityId": "select-api-run-language",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/select-api-run-language.json",
-      "sha256Base64": "XkYaITztFfWcRJocaNMl1g/pdJEusd0JFSWN3m7nxEo="
+      "sha256Base64": "kLxj6Q+p44pUOm1g//5cnfD6zutcF+mngUJhMz3AiiI="
     },
     {
       "capabilityId": "select-estate-live-observation",
@@ -287,7 +287,7 @@
       "capabilityId": "serve-api-request",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/serve-api-request.json",
-      "sha256Base64": "0md5kWcELPEq2INiHsHQKnF+tTtaR1eYxsCKCvMR8ic="
+      "sha256Base64": "Dy5yYkvMVhJhZqAHwsgmlYQ0zJr2FhUJWHZvwGsO+R4="
     },
     {
       "capabilityId": "serve-http-request",
@@ -311,7 +311,7 @@
       "capabilityId": "verify-capability-evolution",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/verify-capability-evolution.json",
-      "sha256Base64": "XAye75ge5jDB4lFQJ3H7jXH+CScYacyjPKZW0cjW9xM="
+      "sha256Base64": "QJKfuPrd/AJJivPOAps3ro8YqrM02GctMdIFZSv/gGw="
     },
     {
       "capabilityId": "verify-password-derivation",

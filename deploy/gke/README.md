@@ -130,6 +130,15 @@ after rollback. This exercised delayed delivery by supplying its pin
 directly. The public verifier checked the admission and terminal execution
 authorities of the cited runs.
 
+The verifier completed and retained its trace, but the subsequent estate
+activity capture exceeded the normal 55-second kernel deadline. For this
+run we checked the four retained chunk hashes and cursor sequence, then
+replayed the 1,422 events preceding `run.exited` through
+`capture-estate-live-observation-facts` in an isolated kernel with a
+longer deadline. It inserted 92 facts with zero conflicts or duplicates.
+The authenticated provenance reader returned four entries for the run.
+Large traces can still exceed the deployed capture deadline.
+
 The final catalog digest was
 `sha256:1c498f8f74ee3eb12db88373ac5627bc411ba4bf0a0df2358eb86ac2d91dbea0`
 at pointer object generation `1796525025004528`. Its 18 document digests

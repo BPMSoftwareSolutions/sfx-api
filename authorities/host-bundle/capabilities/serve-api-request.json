@@ -248,8 +248,160 @@
                                                 "path": "result.value.interface.operations"
                                               },
                                               {
-                                                "op": "path",
-                                                "path": "publishedOperations"
+                                                "op": "let",
+                                                "bindings": {
+                                                  "publicOperations": {
+                                                    "op": "literal",
+                                                    "value": []
+                                                  }
+                                                },
+                                                "value": {
+                                                  "op": "if",
+                                                  "when": {
+                                                    "op": "structural-equals",
+                                                    "left": {
+                                                      "op": "type",
+                                                      "value": {
+                                                        "op": "path",
+                                                        "path": "catalog.operations"
+                                                      }
+                                                    },
+                                                    "right": {
+                                                      "op": "literal",
+                                                      "value": "array"
+                                                    }
+                                                  },
+                                                  "then": {
+                                                    "op": "filter",
+                                                    "from": {
+                                                      "op": "path",
+                                                      "path": "catalog.operations"
+                                                    },
+                                                    "as": "route",
+                                                    "where": {
+                                                      "op": "if",
+                                                      "when": {
+                                                        "op": "structural-equals",
+                                                        "left": {
+                                                          "op": "type",
+                                                          "value": {
+                                                            "op": "path",
+                                                            "path": "",
+                                                            "from": "route"
+                                                          }
+                                                        },
+                                                        "right": {
+                                                          "op": "literal",
+                                                          "value": "object"
+                                                        }
+                                                      },
+                                                      "then": {
+                                                        "op": "if",
+                                                        "when": {
+                                                          "op": "structural-equals",
+                                                          "left": {
+                                                            "op": "type",
+                                                            "value": {
+                                                              "op": "path",
+                                                              "path": "segments",
+                                                              "from": "route"
+                                                            }
+                                                          },
+                                                          "right": {
+                                                            "op": "literal",
+                                                            "value": "object"
+                                                          }
+                                                        },
+                                                        "then": {
+                                                          "op": "if",
+                                                          "when": {
+                                                            "op": "structural-equals",
+                                                            "left": {
+                                                              "op": "type",
+                                                              "value": {
+                                                                "op": "path",
+                                                                "path": "callers",
+                                                                "from": "route"
+                                                              }
+                                                            },
+                                                            "right": {
+                                                              "op": "literal",
+                                                              "value": "array"
+                                                            }
+                                                          },
+                                                          "then": {
+                                                            "op": "if",
+                                                            "when": {
+                                                              "op": "if",
+                                                              "when": {
+                                                                "op": "includes",
+                                                                "in": {
+                                                                  "op": "path",
+                                                                  "path": "callers",
+                                                                  "from": "route"
+                                                                },
+                                                                "value": {
+                                                                  "op": "literal",
+                                                                  "value": "anonymous"
+                                                                }
+                                                              },
+                                                              "then": {
+                                                                "op": "some",
+                                                                "from": {
+                                                                  "op": "path",
+                                                                  "path": "",
+                                                                  "from": "publicOperations"
+                                                                },
+                                                                "as": "allowed",
+                                                                "where": {
+                                                                  "op": "structural-equals",
+                                                                  "left": {
+                                                                    "op": "path",
+                                                                    "path": "",
+                                                                    "from": "allowed"
+                                                                  },
+                                                                  "right": {
+                                                                    "op": "path",
+                                                                    "path": "",
+                                                                    "from": "route"
+                                                                  }
+                                                                }
+                                                              },
+                                                              "else": {
+                                                                "op": "literal",
+                                                                "value": true
+                                                              }
+                                                            },
+                                                            "then": {
+                                                              "op": "literal",
+                                                              "value": true
+                                                            },
+                                                            "else": {
+                                                              "op": "literal",
+                                                              "value": false
+                                                            }
+                                                          },
+                                                          "else": {
+                                                            "op": "literal",
+                                                            "value": false
+                                                          }
+                                                        },
+                                                        "else": {
+                                                          "op": "literal",
+                                                          "value": false
+                                                        }
+                                                      },
+                                                      "else": {
+                                                        "op": "literal",
+                                                        "value": false
+                                                      }
+                                                    }
+                                                  },
+                                                  "else": {
+                                                    "op": "literal",
+                                                    "value": []
+                                                  }
+                                                }
                                               }
                                             ]
                                           },
@@ -271,6 +423,10 @@
                       }
                     }
                   ]
+                },
+                "catalogError": {
+                  "op": "path",
+                  "path": "catalog.error"
                 }
               }
             }
@@ -3687,7 +3843,7 @@
       "event_id": "serve-api-request-requested",
       "responsibility": "the kernel identifies the caller, resolves the request against the interface its declaration carries, and runs the operation's capability",
       "outcome_id": "serve-api-request-outcome",
-      "scenario_definition_digest": "LSUHnAq/wNddRqwUW0KbbxvE7WrCxBIv6CvDursMpZM="
+      "scenario_definition_digest": "haQIQ+mTXK1dDh3OvTdiDMG27Vr8N0ZauT1xg2Kgi9g="
     }
   ]
 }
