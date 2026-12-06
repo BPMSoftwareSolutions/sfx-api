@@ -164,6 +164,9 @@ try {
         =="GOVERNED_CHANGE_CROSSING_UNSUPPORTED","governed crossing admitted");
     Check(Refused(Register("apply-declared-change",governedOperator,"node"))=="GOVERNED_CHANGE_LANGUAGE_UNAVAILABLE","governed run admitted without a governed kernel");
     Check(Refused(Register("read-ontology-declaration-set",stranger))==null,"an ordinary capability was gated");
+    Check(Refused(Register("submit-ontology-change-set",governedOperator))==null,"submission refused its operator");
+    Check(Refused(Register("submit-ontology-change-set",stranger))=="GOVERNED_CHANGE_NOT_AUTHORIZED","submission admitted a stranger");
+    Check(Refused(Register("preview-ontology-change-set",stranger))==null,"the preview was gated");
     Check(Refused(Register("open-capability-change",stranger))==null,"the retired change lifecycle is still governed");
     Check(Refused(Register("publish-host-capabilities",stranger))=="HOST_CATALOG_OPERATOR_REQUIRED","the operator gate was lost");
     var selectionRefused=engine.Transform(AdmitPort("register-prepare"),new JsonObject{["result"]=new JsonObject{["error"]=new JsonObject{["code"]="PROVIDER_BINDING_DIVERGENCE"},
@@ -179,6 +182,8 @@ try {
     Check(QueueOf("apply-declared-change")?.GetValue<string>()=="governed","a governed run's plan names no governed queue");
     Check(QueueOf("open-capability-change") is null,"the retired change lifecycle still names the governed queue");
     Check(QueueOf("read-ontology-declaration-set") is null,"an ordinary run's plan names a queue");
+    Check(QueueOf("submit-ontology-change-set")?.GetValue<string>()=="governed","a submission's plan names no governed queue");
+    Check(QueueOf("preview-ontology-change-set") is null,"a preview's plan names the governed queue");
     Console.WriteLine($"{passed} provider checks passed (synthetic; no deployment claim).");
 } catch(Exception error) { Console.Error.WriteLine(error); throw; }
 finally { try { Directory.Delete(directory,true); } catch(IOException) { Console.Error.WriteLine("Test temporary directory retained: "+directory); } }

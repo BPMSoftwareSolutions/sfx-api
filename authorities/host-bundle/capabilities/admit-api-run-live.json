@@ -331,7 +331,8 @@
                                 "model-set-capability-generate-summary",
                                 "model-set-capability-technical-debt",
                                 "model-set-definition-label",
-                                "model-swap-port-provider"
+                                "model-swap-port-provider",
+                                "submit-ontology-change-set"
                               ]
                             },
                             "value": {
@@ -1320,7 +1321,8 @@
                                           "model-set-capability-generate-summary",
                                           "model-set-capability-technical-debt",
                                           "model-set-definition-label",
-                                          "model-swap-port-provider"
+                                          "model-swap-port-provider",
+                                          "submit-ontology-change-set"
                                         ]
                                       },
                                       "value": {
@@ -1443,7 +1445,7 @@
       "event_id": "admit-api-run-live-requested",
       "responsibility": "the run store registers the run",
       "outcome_id": "admit-api-run-live-outcome",
-      "scenario_definition_digest": "DFEnJswvmi+G7RYUNssc6BZ+9I+NDgxiKGOkHNDijBo="
+      "scenario_definition_digest": "q4EtKRD0CQ6YBVSlZfMbpg8mugyUSJaLIJ8hitAdEd4="
     }
   ]
 }

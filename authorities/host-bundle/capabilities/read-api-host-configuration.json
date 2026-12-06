@@ -220,7 +220,8 @@
                     "model-set-capability-generate-summary",
                     "model-set-capability-technical-debt",
                     "model-set-definition-label",
-                    "model-swap-port-provider"
+                    "model-swap-port-provider",
+                    "submit-ontology-change-set"
                   ],
                   "principals": [
                     "565de6d4-ebcd-408b-9359-04d21dc62183"
@@ -284,7 +285,7 @@
       "event_id": "read-api-host-configuration-requested",
       "responsibility": "the declared settings are read",
       "outcome_id": "read-api-host-configuration-outcome",
-      "scenario_definition_digest": "FOeIrJXe/SGJ2VeIpN6trHcBl3UoaOQyRnMktoAJtPQ="
+      "scenario_definition_digest": "Jm5FrXCe/J83P87Ed3xcpdrVzlHd+ZaRBciW8iEhoS0="
     }
   ]
 }
