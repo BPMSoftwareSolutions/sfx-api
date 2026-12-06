@@ -56,6 +56,16 @@
             "portId": "read-run-state-read"
           },
           {
+            "operationId": "read-run-state.timing",
+            "kind": "invoke-port",
+            "portId": "read-run-state-timing"
+          },
+          {
+            "operationId": "read-run-state.bounds",
+            "kind": "invoke-port",
+            "portId": "read-run-state-bounds"
+          },
+          {
             "operationId": "read-run-state.select",
             "kind": "invoke-port",
             "portId": "read-run-state-select"
@@ -123,6 +133,28 @@
             "transformationAuthorityRef": "semantic-transformation.authority.json",
             "transformationId": "read-run-state-select"
           }
+        },
+        {
+          "portId": "read-run-state-timing",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "transformationAuthorityRef": "semantic-transformation.authority.json",
+            "transformationId": "read-run-state-timing"
+          }
+        },
+        {
+          "portId": "read-run-state-bounds",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "generic-capability-invocation",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
         }
       ],
       "projectionBindings": []
@@ -157,40 +189,302 @@
         }
       },
       {
-        "id": "read-run-state-select",
+        "id": "read-run-state-timing",
         "expression": {
-          "op": "if",
-          "when": {
-            "op": "equals",
-            "left": {
-              "op": "path",
-              "path": "result.status"
-            },
-            "right": {
-              "op": "literal",
-              "value": "READ"
-            }
-          },
-          "then": {
-            "op": "object",
-            "fields": {
-              "status": {
-                "op": "path",
-                "path": "result.status"
+          "op": "let",
+          "bindings": {
+            "authorized": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "path",
+                  "path": "result.status"
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "READ"
+                }
               },
-              "runId": {
-                "op": "path",
-                "path": "result.runId"
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "result.runId"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "dispatchRequest.runId"
+                  }
+                },
+                "then": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "result.run.runId"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "result.runId"
+                  }
+                },
+                "else": {
+                  "op": "literal",
+                  "value": false
+                }
               },
-              "run": {
-                "op": "path",
-                "path": "result.run"
+              "else": {
+                "op": "literal",
+                "value": false
               }
             }
           },
-          "else": {
-            "op": "path",
-            "path": "result"
+          "value": {
+            "op": "object",
+            "fields": {
+              "answer": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "result.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "READ"
+                  }
+                },
+                "then": {
+                  "op": "object",
+                  "fields": {
+                    "status": {
+                      "op": "path",
+                      "path": "result.status"
+                    },
+                    "runId": {
+                      "op": "path",
+                      "path": "result.runId"
+                    },
+                    "run": {
+                      "op": "path",
+                      "path": "result.run"
+                    }
+                  }
+                },
+                "else": {
+                  "op": "path",
+                  "path": "result"
+                }
+              },
+              "executionTarget": {
+                "op": "literal",
+                "value": "sql-database-reader"
+              },
+              "executionNamespace": {
+                "op": "literal",
+                "value": "sidefx:capabilities"
+              },
+              "executionScenario": {
+                "op": "literal",
+                "value": "sql-database-reader"
+              },
+              "inputType": {
+                "op": "literal",
+                "value": "json"
+              },
+              "dispatchRequest": {
+                "op": "object",
+                "fields": {
+                  "dataSource": {
+                    "op": "literal",
+                    "value": "sfx-identity-database"
+                  },
+                  "statement": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "",
+                      "from": "authorized"
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": "SET NOCOUNT ON; EXEC evidence.read_run_timing @input = @input;"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "SELECT N'{}' AS value;"
+                    }
+                  },
+                  "resultColumn": {
+                    "op": "literal",
+                    "value": "value"
+                  },
+                  "input": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "",
+                      "from": "authorized"
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "dispatchRequest"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "read-run-state-select",
+        "expression": {
+          "op": "let",
+          "bindings": {
+            "times": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": "result.value"
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "string"
+                }
+              },
+              "then": {
+                "op": "let",
+                "bindings": {
+                  "parsed": {
+                    "op": "try-parse-json",
+                    "value": {
+                      "op": "path",
+                      "path": "result.value"
+                    },
+                    "stripBom": true
+                  }
+                },
+                "value": {
+                  "op": "path",
+                  "path": "value",
+                  "from": "parsed"
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "result.value"
+              }
+            }
+          },
+          "value": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "path",
+                "path": "answer.status"
+              },
+              "right": {
+                "op": "literal",
+                "value": "READ"
+              }
+            },
+            "then": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": "runId",
+                    "from": "times"
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "string"
+                }
+              },
+              "then": {
+                "op": "if",
+                "when": {
+                  "op": "equals",
+                  "left": {
+                    "op": "path",
+                    "path": "runId",
+                    "from": "times"
+                  },
+                  "right": {
+                    "op": "path",
+                    "path": "answer.run.runId"
+                  }
+                },
+                "then": {
+                  "op": "merge",
+                  "values": [
+                    {
+                      "op": "path",
+                      "path": "answer"
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "run": {
+                          "op": "merge",
+                          "values": [
+                            {
+                              "op": "path",
+                              "path": "answer.run"
+                            },
+                            {
+                              "op": "object",
+                              "fields": {
+                                "admittedAt": {
+                                  "op": "path",
+                                  "path": "admittedAt",
+                                  "from": "times"
+                                },
+                                "completedAt": {
+                                  "op": "path",
+                                  "path": "completedAt",
+                                  "from": "times"
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                },
+                "else": {
+                  "op": "path",
+                  "path": "answer"
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "answer"
+              }
+            },
+            "else": {
+              "op": "path",
+              "path": "answer"
+            }
           }
         }
       }
@@ -246,7 +540,7 @@
       "event_id": "read-run-state-requested",
       "responsibility": "the kernel reads the run evidence and selects its state",
       "outcome_id": "read-run-state-outcome",
-      "scenario_definition_digest": "dtwSKCazPxAzmmtkiWE1HO30yfgCaasAD4xrnq+rJ1k="
+      "scenario_definition_digest": "bEkYjq4cC4K41z9oS9MMXGWG1X6qLaehs8gaJU+TNdA="
     }
   ]
 }

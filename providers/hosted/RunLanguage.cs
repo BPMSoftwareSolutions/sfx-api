@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using ScenarioKernel.Adapters.Consumer;
 using ScenarioKernel.Adapters.Graph;
 using ScenarioKernel.Bootstrap;
 
@@ -23,8 +24,28 @@ public static class RunLanguage
         var target = carrier.DeliveryTarget ?? estate["defaultTarget"]?.GetValue<string>();
         var scope = selection.DeepClone().AsObject();
         if (target != null) scope["target"] = target;
-        var bundle = await AuthorityRead.ReadAuthorityAsync(carrier.DataAccess, scope, retainObjects: false,
-            documents: false, mechanics: carrier.Mechanics, cancellationToken: token);
+        AuthorityBundle bundle;
+        try
+        {
+            bundle = await AuthorityRead.ReadAuthorityAsync(carrier.DataAccess, scope, retainObjects: false,
+                documents: false, mechanics: carrier.Mechanics, cancellationToken: token);
+        }
+        catch (InvalidOperationException error) when (error.Message == "CAPABILITY_NOT_FOUND")
+        {
+            if (carrier.DataAccess.AuthorityRevision == "bootstrap")
+                return new GraphProviderOutcome(Refusal("HOST_CATALOG_STALE", id));
+            var refusal = Refusal("CAPABILITY_NOT_DECLARED", id);
+            refusal["error"]!["namespaceId"] = selection["namespaceId"]!.DeepClone();
+            if (admission != null && config["operatorAdmission"] is JsonObject policy &&
+                CatalogGrant.Authorized(policy, carrier.InvocationChain, input!.AsObject()))
+                refusal["error"]!["refusalReference"] = CatalogGrant.Record(new JsonObject {
+                    ["operatorPrincipalId"] = input["principalId"]!.DeepClone(),
+                    ["capabilityId"] = "refused-admission", ["subject"] = id,
+                    ["authorityRevision"] = carrier.DataAccess.AuthorityRevision,
+                    ["at"] = DateTimeOffset.UtcNow.ToString("O"), ["code"] = "CAPABILITY_NOT_DECLARED"
+                });
+            return new GraphProviderOutcome(refusal);
+        }
         if (bundle.Closure["recordsets"]?[0] is not JsonArray closure)
             throw new InvalidOperationException("CAPABILITY_CLOSURE_UNAVAILABLE");
         var ids = new[] { id }.Concat(closure.Select(row => (string?)row?["owning_capability_id"])
@@ -39,6 +60,21 @@ public static class RunLanguage
         if (plan["language"] != null && admission != null)
         {
             var request = input!.DeepClone();
+            var supplied = admission["input"];
+            if (supplied is JsonValue value && value.TryGetValue<string>(out var text))
+            {
+                try { supplied = JsonNode.Parse(text); }
+                catch (System.Text.Json.JsonException) { supplied = value; }
+            }
+            request["admission"]!["inputDigest"] = CanonicalDocumentDigest.Sha256(supplied ?? new JsonObject());
+            // Only the delivery can supply the pin, including on a caller-crafted admission.
+            request["admission"]!.AsObject().Remove("authorityRevision");
+            if (carrier.DataAccess.AuthorityRevision is string revision)
+                request["admission"]!["authorityRevision"] = revision;
+            if (config["operatorAdmission"] is JsonObject policy &&
+                policy["capabilities"]!.AsArray().Any(item => (string?)item == id) &&
+                !CatalogGrant.Admit(policy, carrier.InvocationChain, request.AsObject()))
+                return new GraphProviderOutcome(Refusal("HOST_CATALOG_OPERATOR_REQUIRED", id));
             request["admission"]!["language"] = plan["language"]!.DeepClone();
             request["admission"]!["crossings"] = plan["crossings"]!.DeepClone();
             plan["registration"] = request;

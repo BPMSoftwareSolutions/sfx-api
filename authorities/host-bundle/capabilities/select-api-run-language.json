@@ -175,6 +175,28 @@
               ],
               "sfx-api-run-language": [
                 "csharp"
+              ],
+              "sfx-api-catalog-interface": [
+                "csharp"
+              ],
+              "sfx-api-host-catalog-write": [
+                "csharp"
+              ],
+              "sfx-api-catalog-evolution": [
+                "csharp"
+              ]
+            },
+            "operatorAdmission": {
+              "operatorPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+              "capabilities": [
+                "publish-host-capabilities",
+                "verify-capability-evolution"
+              ],
+              "ingressChain": [
+                "serve-http-request",
+                "serve-api-request",
+                "admit-api-run-live",
+                "select-api-run-language"
               ]
             }
           }
@@ -221,7 +243,7 @@
       "event_id": "select-api-run-language-requested",
       "responsibility": "Select workers from the compiled provider requirements of the closure.",
       "outcome_id": "select-api-run-language-outcome",
-      "scenario_definition_digest": "5ouChui8MA7PiiHDM1587Fji34tMPlcVULLygFOlKyQ="
+      "scenario_definition_digest": "vIMRJSLM8nLL4fm+xds5IujXekBPyd6rD54Y26z2yuU="
     }
   ]
 }

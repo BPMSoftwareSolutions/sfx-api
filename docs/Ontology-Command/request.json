@@ -1,0 +1,11 @@
+{
+  "object": "capability",
+  "operation": "observe",
+  "subject": "preview-ontology-concept-rename",
+  "namespace": "sidefx:capabilities",
+  "input": {
+    "conceptId": "concept-18457",
+    "currentLabel": "Managed Capability",
+    "proposedLabel": "Governed Capability"
+  }
+}

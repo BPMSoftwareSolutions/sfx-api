@@ -29,11 +29,13 @@ internal static class LocalReadSession
             var envelope = JsonNode.Parse(line)!.AsObject();
             var observation = DeliveryObservation.Admit(envelope, false, new Observation());
             observation.Open();
+            var access = await Open();
             try
             {
                 var request = envelope["request"]!.AsObject();
+                await access.ResolveRevisionAsync((string?)request["authorityRevision"]);
                 var answer = await InvocationBoot.InvokeDeclaredCapabilityInSessionAsync(request, session,
-                    new ReadSessionEvidence(), await Open(), root, new JsonObject(), observation.Observe, providerAuthorityPath: providerAuthority);
+                    new ReadSessionEvidence(), access, root, new JsonObject(), observation.Observe, providerAuthorityPath: providerAuthority);
                 Console.WriteLine(answer.ToJsonString());
             }
             catch (Exception error)

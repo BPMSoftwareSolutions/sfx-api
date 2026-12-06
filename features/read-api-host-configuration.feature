@@ -61,6 +61,16 @@ Feature: The facade's settings are declared
       # Which languages the facade runs, and how many kernels of each, stay in sfx-api.config.json with the
       # kernels.
 
+    @status:not-built
+    Scenario: The settings declare the host's catalog store and who may change it
+      Then the answer declares the catalog store's bucket and its active pointer's object
+      And how often a kernel reads the pointer again, 10 s, and how long a pointer read stays good, 60 s
+      And the operator principal publish-host-capabilities admits, and the vault reference of the publisher credential
+      # Proposed 2026-12-05 (publish-host-capabilities.feature, sfx-api-host-catalog-read.feature). These are bootstrap
+      # settings, read from the image's bundle, so no publication can move the store or change who publishes. The 10 s
+      # and 60 s have no record behind them. The operator is proposed to be the one accept-hosted-execution-profile binds
+      # (hosted-execution-profile.feature:258).
+
     @approved:2026-11-01
     @status:installed
     Scenario: The queue bounds are host data

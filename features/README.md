@@ -62,6 +62,36 @@ The design's bold markup is dropped in these quotes. Read against direction 1 an
 should read the admitted provider bindings ... and select a kernel" is a declared capability, select-api-run-language,
 and the facade only routes to the language it answers.
 
+Given on 2026-12-05, endorsing [docs/stable-evolvable-execution-surface.md](../docs/stable-evolvable-execution-surface.md)
+and its example `docs/Ontology-Command.zip` with "Let's do this":
+
+14. "The addition, modification, activation, retirement or replacement of any capability expressible through the
+    admitted execution substrate shall require no modification, rebuild or redeployment of the API host."
+15. "The API should have no ontology-specific controller, maintenance-specific service, or capability-specific routing
+    logic."
+16. "Publishing a declaration to cloud storage must not automatically grant execution authority."
+17. "I would make this a formal acceptance exercise within your existing hosted execution verification framework."
+18. "Reactivate the first declaration and verify that the original behavior returns through the same running host."
+    "We should also establish that resident workers recognize new authority generations without restarting and that an
+    already admitted run retains its resolved capability revision throughout execution."
+19. "Given what is already in your repository, I would preserve the existing declared-read boundary and introduce cloud
+    storage as a selectable authority source."
+
+Given the same day, after the first features of 2026-12-05 had put cloud storage aside:
+
+20. "there is a reason why I am specifying "cloud storage" for the API host. Because the estate database is a high change
+    surface (which is risky for API host configurations) and the capability surface for the ontology. The API host
+    needs to own capabilities stored as semantic executable JSON in cloud storage as the stable surface and isolated
+    specifically for the API host."
+21. "We're building out the frontend designs now, so BFF (backends for frontends) will be seemless."
+22. "Keep in mind that the sfx-platform will be where the maintenance screens get implemented."
+
+Direction 20 places cloud storage: it holds the host's own capabilities, isolated from the estate, which stays the
+consumer's and the ontology's. That keeps direction 3, because nothing of the host goes into the estate. It replaces the
+2026-11-03 settlement that the host's declarations ship inside the image, except for the bootstrap bundle that reads,
+publishes and rolls back the catalog (publish-host-capabilities.feature). The backends for sfx-platform's maintenance
+screens are host capabilities, published there (directions 21 and 22).
+
 Approved on 2026-11-01 (estate-live-observation-declared.feature): "The hosting facade holds connections and the
 channel's buffer and does what the declared capabilities answer; it decides nothing itself."
 
@@ -178,12 +208,17 @@ not served.
 
 | Feature | Under test | Scenarios | Approved | Paused | Proven | Probed | Installed | Not built | Unchecked |
 | --- | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| [host-facade](host-facade.feature) | the facade | 54 | 6 | | 1 | 2 | 27 | 24 | |
-| [read-api-host-configuration](read-api-host-configuration.feature) | proposed capability | 6 | 1 | | | | 1 | 5 | |
-| [answer-host-declared-read](answer-host-declared-read.feature) | proposed provider capability | 25 | | | | 1 | 3 | 21 | |
+| [host-facade](host-facade.feature) | the facade | 56 | 4 | | 1 | 2 | 29 | 19 | |
+| [read-api-host-configuration](read-api-host-configuration.feature) | proposed capability | 7 | 1 | | | | 1 | 6 | |
+| [answer-host-declared-read](answer-host-declared-read.feature) | proposed provider capability | 28 | | | 1 | 2 | 3 | 22 | |
+| [sfx-api-host-catalog-read](sfx-api-host-catalog-read.feature) | proposed provider capability | 9 | | | | | | 9 | |
+| [sfx-api-host-catalog-write](sfx-api-host-catalog-write.feature) | proposed provider capability | 6 | | | | | | 6 | |
+| [publish-host-capabilities](publish-host-capabilities.feature) | proposed capability | 11 | | | | | | 11 | |
 | [sfx-api-host-bundle-read](sfx-api-host-bundle-read.feature) | proposed provider capability | 9 | | | | | | 9 | |
-| [select-api-run-language](select-api-run-language.feature) | proposed capability | 9 | | | | | | 9 | |
+| [select-api-run-language](select-api-run-language.feature) | proposed capability | 10 | | | | | | 10 | |
 | [host-language-crossing](host-language-crossing.feature) | the crossing between kernel languages | 8 | | | | | | 8 | |
+| [verify-capability-evolution](verify-capability-evolution.feature) | proposed capability | 11 | | | | | | 11 | |
+| [preview-ontology-concept-rename](preview-ontology-concept-rename.feature) | proposed capability, published to the catalog store | 7 | | | | | | 7 | |
 | [sfx-api-ingress-resolve](sfx-api-ingress-resolve.feature) | provider capability | 18 | | | 1 | 8 | 5 | 4 | |
 | [sfx-api-ingress-compose](sfx-api-ingress-compose.feature) | provider capability | 9 | | | 1 | 1 | 4 | 3 | |
 | [sfx-api-run-trace-encode](sfx-api-run-trace-encode.feature) | provider capability | 8 | | | 2 | 1 | 1 | 4 | |
@@ -191,7 +226,7 @@ not served.
 | [sfx-identity-login-derive](sfx-identity-login-derive.feature) | provider capability | 7 | | | 1 | | 3 | 3 | |
 | [serve-http-request](serve-http-request.feature) | serve-http-request | 6 | | | 2 | 2 | 1 | 1 | |
 | [resolve-http-request](resolve-http-request.feature) | resolve-http-request | 3 | | | | 1 | 1 | 1 | |
-| [serve-api-request](serve-api-request.feature) | serve-api-request | 4 | 1 | | 1 | 1 | 1 | 1 | |
+| [serve-api-request](serve-api-request.feature) | serve-api-request | 5 | 1 | | 1 | 1 | 1 | 2 | |
 | [answer-api-response](answer-api-response.feature) | answer-api-response | 3 | | | | 1 | 2 | | |
 | [open-api-session](open-api-session.feature) | open-api-session | 6 | | | | 1 | 3 | 2 | |
 | [verify-password-derivation](verify-password-derivation.feature) | verify-password-derivation | 4 | | | 1 | | 2 | 1 | |
@@ -202,7 +237,7 @@ not served.
 | [list-retained-runs](list-retained-runs.feature) | list-retained-runs | 9 | | | 5 | | 2 | 2 | |
 | [read-run-output](read-run-output.feature) | read-run-output | 5 | | | 1 | | 2 | 2 | |
 | [read-run-graphs](read-run-graphs.feature) | read-run-graphs | 5 | | | | | 3 | 2 | |
-| [admit-api-run-live](admit-api-run-live.feature) | admit-api-run-live | 9 | 1 | | | | 3 | 6 | |
+| [admit-api-run-live](admit-api-run-live.feature) | admit-api-run-live | 12 | 1 | | | | 5 | 7 | |
 | [project-api-run-events](project-api-run-events.feature) | proposed capability | 12 | 4 | | | | 4 | 7 | 1 |
 | [open-api-run-stream](open-api-run-stream.feature) | open-api-run-stream | 7 | | | | 1 | 1 | 5 | |
 | [check-api-session](check-api-session.feature) | check-api-session | 4 | | | | 1 | 2 | 1 | |
@@ -215,12 +250,15 @@ not served.
 | [read-estate-drawing-changes](read-estate-drawing-changes.feature) | read-estate-drawing-changes | 14 | | | | | 7 | 2 | 5 |
 | [capture-estate-live-observation](capture-estate-live-observation.feature) | capture-estate-live-observation | 13 | 2 | | | | 1 | 3 | 9 |
 | [durable-credential-vault](durable-credential-vault.feature) | the container's vault | 10 | 9 | | | | 2 | 6 | 2 |
-| **Total** | | **362** | **58** | **5** | **17** | **26** | **129** | **164** | **26** |
+| **Total** | | **417** | **56** | **5** | **18** | **27** | **133** | **208** | **26** |
 
-Findings: 26 hidden authority, 15 fallbacks and 29 misaligned.
+Findings: 26 hidden authority, 15 fallbacks and 32 misaligned.
 
 The facade and vault rows include the 2026-11-30 staging decisions. The total covers the indexed features.
 The hosted execution profile and content features have no row in this table.
+
+On 2026-12-05 every row whose feature changed that day was recounted from each scenario's own tags. host-facade's five GKE staging scenarios (host-facade.feature:79-130) carry no status tag, so its
+status columns sum to 50 of 55. The other rows were not recounted.
 
 Proposed capabilities these features name:
 - `read-api-host-configuration`: the facade's declared settings, read once at start (declarations/25);
@@ -238,6 +276,15 @@ Proposed capabilities these features name:
 - `probe-hosted-execution-csharp`, `-node`, `-python` and `-crossing`, with the providers `sfx-api-acceptance-csharp-only`
   and `sfx-api-acceptance-node-only`: the four language acceptance cases (hosted-execution-profile.feature). Proposed
   2026-11-30. `sfx-api-acceptance-python-only` exists today.
+- `publish-host-capabilities`: stores, verifies, activates and rolls back the host's capabilities in its catalog store
+  in cloud storage (publish-host-capabilities.feature). It is a bootstrap capability, kept in the image. Proposed
+  2026-12-05.
+- `sfx-api-host-catalog-read` and `sfx-api-host-catalog-write`: the providers that read the catalog store with the Pod's
+  identity and write it with the publisher's credential (their features). Proposed 2026-12-05.
+- `verify-capability-evolution`: proves, from the runs an operator cites, that a host capability published, revised,
+  rolled back and retired executed on one host instance (verify-capability-evolution.feature). Proposed 2026-12-05.
+- `preview-ontology-concept-rename`: the first published host capability and the proof's first subject
+  (preview-ontology-concept-rename.feature). Proposed 2026-12-05.
 
 The five provider capabilities of 2026-11-03 are declared today: their programs are this repo's `providers/`, and the
 estate holds each as a PROVIDER on its DEPENDENCY definition.
@@ -303,6 +350,79 @@ the scenarios and this split.
 | GKE staging starts with one serving Pod (host-facade) | nothing | Linux amd64, ingress, readiness and Pod resources; distinct nodes when the second replica qualifies |
 | A request about a run is answered the same on any Pod (host-facade) | read-run-state, read-run-output and open-api-run-stream reading the run store | nothing it holds per run; its own feature is owed |
 | The first Pod keeps /home across replacement; two Pods share one encrypted vault (durable-credential-vault) | credential storage and resolution through the vault provider | persistent volume for the first Pod, then conditional shared writes and a local keyring per Pod |
+
+## Capabilities that change with no change to the host: what is declared and what the facade carries
+
+Proposed 2026-12-05 with the scenarios it splits (directions 14 to 22). Nothing here is built, uploaded, published or
+deployed until the owner approves the scenarios and this split.
+
+The design:
+- **The catalog store.** The host's own capabilities are SEJ graph sources in a cloud storage bucket the host alone
+  owns, apart from the estate:
+  - every document is kept under its SHA-256 digest and never rewritten;
+  - a catalog names a generation's capabilities, their document digests and its published interface operations;
+  - one pointer names the active catalog.
+- **What stays in the image.** The bootstrap bundle: the capabilities that read, publish, activate and roll back the
+  catalog, and the frontdoor's routes to them, so no publication can take away the way back. The provider programs stay
+  too, because they are code.
+- **Publication.** Publishing stores a candidate and grants nothing. The bound operator activates a candidate only
+  after it is verified whole, by moving the pointer on the condition that nothing moved it since. A rollback activates an
+  earlier catalog, and a retirement activates one without the capability.
+- **How runs and kernels follow it.** A run executes the catalog generation its admission resolved. A kernel follows a
+  new activation within the declared refresh interval, with no restart.
+- **The estate.** It stays the consumer's and the ontology's. Its capabilities still change by governed change, as they
+  do today.
+
+| Scenario | Declared, resolved by a kernel | The facade, or the platform |
+| --- | --- | --- |
+| Every publish-host-capabilities scenario | all of it, in the bootstrap bundle | nothing |
+| Every sfx-api-host-catalog-read and -write scenario | the provider capabilities, declared up to the profile schema boundary | nothing |
+| A capability is owned by the bootstrap bundle or by the active catalog (answer-host-declared-read) | which source answers, and the catalog generation as the pin | nothing |
+| The interface is the bootstrap's operations with the active catalog's added (serve-api-request) | the composition and the refusal of a shadowing catalog | nothing |
+| The settings declare the host's catalog store and who may change it (read-api-host-configuration) | the bucket, the pointer, the interval, the bound, the operator and the credential reference | nothing |
+| A run executes under the catalog generation its admission resolved (admit-api-run-live) | run.admitted and the run's envelope, from the admission's delivery | nothing |
+| A capability nothing declares is refused (select-api-run-language) | the refusal, from the closure read | nothing |
+| A run's start names the host instance that executes it (host-facade) | run.started's shape (project-api-run-events) | handing over its facade instance and the image digest the deployment recorded, with the pid |
+| The Pod reads the catalog store with its own identity (host-facade) | nothing | the bucket, and a workload identity that may read it and write nothing |
+| Every verify-capability-evolution and preview-ontology-concept-rename scenario | all of it: the first in the bootstrap bundle, the second published | nothing |
+| The operator's steps: publish, activate, run, verify | nothing new: the installed `sfx-api capability observe` | nothing |
+
+One release brings the catalog store and its providers, the publisher, the bootstrap split, the run's generation and
+host instance, and the verifier. It also brings the platform's bucket and identity and the amended kernels ("What waits
+on SDA"). After it, a host capability changes by publication, and verify-capability-evolution proves that no other
+release was needed.
+
+Where the design departs from the record, checked on 2026-12-05:
+- **"resolving capabilities from multiple sources through `sda-kernel-declared-read-port.v1`".** Today the host's
+  provider has two sources: the bundle for owned capabilities and builtInRead for every other read (D9). The catalog
+  store becomes its third. ADR-0020, decision 3 makes the choice of source the provider's, not the kernel's. "One
+  delivery, two sources" (SDA `60aefbb`, D10 and D11) settled coherence across sources. It is not a registry of them.
+- **SDA D11.** "A host that changes what its provider serves restarts the kernels it serves." The rule needs amending
+  before a kernel can follow an activation without restarting ("What waits on SDA").
+- **"an already admitted run retains its resolved capability revision".** Nothing carries what a run read from
+  admission to execution:
+  - admission registers only the capability id and namespace (admit-api-run-live.json, its register statement);
+  - the selection reads the closure on a request kernel (providers/hosted/RunLanguage.cs:26-29);
+  - the worker reads it again.
+
+  A delivery already executing keeps its pin. A published capability can keep its admission's generation, because its
+  documents are immutable (admit-api-run-live.feature). An estate capability cannot, because the estate serves only its
+  current definitions.
+- **The admission response.** It also carries `admittedAt` and `capability` (admit-api-run-live.json, its answer).
+- **The design's six semantic checks.** They ran on "an independent expression model" outside the estate, so they are
+  not evidence here. Their vectors are now preview-ontology-concept-rename.feature's Examples and its release fixtures.
+  The digests of the two DSL sources match the design's.
+- **The DSL and the operator's script in the example.** The host never compiles DSL, so the two releases are published
+  as SEJ graph sources. The script is not a declared tool. Publishing is publish-host-capabilities, run through the
+  installed client.
+- **Discovery, section 4.** `GET /circuits` already lists the estate's capabilities (list-capabilities), and
+  `/circuits/{id}/details` and `/capabilities/{id}/graph` read one of them. "Which operations the current user may
+  invoke" has nothing to read from. Admission authorizes no capability per caller: any signed-in principal may admit
+  any capability except accept-hosted-execution-profile (the register statement). These features do not cover
+  discovery.
+- **The maintenance screens.** Their designs are sfx-website's (`designs/ontology-maintenance`). sfx-platform implements
+  them (direction 22). The screens read the estate through the API (`/circuits`, `/circuits/{id}/details`). Their
+  backends are published host capabilities, each with its own feature once sfx-platform's screens name their calls.
 
 ## Where the earlier features went
 
@@ -391,6 +511,15 @@ One more gap:
   ([request](../docs/request-sda-cross-language-invocation.md)). The CLI invocation contract admits the request member
   `crossings`. Every deployed kernel reads that contract from the estate's retained copy, so the deploy that brings these
   kernels also updates the retained copy; until then the serving host reads the old one unchanged.
+- **A kernel that follows the host's catalog without restarting.** SDA D11 keys the declaration cache by "the estate's
+  declared generation and the envelope's pin", and says "a host that changes what its provider serves restarts the
+  kernels it serves" (kernel/semantic-authority/execution/declared-read-port.semantic-authority.json, `0c422b54`).
+  The catalog store needs it amended, in every language (sfx-api-host-catalog-read.feature,
+  answer-host-declared-read.feature). My proposal for the amendment:
+  - the bound provider answers a generation of its own once per delivery, as the estate answers its generation;
+  - the cache keys the provider's answers by that generation too;
+  - an envelope may name it, and the provider then answers under it.
+  It is made in SDA, with SDA's conformance, once these features are approved.
 - **Java kernels in the host.** SDA `5d48c96` made Java an obligation language. The owner's direction of 2026-12-01:
   "We need parity with C#, and I don't want to see anything less than that", delivered by host providers (SDA
   docs/request-java-host-provider-parity.md). The host now runs a Java worker and a Java bridge (README.md, Deploying).
@@ -460,3 +589,14 @@ rollback. V2 evidence uses the authenticated discovery origin. [GKE release](../
 **Q5. Vault.** The regional `home` claim persists the sealed vault across Pod replacement. Keep one replica until
 concurrent vault updates preserve both writers, a replacement can resolve the stored credentials, and either
 Pod can serve live and ended runs and their streams. [Durable credential vault](durable-credential-vault.feature)
+
+## Capabilities that change with no change to the host, since 2026-12-05
+
+**Q6. Answered by the owner on 2026-12-05 (direction 20).** Cloud storage holds the host's own capabilities, isolated
+from the estate, which stays the consumer's and the ontology's.
+
+**Q7. Settled with Q6.** A run of a published capability executes the catalog generation its admission resolved, because
+its documents are immutable (admit-api-run-live.feature). A run of an estate capability reads the estate as it is
+when its worker starts, as today.
+
+No question remains open for these features.

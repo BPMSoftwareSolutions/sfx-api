@@ -323,7 +323,12 @@
                           "op": "literal",
                           "value": [
                             "probe-hosted-execution",
-                            "probe-hosted-execution-language-refusal"
+                            "probe-hosted-execution-language-refusal",
+                            "probe-hosted-execution-csharp",
+                            "probe-hosted-execution-node",
+                            "probe-hosted-execution-python",
+                            "probe-hosted-execution-java",
+                            "probe-hosted-execution-crossing"
                           ]
                         },
                         "value": {
@@ -365,6 +370,11 @@
                         "op": "literal",
                         "value": null
                       }
+                    },
+                    "inputDigest": {
+                      "op": "path",
+                      "path": "admission.inputDigest",
+                      "from": "admitted"
                     }
                   }
                 }
@@ -544,109 +554,175 @@
                                         }
                                       },
                                       "request": {
-                                        "op": "object",
-                                        "fields": {
-                                          "object": {
-                                            "op": "literal",
-                                            "value": "capability"
-                                          },
-                                          "verb": {
-                                            "op": "literal",
-                                            "value": "observe"
-                                          },
-                                          "subject": {
-                                            "op": "path",
-                                            "path": "admission.subject",
-                                            "from": "admitted"
-                                          },
-                                          "namespace": {
-                                            "op": "path",
-                                            "path": "namespace",
-                                            "from": "admitted"
-                                          },
-                                          "input": {
-                                            "op": "if",
-                                            "when": {
-                                              "op": "equals",
-                                              "left": {
-                                                "op": "type",
-                                                "value": {
-                                                  "op": "path",
-                                                  "path": "admission.input",
-                                                  "from": "admitted"
-                                                }
-                                              },
-                                              "right": {
+                                        "op": "merge",
+                                        "values": [
+                                          {
+                                            "op": "object",
+                                            "fields": {
+                                              "object": {
                                                 "op": "literal",
-                                                "value": "string"
-                                              }
-                                            },
-                                            "then": {
-                                              "op": "let",
-                                              "bindings": {
-                                                "parsedInput": {
-                                                  "op": "try-parse-json",
+                                                "value": "capability"
+                                              },
+                                              "verb": {
+                                                "op": "literal",
+                                                "value": "observe"
+                                              },
+                                              "subject": {
+                                                "op": "path",
+                                                "path": "admission.subject",
+                                                "from": "admitted"
+                                              },
+                                              "namespace": {
+                                                "op": "path",
+                                                "path": "namespace",
+                                                "from": "admitted"
+                                              },
+                                              "input": {
+                                                "op": "if",
+                                                "when": {
+                                                  "op": "equals",
+                                                  "left": {
+                                                    "op": "type",
+                                                    "value": {
+                                                      "op": "path",
+                                                      "path": "admission.input",
+                                                      "from": "admitted"
+                                                    }
+                                                  },
+                                                  "right": {
+                                                    "op": "literal",
+                                                    "value": "string"
+                                                  }
+                                                },
+                                                "then": {
+                                                  "op": "let",
+                                                  "bindings": {
+                                                    "parsedInput": {
+                                                      "op": "try-parse-json",
+                                                      "value": {
+                                                        "op": "path",
+                                                        "path": "admission.input",
+                                                        "from": "admitted"
+                                                      },
+                                                      "stripBom": true
+                                                    }
+                                                  },
                                                   "value": {
                                                     "op": "path",
-                                                    "path": "admission.input",
-                                                    "from": "admitted"
+                                                    "path": "value",
+                                                    "from": "parsedInput"
+                                                  }
+                                                },
+                                                "else": {
+                                                  "op": "if",
+                                                  "when": {
+                                                    "op": "equals",
+                                                    "left": {
+                                                      "op": "type",
+                                                      "value": {
+                                                        "op": "path",
+                                                        "path": "admission.input",
+                                                        "from": "admitted"
+                                                      }
+                                                    },
+                                                    "right": {
+                                                      "op": "literal",
+                                                      "value": "null"
+                                                    }
                                                   },
-                                                  "stripBom": true
-                                                }
-                                              },
-                                              "value": {
-                                                "op": "path",
-                                                "path": "value",
-                                                "from": "parsedInput"
-                                              }
-                                            },
-                                            "else": {
-                                              "op": "if",
-                                              "when": {
-                                                "op": "equals",
-                                                "left": {
-                                                  "op": "type",
-                                                  "value": {
+                                                  "then": {
+                                                    "op": "literal",
+                                                    "value": {}
+                                                  },
+                                                  "else": {
                                                     "op": "path",
                                                     "path": "admission.input",
                                                     "from": "admitted"
                                                   }
-                                                },
-                                                "right": {
-                                                  "op": "literal",
-                                                  "value": "null"
                                                 }
                                               },
-                                              "then": {
+                                              "inputType": {
                                                 "op": "literal",
-                                                "value": {}
+                                                "value": "json"
                                               },
-                                              "else": {
+                                              "observationAltitudes": {
+                                                "op": "literal",
+                                                "value": [
+                                                  "scenario",
+                                                  "mechanic",
+                                                  "provider",
+                                                  "physical"
+                                                ]
+                                              },
+                                              "crossings": {
                                                 "op": "path",
-                                                "path": "admission.input",
+                                                "path": "admission.crossings",
                                                 "from": "admitted"
                                               }
                                             }
                                           },
-                                          "inputType": {
-                                            "op": "literal",
-                                            "value": "json"
+                                          {
+                                            "op": "if",
+                                            "when": {
+                                              "op": "path",
+                                              "path": "admission.authorityRevision",
+                                              "from": "admitted"
+                                            },
+                                            "then": {
+                                              "op": "object",
+                                              "fields": {
+                                                "authorityRevision": {
+                                                  "op": "path",
+                                                  "path": "admission.authorityRevision",
+                                                  "from": "admitted"
+                                                }
+                                              }
+                                            },
+                                            "else": {
+                                              "op": "object",
+                                              "fields": {}
+                                            }
                                           },
-                                          "observationAltitudes": {
-                                            "op": "literal",
-                                            "value": [
-                                              "scenario",
-                                              "mechanic",
-                                              "provider",
-                                              "physical"
-                                            ]
-                                          },
-                                          "crossings": {
-                                            "op": "path",
-                                            "path": "admission.crossings",
-                                            "from": "admitted"
+                                          {
+                                            "op": "if",
+                                            "when": {
+                                              "op": "equals",
+                                              "left": {
+                                                "op": "path",
+                                                "path": "admission.subject",
+                                                "from": "admitted"
+                                              },
+                                              "right": {
+                                                "op": "literal",
+                                                "value": "publish-host-capabilities"
+                                              }
+                                            },
+                                            "then": {
+                                              "op": "object",
+                                              "fields": {
+                                                "input": {
+                                                  "op": "object",
+                                                  "fields": {
+                                                    "admissionReference": {
+                                                      "op": "path",
+                                                      "path": "admission.input.admissionReference",
+                                                      "from": "admitted"
+                                                    },
+                                                    "runId": {
+                                                      "op": "path",
+                                                      "path": "runId",
+                                                      "from": "admitted"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            },
+                                            "else": {
+                                              "op": "object",
+                                              "fields": {}
+                                            }
                                           }
-                                        }
+                                        ]
                                       }
                                     }
                                   },
@@ -814,7 +890,7 @@
       "event_id": "admit-api-run-live-requested",
       "responsibility": "the run store registers the run",
       "outcome_id": "admit-api-run-live-outcome",
-      "scenario_definition_digest": "sqRLLXMtS0Per4+sbUN83NSp63aSyjeGwIPLyui29pg="
+      "scenario_definition_digest": "rZMPoud6j81QmLPMIemyr74syEFIxa8zF9fzwzENxTQ="
     }
   ]
 }

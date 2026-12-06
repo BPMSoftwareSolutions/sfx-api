@@ -44,6 +44,7 @@ before any kernel starts, so only that language's kernels hold it, and it does n
     python3 host/serve.py sfx-api.config.json
 """
 import collections
+from concurrent.futures import ThreadPoolExecutor
 import copy
 import datetime
 import http.server
@@ -491,7 +492,8 @@ class Runs:
                 del self.runs[run_id]
             limit = bound['waitingByLanguage'][language] if 'waitingByLanguage' in bound else bound['waiting']
             refused = pending.qsize() >= limit
-            run.note({'kind': 'admitted', 'at': now(), 'language': language})
+            run.note({'kind': 'admitted', 'at': now(), 'language': language,
+                      'authorityRevision': plan['envelope']['request'].get('authorityRevision')})
             if not refused:
                 pending.put(run)
         if refused:
@@ -510,6 +512,7 @@ class Runs:
             if kernel.process is None or kernel.process.poll() is not None:
                 kernel.start()
             run.note({'kind': 'started', 'at': started, 'pid': kernel.process.pid, 'language': kernel.language,
+                      'facadeInstance': channel.instance, 'imageDigest': os.environ.get('SFX_API_IMAGE_DIGEST'),
                       'kernelArtifactDigest': kernel.kind.get('installDigest')})
             envelope = run.plan['envelope']
             ref = (envelope.get('observation') or {}).get('ref')
@@ -1010,9 +1013,9 @@ class Facade(http.server.BaseHTTPRequestHandler):
             return
 
 
-def admit(kernel, answers, index):
+def admit(kernel):
     """The declared settings as the kernel answers them, which admits the host's bundle in that kernel."""
-    answers[index] = invoke(kernel, SETTINGS, {})
+    return invoke(kernel, SETTINGS, {})
 
 
 def java_estate_from_vault(config):
@@ -1064,8 +1067,8 @@ def configured_kernels(role, environments=None):
     for language, count in kind['instances'].items():
         install = host['languages'][language]
         command = [*install['command'], *kind['arguments']]
-        environment = (environments or {}).get(language)
-        result.extend(Kernel({**kind, **install, 'command': command, **({'environment': environment} if environment else {})},
+        environment = {**(environments or {}).get(language, {}), 'SFX_API_KERNEL_ROLE': role}
+        result.extend(Kernel({**kind, **install, 'command': command, 'environment': environment},
                              language) for _ in range(count))
     return result
 
@@ -1082,12 +1085,10 @@ def main(config):
     if 'languages' in host:
         started += every['workers'] + every['bridges']
     bridges = {}
-    answers = [None] * len(started)
-    admissions = [threading.Thread(target=admit, args=(kernel, answers, index)) for index, kernel in enumerate(started)]
-    for admission in admissions:
-        admission.start()
-    for admission in admissions:
-        admission.join()
+    # Each cold kernel opens an estate session and verifies the catalog.
+    # Bound startup contention on the two-CPU Pod while admitting every process.
+    with ThreadPoolExecutor(max_workers=2) as admissions:
+        answers = list(admissions.map(admit, started))
     if not all(isinstance(answer, dict) for answer in answers):
         sys.exit('[sfx-api] a kernel did not answer %s; the host does not listen' % SETTINGS)
     settings = answers[0]

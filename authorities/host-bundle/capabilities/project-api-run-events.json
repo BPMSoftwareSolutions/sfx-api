@@ -521,6 +521,11 @@
                                         "admittedAt": {
                                           "op": "path",
                                           "path": "run.admittedAt"
+                                        },
+                                        "authorityRevision": {
+                                          "op": "path",
+                                          "path": "authorityRevision",
+                                          "from": "x"
                                         }
                                       }
                                     }
@@ -568,6 +573,16 @@
                                           "kernelArtifactDigest": {
                                             "op": "path",
                                             "path": "kernelArtifactDigest",
+                                            "from": "x"
+                                          },
+                                          "facadeInstance": {
+                                            "op": "path",
+                                            "path": "facadeInstance",
+                                            "from": "x"
+                                          },
+                                          "imageDigest": {
+                                            "op": "path",
+                                            "path": "imageDigest",
                                             "from": "x"
                                           }
                                         }
@@ -709,6 +724,11 @@
                                                       "op": "path",
                                                       "path": "at",
                                                       "from": "x"
+                                                    },
+                                                    "authorities": {
+                                                      "op": "path",
+                                                      "path": "outcome.evidence.authorities",
+                                                      "from": "d"
                                                     }
                                                   }
                                                 },
@@ -1178,7 +1198,7 @@
       "event_id": "project-api-run-events-requested",
       "responsibility": "each observed item is shaped into the run's next event and its run stream frame, or dropped",
       "outcome_id": "project-api-run-events-outcome",
-      "scenario_definition_digest": "zIwZ+9NK8r3K0ufVyTF3FET/gGLR1gRHW/r+2Zx4jiw="
+      "scenario_definition_digest": "zV7GimofZZrlMBzMZXcv38rJNeWkuYkbp3wND8cl/iA="
     }
   ]
 }

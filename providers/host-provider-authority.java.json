@@ -71,6 +71,46 @@
                 },
                 "terminal": true
               }
+            },
+            {
+              "scenarioId": "answer-host-declared-read-published",
+              "input": {
+                "inputId": "answer-host-declared-read-published-request",
+                "contract": {
+                  "contractId": "host-declared-read-route.v1"
+                }
+              },
+              "event": {
+                "eventId": "answer-host-declared-read-published-requested",
+                "executionAuthorityId": "answer-host-declared-read-published.v1"
+              },
+              "outcome": {
+                "outcomeId": "answer-host-declared-read-published-outcome",
+                "contract": {
+                  "contractId": "declared-read-result.v1"
+                },
+                "terminal": true
+              }
+            },
+            {
+              "scenarioId": "answer-host-declared-read-revision",
+              "input": {
+                "inputId": "answer-host-declared-read-revision-request",
+                "contract": {
+                  "contractId": "host-declared-read-route.v1"
+                }
+              },
+              "event": {
+                "eventId": "answer-host-declared-read-revision-requested",
+                "executionAuthorityId": "answer-host-declared-read-revision.v1"
+              },
+              "outcome": {
+                "outcomeId": "answer-host-declared-read-revision-outcome",
+                "contract": {
+                  "contractId": "declared-read-result.v1"
+                },
+                "terminal": true
+              }
             }
           ],
           "scenarioOutcomes": [
@@ -83,6 +123,14 @@
                 },
                 {
                   "variantId": "PASSED",
+                  "classification": "success"
+                },
+                {
+                  "variantId": "PUBLISHED",
+                  "classification": "success"
+                },
+                {
+                  "variantId": "REVISION",
                   "classification": "success"
                 }
               ]
@@ -98,6 +146,24 @@
             },
             {
               "scenarioId": "answer-host-declared-read-session",
+              "variants": [
+                {
+                  "variantId": "RETURNED",
+                  "classification": "success"
+                }
+              ]
+            },
+            {
+              "scenarioId": "answer-host-declared-read-published",
+              "variants": [
+                {
+                  "variantId": "RETURNED",
+                  "classification": "success"
+                }
+              ]
+            },
+            {
+              "scenarioId": "answer-host-declared-read-revision",
               "variants": [
                 {
                   "variantId": "RETURNED",
@@ -138,6 +204,38 @@
               "topologyKind": "selection",
               "selectsVariant": "PASSED",
               "edgeGroupId": "answer-host-declared-read.route"
+            },
+            {
+              "transitionId": "answer-host-declared-read.published",
+              "from": {
+                "scenarioId": "answer-host-declared-read",
+                "outcomeId": "answer-host-declared-read-routed",
+                "contractId": "host-declared-read-route.v1"
+              },
+              "to": {
+                "scenarioId": "answer-host-declared-read-published",
+                "inputId": "answer-host-declared-read-published-request",
+                "contractId": "host-declared-read-route.v1"
+              },
+              "topologyKind": "selection",
+              "selectsVariant": "PUBLISHED",
+              "edgeGroupId": "answer-host-declared-read.route"
+            },
+            {
+              "transitionId": "answer-host-declared-read.revision",
+              "from": {
+                "scenarioId": "answer-host-declared-read",
+                "outcomeId": "answer-host-declared-read-routed",
+                "contractId": "host-declared-read-route.v1"
+              },
+              "to": {
+                "scenarioId": "answer-host-declared-read-revision",
+                "inputId": "answer-host-declared-read-revision-request",
+                "contractId": "host-declared-read-route.v1"
+              },
+              "topologyKind": "selection",
+              "selectsVariant": "REVISION",
+              "edgeGroupId": "answer-host-declared-read.route"
             }
           ],
           "edgeGroups": [
@@ -146,7 +244,9 @@
               "kind": "selection",
               "edgeIds": [
                 "edge:answer-host-declared-read.held",
-                "edge:answer-host-declared-read.passed"
+                "edge:answer-host-declared-read.passed",
+                "edge:answer-host-declared-read.published",
+                "edge:answer-host-declared-read.revision"
               ],
               "policy": "exactly-one",
               "exhaustive": true,
@@ -167,6 +267,11 @@
                   "operationId": "answer-host-declared-read.manifest",
                   "kind": "invoke-port",
                   "portId": "answer-host-declared-read-manifest"
+                },
+                {
+                  "operationId": "answer-host-declared-read.catalog",
+                  "kind": "invoke-port",
+                  "portId": "answer-host-declared-read-catalog"
                 },
                 {
                   "operationId": "answer-host-declared-read.route",
@@ -206,6 +311,28 @@
                   "portId": "answer-host-declared-read-session"
                 }
               ]
+            },
+            {
+              "id": "answer-host-declared-read-published.v1",
+              "owningScenarioId": "answer-host-declared-read-published",
+              "operations": [
+                {
+                  "operationId": "answer-host-declared-read-published.answer",
+                  "kind": "invoke-port",
+                  "portId": "answer-host-declared-read-answer"
+                }
+              ]
+            },
+            {
+              "id": "answer-host-declared-read-revision.v1",
+              "owningScenarioId": "answer-host-declared-read-revision",
+              "operations": [
+                {
+                  "operationId": "answer-host-declared-read-revision.answer",
+                  "kind": "invoke-port",
+                  "portId": "answer-host-declared-read-revision-answer"
+                }
+              ]
             }
           ],
           "interfaceAuthority": {
@@ -227,7 +354,7 @@
                       },
                       "sha256Base64": {
                         "op": "literal",
-                        "value": "QtzP6wnwppN2wsZ+M2FBdgzcFtcG8Ybj7ugY9Re3IEU="
+                        "value": "pVYe6odt3tRuv746ssaf2ZjpCy7o3ke5RocXGCpk2mg="
                       },
                       "carry": {
                         "op": "path",
@@ -323,61 +450,127 @@
                       "value": {
                         "op": "if",
                         "when": {
-                          "op": "path",
-                          "path": "",
-                          "from": "held"
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "carry.readId"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "host-catalog-revision"
+                          }
                         },
                         "then": {
                           "op": "object",
                           "fields": {
                             "route": {
                               "op": "literal",
-                              "value": "HELD"
+                              "value": "REVISION"
                             },
-                            "path": {
-                              "op": "format",
-                              "template": "../../authorities/host-bundle/{d}",
-                              "values": {
-                                "d": {
-                                  "op": "path",
-                                  "path": "document",
-                                  "from": "held"
-                                }
-                              }
-                            },
-                            "sha256Base64": {
+                            "revision": {
                               "op": "path",
-                              "path": "sha256Base64",
-                              "from": "held"
-                            },
-                            "carry": {
-                              "op": "object",
-                              "fields": {
-                                "readId": {
-                                  "op": "path",
-                                  "path": "readId",
-                                  "from": "request"
-                                },
-                                "selection": {
-                                  "op": "path",
-                                  "path": "input",
-                                  "from": "request"
-                                }
-                              }
+                              "path": "revision"
                             }
                           }
                         },
                         "else": {
-                          "op": "object",
-                          "fields": {
-                            "route": {
-                              "op": "literal",
-                              "value": "PASSED"
-                            },
-                            "request": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "path": "",
+                            "from": "held"
+                          },
+                          "then": {
+                            "op": "object",
+                            "fields": {
+                              "route": {
+                                "op": "literal",
+                                "value": "HELD"
+                              },
+                              "path": {
+                                "op": "format",
+                                "template": "../../authorities/host-bundle/{d}",
+                                "values": {
+                                  "d": {
+                                    "op": "path",
+                                    "path": "document",
+                                    "from": "held"
+                                  }
+                                }
+                              },
+                              "sha256Base64": {
+                                "op": "path",
+                                "path": "sha256Base64",
+                                "from": "held"
+                              },
+                              "carry": {
+                                "op": "object",
+                                "fields": {
+                                  "readId": {
+                                    "op": "path",
+                                    "path": "readId",
+                                    "from": "request"
+                                  },
+                                  "selection": {
+                                    "op": "path",
+                                    "path": "input",
+                                    "from": "request"
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "else": {
+                            "op": "if",
+                            "when": {
                               "op": "path",
-                              "path": "",
-                              "from": "request"
+                              "path": "publishedText"
+                            },
+                            "then": {
+                              "op": "object",
+                              "fields": {
+                                "route": {
+                                  "op": "literal",
+                                  "value": "PUBLISHED"
+                                },
+                                "revision": {
+                                  "op": "path",
+                                  "path": "revision"
+                                },
+                                "text": {
+                                  "op": "path",
+                                  "path": "publishedText"
+                                },
+                                "carry": {
+                                  "op": "object",
+                                  "fields": {
+                                    "readId": {
+                                      "op": "path",
+                                      "path": "readId",
+                                      "from": "request"
+                                    },
+                                    "selection": {
+                                      "op": "path",
+                                      "path": "input",
+                                      "from": "request"
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "else": {
+                              "op": "object",
+                              "fields": {
+                                "route": {
+                                  "op": "literal",
+                                  "value": "PASSED"
+                                },
+                                "request": {
+                                  "op": "path",
+                                  "path": "",
+                                  "from": "request"
+                                }
+                              }
                             }
                           }
                         }
@@ -421,8 +614,19 @@
                         "path": "carry.selection"
                       },
                       "pin": {
-                        "op": "literal",
-                        "value": "sha256-base64:QtzP6wnwppN2wsZ+M2FBdgzcFtcG8Ybj7ugY9Re3IEU="
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "path": "revision"
+                        },
+                        "then": {
+                          "op": "path",
+                          "path": "revision"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "sha256-base64:pVYe6odt3tRuv746ssaf2ZjpCy7o3ke5RocXGCpk2mg="
+                        }
                       }
                     },
                     "value": {
@@ -681,6 +885,45 @@
                   "queryRowLimit": 1000,
                   "requestTimeoutMs": 600000
                 }
+              },
+              {
+                "portId": "answer-host-declared-read-revision-answer",
+                "platformCapabilityId": "sda-authority-transformation-port.v1",
+                "configuration": {
+                  "expression": {
+                    "op": "object",
+                    "fields": {
+                      "recordsets": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "authorityRevision": {
+                                    "op": "path",
+                                    "path": "revision"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "portId": "answer-host-declared-read-catalog",
+                "platformCapabilityId": "sfx-api-host-catalog-read-port.v1",
+                "configuration": {
+                  "bucket": "sidefx-514513-sfx-api-staging-catalog",
+                  "refreshSeconds": 10,
+                  "staleSeconds": 60
+                }
               }
             ],
             "projectionBindings": []
@@ -719,6 +962,7 @@
             }
           }
         },
+        "revisionReadId": "host-catalog-revision",
         "runnerGraphSource": {
           "capabilityId": "run-declared-graph",
           "rootScenarioId": "run-declared-graph",
@@ -1085,7 +1329,7 @@
     {
       "mechanicId": "sfx-api-ingress-resolve-port.v2",
       "providerProfileId": "sfx-api-ingress-resolve.v2",
-      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "providerProfileDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/acceptance/HostedAcceptance.java#ingress"
     },
     {
@@ -1119,63 +1363,87 @@
       "implementationRef": "sidefx:dependencies/sfx-api-host-child-process"
     },
     {
+      "mechanicId": "sfx-api-host-catalog-read-port.v1",
+      "providerProfileId": "sfx-api-host-catalog-read",
+      "providerProfileDigest": "sha256:392c3042c1d41be5999357c22d644835ef1182ea36bd81f217abcd3c56cd94b6",
+      "implementationRef": "providers/hosted/java/src/sfx/hosted/catalog/CatalogRead.java#read"
+    },
+    {
+      "mechanicId": "sfx-api-catalog-interface-port.v1",
+      "providerProfileId": "sfx-api-catalog-interface",
+      "providerProfileDigest": "sha256:cac8c2c8fa722fa6b4717428b311568f2cfeca4f2c22eb8058a46c0bc36f27eb",
+      "implementationRef": "providers/hosted/CatalogRoutes.cs#Create"
+    },
+    {
+      "mechanicId": "sfx-api-host-catalog-write-port.v1",
+      "providerProfileId": "sfx-api-host-catalog-write",
+      "providerProfileDigest": "sha256:6c2c40d4558ff483be37d5531931710ac07821b8541fd7aa247c3412949f62ac",
+      "implementationRef": "providers/hosted/CatalogPublication.cs#Create"
+    },
+    {
+      "mechanicId": "sfx-api-catalog-evolution-port.v1",
+      "providerProfileId": "sfx-api-catalog-evolution",
+      "providerProfileDigest": "sha256:b7de92064a27eb9acd721034c05b886df80efa571f8bf5a419afe167afe34d73",
+      "implementationRef": "providers/hosted/CatalogEvolution.cs#Create"
+    },
+    {
       "mechanicId": "sfx-api-content-selection-port.v1",
       "providerProfileId": "sfx-api-content-selection",
-      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "providerProfileDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/content/ContentProjection.java#prepare"
     },
     {
       "mechanicId": "sfx-api-content-receipts-port.v1",
       "providerProfileId": "sfx-api-content-receipts",
-      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "providerProfileDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/content/ContentProjection.java#receipts"
     },
     {
       "mechanicId": "sfx-api-content-retained-reference-port.v1",
       "providerProfileId": "sfx-api-content-retained-reference",
-      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "providerProfileDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/content/ContentProjection.java#bodyReference"
     },
     {
       "mechanicId": "sfx-api-content-projection-port.v1",
       "providerProfileId": "sfx-api-content-projection",
-      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "providerProfileDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/content/ContentProjection.java#project"
     },
     {
       "mechanicId": "sfx-api-content-package-port.v1",
       "providerProfileId": "sfx-api-content-package",
-      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "providerProfileDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/content/ContentProjection.java#preparePublication"
     },
     {
       "mechanicId": "sfx-api-publication-selection-port.v1",
       "providerProfileId": "sfx-api-publication-selection",
-      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "providerProfileDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/content/PublicationProjection.java#prepare"
     },
     {
       "mechanicId": "sfx-api-publication-answer-port.v1",
       "providerProfileId": "sfx-api-publication-answer",
-      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "providerProfileDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/content/PublicationProjection.java#answer"
     },
     {
       "mechanicId": "sfx-api-host-http-request-port.v1",
       "providerProfileId": "sfx-api-host-http-request",
-      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "providerProfileDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/acceptance/HostedAcceptance.java#accept"
     },
     {
       "mechanicId": "sfx-api-host-acceptance-record-port.v1",
       "providerProfileId": "sfx-api-host-acceptance-record",
-      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "providerProfileDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/acceptance/HostedAcceptance.java#read"
     },
     {
       "mechanicId": "sfx-api-run-language-port.v1",
       "providerProfileId": "sfx-api-run-language",
-      "providerProfileDigest": "sha256:11a5496d769ab68c331a8f93d55cc07aa8f9229288bb0429559f5b23bc5e9962",
+      "providerProfileDigest": "sha256:8c8d9e9c4b7df1fa7f9de4edaea84e663ffb3867a11ca9d69d7b315da6fcc91c",
       "implementationRef": "providers/hosted/RunLanguage.cs#Create"
     },
     {
@@ -1205,7 +1473,7 @@
     {
       "mechanicId": "sfx-sqlserver-read-provider-port.v1",
       "providerProfileId": "sfx-sqlserver-read-provider.v1",
-      "providerProfileDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8",
+      "providerProfileDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266",
       "implementationRef": "providers/hosted/java/src/sfx/hosted/estate/EstateReadProvider.java#create"
     }
   ],
@@ -2822,7 +3090,7 @@
           ]
         }
       ],
-      "sourceProviderDefinitionDigest": "sha256:366b5f1b46755fab4dca775a6c65d5f28202703b9fd478f9d41633e90df5a78f"
+      "sourceProviderDefinitionDigest": "sha256:0eb2a4a1b367dd7c63fe6dfa2bf8f3aee429a2a146f66fc468b937da459b564d"
     },
     {
       "providerProfileId": "sfx-api-content-selection",
@@ -2831,7 +3099,7 @@
       "providerExport": "prepare",
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
+      "sourceProviderDefinitionDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266"
     },
     {
       "providerProfileId": "sfx-api-content-receipts",
@@ -2840,7 +3108,7 @@
       "providerExport": "receipts",
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
+      "sourceProviderDefinitionDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266"
     },
     {
       "providerProfileId": "sfx-api-content-retained-reference",
@@ -2849,7 +3117,7 @@
       "providerExport": "bodyReference",
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
+      "sourceProviderDefinitionDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266"
     },
     {
       "providerProfileId": "sfx-api-content-projection",
@@ -2858,7 +3126,7 @@
       "providerExport": "project",
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
+      "sourceProviderDefinitionDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266"
     },
     {
       "providerProfileId": "sfx-api-content-package",
@@ -2867,7 +3135,7 @@
       "providerExport": "preparePublication",
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
+      "sourceProviderDefinitionDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266"
     },
     {
       "providerProfileId": "sfx-api-publication-selection",
@@ -2876,7 +3144,7 @@
       "providerExport": "prepare",
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
+      "sourceProviderDefinitionDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266"
     },
     {
       "providerProfileId": "sfx-api-publication-answer",
@@ -2885,7 +3153,7 @@
       "providerExport": "answer",
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
+      "sourceProviderDefinitionDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266"
     },
     {
       "providerProfileId": "sfx-api-host-http-request",
@@ -2894,7 +3162,7 @@
       "providerExport": "accept",
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
+      "sourceProviderDefinitionDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266"
     },
     {
       "providerProfileId": "sfx-api-host-acceptance-record",
@@ -2903,7 +3171,7 @@
       "providerExport": "read",
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
+      "sourceProviderDefinitionDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266"
     },
     {
       "providerProfileId": "sfx-api-ingress-resolve.v2",
@@ -2912,7 +3180,7 @@
       "providerExport": "ingress",
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
+      "sourceProviderDefinitionDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266"
     },
     {
       "providerProfileId": "sfx-api-acceptance-csharp-only",
@@ -3086,8 +3354,31 @@
       "factory": true,
       "providerAssembly": "../../providers/hosted/java/classes",
       "effectClassification": "observation",
-      "sourceProviderDefinitionDigest": "sha256:0a624cc0fa7ca14a3772edc990acf4de0917296ca6d62755890b2f4c8b0311f8"
+      "sourceProviderDefinitionDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266"
     }
   ],
-  "schedulerProviders": []
+  "schedulerProviders": [
+    {
+      "providerProfileId": "sfx-api-host-catalog-read",
+      "providerModule": "sfx.hosted.catalog.CatalogRead",
+      "providerExport": "read",
+      "effectClassification": "observation",
+      "providerAssembly": "../../providers/hosted/java/classes"
+    }
+  ],
+  "schedulerHostFactories": [
+    {
+      "member": "readQuery",
+      "providerModule": "sfx.hosted.estate.EstateReadProvider",
+      "providerAssembly": "../../providers/hosted/java/classes",
+      "providerExport": "graphQuery",
+      "configuration": {
+        "connectionEnvironment": "DB_CONNECTION_STRING",
+        "driverPath": "/opt/sfx/providers/hosted/java/mssql-jdbc.jar",
+        "queryRowLimit": 1000,
+        "requestTimeoutMs": 600000
+      },
+      "sourceProviderDefinitionDigest": "sha256:2cea249c314041d3641c7c0f152203f1f97bec1904d4e36d649a389d09ae7266"
+    }
+  ]
 }

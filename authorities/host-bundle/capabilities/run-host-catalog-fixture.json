@@ -1,0 +1,153 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "run-host-catalog-fixture",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "run-host-catalog-fixture",
+  "graphSource": {
+    "capabilityId": "run-host-catalog-fixture",
+    "rootScenarioId": "run-host-catalog-fixture",
+    "scenarios": [
+      {
+        "scenarioId": "run-host-catalog-fixture",
+        "input": {
+          "inputId": "run-host-catalog-fixture-request",
+          "contract": {
+            "contractId": "run-host-catalog-fixture-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "run-host-catalog-fixture-requested",
+          "executionAuthorityId": "run-host-catalog-fixture.v1"
+        },
+        "outcome": {
+          "outcomeId": "run-host-catalog-fixture-outcome",
+          "contract": {
+            "contractId": "host-catalog-fixture-result.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "run-host-catalog-fixture",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "executionAuthorities": [
+      {
+        "id": "run-host-catalog-fixture.v1",
+        "owningScenarioId": "run-host-catalog-fixture",
+        "operations": [
+          {
+            "operationId": "run-host-catalog-fixture.invoke",
+            "kind": "invoke-port",
+            "portId": "run-host-catalog-fixture-invoke"
+          },
+          {
+            "operationId": "run-host-catalog-fixture.answer",
+            "kind": "invoke-port",
+            "portId": "run-host-catalog-fixture-answer"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "interfaces": [
+        {
+          "interfaceId": "run-host-catalog-fixture-cli",
+          "kind": "cli",
+          "rootScenarioId": "run-host-catalog-fixture",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "run-host-catalog-fixture-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "run-host-catalog-fixture-invoke",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "generic-capability-invocation",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        {
+          "portId": "run-host-catalog-fixture-answer",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "path",
+              "path": "result"
+            }
+          }
+        }
+      ],
+      "projectionBindings": []
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "run-host-catalog-fixture-request.v1": {
+          "schemaRef": "run-host-catalog-fixture-request.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "host-catalog-fixture-result.v1": {
+          "schemaRef": "host-catalog-fixture-result.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "run-host-catalog-fixture-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "run-host-catalog-fixture",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "run-host-catalog-fixture",
+      "input_id": "run-host-catalog-fixture-request",
+      "event_id": "run-host-catalog-fixture-requested",
+      "responsibility": "Invoke one fixture under its supplied delivery revision.",
+      "outcome_id": "run-host-catalog-fixture-outcome",
+      "scenario_definition_digest": "Bskf8NUhjkW2ehhFZIxejZVsuj+rK+AVclNXRvq5WdI="
+    }
+  ]
+}

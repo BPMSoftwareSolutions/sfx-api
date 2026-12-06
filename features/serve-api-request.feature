@@ -33,6 +33,18 @@ Feature: The frontdoor serves the declared API
       # declarations/27 is rebuilt from declarations/03 and README.md's stage list, and must be compared with the live
       # declaration before it is declared.
 
+    @status:not-built
+    @provider:sfx-api-host-catalog-read-port.v1
+    Scenario: The interface is the bootstrap's operations with the active catalog's added
+      When the frontdoor serves a request
+      Then it resolves the request against the operations its own declaration carries and those the active catalog
+        publishes
+      And a published operation resolves only to a capability that catalog or the bootstrap names
+      And a request whose operation no catalog of the two names is answered 404 OPERATION_NOT_DECLARED, as today
+      # Proposed 2026-12-05 (directions 20 to 22), so a backend for a new sfx-platform screen goes live by publication
+      # (publish-host-capabilities.feature). serve-api-request stays a bootstrap capability, so the routes to publish and
+      # roll back are never published away, and a catalog that names a bootstrap operation is refused whole.
+
   Rule: The interface routes the paths the legacy clients use
 
     @approved:2026-11-01

@@ -268,5 +268,10 @@ def repin(value):
     if value.get('op')=='object' and value.get('fields',{}).get('path',{}).get('value')=='../../authorities/host-bundle/manifest.json':
         value['fields']['sha256Base64']=lit(bundle_pin.removeprefix('sha256-base64:'))
 walk(authority,repin)
+for overlay in authority['overlayBindings']:
+    if overlay['providerProfileId'] in ('sfx-api-host-catalog-read', 'sfx-api-host-catalog-write',
+                                         'sfx-api-catalog-interface', 'sfx-api-catalog-evolution', 'sfx-api-run-language'):
+        source_path = ROOT / overlay['implementationRef'].split('#')[0]
+        overlay['providerProfileDigest'] = 'sha256:' + hashlib.sha256(source_path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 write(ROOT/'providers/host-provider-authority.json',authority)
 print(json.dumps({'profileDigest':pin,'bundleDigest':bundle_pin,'capabilities':len(manifest['capabilities'])}))

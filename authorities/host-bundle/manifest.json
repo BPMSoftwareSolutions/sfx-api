@@ -5,13 +5,13 @@
       "capabilityId": "accept-hosted-execution-profile",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/accept-hosted-execution-profile.json",
-      "sha256Base64": "e6l9WrkOj4bg3M/Rw6iNf52jGB/d8Pw4znKP9/baApw="
+      "sha256Base64": "wazELNCKk3p7F+v1Dcb7y+OeVasMzHP5hqf+/X9FwK0="
     },
     {
       "capabilityId": "admit-api-run-live",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/admit-api-run-live.json",
-      "sha256Base64": "XEZG4Ntkkq1NGxmm3hHqYh3ygVmhSGLmlUVXP+3YqZI="
+      "sha256Base64": "twJ1BBv8L3OtgmNH5Wo3Pv/h+eJ9u7f9OiauDmaxWfY="
     },
     {
       "capabilityId": "answer-api-response",
@@ -36,6 +36,12 @@
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/complete-api-run.json",
       "sha256Base64": "pRwAfQ2g13UXiTjYADTF4mwkJKeRE1K+zcJ3PeK13sI="
+    },
+    {
+      "capabilityId": "list-retained-runs",
+      "namespaceId": "sidefx:capabilities",
+      "document": "capabilities/list-retained-runs.json",
+      "sha256Base64": "MZbA85xp4+e1W0GOMtAXfSWloNQyynzJR1Zi1fU48TI="
     },
     {
       "capabilityId": "open-api-run-stream",
@@ -89,7 +95,7 @@
       "capabilityId": "project-api-run-events",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/project-api-run-events.json",
-      "sha256Base64": "rYSjciKoEwx3B+wsfwyNvGqW6O9YL0FfNZV7WUlKZJU="
+      "sha256Base64": "pJIYcpjfkUENWaBHHxqpoL3xFaEO13m+OrTMxFDB7Hk="
     },
     {
       "capabilityId": "publish-api-content",
@@ -102,6 +108,12 @@
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/publish-estate-live-observation.json",
       "sha256Base64": "9JpFyX8WK1iNt/2MHk77MEDqc96GZrNjJp04WYsVWoQ="
+    },
+    {
+      "capabilityId": "publish-host-capabilities",
+      "namespaceId": "sidefx:capabilities",
+      "document": "capabilities/publish-host-capabilities.json",
+      "sha256Base64": "ts9IPdFGf9NOzn/FcmiXwxJ8/MMrgtZbUo3cym+cKwo="
     },
     {
       "capabilityId": "read-api-content-asset",
@@ -167,7 +179,7 @@
       "capabilityId": "read-api-host-configuration",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/read-api-host-configuration.json",
-      "sha256Base64": "Tus2aGQ24uWqLcn+tj8wQnY36Pwf9UAO6yWQko4GIFo="
+      "sha256Base64": "DNFWTWJVXqmBOTzUGJvI2zRWClazr56+OBvFY6e70jU="
     },
     {
       "capabilityId": "read-api-published-content",
@@ -227,7 +239,7 @@
       "capabilityId": "read-run-state",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/read-run-state.json",
-      "sha256Base64": "yTcKtRgM/Pz9wMyThco9GwoOpMVUXSE+pTKExfyu+wc="
+      "sha256Base64": "YQgbiA1JCnbMgCGJ7KhDbZa5IEzEGYqVxe7q1g8KZW0="
     },
     {
       "capabilityId": "resolve-api-content-digest",
@@ -254,10 +266,16 @@
       "sha256Base64": "qaXfdaJxazi0QgE4eFWDSg8gN7Q0f4h9hYW0bRwNZOo="
     },
     {
+      "capabilityId": "run-host-catalog-fixture",
+      "namespaceId": "sidefx:capabilities",
+      "document": "capabilities/run-host-catalog-fixture.json",
+      "sha256Base64": "a4ncMKbj3XSvvhYrXkONOXgz6+JyJswoPEA2S8sCa5g="
+    },
+    {
       "capabilityId": "select-api-run-language",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/select-api-run-language.json",
-      "sha256Base64": "Ti7K1ojuBB50vZ35+yfx6pMhMOhkDp78YT+5fjQbXFY="
+      "sha256Base64": "XkYaITztFfWcRJocaNMl1g/pdJEusd0JFSWN3m7nxEo="
     },
     {
       "capabilityId": "select-estate-live-observation",
@@ -269,7 +287,7 @@
       "capabilityId": "serve-api-request",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/serve-api-request.json",
-      "sha256Base64": "Gz90itG4yhN5LZhKI7xC1jmVlMewgGR6iuo3xRfAlBE="
+      "sha256Base64": "0md5kWcELPEq2INiHsHQKnF+tTtaR1eYxsCKCvMR8ic="
     },
     {
       "capabilityId": "serve-http-request",
@@ -288,6 +306,12 @@
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/update-api-content-publication.json",
       "sha256Base64": "tqc24xTa5kZQyy6cLoScK53qy0bwdBIsIY3rerWB6OE="
+    },
+    {
+      "capabilityId": "verify-capability-evolution",
+      "namespaceId": "sidefx:capabilities",
+      "document": "capabilities/verify-capability-evolution.json",
+      "sha256Base64": "XAye75ge5jDB4lFQJ3H7jXH+CScYacyjPKZW0cjW9xM="
     },
     {
       "capabilityId": "verify-password-derivation",

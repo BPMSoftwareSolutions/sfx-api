@@ -1,4 +1,9 @@
 apiVersion: v1
+kind: ServiceAccount
+metadata: {name: catalog-reader, namespace: sfx-api}
+automountServiceAccountToken: false
+---
+apiVersion: v1
 kind: PersistentVolumeClaim
 metadata: {name: home, namespace: sfx-api}
 spec:
@@ -19,16 +24,17 @@ spec:
     metadata:
       labels: {app: sfx-api}
     spec:
+      serviceAccountName: catalog-reader
       automountServiceAccountToken: false
       nodeSelector:
         kubernetes.io/os: linux
         kubernetes.io/arch: amd64
       containers:
         - name: api
-          image: us-east4-docker.pkg.dev/sidefx-514513/sfx-api/sfx-api@sha256:8725e1266df93525753f15c3b1df4382f4a03f981ca1cae246b27c9cea45f5da
+          image: us-east4-docker.pkg.dev/sidefx-514513/sfx-api/sfx-api@sha256:a07f66a0eb35b90f3aa05dafd6bbbd0ee4ef2dbc7b0a9a2df73ac580a9cb8990
           env:
             - {name: SFX_JAVA_ESTATE_FROM_VAULT, value: "1"}
-            - {name: SFX_API_IMAGE_DIGEST, value: 'sha256:8725e1266df93525753f15c3b1df4382f4a03f981ca1cae246b27c9cea45f5da'}
+            - {name: SFX_API_IMAGE_DIGEST, value: 'sha256:a07f66a0eb35b90f3aa05dafd6bbbd0ee4ef2dbc7b0a9a2df73ac580a9cb8990'}
           envFrom:
             - secretRef: {name: vault}
           ports: [{containerPort: 8787}]
@@ -40,7 +46,7 @@ spec:
         # The API returns 404 at /. Give the load balancer a separate listener
         # that checks the API socket without invoking an estate operation.
         - name: health
-          image: us-east4-docker.pkg.dev/sidefx-514513/sfx-api/sfx-api@sha256:8725e1266df93525753f15c3b1df4382f4a03f981ca1cae246b27c9cea45f5da
+          image: us-east4-docker.pkg.dev/sidefx-514513/sfx-api/sfx-api@sha256:a07f66a0eb35b90f3aa05dafd6bbbd0ee4ef2dbc7b0a9a2df73ac580a9cb8990
           securityContext: {runAsUser: 65534, allowPrivilegeEscalation: false}
           ports: [{containerPort: 8081}]
           resources:

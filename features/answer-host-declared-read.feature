@@ -205,12 +205,16 @@ Feature: The host's own declarations are answered from its pinned bundle, by a d
 
     @status:not-built
     @capability:answer-host-declared-read
+    @finding:misaligned
     Scenario: The host's declarations are never declared into the estate
       When a host declaration changes in this repo
       Then nothing of it is declared into the estate
       And the host already serving keeps serving as it was until the image that carries the change replaces it
       # Today's host reads its declarations from the estate on every delivery, so a host declaration declared there would
       # change the host already serving, before its facade could follow it.
+      # Misaligned since 2026-12-05 for every capability outside the bootstrap bundle: the owner's direction 20 puts the
+      # host's capabilities in its catalog store, where a change is served once it is activated, with no new image (the
+      # rule "Published capabilities are answered from the active catalog" below). Nothing still goes into the estate.
 
     @status:not-built
     @capability:answer-host-declared-read
@@ -222,6 +226,7 @@ Feature: The host's own declarations are answered from its pinned bundle, by a d
 
     @status:not-built
     @capability:answer-host-declared-read
+    @finding:misaligned
     Scenario: The host serves only what its pin names
       When a host declaration changes in this repo and the pin does not
       Then the host serves the pinned declaration
@@ -229,11 +234,55 @@ Feature: The host's own declarations are answered from its pinned bundle, by a d
       # SDA D11 (60aefbb): the declaration cache serves a provider's earlier answers under the estate's generation and the
       # envelope's pin, so "a host that changes what its provider serves restarts the kernels it serves". The one deploy
       # restarts them.
+      # Misaligned since 2026-12-05 outside the bootstrap bundle (direction 20): a published capability is served once it
+      # is activated in the catalog store, and D11 is to be amended so no kernel restarts (features/README.md, "What
+      # waits on SDA"). It still holds for the bootstrap bundle.
 
     @status:not-built
     @capability:answer-host-declared-read
+    @finding:misaligned
     Scenario: The kernel, the provider, the bundle and the pin go out in one deploy
       Then none of them goes out without the others
+      # Misaligned since 2026-12-05 outside the bootstrap bundle (direction 20). It still holds for the kernel, the
+      # providers' programs, the bootstrap bundle and its pin.
+
+  Rule: Published capabilities are answered from the active catalog, the bootstrap from the image
+
+    @status:not-built
+    @capability:answer-host-declared-read
+    @provider:sfx-api-host-catalog-read-port.v1
+    @provider:sfx-api-host-bundle-read-port.v1
+    Scenario: A capability is owned by the bootstrap bundle or by the active catalog, never by both
+      When a delivery reads a capability
+      Then the provider answers it from the image when the bootstrap manifest names it
+      And from the catalog store when the active catalog, or the catalog generation the delivery names, names it
+      And it passes every other read to builtInRead, as before
+      And a catalog that names a bootstrap capability is refused whole with HOST_CATALOG_SHADOWS_BOOTSTRAP
+      # Proposed 2026-12-05 (direction 20). The owner: "The API host needs to own capabilities stored as semantic
+      # executable JSON in cloud storage as the stable surface and isolated specifically for the API host." The estate
+      # stays the consumer's, and "the capability surface for the ontology". ADR-0020, decision 3: which source answers
+      # is the host provider's, and the kernel chooses none (sfx-api-host-catalog-read.feature).
+
+    @status:not-built
+    @capability:answer-host-declared-read
+    @provider:sfx-api-host-catalog-read-port.v1
+    Scenario: A published capability's reads are answered under one catalog generation, reported as its pin
+      When a delivery runs a published capability
+      Then all four of its reads are answered under one catalog generation
+      And each answer's identity names that generation as the pin, so outcome.evidence.authorities names it
+      # ADR-0020, decision 5: "The provider reports its pin in each result's identity fields." A delivery that names a
+      # catalog generation, as a run's does, is answered under it; any other is answered under the active one.
+
+    @status:not-built
+    @capability:answer-host-declared-read
+    @provider:sfx-api-host-catalog-read-port.v1
+    Scenario: A kernel follows a new active catalog without restarting
+      Given a resident kernel that answered a published capability under one catalog generation
+      When the active pointer names another and the kernel has read it again
+      Then the kernel's next delivery that names no generation is answered under the new one
+      And the kernel did not restart
+      # Needs SDA D11 amended so the declaration cache keys a bound provider's answers by the generation the provider
+      # answers, not only the estate's generation and the envelope's pin (features/README.md, "What waits on SDA").
 
   Rule: The provider reaches the estate only through the delivery's own session
 

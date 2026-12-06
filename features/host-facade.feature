@@ -84,6 +84,16 @@ Feature: The host is a facade
       And the Deployment replaces the Pod with the Recreate strategy
       # deploy/gke/staging.yaml
 
+    @status:not-built
+    Scenario: The Pod reads the host's catalog store with its own identity, and writes none of it
+      Given a bucket that holds only the host's published SEJ, apart from the estate
+      When the Pod runs
+      Then its Kubernetes service account is bound to a Google identity that may read that bucket and write nothing
+      And no key for that identity is in the image, the manifest, a Secret or the vault
+      # Proposed 2026-12-05 (sfx-api-host-catalog-read.feature). At 2ef8dbf the Pod mounts no service account token
+      # (deploy/gke/staging.yaml:22) and no workload identity is bound. Writing is the publisher credential's alone
+      # (sfx-api-host-catalog-write.feature). Platform work for the release that brings the catalog store.
+
     Scenario: The four-language image runs resident kernels in the API container
       Given the image holds C#, Node, Python and Java SDA installs from the same revision under their digest-named roots
       And it holds each runtime and its declared providers without credential material
@@ -371,6 +381,20 @@ Feature: The host is a facade
       And project-api-run-events answers run.started with them
       # The language and digest are the facade's own configuration, as the pid is the facade's own fact. Acceptance reads
       # them to prove where a run executed (select-api-run-language.feature).
+
+    @status:not-built
+    @provider:project-api-run-events
+    Scenario: A run's start names the host instance that executes it
+      When a worker starts a run
+      Then the facade also hands the projection its facade instance and the image digest the deployer recorded
+      And project-api-run-events answers run.started with them
+      And a deployment that recorded no image digest has run.started name none, not a value of the facade's choosing
+      # Proposed 2026-12-05 for verify-capability-evolution.feature, which proves a capability changed with no change to
+      # the host from these values. The facade instance is the id the facade mints once when it starts (host/serve.py:618,
+      # constructed once at :1120, today the channel's instance), so a new Pod, a container restart or a rollout names a
+      # new one. The image digest is the deployment's SFX_API_IMAGE_DIGEST (deploy/gke/staging.yaml:31), as hosted
+      # acceptance reads it (providers/host-acceptance.py:104-106). Both are facts the facade holds, as the pid is. At
+      # 2ef8dbf run.started carries the pid, language and kernel install digest only (host/serve.py:512-513).
 
     @status:installed
     Scenario: Bookkeeping never borrows a request kernel

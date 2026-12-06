@@ -129,6 +129,23 @@ Feature: A run executes in a language whose kernel holds every provider it needs
       # ADR-0019 4a: "A bound profile with no declared provider entry at all remains PROVIDER_BINDING_DIVERGENCE; the two
       # failures are distinct."
 
+  Rule: A capability nothing declares is refused, naming it
+
+    @status:not-built
+    @capability:select-api-run-language
+    @provider:sda-kernel-declared-read-port.v1
+    Scenario: A capability nothing declares is refused, naming it
+      Given an admission whose subject neither the bootstrap bundle, the active catalog nor the estate declares, because
+        it was never declared or was retired
+      When select-api-run-language answers for it
+      Then it refuses with CAPABILITY_NOT_DECLARED, naming the capability and its namespace
+      And admit-api-run-live registers no run for it
+      # Proposed 2026-12-05 (publish-host-capabilities.feature: a capability is retired by activating a catalog without
+      # it). At 2ef8dbf the provider reads the capability's authority and throws CAPABILITY_CLOSURE_UNAVAILABLE when no
+      # closure recordset comes back (providers/hosted/RunLanguage.cs:26-29). A thrown failure is not a declared refusal.
+      # What the read does for an undeclared capability, and what the caller then receives, is not cited. The code's name
+      # is proposed.
+
   Rule: A nested capability that needs another language crosses through the host's bridge
 
     @status:not-built

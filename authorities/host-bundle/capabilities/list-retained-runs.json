@@ -1,0 +1,383 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "list-retained-runs",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "list-retained-runs",
+  "graphSource": {
+    "capabilityId": "list-retained-runs",
+    "rootScenarioId": "list-retained-runs",
+    "scenarios": [
+      {
+        "scenarioId": "list-retained-runs",
+        "input": {
+          "inputId": "list-retained-runs-request",
+          "contract": {
+            "contractId": "list-retained-runs-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "list-retained-runs-requested",
+          "executionAuthorityId": "list-retained-runs.v1"
+        },
+        "outcome": {
+          "outcomeId": "list-retained-runs-outcome",
+          "contract": {
+            "contractId": "list-retained-runs-result.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "list-retained-runs",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "executionAuthorities": [
+      {
+        "id": "list-retained-runs.v1",
+        "owningScenarioId": "list-retained-runs",
+        "operations": [
+          {
+            "operationId": "list-retained-runs.prepare",
+            "kind": "invoke-port",
+            "portId": "list-retained-runs-prepare"
+          },
+          {
+            "operationId": "list-retained-runs.read",
+            "kind": "invoke-port",
+            "portId": "list-retained-runs-read"
+          },
+          {
+            "operationId": "list-retained-runs.select",
+            "kind": "invoke-port",
+            "portId": "list-retained-runs-select"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "interfaces": [
+        {
+          "interfaceId": "list-retained-runs-cli",
+          "kind": "cli",
+          "rootScenarioId": "list-retained-runs",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "list-retained-runs-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "list-retained-runs-port",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "transformationAuthorityRef": "semantic-transformation.authority.json",
+            "transformationId": "list-retained-runs-transform.v1"
+          }
+        },
+        {
+          "portId": "list-retained-runs-prepare",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "transformationAuthorityRef": "semantic-transformation.authority.json",
+            "transformationId": "list-retained-runs-prepare"
+          }
+        },
+        {
+          "portId": "list-retained-runs-read",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "generic-capability-invocation",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        {
+          "portId": "list-retained-runs-select",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "transformationAuthorityRef": "semantic-transformation.authority.json",
+            "transformationId": "list-retained-runs-select"
+          }
+        }
+      ],
+      "projectionBindings": []
+    },
+    "semanticTransformations": [
+      {
+        "id": "list-retained-runs-prepare",
+        "expression": {
+          "op": "object",
+          "fields": {
+            "executionTarget": {
+              "op": "literal",
+              "value": "sql-database-reader"
+            },
+            "executionNamespace": {
+              "op": "literal",
+              "value": "sidefx:capabilities"
+            },
+            "executionScenario": {
+              "op": "literal",
+              "value": "sql-database-reader"
+            },
+            "inputType": {
+              "op": "literal",
+              "value": "json"
+            },
+            "dispatchRequest": {
+              "op": "object",
+              "fields": {
+                "dataSource": {
+                  "op": "literal",
+                  "value": "sfx-identity-database"
+                },
+                "statement": {
+                  "op": "literal",
+                  "value": "SET NOCOUNT ON; EXEC evidence.list_run_summaries @input = @input;"
+                },
+                "resultColumn": {
+                  "op": "literal",
+                  "value": "value"
+                },
+                "input": {
+                  "op": "path",
+                  "path": ""
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "list-retained-runs-select",
+        "expression": {
+          "op": "let",
+          "bindings": {
+            "page": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": "result.value"
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "string"
+                }
+              },
+              "then": {
+                "op": "let",
+                "bindings": {
+                  "parsed": {
+                    "op": "try-parse-json",
+                    "value": {
+                      "op": "path",
+                      "path": "result.value"
+                    },
+                    "stripBom": true
+                  }
+                },
+                "value": {
+                  "op": "path",
+                  "path": "value",
+                  "from": "parsed"
+                }
+              },
+              "else": {
+                "op": "path",
+                "path": "result.value"
+              }
+            }
+          },
+          "value": {
+            "op": "if",
+            "when": {
+              "op": "equals",
+              "left": {
+                "op": "type",
+                "value": {
+                  "op": "path",
+                  "path": "runs",
+                  "from": "page"
+                }
+              },
+              "right": {
+                "op": "literal",
+                "value": "array"
+              }
+            },
+            "then": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "retained-run-list.v1"
+                },
+                "status": {
+                  "op": "literal",
+                  "value": "READ"
+                },
+                "runs": {
+                  "op": "path",
+                  "path": "runs",
+                  "from": "page"
+                },
+                "before": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "before",
+                        "from": "page"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "string"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "before",
+                    "from": "page"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": null
+                  }
+                }
+              }
+            },
+            "else": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "type",
+                  "value": {
+                    "op": "path",
+                    "path": "result.code"
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": "string"
+                }
+              },
+              "then": {
+                "op": "path",
+                "path": "result"
+              },
+              "else": {
+                "op": "object",
+                "fields": {
+                  "code": {
+                    "op": "literal",
+                    "value": "RUN_LIST_UNAVAILABLE"
+                  },
+                  "message": {
+                    "op": "literal",
+                    "value": "RUN_LIST_UNAVAILABLE"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "list-retained-runs-request.v1": {
+          "schemaRef": "list-retained-runs-request.v1.schema.json",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "principalId"
+            ],
+            "properties": {
+              "principalId": {
+                "type": "string"
+              },
+              "capabilityId": {
+                "type": "string"
+              },
+              "before": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,7})?(Z|[+-]\\d\\d:\\d\\d)$"
+              },
+              "limit": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,2}$"
+              }
+            }
+          }
+        },
+        "list-retained-runs-result.v1": {
+          "schemaRef": "list-retained-runs-result.v1.schema.json",
+          "schema": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "list-retained-runs-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "list-retained-runs",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "list-retained-runs",
+      "input_id": "list-retained-runs-request",
+      "event_id": "list-retained-runs-requested",
+      "responsibility": "the kernel lists the caller's retained runs from the identity database, newest first",
+      "outcome_id": "list-retained-runs-outcome",
+      "scenario_definition_digest": "aPHUgHxa+pQaww3PWepZ13G69oOLgG6g0nT8XXoUl3c="
+    }
+  ]
+}

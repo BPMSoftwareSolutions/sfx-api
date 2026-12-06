@@ -66,6 +66,16 @@
             "portId": "serve-api-request-carry"
           },
           {
+            "operationId": "serve-api-request.catalog",
+            "kind": "invoke-port",
+            "portId": "serve-api-request-catalog"
+          },
+          {
+            "operationId": "serve-api-request.combine",
+            "kind": "invoke-port",
+            "portId": "serve-api-request-combine"
+          },
+          {
             "operationId": "serve-api-request.resolve",
             "kind": "invoke-port",
             "portId": "serve-api-request-resolve"
@@ -180,6 +190,90 @@
           "configuration": {
             "transformationAuthorityRef": "semantic-transformation.authority.json",
             "transformationId": "serve-compose-response"
+          }
+        },
+        {
+          "portId": "serve-api-request-catalog",
+          "platformCapabilityId": "sfx-api-catalog-interface-port.v1",
+          "configuration": {
+            "bucket": "sidefx-514513-sfx-api-staging-catalog",
+            "refreshSeconds": 10,
+            "staleSeconds": 60
+          }
+        },
+        {
+          "portId": "serve-api-request-combine",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "object",
+              "fields": {
+                "result": {
+                  "op": "merge",
+                  "values": [
+                    {
+                      "op": "path",
+                      "path": "result"
+                    },
+                    {
+                      "op": "object",
+                      "fields": {
+                        "value": {
+                          "op": "merge",
+                          "values": [
+                            {
+                              "op": "path",
+                              "path": "result.value"
+                            },
+                            {
+                              "op": "object",
+                              "fields": {
+                                "interface": {
+                                  "op": "merge",
+                                  "values": [
+                                    {
+                                      "op": "path",
+                                      "path": "result.value.interface"
+                                    },
+                                    {
+                                      "op": "object",
+                                      "fields": {
+                                        "operations": {
+                                          "op": "flat-map",
+                                          "from": {
+                                            "op": "array",
+                                            "items": [
+                                              {
+                                                "op": "path",
+                                                "path": "result.value.interface.operations"
+                                              },
+                                              {
+                                                "op": "path",
+                                                "path": "publishedOperations"
+                                              }
+                                            ]
+                                          },
+                                          "as": "group",
+                                          "value": {
+                                            "op": "path",
+                                            "path": "",
+                                            "from": "group"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
           }
         }
       ],
@@ -572,6 +666,31 @@
                               },
                               "5": "graph"
                             }
+                          },
+                          {
+                            "operationId": "list-retained-runs",
+                            "method": "GET",
+                            "path": "/retained-runs",
+                            "callers": [
+                              "user"
+                            ],
+                            "resolves": {
+                              "kind": "capability",
+                              "capabilityId": "list-retained-runs"
+                            },
+                            "input": {
+                              "principalId": "$caller.principalId",
+                              "capabilityId": "$query.capabilityId",
+                              "before": "$query.before",
+                              "limit": "$query.limit"
+                            },
+                            "segments": {
+                              "0": "",
+                              "1": "sfx",
+                              "2": "v1",
+                              "3": "retained-runs"
+                            },
+                            "meaning": "List the runs of the caller the run store retains, newest first, of every capability or of the one named: run, capability, namespace, admission, completion, state and capture. A page holds limit runs (50, at most 200); before, the admission of its last run when an earlier one exists, reads the next."
                           },
                           {
                             "operationId": "read-retained-run",
@@ -3568,7 +3687,7 @@
       "event_id": "serve-api-request-requested",
       "responsibility": "the kernel identifies the caller, resolves the request against the interface its declaration carries, and runs the operation's capability",
       "outcome_id": "serve-api-request-outcome",
-      "scenario_definition_digest": "itxHBb+cMF6sz9TlFddij2iwE0vQ0jpkP+3xwxkt4pQ="
+      "scenario_definition_digest": "LSUHnAq/wNddRqwUW0KbbxvE7WrCxBIv6CvDursMpZM="
     }
   ]
 }

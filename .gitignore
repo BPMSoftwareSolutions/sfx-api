@@ -5,6 +5,8 @@ node_modules/
 .*/
 /acceptance-output/
 __pycache__/
+/tools/tests/bin/
+/tools/tests/obj/
 
 # Registry login files and Windows drive paths accidentally mapped into WSL.
 sfx-gcp-copy-auth.json

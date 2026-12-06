@@ -4,6 +4,139 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 `us-east4`, cluster `sfx-api-staging`, namespace `sfx-api`. Its base URL is
 `https://api-staging.sidefx.io/sfx/v1`. The browser gateway remains on Azure.
 
+## Host catalog
+
+Deployment revision 4 uses image
+`sha256:a07f66a0eb35b90f3aa05dafd6bbbd0ee4ef2dbc7b0a9a2df73ac580a9cb8990`
+and hosted profile `sha256:16d6e6338e496001bae7fd7a0a7526055408ec55abc5c617a7e5dad1802fca15`.
+The deployed host files digest is
+`sha256:a824789488951cd64024dc8fa53afa0da9502a3b9e39df5684506a67533d89de`.
+The bootstrap manifest pin is
+`sha256-base64:PIunGh0mGrMIEM5TuBsmfSkndim226LzCdnHqRMa/w8=`.
+Deployment revision 3 is the preceding image described under v6 below.
+
+Build all four kernels from the same commit on SDA's `codex/catalog-release`
+branch. It extends the estate reader deployed in v6. The image contains the
+request, session, run, recovery and hosted acceptance machinery. The image
+builder writes the initial content and estate-scope publication beside the
+build directory as `<destination>-catalog.json`. Keep that input with the
+release. An empty catalog cannot serve those 18 routes.
+
+Each resident kernel reads `active.json` in
+`gs://sidefx-514513-sfx-api-staging-catalog` through the `catalog-reader`
+Kubernetes service account. Documents live under
+`documents/sha256/<hex>.json`. The revision on an admitted run combines
+the catalog generation and manifest digest. A queued run can resolve that
+immutable revision after a later activation. Retain old documents.
+
+The per-kernel refresh interval is 10 seconds and the transient failure
+limit is 60 seconds. Both are provisional. Thirty successful authenticated
+pointer reads from a staging check Pod had median 42 ms, p95 86 ms and
+maximum 89 ms. These measurements cover one object read. A cold selection
+also verifies the catalog and its documents.
+
+Only the configured operator can use `publish-host-capabilities`. The
+writer opens `sfx-api-staging-catalog-publisher` in the separate
+`host-catalog-vault` on the home claim. Its bucket permissions cover
+creating and reading immutable documents and conditionally replacing the
+pointer. Keep the claim, vault key record and login keyring together.
+
+Use the signed-in source client with a JSON file for each operation.
+
+```powershell
+$client = 'C:/lab/repos/sfx-platform/clients/api/sfx-api.mjs'
+$origin = 'https://api-staging.sidefx.io'
+node $client capability observe publish-host-capabilities --input '@command.json' --input-type json --auth user --endpoint $origin
+```
+
+1. Send `{"operation":"read"}` and record the current digest and pointer generation.
+2. Publish a complete catalog with `operation` set to `publish`, the observed
+   `previousCatalogDigest`, all retained `capabilities` and all retained
+   `operations`. Each capability supplies a SEJ `document` and a `fixtures`
+   array of input and expected outcome pairs. The generated initial catalog
+   is a starting point for first setup. Preserve subsequent publications.
+3. Send `{"operation":"activate","candidateDigest":"sha256:…"}` with the
+   returned digest. Check for `ACTIVATED` and a changed pointer generation.
+   A completed operator run can carry a refusal. Read its failures before
+   retrying. Reconcile concurrent changes against the current catalog.
+4. To roll back, send `rollback` with the earlier digest. To retire a
+   capability, publish and activate a complete catalog omitting that
+   capability and its routes.
+
+The preview documents and expected outcomes are in `catalog/preview`.
+For a same-instance proof, retain each activation and invocation run ID.
+After retirement retain the operator's admission refusal reference. Run
+`verify-capability-evolution` before replacing the Pod. Its input names
+`capabilityId`, `hostFilesDigest`, `bootstrapPin` and ordered `steps`.
+Each step supplies `activationRunId` and `catalogDigest`, plus either
+`invocationRunId`, `input` and `expected`, or the retirement
+`refusalReference`. Include another invocation if the first two ran on
+different workers. The refusal reference is local to that running host.
+
+### Release checks
+
+The public hosted execution acceptance receipt for attempt
+`9a128163-8f3c-4c4f-8d29-7e8f2cd9901d` is `ACCEPTED`. T1 through T9
+each returned `PASSED`. The client verified delivery for run
+`91bf1913-91e3-2586-a464-0b52af9dc3ca`. This retry followed an earlier
+`ACCEPTANCE_CLIENT_FAILED` during the catalog exercise. Read the receipt
+with an authenticated GET to
+`/sfx/v1/hosted-execution/acceptance/9a128163-8f3c-4c4f-8d29-7e8f2cd9901d`.
+
+The release uses SDA `29a2e01c36a2289e4b5e52cfa3c56f37b2708d07`.
+The isolated GKE checks ran the first preview revision, the second and
+the first again in one process per language. C#, Node, Python and Java
+each returned all three expected outputs and execution pins. To repeat
+that check, run `tools/tests/verify-catalog-kernels.py` in the installed
+host environment with the unlocked vault and the fixture array on stdin.
+
+The initial catalog carries the 17 content operations and the estate-scope
+operation. Its declarations compile at activation. Their generated fixture
+arrays are empty. Check the authenticated content API and a published
+website asset after activation. During the isolated check, activating the
+catalog made the content sites route available on the same Pod. The public
+asset matched the v6 response byte for byte. A deliberately incorrect
+preview fixture produced `HOST_CATALOG_FIXTURE_FAILED` and the pointer
+stayed at object generation `1796523317114858`.
+
+On a cold start the facade admits two kernels at a time. Two attempts to
+start all of them concurrently against the populated catalog produced SQL
+connection failures. The deployment uses Recreate and needs time for the
+home volume to attach, every kernel to answer and the load balancer to
+mark the backend healthy.
+
+### Staging evolution proof on 2026-12-05
+
+Verifier run `fd225889-d204-0dee-1b9b-ae00aca87054` returned `HELD` for
+all six properties on facade instance `fe22481f-c886-41a3-ac90-ee8192caf162`.
+Use the operator session to read the retained receipt.
+
+```powershell
+node $client run fd225889-d204-0dee-1b9b-ae00aca87054 --events --auth user --endpoint $origin
+```
+
+| Step | Activation run | Invocation or refusal |
+| --- | --- | --- |
+| Add preview | `dc6dc2f3-8a23-6dd4-00cc-e506dff14487` | `cb74e814-12aa-c17a-479e-975f981f3fa7` |
+| Revise | `c8508fb1-eb1c-44b5-0e4a-1b9ed2437858` | `4746ec45-8c37-1cae-bc7a-d5a87098cd6c`, then `a9802c43-bee7-9d92-e5c5-35fc136cc69f` |
+| Roll back | `27b212b7-450f-7df1-2449-50ff02a8d30c` | `b80bc648-b00a-a01c-df94-7c3e636953e7` |
+| Retire | `ca23e9a8-db2e-6b79-afdc-20110dd63d8d` | HTTP 422, `CAPABILITY_NOT_DECLARED` |
+
+Worker 189 returned the original result, then the revision with
+`wouldChange: true`, then the original result again. Separate resident
+processes in the staging Pod followed both live pointer changes in each of
+the four languages and successfully executed the explicit revision 2 pin
+after rollback. This exercised delayed delivery by supplying its pin
+directly. The public verifier checked the admission and terminal execution
+authorities of the cited runs.
+
+The final catalog digest was
+`sha256:1c498f8f74ee3eb12db88373ac5627bc411ba4bf0a0df2358eb86ac2d91dbea0`
+at pointer object generation `1796525025004528`. Its 18 document digests
+and operations matched the initial publication. Use the full revision
+when comparing runs. Two branches after a rollback can have the same
+numeric generation.
+
 ## Verified v6 release
 
 On 2026-12-05 the single staging Pod switched to SDA

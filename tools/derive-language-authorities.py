@@ -231,7 +231,25 @@ def derive(root=ROOT, programs=None, ports=None):
         derived = copy.deepcopy(authority)
         if 'schedulerProviders' in derived:
             derived['schedulerProviders'] = [p for p in derived['schedulerProviders']
-                                             if p['providerProfileId'] != 'sfx-api-run-language']
+                                             if p['providerProfileId'] not in ('sfx-api-run-language', 'sfx-api-catalog-interface',
+                                                                             'sfx-api-host-catalog-write',
+                                                                             'sfx-api-catalog-evolution')]
+            for provider in derived['schedulerProviders']:
+                if provider['providerProfileId'] != 'sfx-api-host-catalog-read':
+                    continue
+                provider.pop('factory', None)
+                provider.pop('providerAssembly', None)
+                provider['providerExport'] = 'read'
+                if language == 'java':
+                    provider.update(providerModule='sfx.hosted.catalog.CatalogRead', providerAssembly=JAVA_CLASSES)
+                    source = JAVA_SOURCES + '/sfx/hosted/catalog/CatalogRead.java'
+                else:
+                    source = 'providers/hosted/' + ('catalog_read.mjs' if language == 'node' else 'catalog_snapshot.py')
+                    provider['providerModule'] = '/opt/sfx/' + source
+                binding = next(row for row in derived['overlayBindings']
+                               if row['providerProfileId'] == provider['providerProfileId'])
+                binding['implementationRef'] = source + '#read'
+                binding['providerProfileDigest'] = source_digest(root / source)
         for port in derived.get('eventPorts', []):
             modules = PORT_MODULES.get(port.get('platformCapabilityId'))
             if modules is None:

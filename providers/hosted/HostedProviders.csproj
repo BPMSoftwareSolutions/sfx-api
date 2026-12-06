@@ -9,6 +9,14 @@
   <ItemGroup>
     <Compile Include="HostedAcceptance.cs" />
     <Compile Include="RunLanguage.cs" />
+    <Compile Include="CatalogObjects.cs" />
+    <Compile Include="CatalogReader.cs" />
+    <Compile Include="CatalogAccess.cs" />
+    <Compile Include="CatalogReadPort.cs" />
+    <Compile Include="CatalogRoutes.cs" />
+    <Compile Include="CatalogGrant.cs" />
+    <Compile Include="CatalogPublication.cs" />
+    <Compile Include="CatalogEvolution.cs" />
     <Compile Include="ContentProjection.cs" />
     <Compile Include="PublicationProjection.cs" />
     <Reference Include="ScenarioKernel.Adapters"><HintPath>$(KernelRoot)/ScenarioKernel.Adapters.dll</HintPath><Private>false</Private></Reference>

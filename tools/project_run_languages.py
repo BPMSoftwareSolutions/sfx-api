@@ -168,8 +168,16 @@ def project(root, authority):
     for profile in derivation.HOSTED_PORTS:
         installed[profile] = ['csharp', 'java']
     installed[reader_id] = ['csharp']
+    installed['sfx-api-catalog-interface'] = ['csharp']
+    installed['sfx-api-host-catalog-write'] = ['csharp']
+    installed['sfx-api-catalog-evolution'] = ['csharp']
+    settings = port(read('read-api-host-configuration'), 'answer')['configuration']['expression']['value']
+    operator = settings['hostCatalog']['operatorPrincipalId']
+    admission = {'operatorPrincipalId': operator, 'capabilities': ['publish-host-capabilities', 'verify-capability-evolution'],
+                 'ingressChain': ['serve-http-request', 'serve-api-request', 'admit-api-run-live', 'select-api-run-language']}
     port(selector, 'answer').update(platformCapabilityId=reader_id + '-port.v1',
-        configuration={'preference': runs['languagePreference'], 'providerLanguages': installed})
+        configuration={'preference': runs['languagePreference'], 'providerLanguages': installed,
+                       'operatorAdmission': admission})
     selector = json.loads(json.dumps(selector).replace('hosted-execution-probe.v1', 'api-run-language.v1'))
     selector['closure'][0]['responsibility'] = 'Select workers from the compiled provider requirements of the closure.'
     save(selector)
@@ -188,9 +196,22 @@ def project(root, authority):
     prepare['expression'] = {'op': 'if', 'when': ref('result.error'),
                              'then': dispatch('answer-api-response', refusal), 'else': sql}
     answer = port(admit, 'answer')['configuration']['expression']
+    answer['bindings']['capability']['fields']['inputDigest'] = ref('admission.inputDigest', 'admitted')
     run = answer['value']['then']['fields']['body']['values'][1]['else']['fields']['run']['fields']
     run['language'] = ref('admission.language', 'admitted')
-    run['envelope']['fields']['request']['fields']['crossings'] = ref('admission.crossings', 'admitted')
+    envelope = run['envelope']['fields']
+    request = envelope['request']
+    if request.get('op') == 'merge':
+        request = request['values'][0]
+    request['fields']['crossings'] = ref('admission.crossings', 'admitted')
+    revision = ref('admission.authorityRevision', 'admitted')
+    publication = {'op': 'equals', 'left': ref('admission.subject', 'admitted'),
+                   'right': lit('publish-host-capabilities')}
+    publication_input = obj(admissionReference=ref('admission.input.admissionReference', 'admitted'),
+                            runId=ref('runId', 'admitted'))
+    envelope['request'] = {'op': 'merge', 'values': [request, {
+        'op': 'if', 'when': revision, 'then': obj(authorityRevision=revision), 'else': obj()}, {
+        'op': 'if', 'when': publication, 'then': obj(input=publication_input), 'else': obj()}]}
     save(admit)
 
     events = read('project-api-run-events')
@@ -200,9 +221,15 @@ def project(root, authority):
                 evidence(item)
         if not isinstance(node, dict):
             return
+        if node.get('op') == 'object' and node['fields'].get('kind') == lit('run.exited'):
+            terminal = node['fields']['payload']['values'][0]['fields']
+            terminal['authorities'] = ref('outcome.evidence.authorities', 'd')
+        if node.get('op') == 'if' and node['when'].get('right') == lit('admitted'):
+            node['then']['fields']['payload']['fields']['authorityRevision'] = ref('authorityRevision', 'x')
         if node.get('op') == 'if' and node['when'].get('right') == lit('started'):
             fields = node['then']['fields']['payload']['fields']
             fields.update(language=ref('language', 'x'), kernelArtifactDigest=ref('kernelArtifactDigest', 'x'))
+            fields.update(facadeInstance=ref('facadeInstance', 'x'), imageDigest=ref('imageDigest', 'x'))
             if node['else'].get('when', {}).get('op') != 'includes':
                 node['else'] = {'op': 'if', 'when': {'op': 'includes', 'in': lit(['crossing-started', 'crossing-ended']),
                     'value': ref('kind', 'x')}, 'then': obj(kind=ref('kind', 'x'), payload=ref('', 'x')), 'else': node['else']}

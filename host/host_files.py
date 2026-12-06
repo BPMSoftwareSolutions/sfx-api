@@ -8,6 +8,9 @@ def host_files_digest(base, kernel_directory=None):
     base = Path(base)
     config = json.loads((base / "sfx-api.config.json").read_bytes())
     files = ["host/serve.py", "sfx-api.config.json", "start.sh"]
+    if (base / "providers/hosted/catalog_snapshot.py").is_file():
+        files.extend(["providers/hosted/catalog_snapshot.py", "providers/hosted/catalog_read.mjs",
+                      "providers/hosted/catalog_publisher.py"])
     installs = config.get("languages", {})
     if not installs:
         files.append(Path(config["kernel"]["root"]) / "kernel-host.json")

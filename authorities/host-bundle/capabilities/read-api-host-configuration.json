@@ -166,7 +166,15 @@
                   "intervalMilliseconds": 2000,
                   "limit": 20
                 },
-                "observationQueue": null
+                "observationQueue": null,
+                "hostCatalog": {
+                  "bucket": "sidefx-514513-sfx-api-staging-catalog",
+                  "refreshSeconds": 10,
+                  "staleSeconds": 60,
+                  "pointer": "active.json",
+                  "operatorPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                  "publisherCredentialReference": "sfx-api-staging-catalog-publisher"
+                }
               }
             }
           }
@@ -222,7 +230,7 @@
       "event_id": "read-api-host-configuration-requested",
       "responsibility": "the declared settings are read",
       "outcome_id": "read-api-host-configuration-outcome",
-      "scenario_definition_digest": "dYvw9uQAsgM5P201nc3s7EocqvqkmitBCbJzwH8PEGI="
+      "scenario_definition_digest": "sYjczueSsNQXQ2JRyZirW7J588UZqEEC5LQrZ64/9PI="
     }
   ]
 }

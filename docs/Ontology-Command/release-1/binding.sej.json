@@ -1,0 +1,45 @@
+{
+  "expression": {
+    "op": "object",
+    "fields": {
+      "contractId": {
+        "op": "literal",
+        "value": "ontology-rename-preview.v1"
+      },
+      "conceptId": {
+        "op": "path",
+        "path": "conceptId"
+      },
+      "currentLabel": {
+        "op": "path",
+        "path": "currentLabel"
+      },
+      "proposedLabel": {
+        "op": "path",
+        "path": "proposedLabel"
+      },
+      "status": {
+        "op": "if",
+        "when": {
+          "op": "equals",
+          "left": {
+            "op": "path",
+            "path": "currentLabel"
+          },
+          "right": {
+            "op": "path",
+            "path": "proposedLabel"
+          }
+        },
+        "then": {
+          "op": "literal",
+          "value": "UNCHANGED"
+        },
+        "else": {
+          "op": "literal",
+          "value": "RENAME_PROPOSED"
+        }
+      }
+    }
+  }
+}

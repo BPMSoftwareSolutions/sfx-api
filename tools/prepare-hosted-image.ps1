@@ -33,16 +33,14 @@ if ($LASTEXITCODE) { throw 'Kernel staging failed.' }
 foreach ($name in @('Dockerfile','start.sh')) {
     Copy-Item -LiteralPath (Join-Path $repo "deploy/$name") -Destination (Join-Path $target $name)
 }
-foreach ($name in @('host','authorities/host-bundle')) {
-    $destinationPath = Join-Path $target $name
-    New-Item -ItemType Directory -Path $destinationPath -Force | Out-Null
-    $sourcePath = Join-Path $repo $name
-    Get-ChildItem -LiteralPath $sourcePath -File | Copy-Item -Destination $destinationPath
-    if ($name -eq 'authorities/host-bundle') { Copy-Item -LiteralPath (Join-Path $sourcePath 'capabilities') -Destination $destinationPath -Recurse }
-}
+$destinationPath = Join-Path $target 'host'
+New-Item -ItemType Directory -Path $destinationPath -Force | Out-Null
+Get-ChildItem -LiteralPath (Join-Path $repo 'host') -File | Copy-Item -Destination $destinationPath
 New-Item -ItemType Directory -Path (Join-Path $target 'providers/hosted'),(Join-Path $target 'contracts') -Force | Out-Null
 Get-ChildItem -LiteralPath (Join-Path $repo 'providers') -Filter 'host-provider-authority*.json' -File | Copy-Item -Destination (Join-Path $target 'providers')
-foreach ($name in @('validate.py','requirements.txt')) {
+& python -B (Join-Path $repo 'tools/stage-host-catalog.py') $repo $target
+if ($LASTEXITCODE) { throw 'Catalog staging failed.' }
+foreach ($name in @('validate.py','requirements.txt','catalog_publisher.py','catalog_snapshot.py','catalog_read.mjs')) {
     Copy-Item -LiteralPath (Join-Path $repo "providers/hosted/$name") -Destination (Join-Path $target 'providers/hosted')
 }
 Copy-Item -LiteralPath (Join-Path $repo 'providers/hosted/bin/Release/net10.0/Sfx.HostedProviders.dll') -Destination (Join-Path $target 'providers/hosted')

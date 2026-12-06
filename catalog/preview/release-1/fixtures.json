@@ -1,0 +1,44 @@
+[
+  {
+    "input": {
+      "conceptId": "concept-18457",
+      "currentLabel": "Managed Capability",
+      "proposedLabel": "Governed Capability"
+    },
+    "expected": {
+      "contractId": "ontology-rename-preview.v1",
+      "conceptId": "concept-18457",
+      "currentLabel": "Managed Capability",
+      "proposedLabel": "Governed Capability",
+      "status": "RENAME_PROPOSED"
+    }
+  },
+  {
+    "input": {
+      "conceptId": "concept-18457",
+      "currentLabel": "Managed Capability",
+      "proposedLabel": "Managed Capability"
+    },
+    "expected": {
+      "contractId": "ontology-rename-preview.v1",
+      "conceptId": "concept-18457",
+      "currentLabel": "Managed Capability",
+      "proposedLabel": "Managed Capability",
+      "status": "UNCHANGED"
+    }
+  },
+  {
+    "input": {
+      "conceptId": "concept-18457",
+      "currentLabel": "Managed Capability",
+      "proposedLabel": "managed capability"
+    },
+    "expected": {
+      "contractId": "ontology-rename-preview.v1",
+      "conceptId": "concept-18457",
+      "currentLabel": "Managed Capability",
+      "proposedLabel": "managed capability",
+      "status": "RENAME_PROPOSED"
+    }
+  }
+]

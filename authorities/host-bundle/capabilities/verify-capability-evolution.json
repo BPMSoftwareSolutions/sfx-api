@@ -1,0 +1,146 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "verify-capability-evolution",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "verify-capability-evolution",
+  "graphSource": {
+    "capabilityId": "verify-capability-evolution",
+    "rootScenarioId": "verify-capability-evolution",
+    "scenarios": [
+      {
+        "scenarioId": "verify-capability-evolution",
+        "input": {
+          "inputId": "verify-capability-evolution-request",
+          "contract": {
+            "contractId": "verify-capability-evolution-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "verify-capability-evolution-requested",
+          "executionAuthorityId": "verify-capability-evolution.v1"
+        },
+        "outcome": {
+          "outcomeId": "verify-capability-evolution-outcome",
+          "contract": {
+            "contractId": "capability-evolution-receipt.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "verify-capability-evolution",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "executionAuthorities": [
+      {
+        "id": "verify-capability-evolution.v1",
+        "owningScenarioId": "verify-capability-evolution",
+        "operations": [
+          {
+            "operationId": "verify-capability-evolution.answer",
+            "kind": "invoke-port",
+            "portId": "verify-capability-evolution-answer"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "interfaces": [
+        {
+          "interfaceId": "verify-capability-evolution-cli",
+          "kind": "cli",
+          "rootScenarioId": "verify-capability-evolution",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "verify-capability-evolution-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "verify-capability-evolution-answer",
+          "platformCapabilityId": "sfx-api-catalog-evolution-port.v1",
+          "configuration": {
+            "bucket": "sidefx-514513-sfx-api-staging-catalog",
+            "refreshSeconds": 10,
+            "staleSeconds": 60,
+            "pointer": "active.json",
+            "operatorPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "publisherCredentialReference": "sfx-api-staging-catalog-publisher",
+            "invoke": {
+              "providerId": "generic-capability-invocation",
+              "authoritySource": "DATABASE",
+              "capabilityIdPath": "executionTarget",
+              "namespacePath": "executionNamespace",
+              "scenarioPath": "executionScenario",
+              "requestPath": "dispatchRequest",
+              "resultPath": "result",
+              "lineageMode": "retain-nested-execution"
+            }
+          }
+        }
+      ],
+      "projectionBindings": []
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "verify-capability-evolution-request.v1": {
+          "schemaRef": "verify-capability-evolution-request.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "capability-evolution-receipt.v1": {
+          "schemaRef": "capability-evolution-receipt.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "verify-capability-evolution-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "verify-capability-evolution",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "verify-capability-evolution",
+      "input_id": "verify-capability-evolution-request",
+      "event_id": "verify-capability-evolution-requested",
+      "responsibility": "Check retained publication and invocation evidence on one host instance.",
+      "outcome_id": "verify-capability-evolution-outcome",
+      "scenario_definition_digest": "pvsvfuxzCknnHIuA8azYjYi1MjKPWkCVah8xfXI820k="
+    }
+  ]
+}

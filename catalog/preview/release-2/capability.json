@@ -1,0 +1,240 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "preview-ontology-concept-rename",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "preview-ontology-concept-rename",
+  "graphSource": {
+    "capabilityId": "preview-ontology-concept-rename",
+    "rootScenarioId": "preview-ontology-concept-rename",
+    "scenarios": [
+      {
+        "scenarioId": "preview-ontology-concept-rename",
+        "input": {
+          "inputId": "preview-ontology-concept-rename-request",
+          "contract": {
+            "contractId": "ontology-rename-preview-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "preview-ontology-concept-rename-requested",
+          "executionAuthorityId": "preview-ontology-concept-rename.v1"
+        },
+        "outcome": {
+          "outcomeId": "preview-ontology-concept-rename-outcome",
+          "contract": {
+            "contractId": "ontology-rename-preview.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "preview-ontology-concept-rename",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "executionAuthorities": [
+      {
+        "id": "preview-ontology-concept-rename.v1",
+        "owningScenarioId": "preview-ontology-concept-rename",
+        "operations": [
+          {
+            "operationId": "preview-ontology-concept-rename.preview",
+            "kind": "invoke-port",
+            "portId": "preview-ontology-concept-rename-preview"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "interfaces": [
+        {
+          "interfaceId": "preview-ontology-concept-rename-cli",
+          "kind": "cli",
+          "rootScenarioId": "preview-ontology-concept-rename",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "ontology-rename-preview-request.v1",
+              "path": "conceptId"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "preview-ontology-concept-rename-preview",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "object",
+              "fields": {
+                "contractId": {
+                  "op": "literal",
+                  "value": "ontology-rename-preview.v1"
+                },
+                "conceptId": {
+                  "op": "path",
+                  "path": "conceptId"
+                },
+                "currentLabel": {
+                  "op": "path",
+                  "path": "currentLabel"
+                },
+                "proposedLabel": {
+                  "op": "path",
+                  "path": "proposedLabel"
+                },
+                "status": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "currentLabel"
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "proposedLabel"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": "UNCHANGED"
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": "RENAME_PROPOSED"
+                  }
+                },
+                "wouldChange": {
+                  "op": "if",
+                  "when": {
+                    "op": "equals",
+                    "left": {
+                      "op": "path",
+                      "path": "currentLabel"
+                    },
+                    "right": {
+                      "op": "path",
+                      "path": "proposedLabel"
+                    }
+                  },
+                  "then": {
+                    "op": "literal",
+                    "value": false
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "projectionBindings": []
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "ontology-rename-preview-request.v1": {
+          "schemaRef": "ontology-rename-preview-request.v1.schema.json",
+          "schema": {
+            "type": "object",
+            "required": [
+              "conceptId",
+              "currentLabel",
+              "proposedLabel"
+            ],
+            "properties": {
+              "conceptId": {
+                "type": "string"
+              },
+              "currentLabel": {
+                "type": "string"
+              },
+              "proposedLabel": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "ontology-rename-preview.v1": {
+          "schemaRef": "ontology-rename-preview.v1.schema.json",
+          "schema": {
+            "type": "object",
+            "required": [
+              "contractId",
+              "conceptId",
+              "currentLabel",
+              "proposedLabel",
+              "status"
+            ],
+            "properties": {
+              "contractId": {
+                "type": "string"
+              },
+              "conceptId": {
+                "type": "string"
+              },
+              "currentLabel": {
+                "type": "string"
+              },
+              "proposedLabel": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "wouldChange": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "ontology-rename-preview-request.v1",
+      "path": "conceptId"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "preview-ontology-concept-rename",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "preview-ontology-concept-rename",
+      "input_id": "preview-ontology-concept-rename-request",
+      "event_id": "preview-ontology-concept-rename-requested",
+      "responsibility": "Preview the supplied concept label change",
+      "outcome_id": "preview-ontology-concept-rename-outcome",
+      "scenario_definition_digest": "3Xzx9ChiINqKnNQtPPxZb7FTqTDaJ7zPp50njt7wsKY="
+    }
+  ]
+}

@@ -1,3 +1,6 @@
 *.sh text eol=lf
 deploy/Dockerfile text eol=lf
 contracts/*.json text eol=lf
+authorities/host-bundle/**/*.json text eol=lf
+authorities/host-bundle/manifest.json text eol=lf
+catalog/**/*.json text eol=lf

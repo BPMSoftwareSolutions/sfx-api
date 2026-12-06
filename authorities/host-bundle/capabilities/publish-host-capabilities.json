@@ -1,0 +1,728 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "publish-host-capabilities",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "publish-host-capabilities",
+  "graphSource": {
+    "capabilityId": "publish-host-capabilities",
+    "rootScenarioId": "publish-host-capabilities",
+    "scenarios": [
+      {
+        "scenarioId": "publish-host-capabilities",
+        "input": {
+          "inputId": "publish-host-capabilities-request",
+          "contract": {
+            "contractId": "publish-host-capabilities-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "publish-host-capabilities-requested",
+          "executionAuthorityId": "publish-host-capabilities.v1"
+        },
+        "outcome": {
+          "outcomeId": "publish-host-capabilities-outcome",
+          "contract": {
+            "contractId": "host-catalog-receipt.v1"
+          },
+          "terminal": false
+        }
+      },
+      {
+        "scenarioId": "publish-host-capabilities-store",
+        "input": {
+          "inputId": "publish-host-capabilities-store-request",
+          "contract": {
+            "contractId": "host-catalog-receipt.v1"
+          }
+        },
+        "event": {
+          "eventId": "publish-host-capabilities-store-requested",
+          "executionAuthorityId": "publish-host-capabilities-store.v1"
+        },
+        "outcome": {
+          "outcomeId": "publish-host-capabilities-store-outcome",
+          "contract": {
+            "contractId": "host-catalog-receipt.v1"
+          },
+          "terminal": true
+        }
+      },
+      {
+        "scenarioId": "publish-host-capabilities-report",
+        "input": {
+          "inputId": "publish-host-capabilities-report-request",
+          "contract": {
+            "contractId": "host-catalog-receipt.v1"
+          }
+        },
+        "event": {
+          "eventId": "publish-host-capabilities-report-requested",
+          "executionAuthorityId": "publish-host-capabilities-report.v1"
+        },
+        "outcome": {
+          "outcomeId": "publish-host-capabilities-report-outcome",
+          "contract": {
+            "contractId": "host-catalog-receipt.v1"
+          },
+          "terminal": true
+        }
+      },
+      {
+        "scenarioId": "publish-host-capabilities-verify",
+        "input": {
+          "inputId": "publish-host-capabilities-verify-request",
+          "contract": {
+            "contractId": "host-catalog-receipt.v1"
+          }
+        },
+        "event": {
+          "eventId": "publish-host-capabilities-verify-requested",
+          "executionAuthorityId": "publish-host-capabilities-verify.v1"
+        },
+        "outcome": {
+          "outcomeId": "publish-host-capabilities-verify-outcome",
+          "contract": {
+            "contractId": "host-catalog-receipt.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "publish-host-capabilities",
+        "variants": [
+          {
+            "variantId": "STORE",
+            "classification": "success"
+          },
+          {
+            "variantId": "REPORT",
+            "classification": "success"
+          },
+          {
+            "variantId": "VERIFY",
+            "classification": "success"
+          }
+        ]
+      },
+      {
+        "scenarioId": "publish-host-capabilities-store",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      },
+      {
+        "scenarioId": "publish-host-capabilities-report",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      },
+      {
+        "scenarioId": "publish-host-capabilities-verify",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [
+      {
+        "transitionId": "publish-host-capabilities.store",
+        "from": {
+          "scenarioId": "publish-host-capabilities",
+          "outcomeId": "publish-host-capabilities-outcome",
+          "contractId": "host-catalog-receipt.v1"
+        },
+        "to": {
+          "scenarioId": "publish-host-capabilities-store",
+          "inputId": "publish-host-capabilities-store-request",
+          "contractId": "host-catalog-receipt.v1"
+        },
+        "topologyKind": "selection",
+        "selectsVariant": "STORE",
+        "edgeGroupId": "publish-host-capabilities.route"
+      },
+      {
+        "transitionId": "publish-host-capabilities.report",
+        "from": {
+          "scenarioId": "publish-host-capabilities",
+          "outcomeId": "publish-host-capabilities-outcome",
+          "contractId": "host-catalog-receipt.v1"
+        },
+        "to": {
+          "scenarioId": "publish-host-capabilities-report",
+          "inputId": "publish-host-capabilities-report-request",
+          "contractId": "host-catalog-receipt.v1"
+        },
+        "topologyKind": "selection",
+        "selectsVariant": "REPORT",
+        "edgeGroupId": "publish-host-capabilities.route"
+      },
+      {
+        "transitionId": "publish-host-capabilities.verify",
+        "from": {
+          "scenarioId": "publish-host-capabilities",
+          "outcomeId": "publish-host-capabilities-outcome",
+          "contractId": "host-catalog-receipt.v1"
+        },
+        "to": {
+          "scenarioId": "publish-host-capabilities-verify",
+          "inputId": "publish-host-capabilities-verify-request",
+          "contractId": "host-catalog-receipt.v1"
+        },
+        "topologyKind": "selection",
+        "selectsVariant": "VERIFY",
+        "edgeGroupId": "publish-host-capabilities.route"
+      }
+    ],
+    "executionAuthorities": [
+      {
+        "id": "publish-host-capabilities.v1",
+        "owningScenarioId": "publish-host-capabilities",
+        "operations": [
+          {
+            "operationId": "publish-host-capabilities.open",
+            "kind": "invoke-port",
+            "portId": "publish-host-capabilities-open"
+          },
+          {
+            "operationId": "publish-host-capabilities.route",
+            "kind": "invoke-port",
+            "portId": "publish-host-capabilities-route"
+          }
+        ]
+      },
+      {
+        "id": "publish-host-capabilities-store.v1",
+        "owningScenarioId": "publish-host-capabilities-store",
+        "operations": [
+          {
+            "operationId": "publish-host-capabilities-store.store",
+            "kind": "invoke-port",
+            "portId": "publish-host-capabilities-store"
+          }
+        ]
+      },
+      {
+        "id": "publish-host-capabilities-report.v1",
+        "owningScenarioId": "publish-host-capabilities-report",
+        "operations": [
+          {
+            "operationId": "publish-host-capabilities-report.report",
+            "kind": "invoke-port",
+            "portId": "publish-host-capabilities-report"
+          }
+        ]
+      },
+      {
+        "id": "publish-host-capabilities-verify.v1",
+        "owningScenarioId": "publish-host-capabilities-verify",
+        "operations": [
+          {
+            "operationId": "publish-host-capabilities-verify.verify",
+            "kind": "invoke-port",
+            "portId": "publish-host-capabilities-verify"
+          },
+          {
+            "operationId": "publish-host-capabilities-verify.activate",
+            "kind": "invoke-port",
+            "portId": "publish-host-capabilities-activate"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "interfaces": [
+        {
+          "interfaceId": "publish-host-capabilities-cli",
+          "kind": "cli",
+          "rootScenarioId": "publish-host-capabilities",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "publish-host-capabilities-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "publish-host-capabilities-open",
+          "platformCapabilityId": "sfx-api-host-catalog-write-port.v1",
+          "configuration": {
+            "bucket": "sidefx-514513-sfx-api-staging-catalog",
+            "refreshSeconds": 10,
+            "staleSeconds": 60,
+            "pointer": "active.json",
+            "operatorPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "publisherCredentialReference": "sfx-api-staging-catalog-publisher",
+            "capabilityId": "publish-host-capabilities",
+            "operation": "open",
+            "bootstrapCapabilities": [
+              "accept-hosted-execution-profile",
+              "admit-api-run-live",
+              "answer-api-response",
+              "capture-estate-live-observation-facts",
+              "check-api-session",
+              "complete-api-run",
+              "list-retained-runs",
+              "open-api-run-stream",
+              "probe-hosted-execution",
+              "probe-hosted-execution-crossing",
+              "probe-hosted-execution-csharp",
+              "probe-hosted-execution-java",
+              "probe-hosted-execution-language-refusal",
+              "probe-hosted-execution-node",
+              "probe-hosted-execution-python",
+              "project-api-run-events",
+              "publish-api-content",
+              "publish-estate-live-observation",
+              "publish-host-capabilities",
+              "read-api-content-asset",
+              "read-api-content-body",
+              "read-api-content-library",
+              "read-api-content-publication",
+              "read-api-content-publication-history",
+              "read-api-content-publication-request",
+              "read-api-content-publications",
+              "read-api-content-revision",
+              "read-api-content-sites",
+              "read-api-estate-scopes",
+              "read-api-host-configuration",
+              "read-api-published-content",
+              "read-api-retained-content-asset",
+              "read-api-retained-content-body",
+              "read-api-session",
+              "read-estate-drawing-changes",
+              "read-hosted-execution-acceptance",
+              "read-hosted-execution-profile",
+              "read-run-graphs",
+              "read-run-output",
+              "read-run-state",
+              "resolve-api-content-digest",
+              "resolve-api-published-content-path",
+              "resolve-http-request",
+              "revoke-api-session",
+              "run-host-catalog-fixture",
+              "select-api-run-language",
+              "select-estate-live-observation",
+              "serve-api-request",
+              "serve-http-request",
+              "subscribe-estate-live-observation",
+              "update-api-content-publication",
+              "verify-capability-evolution",
+              "verify-password-derivation",
+              "withdraw-api-content-publication"
+            ],
+            "bootstrapOperations": [
+              {
+                "operationId": "admit-run",
+                "method": "POST",
+                "path": "/runs"
+              },
+              {
+                "operationId": "read-run",
+                "method": "GET",
+                "path": "/runs/{runId}"
+              },
+              {
+                "operationId": "read-run-events",
+                "method": "GET",
+                "path": "/runs/{runId}/events"
+              },
+              {
+                "operationId": "stream-run-events",
+                "method": "GET",
+                "path": "/runs/{runId}/events/stream"
+              },
+              {
+                "operationId": "read-run-output",
+                "method": "GET",
+                "path": "/runs/{runId}/output"
+              },
+              {
+                "operationId": "read-run-delivery",
+                "method": "GET",
+                "path": "/runs/{runId}/delivery"
+              },
+              {
+                "operationId": "read-run-graph",
+                "method": "GET",
+                "path": "/runs/{runId}/graph"
+              },
+              {
+                "operationId": "read-retained-run",
+                "method": "GET",
+                "path": "/retained-runs/{runId}"
+              },
+              {
+                "operationId": "read-retained-run-events",
+                "method": "GET",
+                "path": "/retained-runs/{runId}/events"
+              },
+              {
+                "operationId": "read-capability-graph",
+                "method": "GET",
+                "path": "/capabilities/{capabilityId}/graph"
+              },
+              {
+                "operationId": "read-circuit-catalog",
+                "method": "GET",
+                "path": "/circuits"
+              },
+              {
+                "operationId": "read-circuit-scenario",
+                "method": "GET",
+                "path": "/circuits/{capabilityId}/scenario"
+              },
+              {
+                "operationId": "read-circuit-details",
+                "method": "GET",
+                "path": "/circuits/{capabilityId}/details"
+              },
+              {
+                "operationId": "read-ui-page",
+                "method": "GET",
+                "path": "/pages"
+              },
+              {
+                "operationId": "read-standards-crosswalk",
+                "method": "GET",
+                "path": "/crosswalks/{crosswalkId}"
+              },
+              {
+                "operationId": "read-provider-inspection",
+                "method": "GET",
+                "path": "/providers/{providerId}/inspection"
+              },
+              {
+                "operationId": "read-estate-scopes",
+                "method": "GET",
+                "path": "/estate-execution/scopes"
+              },
+              {
+                "operationId": "read-estate-topology",
+                "method": "GET",
+                "path": "/estate-execution/topology"
+              },
+              {
+                "operationId": "read-estate-activity",
+                "method": "GET",
+                "path": "/estate-execution/activity"
+              },
+              {
+                "operationId": "read-estate-coverage",
+                "method": "GET",
+                "path": "/estate-execution/coverage"
+              },
+              {
+                "operationId": "read-estate-provenance",
+                "method": "GET",
+                "path": "/estate-execution/provenance"
+              },
+              {
+                "operationId": "read-estate-revision",
+                "method": "GET",
+                "path": "/estate-execution/revision"
+              },
+              {
+                "operationId": "stream-estate-events",
+                "method": "GET",
+                "path": "/estate-execution/stream"
+              },
+              {
+                "operationId": "stream-observer-events",
+                "method": "GET",
+                "path": "/events"
+              },
+              {
+                "operationId": "read-observer-run-output",
+                "method": "GET",
+                "path": "/api/circuit/v1/runs/{runId}/output"
+              },
+              {
+                "operationId": "open-session",
+                "method": "POST",
+                "path": "/session"
+              },
+              {
+                "operationId": "read-session",
+                "method": "GET",
+                "path": "/session"
+              },
+              {
+                "operationId": "sign-out",
+                "method": "POST",
+                "path": "/session/logout"
+              },
+              {
+                "operationId": "read-hosted-execution-profile",
+                "method": "GET",
+                "path": "/hosted-execution/profile"
+              },
+              {
+                "operationId": "accept-hosted-execution-profile",
+                "method": "POST",
+                "path": "/hosted-execution/acceptance"
+              },
+              {
+                "operationId": "read-api-content-library",
+                "method": "GET",
+                "path": "/content/artifacts"
+              },
+              {
+                "operationId": "resolve-api-content-digest",
+                "method": "GET",
+                "path": "/content/resolve"
+              },
+              {
+                "operationId": "read-api-content-revision",
+                "method": "GET",
+                "path": "/content/artifacts/{artifactId}"
+              },
+              {
+                "operationId": "read-api-content-body",
+                "method": "GET",
+                "path": "/content/artifacts/{artifactId}/revisions/{revision}/body"
+              },
+              {
+                "operationId": "read-api-retained-content-body",
+                "method": "GET",
+                "path": "/content/retained/{contentDigest}/revisions/{revision}/body"
+              },
+              {
+                "operationId": "read-api-content-sites",
+                "method": "GET",
+                "path": "/content/sites"
+              },
+              {
+                "operationId": "read-api-content-publications",
+                "method": "GET",
+                "path": "/content/publications"
+              },
+              {
+                "operationId": "read-api-content-publication",
+                "method": "GET",
+                "path": "/content/publications/{publicationId}"
+              },
+              {
+                "operationId": "read-api-content-publication-history",
+                "method": "GET",
+                "path": "/content/publications/{publicationId}/history"
+              },
+              {
+                "operationId": "read-api-content-publication-request",
+                "method": "GET",
+                "path": "/content/publication-requests/{idempotencyKey}"
+              },
+              {
+                "operationId": "read-api-published-content",
+                "method": "GET",
+                "path": "/published-content/{targetId}/{path}"
+              },
+              {
+                "operationId": "publish-api-content",
+                "method": "POST",
+                "path": "/content/publications"
+              },
+              {
+                "operationId": "update-api-content-publication",
+                "method": "POST",
+                "path": "/content/publications/{publicationId}/update"
+              },
+              {
+                "operationId": "withdraw-api-content-publication",
+                "method": "POST",
+                "path": "/content/publications/{publicationId}/withdraw"
+              },
+              {
+                "operationId": "resolve-api-published-content-path",
+                "method": "GET",
+                "path": "/published-content/{targetId}"
+              },
+              {
+                "operationId": "read-api-content-asset",
+                "method": "GET",
+                "path": "/content/artifacts/{artifactId}/revisions/{revision}/assets"
+              },
+              {
+                "operationId": "read-api-retained-content-asset",
+                "method": "GET",
+                "path": "/content/retained/{contentDigest}/revisions/{revision}/assets"
+              },
+              {
+                "operationId": "read-hosted-execution-acceptance",
+                "method": "GET",
+                "path": "/hosted-execution/acceptance/{attemptId}"
+              }
+            ]
+          }
+        },
+        {
+          "portId": "publish-host-capabilities-route",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "merge",
+              "values": [
+                {
+                  "op": "path",
+                  "path": ""
+                },
+                {
+                  "op": "object",
+                  "fields": {
+                    "route": {
+                      "op": "if",
+                      "when": {
+                        "op": "equals",
+                        "left": {
+                          "op": "path",
+                          "path": "operation"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "publish"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": "STORE"
+                      },
+                      "else": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "path",
+                            "path": "operation"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "read"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "REPORT"
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": "VERIFY"
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "portId": "publish-host-capabilities-store",
+          "platformCapabilityId": "sfx-api-host-catalog-write-port.v1",
+          "configuration": {
+            "operation": "write-document"
+          }
+        },
+        {
+          "portId": "publish-host-capabilities-report",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "path",
+              "path": ""
+            }
+          }
+        },
+        {
+          "portId": "publish-host-capabilities-verify",
+          "platformCapabilityId": "sfx-api-host-catalog-write-port.v1",
+          "configuration": {
+            "operation": "verify"
+          }
+        },
+        {
+          "portId": "publish-host-capabilities-activate",
+          "platformCapabilityId": "sfx-api-host-catalog-write-port.v1",
+          "configuration": {
+            "operation": "write-pointer"
+          }
+        }
+      ],
+      "projectionBindings": []
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "publish-host-capabilities-request.v1": {
+          "schemaRef": "publish-host-capabilities-request.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "host-catalog-receipt.v1": {
+          "schemaRef": "host-catalog-receipt.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "edgeGroups": [
+      {
+        "groupId": "publish-host-capabilities.route",
+        "kind": "selection",
+        "edgeIds": [
+          "edge:publish-host-capabilities.store",
+          "edge:publish-host-capabilities.report",
+          "edge:publish-host-capabilities.verify"
+        ],
+        "policy": "exactly-one",
+        "exhaustive": true,
+        "exclusive": true
+      }
+    ]
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "publish-host-capabilities-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "publish-host-capabilities",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "publish-host-capabilities",
+      "input_id": "publish-host-capabilities-request",
+      "event_id": "publish-host-capabilities-requested",
+      "responsibility": "Publish immutable host declarations and conditionally activate a verified catalog.",
+      "outcome_id": "publish-host-capabilities-outcome",
+      "scenario_definition_digest": "XxMRye6QHjnNTx/lWBH1gasSlfPZ2j5T7Epl12yH0wo="
+    }
+  ]
+}

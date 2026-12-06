@@ -71,6 +71,32 @@ Feature: A run is admitted with its whole plan declared
       # As ADMISSION_REQUEST_PATH_ONLY is refused before the register statement (the scenario above). A run that
       # cannot execute is refused when it is admitted, not when its worker reaches the provider.
 
+  Rule: A run executes the host catalog generation it was admitted under, and its delivery keeps the definition it read
+
+    @status:not-built
+    @provider:sfx-api-host-catalog-read-port.v1
+    @provider:project-api-run-events
+    Scenario: A run executes under the catalog generation its admission resolved
+      When admit-api-run-live admits a run
+      Then run.admitted names the catalog generation the admission's delivery was answered under
+      And the run's envelope names that generation, so its worker's delivery is answered under it
+      And a run admitted before an activation or a rollback still executes the catalog it was admitted under
+      # Proposed 2026-12-05 (verify-capability-evolution.feature, publish-host-capabilities.feature). The design: "an
+      # already admitted run retains its resolved capability revision throughout execution". A catalog's documents are
+      # immutable under their digests, so an earlier generation stays readable. At 2ef8dbf the run store registers the
+      # capability id and namespace only (the register statement), and nothing the run keeps names what it read. Carried
+      # in the run's events, the generation needs no change to sfx-identity's evidence.register_run. A run of an estate
+      # capability reads the estate as it is when its worker starts, as today.
+
+    @status:installed
+    Scenario: A run already executing keeps the definition its delivery read
+      Given a run whose worker delivery has begun
+      When a governed change installs another definition of its capability
+      Then the delivery executes to its end under the definitions and pin it read
+      # SDA docs/request-declaration-generation-cache.md:86 (0c422b54): "One pin per envelope"; :82: a changed generation
+      # drops cached definitions "before the envelope resolves anything". Read from SDA, not from a run. The design
+      # endorsed on 2026-12-05: "Execution already underway: Retain its pinned version".
+
   Rule: A run is answered at once and executed in admission order
 
     @status:not-built
