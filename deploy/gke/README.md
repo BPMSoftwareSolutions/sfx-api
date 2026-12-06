@@ -6,7 +6,41 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 
 ## Host catalog
 
-Deployment revision 6 uses image
+Deployment revision 7 uses image
+`sha256:814aa3ac92f7e8d32647628f4b5210b28503e4e3c067921c8621fd8425e04b1e`.
+Its four kernels are built from SDA `032fb666`, which evaluates a collection
+operation once per graph run. The facade no longer holds a run worker
+through the run's bookkeeping. Two bookkeeping kernels serve callers in
+the order they asked. Facts capture runs on its own kernel, one capture
+per trace chunk. The drawing reader has its kernel to itself
+(`features/host-facade.feature`, "A run's post-run work never holds a
+worker"; `features/capture-estate-live-observation-facts.feature`). The
+Pod runs 18 kernel processes. Its hosted profile is
+`sha256:7426eb7d2def9832613c8865cddbd4da06732be5b5eb4edbf091892b58edb843`,
+its deployed host files digest is
+`sha256:ef33c2e05095bbd43a9237378fa3a2c321b973713dfba2b231f241fd4bf1d6b7`,
+and its bootstrap pin is
+`sha256-base64:EaY2z7jBp7NtgBPE3HJpANh6+vpZq6oKbzwPTgdRTP0=`.
+Its release record is
+`docs/sla/ledger/2026-12-06-release-integrity-814aa3ac.json`. Attempt
+`4c2253c8-aab1-4bba-ab4d-ab901112769b` is `ACCEPTED`, with T1 through T9
+`PASSED`. T7 began 104 s into the 170 s budget, and its last run ended at
+119 s. The publisher's catalog read, run
+`a4c9e5f4-d215-0c2f-dc0b-01b0a7cbdda6` with 1,066 events, was captured
+into the estate's facts.
+
+The first revision 7 image,
+`sha256:7cac15a525f9f0435657a42d8e959d72e4abf5868fa58045a3821c9e251ce390`,
+did not start. Its Python kernel was installed on Windows with Windows
+builds of `pyodbc` and `cffi`, so the facade could not release the Java
+estate reference from the Pod vault. Staging was down from 05:30:51 to
+05:44:15 UTC on 2026-12-06, until revision 6's image was applied again
+(`docs/sla/ledger/2026-12-06-release-integrity-7cac15a5.json`). Install
+the Python kernel with the Linux dependency set on its path, as for the
+v6 kernels. Run the vault release imports and local language acceptance
+in the built image before applying it.
+
+Deployment revision 6 used image
 `sha256:c9c1a214f660799df624aec6eaf6e893cedbbcd4ecf324f246a12c3ee4532fe6`.
 It is revision 5's base with four C# request kernels, and the Pod requests
 4 vCPU. Its hosted profile is
@@ -114,6 +148,39 @@ the first two ran on different workers.
 
 ### Release checks
 
+On revision 7, attempt `4c2253c8-aab1-4bba-ab4d-ab901112769b` is
+`ACCEPTED`: T1 through T9 `PASSED` and its delivery proof `FULFILLED`
+(`docs/gke-staging-2026-12-06`). T7 began 104 s into the 170 s budget and
+its last run ended at 119 s. Every acceptance run is in the estate's
+activity (`read-estate-execution-activity`, run
+`b5046f38-a984-00de-ada8-e70e039a28fc`).
+
+On revision 7, `preview-ontology-concept-rename` was published, revised,
+rolled back and retired through the declared publisher, with
+`catalog/preview` and the input of its first fixture. Every step ran on
+the same Pod:
+
+| Step | Operator run | Catalog | Invocation |
+| --- | --- | --- | --- |
+| read | `a4c9e5f4-d215-0c2f-dc0b-01b0a7cbdda6` | `sha256:574932688a…`, pointer `1796530920140471` | |
+| publish release 1 | `18a743be-2614-236e-d499-5b72c5b3ce1c` | `sha256:3095f66d32e97f5f8b6b5ab2d8cabafba97e62c02278c0cb9d2b356e7ea784b2`, generation 7 | |
+| activate release 1 | `cb0f0f98-c0b2-0642-3e39-2dcc0036ae85` | pointer `1796537186131720` | `a94063bc-2c45-6b50-57bb-0df9ad3d33e4`: release 1's expected outcome |
+| publish release 2 | `ab44fcb6-bd2c-2305-d1bd-52bb364e1937` | `sha256:d5a4c1692ac4c9e97540472334dc882877016eeb622394c136a2e5607a2adbe9`, generation 8 | |
+| activate release 2 | `202b9fa3-ee02-1669-81f1-25e0b11da4df` | pointer `1796537351948409` | `2084c66e-b8f6-730c-93bd-87e9ee1538c7`: release 2's, with `wouldChange` |
+| roll back to release 1 | `af34d592-8d51-2f55-a4ce-6d6b558348f1` | pointer `1796537473190961` | `6ab74377-e432-b89c-c698-f1d7976ecb9e`: release 1's again |
+| publish without it | `bf350d62-2985-b284-59fc-b9afe20fd432` | `sha256:51b3c11c9962748de8676c5b8749513c6f46e8ddb96157290a2916cbf077fc75`, generation 8 | |
+| activate the retirement | `7f53f989-81d3-acb6-17d6-3528a4b29ff5` | pointer `1796537630370268` | admission refused `CAPABILITY_NOT_DECLARED` |
+
+The active catalog is `sha256:51b3c11c…`. It holds generation 6's
+capabilities and operations and descends from release 1. The run
+`verify-capability-evolution`, `8d63cb96-c72e-a306-c8c1-a6d9f96862e7`, cited
+these four steps and did not complete. Its kernel wrote more observations
+between two event projections than one 8 MiB envelope holds. The
+bookkeeping kernel refused the projection `INPUT_TOO_LARGE`, and the run's
+events stopped. The verifier's verdict was not stored. The proposed
+remedy is in `features/host-facade.feature`, "A run's waiting
+observations reach run.events in calls that each fit the kernel's line".
+
 On revision 5, attempt `ded057f4-e71f-4760-acc5-30ab2a5a4d78` is
 `ACCEPTED`: T1 through T9 `PASSED` and its delivery proof `FULFILLED`
 (`docs/gke-staging-2026-12-06`). Two earlier attempts on revision 5 ran
@@ -123,8 +190,8 @@ while the Pod was still busy with the three operator runs. Attempt
 `0de6c8d9-8586-4c4f-bfcf-9bb0f740a85a` returned
 `ACCEPTANCE_CLIENT_FAILED` 503. Even on a quiet Pod, T7 began 138 s into
 the 170 s budget and its last run ended at 163 s. Run completion, traces,
-facts capture and session rechecks all wait on the one drawing reader's
-kernel.
+facts capture and session rechecks all waited on the one drawing reader's
+kernel until revision 7.
 
 On revision 4, the public hosted execution acceptance receipt for attempt
 `9a128163-8f3c-4c4f-8d29-7e8f2cd9901d` is `ACCEPTED`. T1 through T9
@@ -291,9 +358,9 @@ docker build --build-arg BASE=sfx-api:four-kernel-local -t sfx-api:gke-four-cand
 
 Run [local language acceptance](../../README.md#run-local-language-acceptance) with the candidate tag.
 It covers the four language-specific providers and the Node-to-Python crossing using fixture estate rows.
-Also check startup with real estate access. All 15 processes must agree on the host settings before port
-8787 opens. There are four C# request kernels, five workers, four bridges, one publisher and one drawing reader.
-The Pod requests 4 vCPU and 8 GiB.
+Also check startup with real estate access. All 18 processes must agree on the host settings before port
+8787 opens. There are four C# request kernels, five workers, four bridges, one publisher, one drawing reader,
+two bookkeeping kernels and one facts capture kernel. The Pod requests 4 vCPU and 8 GiB.
 
 The API container reads the `vault` Secret through `envFrom`. With
 `SFX_JAVA_ESTATE_FROM_VAULT=1`, the facade uses the installed Python credential resolver after

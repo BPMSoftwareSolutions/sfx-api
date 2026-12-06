@@ -1,0 +1,51 @@
+{
+  "schema": "sfx-api.sli-observation.v1",
+  "observationId": "baseline:2026-12-06-release-integrity-7cac15a5",
+  "eventId": "release:sha256:7cac15a525f9f0435657a42d8e959d72e4abf5868fa58045a3821c9e251ce390",
+  "catalogueVersion": "1.0",
+  "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+  "environment": { "name": "staging", "apiOrigin": "https://api-staging.sidefx.io" },
+  "hostBuild": {
+    "sourceCommit": "4ea1ab4",
+    "imageDigest": "sha256:7cac15a525f9f0435657a42d8e959d72e4abf5868fa58045a3821c9e251ce390",
+    "bundlePin": "26LOWkJz3HCrQxF/8JsbTrXDOzFnosVwi7DQuxwl+QU=",
+    "kernelDigest": {
+      "csharp": "sha256:3327159ac676ef015097c99d8d3dc35e91e601c6b1ac1cda53af218567b0869d",
+      "node": "sha256:935b4da7b77d5b6173845b8e4ea9fa72e3ed7776465a7b64b7fd68f30c72716d",
+      "python": "sha256:e8d1c778624fd050a883c80a6edb3d9fa012efd3946149dac9ad0b8a59127cc4",
+      "java": "sha256:7a72f6fca628d786a5d5914dba2cdd89b6f47b29efa7754779f5288dcb5dd351"
+    },
+    "hostFilesDigest": "sha256:f7bd86ff25d8d83c898b7280466606d2b67781ae91cec806d3b2844e8b418e12"
+  },
+  "slo": "release-integrity",
+  "source": "release-record",
+  "subject": "GKE staging Deployment revision 7, first image: the host did not start, and revision 6 was restored",
+  "observedAt": "2026-12-06T05:30:51Z",
+  "recordedAt": "2026-12-06T05:50:00Z",
+  "good": 0,
+  "bad": 1,
+  "excluded": 0,
+  "evidence": [
+    "deploy/gke/README.md"
+  ],
+  "qualification": {
+    "status": "unverified",
+    "reason": "Observed with kubectl (Pod state, events and the container's last log line) and with curl against the origin, not a declared probe capability: api-availability's measurement is not built (docs/sla/slo-catalogue.json). The outage was not sampled. The image was built from the working tree a few minutes before 4ea1ab4 committed the same host, declaration, configuration and GKE profile inputs; hostFilesDigest is the base build context's, before the GKE layer.",
+    "evidence": ["docs/sla/slo-catalogue.json", "docs/sla/tool-audit-2026-11-07.md"]
+  },
+  "detail": {
+    "build": "Kernels from SDA 032fb666 (collection operations evaluated once per graph run). The Python kernel install (sha256:e8d1c778...) was made on Windows with the Windows interpreter's own runtime dependencies on its path, so it staged pyodbc and cffi built for win_amd64 into a linux-x64 install. Revision 6's Python install was made with the Linux dependency set (cffi 2.1.1, cryptography 50.0.1, pycparser 3.0, pyodbc 5.3.0) on the path.",
+    "timeline": [
+      "05:30:51 kubectl apply: image and SFX_API_IMAGE_DIGEST set together; the Recreate strategy stopped revision 6's Pod",
+      "05:31:41 Pod sfx-api-66d9986b59-l8r84 created; its api container exited before listening, six restarts, CrashLoopBackOff",
+      "05:41:40 the rollout exceeded its progress deadline",
+      "05:42:27 kubectl apply of revision 6's manifest (image sha256:c9c1a214...)",
+      "05:43:55 Pod sfx-api-758c6db795-5bl4m ready",
+      "05:44:15 GET /sfx/v1/nope answered 404 OPERATION_NOT_DECLARED through the origin"
+    ],
+    "outage": "about 13 min 24 s, 05:30:51 to 05:44:15; not sampled",
+    "cause": "The container's last log line: \"[sfx-api] the Java estate reference could not be released from the Pod vault\" (host/serve.py java_estate_from_vault, run in the Python kernel's install root before any kernel starts). Replaying that program's imports in the image answers ModuleNotFoundError: No module named 'pyodbc'. Nothing checked the image's Python kernel on Linux before it was applied; revision 5's base image, which revision 6 reused, ran the four-language local check (tools/test-hosted-languages.sh, local7.log in the release folder) first.",
+    "rollback": "sha256:c9c1a214f660799df624aec6eaf6e893cedbbcd4ecf324f246a12c3ee4532fe6, used at 05:42:27",
+    "remedy": "The Python kernel was installed again from SDA 032fb666 with the Linux dependency set on the path (sha256:bb4afade...), and the next image runs the vault release program's imports and tools/test-hosted-languages.sh in the built image before it is applied."
+  }
+}

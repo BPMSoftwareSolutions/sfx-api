@@ -233,11 +233,11 @@ def check_cases(rows, executable, token):
         if capability == 'complete-api-run':
             completions[payload['runId']] = payload['delivery']
             return {'status': 'COMPLETED'}
-        if capability == 'capture-estate-live-observation-facts':
-            return {'status': 'CAPTURED'}
         raise ValueError(capability)
 
     serve.bookkeep = bookkeeping
+    # Facts capture has its own kernel and lane (host-facade.feature); the lane is read, not captured, here.
+    serve.facts = serve.Facts(None)
     serve.channel = serve.Channel(None)
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), serve.Facade)
 
@@ -275,6 +275,7 @@ def check_cases(rows, executable, token):
             with run.changed:
                 finished = run.changed.wait_for(lambda: run.finished, 180)
                 assert finished and run.ended, (name, run.broken, run.projecting, len(run.events), len(run.observed))
+            assert any(queued is run for queued, _ in list(serve.facts.lane.queue)), (name, 'not queued for facts')
             worker = workers[language]
             if completions[ref].get('disposition') != 'terminated':
                 raise AssertionError((run.plan['envelope'], completions[ref].get('error')))

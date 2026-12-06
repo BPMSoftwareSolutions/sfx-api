@@ -1,0 +1,62 @@
+{
+  "schema": "sfx-api.sli-observation.v1",
+  "observationId": "baseline:2026-12-06-release-integrity-814aa3ac",
+  "eventId": "release:sha256:814aa3ac92f7e8d32647628f4b5210b28503e4e3c067921c8621fd8425e04b1e",
+  "catalogueVersion": "1.0",
+  "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+  "environment": { "name": "staging", "apiOrigin": "https://api-staging.sidefx.io" },
+  "hostBuild": {
+    "sourceCommit": "4ea1ab4",
+    "imageDigest": "sha256:814aa3ac92f7e8d32647628f4b5210b28503e4e3c067921c8621fd8425e04b1e",
+    "bundlePin": "EaY2z7jBp7NtgBPE3HJpANh6+vpZq6oKbzwPTgdRTP0=",
+    "kernelDigest": {
+      "csharp": "sha256:3327159ac676ef015097c99d8d3dc35e91e601c6b1ac1cda53af218567b0869d",
+      "node": "sha256:935b4da7b77d5b6173845b8e4ea9fa72e3ed7776465a7b64b7fd68f30c72716d",
+      "python": "sha256:bb4afadedcd6af35a7a3ef01649ac6995b3af227f438095a08bb24fc7ece3a7b",
+      "java": "sha256:7a72f6fca628d786a5d5914dba2cdd89b6f47b29efa7754779f5288dcb5dd351"
+    },
+    "hostFilesDigest": "sha256:ef33c2e05095bbd43a9237378fa3a2c321b973713dfba2b231f241fd4bf1d6b7"
+  },
+  "slo": "release-integrity",
+  "source": "release-record",
+  "subject": "GKE staging Deployment revision 7: kernels from SDA 032fb666, post-run work off the worker, chunked facts capture on its own kernel",
+  "observedAt": "2026-12-06T05:50:48Z",
+  "recordedAt": "2026-12-06T06:10:00Z",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "deploy/gke/README.md",
+    "docs/gke-staging-2026-12-06/release-probes-revision-7.json",
+    "docs/gke-staging-2026-12-06/acceptance-4c2253c8-receipt.json",
+    "docs/gke-staging-2026-12-06/acceptance-4c2253c8-readback.json",
+    "docs/gke-staging-2026-12-06/acceptance-4c2253c8-delivery-proof.json"
+  ],
+  "qualification": {
+    "status": "unverified",
+    "reason": "The release probe set was sent with curl, not a declared probe capability: api-availability's measurement is not built (docs/sla/slo-catalogue.json). No availability samples were taken during the swap. The image was built from the content of 4ea1ab4: its host, declaration, configuration and GKE profile inputs are unchanged since that commit. deploy/gke/staging.yaml's image reference was changed after it.",
+    "evidence": ["docs/sla/slo-catalogue.json", "docs/sla/tool-audit-2026-11-07.md"]
+  },
+  "detail": {
+    "build": "Base build context image9 (host files sha256:6473f40c6bc9d98617d66bc27fd757bb806e0506ba2160c048bdcbc0ba095ddc before the GKE layer); deploy/gke layer with kernel.instances.csharp 4; tag sfx-api:postrun2-032fb666. Kernels from SDA 032fb666, the Python install made with the Linux dependency set on its path. Before it was applied, the vault release program's imports and tools/test-hosted-languages.sh (csharp, node, python, java, the crossing and the language refusal) passed in the built image. Hosted profile sha256:7426eb7d2def9832613c8865cddbd4da06732be5b5eb4edbf091892b58edb843. Pod request 4 vCPU, 8 GiB; 18 kernel processes.",
+    "timeline": [
+      "05:50:48 kubectl apply: image and SFX_API_IMAGE_DIGEST set together; the Recreate strategy stops revision 6's Pod",
+      "05:51:23 Pod sfx-api-78b68bcd75-rj7kj created",
+      "05:52:26 Pod ready, no restarts",
+      "05:52:42 GET /sfx/v1/nope answered 404 through the origin",
+      "05:53:00 to 05:53:09 release probe set passed on the new digest"
+    ],
+    "outage": "about 114 s, 05:50:48 to 05:52:42, from the Recreate strategy; not sampled. Revision 6's was about 93 s; the facade admits three more kernels before it listens.",
+    "cause": "none",
+    "releaseProbes": [
+      "GET /sfx/v1/nope: 404 OPERATION_NOT_DECLARED",
+      "GET /sfx/v1/session, no caller: 401 CALLER_REQUIRED",
+      "POST /sfx/v1/session, empty identifier: 400 LOGIN_INPUT_INVALID",
+      "POST /sfx/v1/session, identifier no principal has: 401 AUTHENTICATION_REJECTED",
+      "POST /sfx/v1/hosted-execution/acceptance, no caller: 401 CALLER_REQUIRED"
+    ],
+    "acceptance": "Attempt 4c2253c8-aab1-4bba-ab4d-ab901112769b ACCEPTED, executed at 05:53:31, T1 to T9 PASSED, delivery proof FULFILLED; T6 observed request kernels 4. T7 began 104 s into the 170 s coordinator budget and its last run ended at 119 s (revision 6: 124 s and 150 s).",
+    "facts": "read-estate-execution-activity (run b5046f38-a984-00de-ada8-e70e039a28fc) answered every acceptance run in model.execution_fact, coverage complete through 05:55:30. The publisher's catalog read, run a4c9e5f4-d215-0c2f-dc0b-01b0a7cbdda6 with 1,066 events, was captured (activity run at 06:00); on revision 5 three such runs' captures answered KERNEL_TIMEOUT. The host log named no facts chunk not CAPTURED.",
+    "rollback": "sha256:c9c1a214f660799df624aec6eaf6e893cedbbcd4ecf324f246a12c3ee4532fe6, not used"
+  }
+}
