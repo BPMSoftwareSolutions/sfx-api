@@ -72,8 +72,11 @@ def database_fixture(token):
     graph = json.loads((bundle / 'admit-api-run-live.json').read_bytes())['graphSource']
     prep = next(b for b in graph['interfaceAuthority']['portBindings'] if b['portId'].endswith('-register-prepare'))
     expression = prep['configuration']['expression']
-    # The host catalog's operator gate wraps the registration (tools/catalog_declarations.py, admission).
+    # The host catalog's operator gate and the governed change gate wrap the registration
+    # (tools/catalog_declarations.py, admission).
     if expression.get('op') == 'let' and 'host-catalog-operator-gate' in expression.get('bindings', {}):
+        expression = expression['value']['else']
+    if expression.get('op') == 'let' and 'governed-change-refusal' in expression.get('bindings', {}):
         expression = expression['value']['else']
     sql = expression['else']['fields']['dispatchRequest']['fields']['statement']
     answer = when(equal(path('statement'), literal('SET NOCOUNT ON; EXEC [identity].resolve_api_session @input = @input;')),

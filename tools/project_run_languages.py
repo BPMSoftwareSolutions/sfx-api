@@ -35,6 +35,16 @@ def run_languages(root):
     return [language for language in PREFERENCE if language in running]
 
 
+def governed_languages(root):
+    """The languages of the host's governed kernels (governed-estate-change.feature), in PREFERENCE order."""
+    config = json.loads((root / 'sfx-api.config.json').read_bytes())
+    running = config.get('governed', {}).get('instances', {})
+    unknown = sorted(set(running) - set(config['workers']['instances']))
+    if unknown:
+        raise ValueError('sfx-api.config.json runs governed kernels in languages with no worker: ' + ', '.join(unknown))
+    return [language for language in PREFERENCE if running.get(language)]
+
+
 def derive_tables():
     """tools/derive-language-authorities.py, for its tables of declared programs and host module ports."""
     import importlib.util
@@ -99,6 +109,10 @@ def project(root, authority):
     runs['languagePreference'] = languages
     runs['queue']['waitingByLanguage'] = dict.fromkeys(languages, runs['queue']['waiting'])
     runs['bridgeWaiting'] = dict.fromkeys(languages, 4)
+    # The capabilities and principals are the owner's declaration in read-api-host-configuration; the languages are
+    # the kernels the host runs governed.
+    governed = port(settings, 'answer')['configuration']['expression']['value']['governedChanges']
+    governed['languages'] = governed_languages(root)
     save(settings)
 
     reader_id = 'sfx-api-run-language'
@@ -215,6 +229,7 @@ def project(root, authority):
     answer['bindings']['capability']['fields']['inputDigest'] = ref('admission.inputDigest', 'admitted')
     run = answer['value']['then']['fields']['body']['values'][1]['else']['fields']['run']['fields']
     run['language'] = ref('admission.language', 'admitted')
+    run['queue'] = cd.governed_queue(governed)
     envelope = run['envelope']['fields']
     request = envelope['request']
     if request.get('op') == 'merge':
@@ -224,8 +239,9 @@ def project(root, authority):
     envelope['request'] = {'op': 'merge', 'values': [request, {
         'op': 'if', 'when': revision, 'then': obj(authorityRevision=revision), 'else': obj()},
         cd.operator_run_input()]}
-    # Only the host catalog's operator is admitted to the catalog's operator capabilities.
-    cd.admission(admit, operator)
+    # Only the host catalog's operator is admitted to the catalog's operator capabilities, and a governed capability
+    # only for the principals the host declares for it (governed-estate-change.feature).
+    cd.admission(admit, operator, governed)
     save(admit)
 
     events = read('project-api-run-events')
@@ -244,6 +260,7 @@ def project(root, authority):
             fields = node['then']['fields']['payload']['fields']
             fields.update(language=ref('language', 'x'), kernelArtifactDigest=ref('kernelArtifactDigest', 'x'))
             fields.update(facadeInstance=ref('facadeInstance', 'x'), imageDigest=ref('imageDigest', 'x'))
+            fields.update(queue=ref('queue', 'x'))
             if node['else'].get('when', {}).get('op') != 'includes':
                 node['else'] = {'op': 'if', 'when': {'op': 'includes', 'in': lit(['crossing-started', 'crossing-ended']),
                     'value': ref('kind', 'x')}, 'then': obj(kind=ref('kind', 'x'), payload=ref('', 'x')), 'else': node['else']}

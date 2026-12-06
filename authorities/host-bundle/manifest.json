@@ -11,7 +11,7 @@
       "capabilityId": "admit-api-run-live",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/admit-api-run-live.json",
-      "sha256Base64": "Q6DHAdpCo3Zji4qbZsaHRxbU3jqUvJqAnnVsfL0xGok="
+      "sha256Base64": "/82ahBrf0bIVDcChbGacXR8bKcYjqT7TDZMlxBAOTVE="
     },
     {
       "capabilityId": "answer-api-response",
@@ -95,7 +95,7 @@
       "capabilityId": "project-api-run-events",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/project-api-run-events.json",
-      "sha256Base64": "pJIYcpjfkUENWaBHHxqpoL3xFaEO13m+OrTMxFDB7Hk="
+      "sha256Base64": "F2vu7qnaW7tE3trxf09lw19X77E1aGKH+EzoX0doqHE="
     },
     {
       "capabilityId": "publish-api-content",
@@ -179,7 +179,7 @@
       "capabilityId": "read-api-host-configuration",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/read-api-host-configuration.json",
-      "sha256Base64": "DNFWTWJVXqmBOTzUGJvI2zRWClazr56+OBvFY6e70jU="
+      "sha256Base64": "2IXjBh1ZtCgwGWQpVwu3tFskurjypi6Ciq89ytqKGOQ="
     },
     {
       "capabilityId": "read-api-published-content",

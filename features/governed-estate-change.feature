@@ -42,10 +42,19 @@ Feature: A governed capability commits its declared changes to the estate, and n
 
   Settled from the owner's directions and record: the API makes governed estate changes; it does so within the
   authority granted to the request, so the host does not switch every run to commit. A governed capability and the
-  principals that may start it are declared in the host's configuration (read-api-host-configuration), which a
-  capability cannot change for itself: the catalog's publication cannot add to it. A governed run executes on a
-  governed worker. A run of any other capability, and a governed capability's run started by anyone else, behaves as
-  today.
+  principals that may start it are declared in the host's settings (read-api-host-configuration, governedChanges), in
+  the image's pinned bundle, which a capability cannot change for itself: the catalog's publication cannot add to it.
+  admit-api-run-live refuses a governed capability's admission it does not allow, and names the governed queue in the
+  run's plan; the facade hands that run to a governed kernel of its language, which boots with declaredChangeMode
+  "install" (deploy/kernel-host.governed.json). A run of any other capability behaves as before.
+
+  How it is built (sfx-api, 2026-12-06):
+  - read-api-host-configuration's settings carry governedChanges: capabilities, principals, and the languages of the
+    governed kernels, which tools/project_run_languages.py takes from sfx-api.config.json's governed role;
+  - tools/catalog_declarations.py (admission, governed_refusal, governed_queue) declares the refusals and the queue in
+    admit-api-run-live;
+  - host/serve.py queues a plan whose queue is governed to the governed kernels of its language (lane), and run.events
+    carries the queue in run.started.
 
   Provider acceptance applies to every scenario that invokes a provider. Each required provider has one @provider:<id>
   tag on that scenario. For each expected call, acceptance compares the tag with the accepted binding for that scenario
@@ -55,46 +64,53 @@ Feature: A governed capability commits its declared changes to the estate, and n
   Rule: Only a governed capability, started by a principal it authorizes, commits
 
     @status:not-built
-    @capability:select-api-run-language
+    @capability:admit-api-run-live
     @provider:read-api-host-configuration
     Scenario: A governed capability's run executes on a governed worker and its changes commit
       Given the host's configuration declares a capability governed and authorizes the caller
       When the caller starts it through POST /sfx/v1/runs
-      Then the run executes on a governed worker
-      And each declared change it makes commits, and the run's events carry each change's receipt
+      Then the run executes on a governed worker, and its run.started event names the queue governed
+      And each declared change it makes commits, and its receipt answers disposition COMMITTED
 
     @status:not-built
-    @capability:select-api-run-language
+    @capability:admit-api-run-live
     @provider:read-api-host-configuration
     Scenario: A governed capability started by a principal it does not authorize is refused
       Given the host's configuration declares a capability governed and does not authorize the caller
       When the caller starts it through POST /sfx/v1/runs
-      Then admission refuses with GOVERNED_CHANGE_NOT_AUTHORIZED, naming the capability, and no run is admitted
+      Then admission answers 422 with GOVERNED_CHANGE_NOT_AUTHORIZED, naming the capability, and no run is admitted
 
     @status:not-built
-    @capability:select-api-run-language
+    @capability:admit-api-run-live
     Scenario: Any other run's declared changes still roll back
       When a capability the host does not declare governed makes a declared change
-      Then the change is rolled back, as on revision 9
+      Then the run executes on a worker, its run.started event names no queue, and the change's receipt answers
+        disposition ROLLED_BACK, as on revision 9
 
     @status:not-built
-    @capability:select-api-run-language
-    Scenario: A governed run that would cross to another language is refused
-      Given a governed capability whose closure needs a nested capability in another language
-      When it is started
-      Then admission refuses with GOVERNED_CHANGE_CROSSING_UNSUPPORTED, because a bridge kernel rolls its changes back
+    @capability:admit-api-run-live
+    @provider:select-api-run-language
+    Scenario Outline: A governed run no governed kernel can carry whole is refused
+      Given a governed capability <case>
+      When the operator starts it
+      Then admission answers 422 with <code>, naming the capability, and no run is admitted
+
+      Examples:
+        | case                                                                    | code                                   |
+        | whose closure crosses to another language, whose bridge rolls back      | GOVERNED_CHANGE_CROSSING_UNSUPPORTED   |
+        | selected for a language no governed kernel runs                         | GOVERNED_CHANGE_LANGUAGE_UNAVAILABLE   |
 
   Rule: The governed capabilities are the owner's to declare
 
     @status:not-built
-    @capability:select-api-run-language
-    @provider:read-api-host-configuration
-    Scenario: The first governed capabilities are the estate's change lifecycle and the catalog's SQL change
+    @capability:read-api-host-configuration
+    Scenario: The first governed capabilities are the estate's change lifecycle
       When the host's configuration is read
-      Then it declares governed open-capability-change, seal-capability-change and apply-estate-sql-change, each for
-        the host's operator principal
-      # submit-ontology-change-set.feature and apply-estate-sql-change.feature need them. The operator principal is the
-      # one read-api-host-configuration already names for the host catalog (hostCatalog.operatorPrincipalId).
+      Then governedChanges declares open-capability-change and seal-capability-change for the host's operator
+        principal, run by a C# governed kernel
+      # submit-ontology-change-set.feature needs them. apply-estate-sql-change joins the list when it is built. The
+      # operator principal is the one read-api-host-configuration already names for the host catalog
+      # (hostCatalog.operatorPrincipalId).
 
   Rule: Acceptance holds only for what the runs prove
 

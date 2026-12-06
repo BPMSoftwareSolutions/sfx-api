@@ -144,6 +144,39 @@ try {
     Check(shared["error"]?["code"]?.GetValue<string>()=="PROVIDER_BINDING_DIVERGENCE","a profile also bound at a called slot was let through: "+shared.ToJsonString());
     var unentered=RunLanguage.Select([Requirements(("some-port","no-entry",[],false))],languages);
     Check(unentered["error"]?["code"]?.GetValue<string>()=="PROVIDER_BINDING_DIVERGENCE","ADR-0019 4a divergence lost: "+unentered.ToJsonString());
+    // governed-estate-change.feature: the projected bundle's admission refusals and run queue, as the C# engine reads them.
+    var admitDoc=Load("authorities/host-bundle/capabilities/admit-api-run-live.json");
+    JsonObject AdmitPort(string suffix)=>admitDoc["graphSource"]!["interfaceAuthority"]!["portBindings"]!.AsArray()
+        .Single(b=>b!["portId"]!.GetValue<string>()=="admit-api-run-live-"+suffix)!["configuration"]!["expression"]!.AsObject();
+    var governedSettings=Load("authorities/host-bundle/capabilities/read-api-host-configuration.json")["graphSource"]!["interfaceAuthority"]!["portBindings"]!
+        .AsArray().Single(b=>b!["portId"]!.GetValue<string>()=="read-api-host-configuration-answer")!["configuration"]!["expression"]!["value"]!["governedChanges"]!;
+    var governedOperator=governedSettings["principals"]![0]!.GetValue<string>();
+    JsonNode Register(string subject,string principal,string language="csharp",JsonArray? crossings=null)=>engine.Transform(AdmitPort("register-prepare"),
+        new JsonObject{["result"]=new JsonObject{["registration"]=new JsonObject{["principalId"]=principal,
+            ["admission"]=new JsonObject{["subject"]=subject,["language"]=language,["crossings"]=crossings??new JsonArray()}}}})!;
+    string? Refused(JsonNode answer)=>answer["executionTarget"]?.GetValue<string>()=="answer-api-response"
+        ? answer["dispatchRequest"]?["body"]?["error"]?["code"]?.GetValue<string>() : null;
+    var stranger=Guid.NewGuid().ToString();
+    Check(Refused(Register("open-capability-change",governedOperator))==null,"governed capability refused its operator");
+    Check(Refused(Register("open-capability-change",stranger))=="GOVERNED_CHANGE_NOT_AUTHORIZED","governed capability admitted a stranger");
+    Check(Register("seal-capability-change",stranger)["dispatchRequest"]!["status"]!.GetValue<int>()==422,"governed refusal is not 422");
+    Check(Refused(Register("open-capability-change",governedOperator,"csharp",new JsonArray(new JsonObject{["capabilityId"]="x",["language"]="python"})))
+        =="GOVERNED_CHANGE_CROSSING_UNSUPPORTED","governed crossing admitted");
+    Check(Refused(Register("open-capability-change",governedOperator,"node"))=="GOVERNED_CHANGE_LANGUAGE_UNAVAILABLE","governed run admitted without a governed kernel");
+    Check(Refused(Register("read-ontology-declaration-set",stranger))==null,"an ordinary capability was gated");
+    Check(Refused(Register("publish-host-capabilities",stranger))=="HOST_CATALOG_OPERATOR_REQUIRED","the operator gate was lost");
+    var selectionRefused=engine.Transform(AdmitPort("register-prepare"),new JsonObject{["result"]=new JsonObject{["error"]=new JsonObject{["code"]="PROVIDER_BINDING_DIVERGENCE"},
+        ["registration"]=new JsonObject{["principalId"]=stranger,["admission"]=new JsonObject{["subject"]="open-capability-change"}}}})!;
+    Check(Refused(selectionRefused)=="PROVIDER_BINDING_DIVERGENCE","a selection refusal was replaced by the governed gate");
+    JsonObject? queueExpression=null;
+    void FindQueue(JsonNode? node){ if(node is JsonObject o){ if(o["op"]?.GetValue<string>()=="object"&&o["fields"] is JsonObject f&&f["queue"] is JsonObject q&&f["language"] is not null) queueExpression=q;
+        foreach(var p in o) FindQueue(p.Value);} else if(node is JsonArray a) foreach(var i in a) FindQueue(i); }
+    FindQueue(AdmitPort("answer"));
+    Check(queueExpression is not null,"the run plan names no queue");
+    JsonNode? QueueOf(string subject)=>engine.Transform(new JsonObject{["op"]="let",["bindings"]=new JsonObject{["admitted"]=new JsonObject{["op"]="path",["path"]=""}},
+        ["value"]=queueExpression!.DeepClone()},new JsonObject{["admission"]=new JsonObject{["subject"]=subject}});
+    Check(QueueOf("open-capability-change")?.GetValue<string>()=="governed","a governed run's plan names no governed queue");
+    Check(QueueOf("read-ontology-declaration-set") is null,"an ordinary run's plan names a queue");
     Console.WriteLine($"{passed} provider checks passed (synthetic; no deployment claim).");
 } catch(Exception error) { Console.Error.WriteLine(error); throw; }
 finally { try { Directory.Delete(directory,true); } catch(IOException) { Console.Error.WriteLine("Test temporary directory retained: "+directory); } }

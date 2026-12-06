@@ -102,6 +102,10 @@ def stage(repo, target, installs, checkout):
         config['languages'][language]['runtimeAuthorityDigest'] = 'sha256:' + pin.hexdigest()
         suffix = '' if language == 'csharp' else '.' + language
         shutil.copyfile(repo / f'deploy/kernel-host{suffix}.json', destination / 'sfx-kernel-host.json')
+        # A governed kernel boots with its own configuration, whose declared changes commit
+        # (governed-estate-change.feature).
+        if config.get('governed', {}).get('instances', {}).get(language):
+            shutil.copyfile(repo / f'deploy/kernel-host{suffix}.governed.json', destination / 'sfx-kernel-host.governed.json')
     (target / 'sfx-api.config.json').write_text(json.dumps(config, indent=2) + '\n', encoding='utf-8', newline='\n')
 
 

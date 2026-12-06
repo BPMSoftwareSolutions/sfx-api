@@ -260,101 +260,350 @@
                   }
                 },
                 "else": {
-                  "op": "if",
-                  "when": {
-                    "op": "path",
-                    "path": "result.error"
-                  },
-                  "then": {
-                    "op": "object",
-                    "fields": {
-                      "executionTarget": {
-                        "op": "literal",
-                        "value": "answer-api-response"
-                      },
-                      "executionNamespace": {
-                        "op": "literal",
-                        "value": "sidefx:capabilities"
-                      },
-                      "executionScenario": {
-                        "op": "literal",
-                        "value": "answer-api-response"
-                      },
-                      "inputType": {
-                        "op": "literal",
-                        "value": "json"
-                      },
-                      "dispatchRequest": {
-                        "op": "object",
-                        "fields": {
-                          "contractId": {
-                            "op": "literal",
-                            "value": "api-response.v1"
+                  "op": "let",
+                  "bindings": {
+                    "governed-change-refusal": {
+                      "op": "if",
+                      "when": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "path": "result.error"
                           },
-                          "disposition": {
+                          "then": {
                             "op": "literal",
-                            "value": "RESPONDED"
+                            "value": false
                           },
-                          "status": {
+                          "else": {
                             "op": "literal",
-                            "value": 422
-                          },
-                          "headers": {
-                            "op": "literal",
+                            "value": true
+                          }
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "includes",
+                            "in": {
+                              "op": "literal",
+                              "value": [
+                                "open-capability-change",
+                                "seal-capability-change"
+                              ]
+                            },
                             "value": {
-                              "content-type": "application/json; charset=utf-8"
+                              "op": "path",
+                              "path": "result.registration.admission.subject"
                             }
                           },
-                          "body": {
-                            "op": "object",
-                            "fields": {
-                              "error": {
-                                "op": "path",
-                                "path": "result.error"
+                          "then": {
+                            "op": "literal",
+                            "value": true
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "includes",
+                            "in": {
+                              "op": "literal",
+                              "value": [
+                                "565de6d4-ebcd-408b-9359-04d21dc62183"
+                              ]
+                            },
+                            "value": {
+                              "op": "path",
+                              "path": "result.registration.principalId"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": false
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": true
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": "GOVERNED_CHANGE_NOT_AUTHORIZED"
+                        },
+                        "else": {
+                          "op": "if",
+                          "when": {
+                            "op": "if",
+                            "when": {
+                              "op": "structural-equals",
+                              "left": {
+                                "op": "type",
+                                "value": {
+                                  "op": "path",
+                                  "path": "result.registration.admission.crossings"
+                                }
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "array"
+                              }
+                            },
+                            "then": {
+                              "op": "if",
+                              "when": {
+                                "op": "greater-than",
+                                "left": {
+                                  "op": "length",
+                                  "value": {
+                                    "op": "path",
+                                    "path": "result.registration.admission.crossings"
+                                  }
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": 0
+                                }
+                              },
+                              "then": {
+                                "op": "literal",
+                                "value": true
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": "GOVERNED_CHANGE_CROSSING_UNSUPPORTED"
+                          },
+                          "else": {
+                            "op": "if",
+                            "when": {
+                              "op": "if",
+                              "when": {
+                                "op": "includes",
+                                "in": {
+                                  "op": "literal",
+                                  "value": [
+                                    "csharp"
+                                  ]
+                                },
+                                "value": {
+                                  "op": "path",
+                                  "path": "result.registration.admission.language"
+                                }
+                              },
+                              "then": {
+                                "op": "literal",
+                                "value": false
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": true
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": "GOVERNED_CHANGE_LANGUAGE_UNAVAILABLE"
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": null
+                            }
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": null
+                      }
+                    }
+                  },
+                  "value": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "",
+                      "from": "governed-change-refusal"
+                    },
+                    "then": {
+                      "op": "object",
+                      "fields": {
+                        "executionTarget": {
+                          "op": "literal",
+                          "value": "answer-api-response"
+                        },
+                        "executionNamespace": {
+                          "op": "literal",
+                          "value": "sidefx:capabilities"
+                        },
+                        "executionScenario": {
+                          "op": "literal",
+                          "value": "answer-api-response"
+                        },
+                        "inputType": {
+                          "op": "literal",
+                          "value": "json"
+                        },
+                        "dispatchRequest": {
+                          "op": "object",
+                          "fields": {
+                            "contractId": {
+                              "op": "literal",
+                              "value": "api-response.v1"
+                            },
+                            "disposition": {
+                              "op": "literal",
+                              "value": "RESPONDED"
+                            },
+                            "status": {
+                              "op": "literal",
+                              "value": 422
+                            },
+                            "headers": {
+                              "op": "literal",
+                              "value": {
+                                "content-type": "application/json; charset=utf-8"
+                              }
+                            },
+                            "body": {
+                              "op": "object",
+                              "fields": {
+                                "error": {
+                                  "op": "object",
+                                  "fields": {
+                                    "code": {
+                                      "op": "path",
+                                      "path": "",
+                                      "from": "governed-change-refusal"
+                                    },
+                                    "capabilityId": {
+                                      "op": "path",
+                                      "path": "result.registration.admission.subject"
+                                    }
+                                  }
+                                }
                               }
                             }
                           }
                         }
                       }
-                    }
-                  },
-                  "else": {
-                    "op": "object",
-                    "fields": {
-                      "executionTarget": {
-                        "op": "literal",
-                        "value": "sql-database-reader"
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "path",
+                        "path": "result.error"
                       },
-                      "executionNamespace": {
-                        "op": "literal",
-                        "value": "sidefx:capabilities"
-                      },
-                      "executionScenario": {
-                        "op": "literal",
-                        "value": "sql-database-reader"
-                      },
-                      "inputType": {
-                        "op": "literal",
-                        "value": "json"
-                      },
-                      "dispatchRequest": {
+                      "then": {
                         "op": "object",
                         "fields": {
-                          "dataSource": {
+                          "executionTarget": {
                             "op": "literal",
-                            "value": "sfx-identity-database"
+                            "value": "answer-api-response"
                           },
-                          "statement": {
+                          "executionNamespace": {
                             "op": "literal",
-                            "value": "SET NOCOUNT ON; DECLARE @principal_id uniqueidentifier = TRY_CONVERT(uniqueidentifier, JSON_VALUE(@input, '$.principalId')); DECLARE @session_id uniqueidentifier = TRY_CONVERT(uniqueidentifier, JSON_VALUE(@input, '$.sessionId')); DECLARE @object nvarchar(64) = COALESCE(JSON_VALUE(@input, '$.admission.object'), N'capability'); DECLARE @operation nvarchar(64) = COALESCE(JSON_VALUE(@input, '$.admission.operation'), N'observe'); DECLARE @capability_id nvarchar(512) = JSON_VALUE(@input, '$.admission.subject'); DECLARE @namespace_id nvarchar(256) = COALESCE(JSON_VALUE(@input, '$.admission.namespace'), N'sidefx:capabilities'); DECLARE @header_key nvarchar(4000) = NULLIF(JSON_VALUE(@input, '$.idempotencyKey'), N''); DECLARE @body_key nvarchar(4000) = NULLIF(JSON_VALUE(@input, '$.admission.idempotencyKey'), N''); IF @header_key IS NOT NULL AND @body_key IS NOT NULL AND @header_key <> @body_key THROW 51000, 'IDEMPOTENCY_KEY_CONFLICT', 1; DECLARE @key nvarchar(4000) = COALESCE(@header_key, @body_key); IF @object <> N'capability' OR @operation NOT IN (N'observe', N'invoke') OR @capability_id IS NULL OR LEN(@capability_id) = 0 THROW 51000, 'ADMISSION_INVALID', 1; IF @capability_id IN (N'accept-hosted-execution-profile') THROW 51000, 'ADMISSION_REQUEST_PATH_ONLY', 1; IF @key IS NOT NULL AND (LEN(@key) = 0 OR LEN(@key) > 200) THROW 51000, 'IDEMPOTENCY_KEY_INVALID', 1; DECLARE @run_id varchar(128) = CASE WHEN @key IS NULL THEN LOWER(CONVERT(varchar(36), NEWID())) ELSE LOWER(CONVERT(varchar(36), CONVERT(uniqueidentifier, SUBSTRING(HASHBYTES('SHA2_256', CONCAT(N'sfx-api-admission:', CONVERT(nvarchar(36), @principal_id), N':', @key)), 1, 16)))) END; DECLARE @before datetime2(7) = SYSUTCDATETIME(); DECLARE @r TABLE(run_id varchar(128), admitted_at datetime2(7)); BEGIN TRY INSERT @r EXEC evidence.register_run @run_id = @run_id, @principal_id = @principal_id, @session_id = @session_id, @capability_id = @capability_id, @namespace_id = @namespace_id, @writer_id = 'sfx-api'; END TRY BEGIN CATCH IF ERROR_MESSAGE() = 'EVIDENCE_CONFLICT' AND @key IS NOT NULL THROW 51000, 'IDEMPOTENCY_KEY_CONFLICT', 1; THROW; END CATCH; SELECT (SELECT r.run_id AS runId, CONVERT(datetimeoffset(7), r.admitted_at) AS admittedAt, CONVERT(bit, CASE WHEN r.admitted_at < @before THEN 1 ELSE 0 END) AS replayed, @operation AS operation, @namespace_id AS namespace, JSON_QUERY(@input, '$.admission') AS admission FROM @r r FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS value;"
+                            "value": "sidefx:capabilities"
                           },
-                          "resultColumn": {
+                          "executionScenario": {
                             "op": "literal",
-                            "value": "value"
+                            "value": "answer-api-response"
                           },
-                          "input": {
-                            "op": "path",
-                            "path": "result.registration"
+                          "inputType": {
+                            "op": "literal",
+                            "value": "json"
+                          },
+                          "dispatchRequest": {
+                            "op": "object",
+                            "fields": {
+                              "contractId": {
+                                "op": "literal",
+                                "value": "api-response.v1"
+                              },
+                              "disposition": {
+                                "op": "literal",
+                                "value": "RESPONDED"
+                              },
+                              "status": {
+                                "op": "literal",
+                                "value": 422
+                              },
+                              "headers": {
+                                "op": "literal",
+                                "value": {
+                                  "content-type": "application/json; charset=utf-8"
+                                }
+                              },
+                              "body": {
+                                "op": "object",
+                                "fields": {
+                                  "error": {
+                                    "op": "path",
+                                    "path": "result.error"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "else": {
+                        "op": "object",
+                        "fields": {
+                          "executionTarget": {
+                            "op": "literal",
+                            "value": "sql-database-reader"
+                          },
+                          "executionNamespace": {
+                            "op": "literal",
+                            "value": "sidefx:capabilities"
+                          },
+                          "executionScenario": {
+                            "op": "literal",
+                            "value": "sql-database-reader"
+                          },
+                          "inputType": {
+                            "op": "literal",
+                            "value": "json"
+                          },
+                          "dispatchRequest": {
+                            "op": "object",
+                            "fields": {
+                              "dataSource": {
+                                "op": "literal",
+                                "value": "sfx-identity-database"
+                              },
+                              "statement": {
+                                "op": "literal",
+                                "value": "SET NOCOUNT ON; DECLARE @principal_id uniqueidentifier = TRY_CONVERT(uniqueidentifier, JSON_VALUE(@input, '$.principalId')); DECLARE @session_id uniqueidentifier = TRY_CONVERT(uniqueidentifier, JSON_VALUE(@input, '$.sessionId')); DECLARE @object nvarchar(64) = COALESCE(JSON_VALUE(@input, '$.admission.object'), N'capability'); DECLARE @operation nvarchar(64) = COALESCE(JSON_VALUE(@input, '$.admission.operation'), N'observe'); DECLARE @capability_id nvarchar(512) = JSON_VALUE(@input, '$.admission.subject'); DECLARE @namespace_id nvarchar(256) = COALESCE(JSON_VALUE(@input, '$.admission.namespace'), N'sidefx:capabilities'); DECLARE @header_key nvarchar(4000) = NULLIF(JSON_VALUE(@input, '$.idempotencyKey'), N''); DECLARE @body_key nvarchar(4000) = NULLIF(JSON_VALUE(@input, '$.admission.idempotencyKey'), N''); IF @header_key IS NOT NULL AND @body_key IS NOT NULL AND @header_key <> @body_key THROW 51000, 'IDEMPOTENCY_KEY_CONFLICT', 1; DECLARE @key nvarchar(4000) = COALESCE(@header_key, @body_key); IF @object <> N'capability' OR @operation NOT IN (N'observe', N'invoke') OR @capability_id IS NULL OR LEN(@capability_id) = 0 THROW 51000, 'ADMISSION_INVALID', 1; IF @capability_id IN (N'accept-hosted-execution-profile') THROW 51000, 'ADMISSION_REQUEST_PATH_ONLY', 1; IF @key IS NOT NULL AND (LEN(@key) = 0 OR LEN(@key) > 200) THROW 51000, 'IDEMPOTENCY_KEY_INVALID', 1; DECLARE @run_id varchar(128) = CASE WHEN @key IS NULL THEN LOWER(CONVERT(varchar(36), NEWID())) ELSE LOWER(CONVERT(varchar(36), CONVERT(uniqueidentifier, SUBSTRING(HASHBYTES('SHA2_256', CONCAT(N'sfx-api-admission:', CONVERT(nvarchar(36), @principal_id), N':', @key)), 1, 16)))) END; DECLARE @before datetime2(7) = SYSUTCDATETIME(); DECLARE @r TABLE(run_id varchar(128), admitted_at datetime2(7)); BEGIN TRY INSERT @r EXEC evidence.register_run @run_id = @run_id, @principal_id = @principal_id, @session_id = @session_id, @capability_id = @capability_id, @namespace_id = @namespace_id, @writer_id = 'sfx-api'; END TRY BEGIN CATCH IF ERROR_MESSAGE() = 'EVIDENCE_CONFLICT' AND @key IS NOT NULL THROW 51000, 'IDEMPOTENCY_KEY_CONFLICT', 1; THROW; END CATCH; SELECT (SELECT r.run_id AS runId, CONVERT(datetimeoffset(7), r.admitted_at) AS admittedAt, CONVERT(bit, CASE WHEN r.admitted_at < @before THEN 1 ELSE 0 END) AS replayed, @operation AS operation, @namespace_id AS namespace, JSON_QUERY(@input, '$.admission') AS admission FROM @r r FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS value;"
+                              },
+                              "resultColumn": {
+                                "op": "literal",
+                                "value": "value"
+                              },
+                              "input": {
+                                "op": "path",
+                                "path": "result.registration"
+                              }
+                            }
                           }
                         }
                       }
@@ -978,6 +1227,32 @@
                                     "op": "path",
                                     "path": "admission.language",
                                     "from": "admitted"
+                                  },
+                                  "queue": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "includes",
+                                      "in": {
+                                        "op": "literal",
+                                        "value": [
+                                          "open-capability-change",
+                                          "seal-capability-change"
+                                        ]
+                                      },
+                                      "value": {
+                                        "op": "path",
+                                        "path": "admission.subject",
+                                        "from": "admitted"
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "literal",
+                                      "value": "governed"
+                                    },
+                                    "else": {
+                                      "op": "literal",
+                                      "value": null
+                                    }
                                   }
                                 }
                               }
@@ -1084,7 +1359,7 @@
       "event_id": "admit-api-run-live-requested",
       "responsibility": "the run store registers the run",
       "outcome_id": "admit-api-run-live-outcome",
-      "scenario_definition_digest": "PJtkhtuu27gF30KuAv+GB/f7lv3lw1nq2Wsd5vpv5Os="
+      "scenario_definition_digest": "WA4++9eJoAj/nJfk24Pw6hbCNHbJnrFU+uUgE9ITOuc="
     }
   ]
 }

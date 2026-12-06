@@ -92,9 +92,11 @@ class Kernel:
     process = None
     stream = None
 
-    def __init__(self, kind, language='csharp'):
+    def __init__(self, kind, language='csharp', lane=None):
         self.kind = kind
         self.language = language
+        # The queue the kernel takes runs from: its language's, or a governed kernel's own (lane()).
+        self.lane = lane or language
         self.expected = {}
 
     def deliver(self, envelope, deadline=None, bridge_path=()):
@@ -572,14 +574,15 @@ class Runs:
     def __init__(self):
         self.lock = threading.Lock()
         self.runs = {}
-        self.pending = {kernel.language: queue.Queue() for kernel in every['workers']}
+        self.pending = {kernel.lane: queue.Queue() for kernel in every['workers'] + every['governed']}
 
     def admit(self, plan):
         """Queue the run the plan names, once: 'queued', 'held' when the facade holds it already, or 'refused' when the
-        declared queue has no room, and that run then ends with the declared delivery answer."""
+        declared queue has no room, and that run then ends with the declared delivery answer. A plan whose queue is
+        governed goes to the governed kernels of its language (governed-estate-change.feature)."""
         bound = settings['runs']['queue']
         language = plan.get('language', 'csharp')
-        pending = self.pending[language]
+        pending = self.pending[lane(plan)]
         with self.lock:
             if plan['runId'] in self.runs:
                 return 'held'
@@ -589,7 +592,7 @@ class Runs:
                 del self.runs[run_id]
             limit = bound['waitingByLanguage'][language] if 'waitingByLanguage' in bound else bound['waiting']
             refused = pending.qsize() >= limit
-            run.note({'kind': 'admitted', 'at': now(), 'language': language,
+            run.note({'kind': 'admitted', 'at': now(), 'language': language, 'queue': plan.get('queue'),
                       'authorityRevision': plan['envelope']['request'].get('authorityRevision')})
             if not refused:
                 pending.put(run)
@@ -604,11 +607,12 @@ class Runs:
 
     def work(self, kernel):
         while True:
-            run = self.pending[kernel.language].get()
+            run = self.pending[kernel.lane].get()
             started = now()
             if kernel.process is None or kernel.process.poll() is not None:
                 kernel.start()
             run.note({'kind': 'started', 'at': started, 'pid': kernel.process.pid, 'language': kernel.language,
+                      'queue': run.plan.get('queue'),
                       'facadeInstance': channel.instance, 'imageDigest': os.environ.get('SFX_API_IMAGE_DIGEST'),
                       'kernelArtifactDigest': kernel.kind.get('installDigest')})
             envelope = run.plan['envelope']
@@ -877,13 +881,25 @@ def carried(answer):
         return False
 
 
+def lane(plan):
+    """The queue a plan's run waits in: its language's, or, when its queue is governed, the governed kernels' of its
+    language."""
+    language = plan.get('language', 'csharp')
+    return 'governed:' + language if plan.get('queue') == 'governed' else language
+
+
 def plan_carried(plan):
     """Whether an execute-run plan is one this facade carries out: a run, its envelope, and its events, trace,
-    completion and facts capabilities, none of which the facade publishes."""
+    completion and facts capabilities, none of which the facade publishes. Its queue is none or governed, and a
+    governed one needs a governed kernel of its language."""
     if not (isinstance(plan, dict) and isinstance(plan.get('runId'), str) and isinstance(plan.get('envelope'), dict)
             and isinstance(plan['envelope'].get('request'), dict)):
         return False
-    if 'languages' in host and (not isinstance(plan.get('language'), str) or plan['language'] not in runs.pending):
+    if plan.get('queue') not in (None, 'governed'):
+        return False
+    if 'languages' in host and (not isinstance(plan.get('language'), str) or lane(plan) not in runs.pending):
+        return False
+    if 'languages' not in host and plan.get('queue') is not None:
         return False
     steps = [plan.get(step) for step in ('events', 'trace', 'completion', 'facts')]
     return (all(isinstance(step, dict) and isinstance(step.get('capabilityId'), str) and step.get('published') is False
@@ -1165,8 +1181,8 @@ def configured_kernels(role, environments=None):
         install = host['languages'][language]
         command = [*install['command'], *kind['arguments']]
         environment = {**(environments or {}).get(language, {}), 'SFX_API_KERNEL_ROLE': role}
-        result.extend(Kernel({**kind, **install, 'command': command, 'environment': environment},
-                             language) for _ in range(count))
+        result.extend(Kernel({**kind, **install, 'command': command, 'environment': environment}, language,
+                             'governed:' + language if role == 'governed' else None) for _ in range(count))
     return result
 
 
@@ -1180,13 +1196,16 @@ def main(config):
     environments = kernel_environments(config, os.environ)
     every = {role: configured_kernels(role, environments) for role in roles}
     every['bridges'] = configured_kernels('bridges', environments) if 'languages' in host else []
+    # Kernels whose declared changes commit, for the capabilities the host declares governed
+    # (governed-estate-change.feature). A host without them commits nothing.
+    every['governed'] = configured_kernels('governed', environments) if 'languages' in host and 'governed' in host else []
     if len(every['publisher']) != 1 or len(every['drawings']) != 1:
         sys.exit('[sfx-api] the channel has one publisher and one drawing reader')
     if not every['bookkeeping'] or len(every['facts']) != 1:
         sys.exit('[sfx-api] the host has at least one bookkeeping kernel and one facts capture kernel')
     started = every['kernel'] + every['publisher'] + every['drawings'] + every['bookkeeping'] + every['facts']
     if 'languages' in host:
-        started += every['workers'] + every['bridges']
+        started += every['workers'] + every['bridges'] + every['governed']
     bridges = {}
     # Each cold kernel opens an estate session and verifies the catalog.
     # Bound startup contention on the Pod while admitting every process.
@@ -1204,6 +1223,8 @@ def main(config):
                 or languages != {k.language for k in every['bridges']}
                 or set(declared.get('languagePreference', [])) != languages):
             sys.exit('[sfx-api] each declared language needs a resident worker and bridge')
+        if not {k.language for k in every['governed']} <= languages:
+            sys.exit('[sfx-api] a governed kernel runs a language the host does not declare')
         for limits in (declared.get('queue', {}).get('waitingByLanguage', {}), declared.get('bridgeWaiting', {})):
             if set(limits) != languages or any(type(n) is not int or n < 0 for n in limits.values()):
                 sys.exit('[sfx-api] invalid per-language queue bounds')
@@ -1225,7 +1246,7 @@ def main(config):
     channel = Channel(every['publisher'][0])
     threading.Thread(target=channel.publish, daemon=True).start()
     runs = Runs()
-    for kernel in every['workers']:
+    for kernel in every['workers'] + every['governed']:
         threading.Thread(target=runs.work, args=(kernel,), daemon=True).start()
     threading.Thread(target=Drawings(every['drawings'][0]).watch, daemon=True).start()
     http.server.ThreadingHTTPServer((host['http']['host'], host['http']['port']), Facade).serve_forever()

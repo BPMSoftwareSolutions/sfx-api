@@ -102,6 +102,19 @@
     ],
     "answerTimeoutMs": 3605000
   },
+  "governed": {
+    "instances": {
+      "csharp": 1
+    },
+    "arguments": [
+      "--resident-envelopes",
+      "--config",
+      "sfx-kernel-host.governed.json",
+      "--timeout",
+      "3600000"
+    ],
+    "answerTimeoutMs": 3605000
+  },
   "publisher": {
     "instances": {
       "csharp": 1

@@ -584,6 +584,11 @@
                                             "op": "path",
                                             "path": "imageDigest",
                                             "from": "x"
+                                          },
+                                          "queue": {
+                                            "op": "path",
+                                            "path": "queue",
+                                            "from": "x"
                                           }
                                         }
                                       }
@@ -1198,7 +1203,7 @@
       "event_id": "project-api-run-events-requested",
       "responsibility": "each observed item is shaped into the run's next event and its run stream frame, or dropped",
       "outcome_id": "project-api-run-events-outcome",
-      "scenario_definition_digest": "zV7GimofZZrlMBzMZXcv38rJNeWkuYkbp3wND8cl/iA="
+      "scenario_definition_digest": "F2uzxzxawygfSmaPTlIHh7snTTZE2QJdQsAinQjLxfg="
     }
   ]
 }

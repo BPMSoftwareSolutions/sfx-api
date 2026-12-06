@@ -946,11 +946,37 @@ def verifier(catalog):
 GATE = 'host-catalog-operator-gate'
 
 
+GOVERNED_GATE = 'governed-change-refusal'
+
+
 def ungated(expression):
-    """register-prepare's expression without the operator gate admission() wraps it in."""
+    """register-prepare's expression without the operator and governed change gates admission() wraps it in."""
     if expression.get('op') == 'let' and GATE in expression.get('bindings', {}):
-        return expression['value']['else']
+        expression = expression['value']['else']
+    if expression.get('op') == 'let' and GOVERNED_GATE in expression.get('bindings', {}):
+        expression = expression['value']['else']
     return expression
+
+
+def governed_refusal(governed):
+    """The code a governed capability's admission is refused with, or null (governed-estate-change.feature): its
+    caller is not a principal the host declares for it, its closure crosses to another language, whose bridge kernel
+    rolls its changes back, or no governed kernel runs its language."""
+    registration = lambda path: ref('result.registration.' + path)
+    crossings = registration('admission.crossings')
+    return when(both(no(ref('result.error')), includes(lit(governed['capabilities']), registration('admission.subject'))),
+                when(no(includes(lit(governed['principals']), registration('principalId'))),
+                     lit('GOVERNED_CHANGE_NOT_AUTHORIZED'),
+                     when(both(is_kind(crossings, 'array'), gt(length(crossings), lit(0))),
+                          lit('GOVERNED_CHANGE_CROSSING_UNSUPPORTED'),
+                          when(no(includes(lit(governed['languages']), registration('admission.language'))),
+                               lit('GOVERNED_CHANGE_LANGUAGE_UNAVAILABLE'), lit(None)))),
+                lit(None))
+
+
+def governed_queue(governed):
+    """The run plan's queue: governed for a capability the host declares governed, otherwise none."""
+    return when(includes(lit(governed['capabilities']), ref('admission.subject', 'admitted')), lit('governed'), lit(None))
 
 
 def operator_run_input():
@@ -962,20 +988,27 @@ def operator_run_input():
                 obj())
 
 
-def admission(admit, operator):
+def admission(admit, operator, governed):
     """The catalog's operator capabilities are admitted for the bound operator alone: another principal's admission
-    answers 422 HOST_CATALOG_OPERATOR_REQUIRED before anything is registered."""
+    answers 422 HOST_CATALOG_OPERATOR_REQUIRED before anything is registered. A governed capability is admitted only
+    as governed_refusal allows; otherwise it answers 422 with that code, before anything is registered."""
     ports = admit['graphSource']['interfaceAuthority']['portBindings']
     register = next(p for p in ports if p['portId'] == 'admit-api-run-live-register-prepare')
     expression = ungated(register['configuration']['expression'])
-    refused = copy.deepcopy(expression['then'])
-    refused['fields']['dispatchRequest']['fields']['body'] = obj(error=obj(
-        code=lit('HOST_CATALOG_OPERATOR_REQUIRED'), capabilityId=ref('result.registration.admission.subject')))
+
+    def refusal(code):
+        refused = copy.deepcopy(expression['then'])
+        refused['fields']['dispatchRequest']['fields']['body'] = obj(error=obj(
+            code=code, capabilityId=ref('result.registration.admission.subject')))
+        return refused
+
+    gated = let(when(var(GOVERNED_GATE), refusal(var(GOVERNED_GATE)), expression),
+                **{GOVERNED_GATE: governed_refusal(governed)})
     register['configuration']['expression'] = let(
         when(both(no(ref('result.error')), includes(lit(OPERATOR_CAPABILITIES),
                                                     ref('result.registration.admission.subject')),
                   no(eq(ref('result.registration.principalId'), lit(operator)))),
-             refused, expression),
+             refusal(lit('HOST_CATALOG_OPERATOR_REQUIRED')), gated),
         **{GATE: lit(OPERATOR_CAPABILITIES)})
 
 
