@@ -64,6 +64,9 @@ CONTRACT = 'sfx-api-host-directive.v1'
 SETTINGS = 'read-api-host-configuration'
 OBSERVATION = 'SFX_OBSERVATION '
 FRAMES = ('observation-stream-opened.v1', 'observation-stream-closed.v1')
+# The UTF-8 bytes of one envelope line a kernel reads before its newline; it refuses a longer line INPUT_TOO_LARGE and
+# exits (SDA ResidentDelivery.MaximumEnvelopeLineBytes, and each other language's resident line).
+LINE = 8 * 1024 * 1024
 settings = None
 
 
@@ -101,12 +104,7 @@ class Kernel:
         it; one that ends or overruns its bound without answering answers KERNEL_EXITED or KERNEL_TIMEOUT, and one that
         answers what is not a JSON object answers KERNEL_ANSWER_INVALID; each of these is stopped. A delivery without an
         outcome goes to the host log whole."""
-        text = json.dumps(envelope, separators=(',', ':'), ensure_ascii=False)
-        try:
-            line = text.encode('utf-8') + b'\n'
-        except UnicodeEncodeError:
-            # A lone surrogate has no UTF-8 form; the line keeps it escaped.
-            line = json.dumps(envelope, separators=(',', ':')).encode('ascii') + b'\n'
+        line = envelope_line(envelope)
         bound = self.kind['answerTimeoutMs'] / 1000
         deadline = min(deadline, time.monotonic() + bound) if deadline is not None else time.monotonic() + bound
         answer = b''
@@ -295,11 +293,51 @@ def relay(invocation, run, deadline, path):
         slots.release()
 
 
+def envelope_line(envelope):
+    """An envelope as the one line a kernel reads: compact JSON in UTF-8, escaping no character UTF-8 can carry. A lone
+    surrogate has no UTF-8 form, so an envelope holding one is written escaped."""
+    try:
+        return json.dumps(envelope, separators=(',', ':'), ensure_ascii=False).encode('utf-8') + b'\n'
+    except UnicodeEncodeError:
+        return json.dumps(envelope, separators=(',', ':')).encode('ascii') + b'\n'
+
+
+def command(capability_id, payload):
+    """The envelope that invokes one declared capability, unsampled."""
+    return {'deliveryType': 'sfx-command-delivery.v1', 'operation': 'invoke', 'request': {
+        'object': 'capability', 'verb': 'invoke', 'subject': capability_id, 'input': payload, 'inputType': 'json'}}
+
+
 def invoke(kernel, capability_id, payload):
     """One declared capability on a kernel, unsampled; its outcome, or None when the kernel does not answer."""
-    delivery = kernel.deliver({'deliveryType': 'sfx-command-delivery.v1', 'operation': 'invoke', 'request': {
-        'object': 'capability', 'verb': 'invoke', 'subject': capability_id, 'input': payload, 'inputType': 'json'}})
+    delivery = kernel.deliver(command(capability_id, payload))
     return ((delivery.get('outcome') or {}).get('result') or {}).get('outcome')
+
+
+def fitting(build, items):
+    """How many of the items, in order from the first, the envelope build makes of them carries within a kernel's line,
+    as envelope_line writes it; at least one, so an item that alone does not fit goes alone. The envelope's JSON is the
+    envelope with no items, each item's JSON and a comma between items."""
+    def length(value, escaped):
+        return len(json.dumps(value, separators=(',', ':'), ensure_ascii=escaped).encode('utf-8'))
+
+    empty = build([])
+    escaped = length(empty, True)
+    try:
+        plain = length(empty, False)
+    except UnicodeEncodeError:
+        plain = None
+    for count, item in enumerate(items):
+        between = 1 if count else 0
+        escaped += length(item, True) + between
+        if plain is not None:
+            try:
+                plain += length(item, False) + between
+            except UnicodeEncodeError:
+                plain = None
+        if (escaped if plain is None else plain) > LINE:
+            return max(count, 1)
+    return len(items)
 
 
 class Turns:
@@ -373,20 +411,31 @@ class Run:
         self.note({'kind': 'line', 'at': now(), 'line': text, 'byteLength': len(text.encode('utf-8'))})
 
     def project(self):
-        """Hand run.events, in order, everything observed of the run since its last call, and keep each answer: an event
-        with its frame, or a drop it counts. A call it does not answer item by item stops the run's events."""
+        """Hand run.events, in the order observed, what has been observed of the run since its last call, in as many
+        calls as it takes for each envelope to fit the kernel's line, and keep each call's answers before the next call:
+        an event with its frame, or a drop it counts. An observation that alone does not fit goes alone. A call it does
+        not answer item by item stops the run's events."""
         declared = self.plan['events']
         while True:
             with self.changed:
                 while not self.observed:
                     self.changed.wait()
-                batch, self.observed = self.observed, []
-                self.projecting = len(batch)
+                waiting, self.observed = self.observed, []
+                self.projecting = len(waiting)
                 held = len(self.events)
-            answer = bookkeep(declared['capabilityId'], {
-                'run': {'runId': self.run_id, 'admittedAt': self.plan.get('admittedAt'),
-                        'capability': self.plan.get('capability')},
-                'bounds': settings['runs']['events'], 'held': held, 'observed': batch})
+
+            def call(observed):
+                return {'run': {'runId': self.run_id, 'admittedAt': self.plan.get('admittedAt'),
+                                'capability': self.plan.get('capability')},
+                        'bounds': settings['runs']['events'], 'held': held, 'observed': observed}
+
+            count = fitting(lambda observed: command(declared['capabilityId'], call(observed)), waiting)
+            batch = waiting[:count]
+            if count < len(waiting):
+                with self.changed:
+                    self.observed[:0] = waiting[count:]
+                    self.projecting = count
+            answer = bookkeep(declared['capabilityId'], call(batch))
             answers = answer.get('answers') if isinstance(answer, dict) else None
             if not (isinstance(answers, list) and len(answers) == len(batch) and all(
                     each.get('dropped') is True or isinstance(each.get('event'), dict)

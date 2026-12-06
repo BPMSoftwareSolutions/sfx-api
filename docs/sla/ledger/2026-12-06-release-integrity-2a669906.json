@@ -1,0 +1,62 @@
+{
+  "schema": "sfx-api.sli-observation.v1",
+  "observationId": "baseline:2026-12-06-release-integrity-2a669906",
+  "eventId": "release:sha256:2a669906c824b898a01b339badfdda5fb47072e6b14f1d466e52780a23c6bea6",
+  "catalogueVersion": "1.0",
+  "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+  "environment": { "name": "staging", "apiOrigin": "https://api-staging.sidefx.io" },
+  "hostBuild": {
+    "sourceCommit": "14cdac7",
+    "imageDigest": "sha256:2a669906c824b898a01b339badfdda5fb47072e6b14f1d466e52780a23c6bea6",
+    "bundlePin": "EaY2z7jBp7NtgBPE3HJpANh6+vpZq6oKbzwPTgdRTP0=",
+    "kernelDigest": {
+      "csharp": "sha256:3327159ac676ef015097c99d8d3dc35e91e601c6b1ac1cda53af218567b0869d",
+      "node": "sha256:935b4da7b77d5b6173845b8e4ea9fa72e3ed7776465a7b64b7fd68f30c72716d",
+      "python": "sha256:bb4afadedcd6af35a7a3ef01649ac6995b3af227f438095a08bb24fc7ece3a7b",
+      "java": "sha256:7a72f6fca628d786a5d5914dba2cdd89b6f47b29efa7754779f5288dcb5dd351"
+    },
+    "hostFilesDigest": "sha256:a3fc1f97296d7a8f90864bd92a8c371e8960fb6c9a21d3164d28a59421823288"
+  },
+  "slo": "release-integrity",
+  "source": "release-record",
+  "subject": "GKE staging Deployment revision 8: the facade hands a run's waiting observations to run.events in calls that each fit the kernel's 8 MiB line",
+  "observedAt": "2026-12-06T13:09:53Z",
+  "recordedAt": "2026-12-06T13:40:00Z",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "deploy/gke/README.md",
+    "docs/gke-staging-2026-12-06/release-probes-revision-8.json",
+    "docs/gke-staging-2026-12-06/acceptance-bccc2dfb-receipt.json",
+    "docs/gke-staging-2026-12-06/acceptance-bccc2dfb-readback.json",
+    "docs/gke-staging-2026-12-06/acceptance-bccc2dfb-delivery-proof.json"
+  ],
+  "qualification": {
+    "status": "unverified",
+    "reason": "The release probe set was sent with curl, not a declared probe capability: api-availability's measurement is not built (docs/sla/slo-catalogue.json). No availability samples were taken during the swap. The image was built from 14cdac7's content with host/serve.py's batching change (features/host-facade.feature, \"A run's waiting observations reach run.events in calls that each fit the kernel's line\") not yet committed; deploy/gke/staging.yaml's image reference was changed after the build.",
+    "evidence": ["docs/sla/slo-catalogue.json", "docs/sla/tool-audit-2026-11-07.md"]
+  },
+  "detail": {
+    "build": "Base build context image10 (host files sha256:04508d0e01b0deec7d563e4c9faa1c9e4feeb9c1d89d675365849a0af24f1bb6 before the GKE layer), the same kernel installs as revision 7; deploy/gke layer; tag sfx-api:batch-032fb666. Only host/serve.py differs from revision 7's context. Before it was applied, the vault release program's imports and tools/test-hosted-languages.sh (csharp, node, python, java, the crossing and the language refusal) passed in the built image. Hosted profile sha256:7426eb7d2def9832613c8865cddbd4da06732be5b5eb4edbf091892b58edb843, unchanged. Pod request 4 vCPU, 8 GiB; 18 kernel processes.",
+    "timeline": [
+      "13:08:17 to 13:09:11 in-flight check: the operator's only run not completed was verify-capability-evolution 8d63cb96 (stopped on revision 7); no process in the Pod above 4% of a core over 5 s",
+      "13:09:53 kubectl apply: image and SFX_API_IMAGE_DIGEST set together; the Recreate strategy stops revision 7's Pod",
+      "13:10:25 Pod sfx-api-bf5d54b8c-7tsh6 created",
+      "13:11:23 Pod ready, no restarts",
+      "13:11:48 GET /sfx/v1/nope answered 404 through the origin (502 from the load balancer until then)",
+      "13:12:02 to 13:12:12 release probe set passed on the new digest"
+    ],
+    "outage": "about 115 s, 13:09:53 to 13:11:48, from the Recreate strategy; not sampled.",
+    "cause": "none",
+    "releaseProbes": [
+      "GET /sfx/v1/nope: 404 OPERATION_NOT_DECLARED",
+      "GET /sfx/v1/session, no caller: 401 CALLER_REQUIRED",
+      "POST /sfx/v1/session, empty identifier: 400 LOGIN_INPUT_INVALID",
+      "POST /sfx/v1/session, identifier no principal has: 401 AUTHENTICATION_REJECTED",
+      "POST /sfx/v1/hosted-execution/acceptance, no caller: 401 CALLER_REQUIRED"
+    ],
+    "acceptance": "Attempt bccc2dfb-6a81-47b1-bb26-9ea1a9e92c14 ACCEPTED, executed at 13:12:39, T1 to T9 PASSED, delivery proof FULFILLED (run 0f661984-53d4-5bcd-7774-0cbbf0b4f6d6). T7 began 101.5 s into the 170 s coordinator budget and its last run ended at 117.1 s (revision 7: 104.5 s and 119.4 s).",
+    "rollback": "sha256:814aa3ac92f7e8d32647628f4b5210b28503e4e3c067921c8621fd8425e04b1e, not used"
+  }
+}

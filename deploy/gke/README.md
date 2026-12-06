@@ -6,7 +6,22 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 
 ## Host catalog
 
-Deployment revision 7 uses image
+Deployment revision 8 uses image
+`sha256:2a669906c824b898a01b339badfdda5fb47072e6b14f1d466e52780a23c6bea6`.
+It is revision 7's build with one change to `host/serve.py`. The facade now
+hands a run's waiting observations to `run.events` in calls that each fit
+the kernel's 8 MiB line (`features/host-facade.feature`, "A run's waiting
+observations reach run.events in calls that each fit the kernel's line").
+Its kernels and hosted profile are revision 7's. Its deployed host files
+digest is
+`sha256:a3fc1f97296d7a8f90864bd92a8c371e8960fb6c9a21d3164d28a59421823288`,
+and its bootstrap pin is unchanged. Its release record is
+`docs/sla/ledger/2026-12-06-release-integrity-2a669906.json`. Staging was
+down for about 115 s while the Recreate strategy swapped the Pod. Attempt
+`bccc2dfb-6a81-47b1-bb26-9ea1a9e92c14` is `ACCEPTED`, with T1 through T9
+`PASSED`.
+
+Deployment revision 7 used image
 `sha256:814aa3ac92f7e8d32647628f4b5210b28503e4e3c067921c8621fd8425e04b1e`.
 Its four kernels are built from SDA `032fb666`, which evaluates a collection
 operation once per graph run. The facade no longer holds a run worker
@@ -148,6 +163,36 @@ the first two ran on different workers.
 
 ### Release checks
 
+On revision 8, attempt `bccc2dfb-6a81-47b1-bb26-9ea1a9e92c14` is
+`ACCEPTED`: T1 through T9 `PASSED` and its delivery proof `FULFILLED`
+(`docs/gke-staging-2026-12-06`). T7 began 101.5 s into the 170 s budget
+and its last run ended at 117.1 s.
+
+A change to the facade is a change to the host, so the evolution attempt
+was made again on revision 8, after its only host change. Every step ran on
+Pod `sfx-api-bf5d54b8c-7tsh6`, with no restart between the first step and
+the verifier:
+
+| Step | Operator run | Catalog | Invocation |
+| --- | --- | --- | --- |
+| read | `ea5aa059-05b7-0bc4-54de-f6d6fd603412` | `sha256:51b3c11c…`, pointer `1796537630370268` | |
+| publish release 1 | `cd4716d0-e404-cf17-7048-2771a1f0873b` | `sha256:bc16c5fede21d38a5c247ad49caeff6148b8fe5cd52e9496ff76de21098b7012`, generation 9 | |
+| activate release 1 | `69dee5a5-56e7-cf7d-3aa7-4f47cb8ee57a` | pointer `1796563069191392` | `4501b66a-731c-bb19-7aa7-699e44ad0c72`: release 1's expected outcome |
+| publish release 2 | `f235931c-957b-836e-5f7a-36fb0cefadd6` | `sha256:fbfc945d850a8c09fbe6bcdf6e46f928c9e4755fee4f09c5c455f2752c9f1088`, generation 10 | |
+| activate release 2 | `5495a308-161e-5ff5-7d10-900be4705534` | pointer `1796563223569299` | `6c266801-120b-f7f7-e2a5-f7915ee14823`: release 2's, with `wouldChange` |
+| roll back to release 1 | `c89fbeef-6a16-a566-0a74-0ea0ec4d0b18` | pointer `1796563341470729` | `422888c8-6544-6692-9a6a-d7afcccc251c`: release 1's again |
+| publish without it | `3b6d1578-d664-35ab-09a4-3a6f7a82ef2c` | `sha256:18923cd3dbb3c1f63025a6b433ce5e96d97443e35c2533fb4ca7b9e07a0551cd`, generation 10 | |
+| activate the retirement | `bf3fee80-245e-fdc1-18aa-72c08deb4e38` | pointer `1796563491470556` | admission refused `CAPABILITY_NOT_DECLARED` |
+
+The active catalog is `sha256:18923cd3…`. It holds generation 6's
+capabilities and operations and descends from revision 8's release 1. The
+verifier, run `770a5138-2a4f-06de-329b-dcc65081f8e5`, cited these four
+steps and did not complete. The bookkeeping kernel again refused one of
+its projections `INPUT_TOO_LARGE`, and the run's events stopped. Revision
+8 carries every call that fits the line whole, so that call held one
+observation over 8 MiB. The host log does not name it. How such an
+observation reaches `run.events` is the open question in that scenario.
+
 On revision 7, attempt `4c2253c8-aab1-4bba-ab4d-ab901112769b` is
 `ACCEPTED`: T1 through T9 `PASSED` and its delivery proof `FULFILLED`
 (`docs/gke-staging-2026-12-06`). T7 began 104 s into the 170 s budget and
@@ -171,15 +216,14 @@ the same Pod:
 | publish without it | `bf350d62-2985-b284-59fc-b9afe20fd432` | `sha256:51b3c11c9962748de8676c5b8749513c6f46e8ddb96157290a2916cbf077fc75`, generation 8 | |
 | activate the retirement | `7f53f989-81d3-acb6-17d6-3528a4b29ff5` | pointer `1796537630370268` | admission refused `CAPABILITY_NOT_DECLARED` |
 
-The active catalog is `sha256:51b3c11c…`. It holds generation 6's
-capabilities and operations and descends from release 1. The run
-`verify-capability-evolution`, `8d63cb96-c72e-a306-c8c1-a6d9f96862e7`, cited
-these four steps and did not complete. Its kernel wrote more observations
-between two event projections than one 8 MiB envelope holds. The
-bookkeeping kernel refused the projection `INPUT_TOO_LARGE`, and the run's
-events stopped. The verifier's verdict was not stored. The proposed
-remedy is in `features/host-facade.feature`, "A run's waiting
-observations reach run.events in calls that each fit the kernel's line".
+After this attempt the active catalog was `sha256:51b3c11c…`. It held
+generation 6's capabilities and operations and descended from release 1.
+The run `verify-capability-evolution`,
+`8d63cb96-c72e-a306-c8c1-a6d9f96862e7`, cited these four steps and did not
+complete. Its kernel wrote more observations between two event
+projections than one 8 MiB envelope holds. The bookkeeping kernel refused
+the projection `INPUT_TOO_LARGE`, and the run's events stopped. The
+verifier's verdict was not stored. Revision 8 splits such projections.
 
 On revision 5, attempt `ded057f4-e71f-4760-acc5-30ab2a5a4d78` is
 `ACCEPTED`: T1 through T9 `PASSED` and its delivery proof `FULFILLED`

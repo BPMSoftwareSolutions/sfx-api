@@ -65,6 +65,9 @@ Feature: A run's events are shaped by a declared projection
       Then its event carries what project-api-run-events declares for an observation that size
       # host/serve.py:242-246 keep observationType, testimonyType, graphId, rootExecutionId, cellId, phase and status as
       # {truncated: true, byteLength}, and count the line's characters against a byte bound (runs.eventPayloadBytes).
+      # Since SDA resident delivery R7 (2026-12-06) a kernel writes a record over 4 MiB as those same members with
+      # truncated and byteLength, so such a record reaches the projection already cut, its kind kept
+      # (host-facade.feature, "A run whose delivery would not fit a kernel's line still ends").
 
     @status:not-built
     @finding:hidden-authority

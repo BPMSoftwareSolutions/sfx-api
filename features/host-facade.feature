@@ -460,7 +460,7 @@ Feature: The host is a facade
       # deployed run API is the check. A lone surrogate has no UTF-8 form, so an envelope holding one is written escaped,
       # as every envelope was before.
 
-    @status:not-built
+    @status:installed
     @provider:project-api-run-events
     Scenario: A run's waiting observations reach run.events in calls that each fit the kernel's line
       Given more of a run's observations wait than one project-api-run-events envelope carries within the kernel's
@@ -468,13 +468,46 @@ Feature: The host is a facade
       When the facade hands them to run.events
       Then it hands them in the order observed, in as many calls as that takes, each envelope within the line
       And it keeps each call's answers before it makes the next call
-      # Proposed 2026-12-06 for the owner's review; not approved. On revision 7 on GKE staging,
-      # verify-capability-evolution run 8d63cb96-c72e-a306-c8c1-a6d9f96862e7, citing eight runs, wrote more observations
-      # between two projection calls than one envelope holds. The bookkeeping kernel refused the call INPUT_TOO_LARGE
-      # ("Envelope line exceeds 8 MiB"), the run's events stopped and the run was not completed. host/serve.py
-      # Run.project hands everything observed since its last call in one envelope. Open: an observation that alone does
-      # not fit one envelope still stops the run's events this way; the projection cuts an observation over 1 MiB only
-      # once it has it (project-api-run-events.feature).
+      # Approved 2026-12-06 ("approved, build the batching fix and rerun the verifier"). host/serve.py LINE, envelope_line,
+      # command, fitting and Run.project: each call carries the observations, from the first waiting, that its envelope
+      # holds within LINE bytes as envelope_line writes it (the envelope with no observations, each observation's JSON
+      # and a comma between, escaped when one holds a lone surrogate); the rest go back to the front of the waiting
+      # observations, and held is read again after the call's answers are kept. On GKE staging since revision 8 (image
+      # sha256:2a669906..., deploy/gke/README.md). Before revision 8 it handed everything waiting in one envelope: on
+      # revision 7, verify-capability-evolution run 8d63cb96-c72e-a306-c8c1-a6d9f96862e7 was refused INPUT_TOO_LARGE
+      # ("Envelope line exceeds 8 MiB") and its events stopped. Diagnostics, not evidence: a scratch check of fitting()
+      # against envelope_line() over 13,693 calls (6,000-byte line, escaped envelopes and lone oversized observations
+      # among them) found every call within the line and none that one more observation would have kept within it; in
+      # the built image a C# bookkeeping kernel answered one call of 5,911 observation lines (8,387,761 bytes) in 6.5 s.
+      # Not proven by a run: the host log records no split, so no run is cited for one.
+      # On revision 8, verify-capability-evolution run 770a5138-2a4f-06de-329b-dcc65081f8e5 still stopped: at
+      # 13:26:50.49 on 2026-12-06 the host log has the refusal INPUT_TOO_LARGE, "answered null" and "its events stopped
+      # before its end" within the same millisecond. The refused item was not an observation: every kernel's observation
+      # channel refuses a record over its queue's bytes (1 MiB by default, which the host does not change), so no
+      # observation line reaches the facade over 1 MiB. It was the run's end, which carries the worker's delivery as it
+      # came, and a delivery carries its result's cell and edge testimony and its outcome's display, overlay and story:
+      # for a graph that retains nested executions, more than one line holds. The next scenario settles it.
+
+    @approved:2026-12-06
+    @status:not-built
+    @provider:project-api-run-events
+    @provider:complete-api-run
+    Scenario: A run whose delivery would not fit a kernel's line still ends
+      Given a run's kernel answers a delivery whose execution record alone is larger than half a kernel's 8 MiB line
+      When the facade hands the run's end to run.events and its completion to complete-api-run
+      Then the delivery it hands is the one the kernel wrote: without its execution record, with truncated true and the
+        byteLength of the answer it would have written, its disposition, errors and result's outcome whole
+      And run.exited carries the state the projection decides from it, and the run completes with its output stored
+      # Approved 2026-12-06 ("approved, go with the SDA option ... stop coming back for approval"), the option that SDA's
+      # kernels shorten what another kernel could not carry, keeping what the projection keeps; it is applied where the
+      # line is exceeded. SDA resident delivery R7 (kernel/semantic-authority/execution/resident-delivery.semantic-
+      # authority.json, corpus conformance/corpus/resident-delivery/carried-line-fit.v1.json, all four languages): an
+      # answer over 4 MiB is written without outcome.result.cellTestimony and edgeTestimony and outcome.executions,
+      # observations, display, overlay and story; an observation record over 4 MiB as its observationType,
+      # testimonyType, graphId, rootExecutionId, cellId, phase and status, the members project-api-run-events keeps of
+      # a large observation. Half the line leaves room for the envelope the facade carries it in, even escaped. What the
+      # projection reads of a delivery (disposition, error, outcome.error, outcome.result's disposition and failure) and
+      # what complete-api-run stores (outcome.result.outcome) are kept whole; the facade itself changes nothing.
 
     @status:installed
     Scenario Outline: A kernel that does not answer fails its delivery

@@ -213,7 +213,7 @@ not served.
 
 | Feature | Under test | Scenarios | Approved | Paused | Proven | Probed | Installed | Not built | Unchecked |
 | --- | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| [host-facade](host-facade.feature) | the facade | 56 | 4 | | 1 | 2 | 29 | 19 | |
+| [host-facade](host-facade.feature) | the facade | 60 | 4 | | 1 | 2 | 33 | 19 | |
 | [read-api-host-configuration](read-api-host-configuration.feature) | proposed capability | 7 | 1 | | | | 1 | 6 | |
 | [answer-host-declared-read](answer-host-declared-read.feature) | proposed provider capability | 28 | | | 1 | 2 | 3 | 22 | |
 | [sfx-api-host-catalog-read](sfx-api-host-catalog-read.feature) | proposed provider capability | 9 | | | | | | 9 | |
@@ -224,6 +224,7 @@ not served.
 | [host-language-crossing](host-language-crossing.feature) | the crossing between kernel languages | 8 | | | | | | 8 | |
 | [verify-capability-evolution](verify-capability-evolution.feature) | proposed capability | 11 | | | | | | 11 | |
 | [preview-ontology-concept-rename](preview-ontology-concept-rename.feature) | proposed capability, published to the catalog store | 7 | | | | | | 7 | |
+| [read-capability-details](read-capability-details.feature) | the estate capability the maintenance screens read a declaration through | 4 | | | 1 | | 1 | 2 | |
 | [sfx-api-ingress-resolve](sfx-api-ingress-resolve.feature) | provider capability | 18 | | | 1 | 8 | 5 | 4 | |
 | [sfx-api-ingress-compose](sfx-api-ingress-compose.feature) | provider capability | 9 | | | 1 | 1 | 4 | 3 | |
 | [sfx-api-run-trace-encode](sfx-api-run-trace-encode.feature) | provider capability | 8 | | | 2 | 1 | 1 | 4 | |
@@ -251,19 +252,20 @@ not served.
 | [publish-estate-live-observation](publish-estate-live-observation.feature) | publish-estate-live-observation | 23 | 14 | 5 | | | 8 | 10 | 5 |
 | [select-estate-live-observation](select-estate-live-observation.feature) | select-estate-live-observation | 4 | 2 | | | | 2 | 2 | |
 | [subscribe-estate-live-observation](subscribe-estate-live-observation.feature) | subscribe-estate-live-observation | 25 | 14 | | | | 18 | 3 | 4 |
-| [capture-estate-live-observation-facts](capture-estate-live-observation-facts.feature) | capture-estate-live-observation-facts | 2 | 2 | | | | | 2 | |
+| [capture-estate-live-observation-facts](capture-estate-live-observation-facts.feature) | capture-estate-live-observation-facts | 3 | 2 | | 3 | | | | |
 | [read-estate-drawing-changes](read-estate-drawing-changes.feature) | read-estate-drawing-changes | 14 | | | | | 7 | 2 | 5 |
 | [capture-estate-live-observation](capture-estate-live-observation.feature) | capture-estate-live-observation | 13 | 2 | | | | 1 | 3 | 9 |
 | [durable-credential-vault](durable-credential-vault.feature) | the container's vault | 10 | 9 | | | | 2 | 6 | 2 |
-| **Total** | | **417** | **56** | **5** | **18** | **27** | **133** | **208** | **26** |
+| **Total** | | **426** | **56** | **5** | **22** | **27** | **138** | **208** | **26** |
 
 Findings: 26 hidden authority, 15 fallbacks and 32 misaligned.
 
 The facade and vault rows include the 2026-11-30 staging decisions. The total covers the indexed features.
 The hosted execution profile and content features have no row in this table.
 
-On 2026-12-05 every row whose feature changed that day was recounted from each scenario's own tags. host-facade's five GKE staging scenarios (host-facade.feature:79-130) carry no status tag, so its
-status columns sum to 50 of 55. The other rows were not recounted.
+On 2026-12-06 the rows of host-facade, capture-estate-live-observation-facts and read-capability-details were recounted
+from each scenario's own tags, as every row whose feature changed on 2026-12-05 was that day. host-facade's five GKE
+staging scenarios carry no status tag, so its status columns sum to 55 of 60. The other rows were not recounted.
 
 Proposed capabilities these features name:
 - `read-api-host-configuration`: the facade's declared settings, read once at start (declarations/25);
@@ -428,6 +430,12 @@ Where the design departs from the record, checked on 2026-12-05:
 - **The maintenance screens.** Their designs are sfx-website's (`designs/ontology-maintenance`). sfx-platform implements
   them (direction 22). The screens read the estate through the API (`/circuits`, `/circuits/{id}/details`). Their
   backends are published host capabilities, each with its own feature once sfx-platform's screens name their calls.
+  On 2026-12-06 the screens (sfx-platform `live-circuit/circuit/ontology-review.js`, uncommitted) name three, all
+  GET reads of the estate's own capabilities today: the catalogue (`/circuits`, list-capabilities), a declaration in
+  full (`/circuits/{id}/details`, read-capability-details) and the estate topology (`/estate-execution/topology`,
+  read-estate-execution-topology). The details read refuses every declaration whose reading has no execution
+  operation (read-capability-details.feature); its open questions hold who repairs it and what the published backends
+  answer.
 
 ## Where the earlier features went
 
