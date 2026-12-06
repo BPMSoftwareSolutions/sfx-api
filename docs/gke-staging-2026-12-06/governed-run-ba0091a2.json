@@ -1,0 +1,208 @@
+{
+ "about": "Run ba0091a2-b241-1e50-2d8e-59dc7ef192cf on staging revision 10: open-capability-change, started by the host operator through POST /sfx/v1/runs (sfx-api client, capability observe, --events). Kept: the run's admission and start, the edge into and the testimony of the only failed cell, the failure testimony, the returned outcome and the exit. The run retained 442 events; the client's whole answer is not kept.",
+ "input": {
+  "capabilityId": "request-capability-from-objective-fixture",
+  "reason": "Acceptance of the API governed estate change (sfx-api governed-estate-change.feature): open one capability change through the governed kernel and read it back."
+ },
+ "runId": "ba0091a2-b241-1e50-2d8e-59dc7ef192cf",
+ "state": {
+  "runId": "ba0091a2-b241-1e50-2d8e-59dc7ef192cf",
+  "state": "failed",
+  "capability": {
+   "object": "capability",
+   "operation": "observe",
+   "subject": "open-capability-change",
+   "namespace": "sidefx:capabilities",
+   "probeInput": null,
+   "inputDigest": "sha256:f7f88cc05f883ee1f231a3efc63406c8136462a3f3361bcb96c1261f308c9c7f"
+  },
+  "exitCode": 1,
+  "failure": {
+   "code": "RUN_FAILED",
+   "message": "failed"
+  },
+  "startedAt": "2026-12-06T17:03:25.048Z",
+  "endedAt": "2026-12-06T17:03:32.603Z",
+  "partial": false,
+  "output": {
+   "available": false
+  }
+ },
+ "retainedEvents": 442,
+ "gaps": [],
+ "events": [
+  {
+   "eventId": "urn:sfx-api:run-event:ba0091a2-b241-1e50-2d8e-59dc7ef192cf:1",
+   "cursor": 1,
+   "at": "2026-12-06T17:03:25.047Z",
+   "kind": "run.admitted",
+   "payload": {
+    "capability": {
+     "object": "capability",
+     "operation": "observe",
+     "subject": "open-capability-change",
+     "namespace": "sidefx:capabilities",
+     "probeInput": null,
+     "inputDigest": "sha256:f7f88cc05f883ee1f231a3efc63406c8136462a3f3361bcb96c1261f308c9c7f"
+    },
+    "admittedAt": "2026-12-06T17:03:24.9306565Z",
+    "authorityRevision": "19@sha256:9cdca80224acdff52ea4f5db8bd39d2640351373202951e7b601b7bebb9ee484"
+   }
+  },
+  {
+   "eventId": "urn:sfx-api:run-event:ba0091a2-b241-1e50-2d8e-59dc7ef192cf:2",
+   "cursor": 2,
+   "at": "2026-12-06T17:03:25.048Z",
+   "kind": "run.started",
+   "payload": {
+    "startedAt": "2026-12-06T17:03:25.048Z",
+    "pid": 462,
+    "language": "csharp",
+    "kernelArtifactDigest": "sha256:dee815757f6e0c3db5a6775dbf0b79c3f3171864aaebeefaef0ca0e7ebfce644",
+    "facadeInstance": "03591488-a129-4e73-be98-d571400298bb",
+    "imageDigest": "sha256:717e346bfeda1d9a4dc6b85b0b5d2f95aa00d49b705eaca0d61a134a5aa3a5df",
+    "queue": "governed"
+   }
+  },
+  {
+   "eventId": "urn:sfx-api:run-event:ba0091a2-b241-1e50-2d8e-59dc7ef192cf:433",
+   "cursor": 433,
+   "at": "2026-12-06T17:03:28.535Z",
+   "kind": "observation",
+   "payload": {
+    "testimonyType": "edge-execution-testimony.v1",
+    "observedAt": "2026-12-06T17:03:28.535Z",
+    "sourceCellExecutionId": "execution:graph:open-capability-change:cell:mechanic:establish-capability-change-authoring-boundary.operation.1:1",
+    "logicalOrder": 423,
+    "edgeId": "edge:sequence:establish-capability-change-authoring-boundary:1",
+    "durationMilliseconds": 0.01915,
+    "startedAt": "2026-12-06T17:03:28.5351240Z",
+    "completedAt": "2026-12-06T17:03:28.5351431Z",
+    "destinationCellId": "cell:mechanic:establish-capability-change-authoring-boundary.operation.2",
+    "admissionDisposition": "admitted",
+    "semanticAddress": "open-capability-change/scenario/establish-capability-change-authoring-boundary/operation/establish-capability-change-authoring-boundary.operation.2",
+    "kind": "testimony",
+    "occurredAt": "2026-12-06T17:03:28.535Z",
+    "display": {
+     "entry": {
+      "status": "completed",
+      "text": "open-capability-change/scenario/establish-capability-change-authoring-boundary/operation/establish-capability-change-authoring-boundary.operation.2",
+      "admission": "admitted"
+     }
+    }
+   }
+  },
+  {
+   "eventId": "urn:sfx-api:run-event:ba0091a2-b241-1e50-2d8e-59dc7ef192cf:434",
+   "cursor": 434,
+   "at": "2026-12-06T17:03:28.538Z",
+   "kind": "observation",
+   "payload": {
+    "testimonyType": "cell-execution-testimony.v1",
+    "observedAt": "2026-12-06T17:03:28.538Z",
+    "cellExecutionId": "execution:graph:open-capability-change:cell:mechanic:establish-capability-change-authoring-boundary.operation.2:1",
+    "rootExecutionId": "execution:graph:open-capability-change",
+    "parentCellExecutionId": "execution:graph:open-capability-change:cell:mechanic:establish-capability-change-authoring-boundary.operation.1:1",
+    "logicalOrder": 424,
+    "cellId": "cell:mechanic:establish-capability-change-authoring-boundary.operation.2",
+    "cellAltitude": "mechanic",
+    "durationMilliseconds": 3.022479,
+    "startedAt": "2026-12-06T17:03:28.5351913Z",
+    "completedAt": "2026-12-06T17:03:28.5382136Z",
+    "outcomeContractId": "semantic-value.v1",
+    "semanticAddress": "open-capability-change/scenario/establish-capability-change-authoring-boundary/operation/establish-capability-change-authoring-boundary.operation.2",
+    "disposition": "failed",
+    "outcomeVariant": "FAILURE",
+    "occurrenceId": "execution:graph:open-capability-change:cell:mechanic:establish-capability-change-authoring-boundary.operation.2:1",
+    "providerProfileId": "node:provider:sda-projected-capability-invocation-port.v2",
+    "kind": "testimony",
+    "occurredAt": "2026-12-06T17:03:28.538Z",
+    "display": {
+     "entry": {
+      "status": "failed",
+      "text": "open-capability-change/scenario/establish-capability-change-authoring-boundary/operation/establish-capability-change-authoring-boundary.operation.2"
+     }
+    }
+   },
+   "rootExecutionId": "execution:graph:open-capability-change"
+  },
+  {
+   "eventId": "urn:sfx-api:run-event:ba0091a2-b241-1e50-2d8e-59dc7ef192cf:435",
+   "cursor": 435,
+   "at": "2026-12-06T17:03:28.539Z",
+   "kind": "execution-failure-testimony.v1",
+   "payload": {
+    "observationType": "execution-failure-testimony.v1",
+    "phase": "cell-execution",
+    "observedAt": "2026-12-06T17:03:28.539Z",
+    "cellExecutionId": "execution:graph:open-capability-change:cell:mechanic:establish-capability-change-authoring-boundary.operation.2:1",
+    "rootExecutionId": "execution:graph:open-capability-change",
+    "cellId": "cell:mechanic:establish-capability-change-authoring-boundary.operation.2",
+    "cellAltitude": "mechanic",
+    "semanticAddress": "open-capability-change/scenario/establish-capability-change-authoring-boundary/operation/establish-capability-change-authoring-boundary.operation.2",
+    "disposition": "failed",
+    "outcomeVariant": "FAILURE",
+    "kind": "failure",
+    "occurredAt": "2026-12-06T17:03:28.539Z"
+   },
+   "rootExecutionId": "execution:graph:open-capability-change"
+  },
+  {
+   "eventId": "urn:sfx-api:run-event:ba0091a2-b241-1e50-2d8e-59dc7ef192cf:441",
+   "cursor": 441,
+   "at": "2026-12-06T17:03:32.497Z",
+   "kind": "execution-outcome-returned.v1",
+   "payload": {
+    "observationType": "execution-outcome-returned.v1",
+    "rootExecutionId": "execution:graph:open-capability-change",
+    "disposition": "failed",
+    "outcomeVariant": "FAILURE",
+    "kind": "return",
+    "occurredAt": "2026-12-06T17:03:32.497Z"
+   },
+   "rootExecutionId": "execution:graph:open-capability-change"
+  },
+  {
+   "eventId": "urn:sfx-api:run-event:ba0091a2-b241-1e50-2d8e-59dc7ef192cf:442",
+   "cursor": 442,
+   "at": "2026-12-06T17:03:32.603Z",
+   "kind": "run.exited",
+   "payload": {
+    "state": "failed",
+    "exitCode": 1,
+    "endedAt": "2026-12-06T17:03:32.603Z",
+    "authorities": [
+     {
+      "capabilityId": "open-capability-change",
+      "scenarioId": "open-capability-change",
+      "snapshotId": "sha256:1a770ac0795d10665a88166f8d8c968dc5b2d030fdfab2b837aa6071d135f9e9",
+      "projectionDigest": "sha256:8aae1f306ced5952333da0fb936d2f846081f8ed31b6f627a2099ad49cbbfdb0",
+      "viewDefinitionDigest": "sha256:78fe2aab76a7b3286b8d3ea1ec2f5430e3be56e4ef424329333787773c2e47ec"
+     },
+     {
+      "capabilityId": "run-declared-graph",
+      "scenarioId": "run-declared-graph",
+      "snapshotId": "sha256:1a770ac0795d10665a88166f8d8c968dc5b2d030fdfab2b837aa6071d135f9e9",
+      "projectionDigest": "sha256:8aae1f306ced5952333da0fb936d2f846081f8ed31b6f627a2099ad49cbbfdb0",
+      "viewDefinitionDigest": "sha256:78fe2aab76a7b3286b8d3ea1ec2f5430e3be56e4ef424329333787773c2e47ec"
+     },
+     {
+      "capabilityId": "read-observation-projection",
+      "scenarioId": "read-observation-projection",
+      "snapshotId": "sha256:1a770ac0795d10665a88166f8d8c968dc5b2d030fdfab2b837aa6071d135f9e9",
+      "projectionDigest": "sha256:8aae1f306ced5952333da0fb936d2f846081f8ed31b6f627a2099ad49cbbfdb0",
+      "viewDefinitionDigest": "sha256:78fe2aab76a7b3286b8d3ea1ec2f5430e3be56e4ef424329333787773c2e47ec"
+     }
+    ],
+    "failure": {
+     "code": "RUN_FAILED",
+     "message": "failed"
+    },
+    "capture": {
+     "records": 439,
+     "dropped": 0
+    }
+   }
+  }
+ ]
+}

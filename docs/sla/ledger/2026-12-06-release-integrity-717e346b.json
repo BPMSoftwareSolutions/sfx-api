@@ -1,0 +1,61 @@
+{
+  "schema": "sfx-api.sli-observation.v1",
+  "observationId": "baseline:2026-12-06-release-integrity-717e346b",
+  "eventId": "release:sha256:717e346bfeda1d9a4dc6b85b0b5d2f95aa00d49b705eaca0d61a134a5aa3a5df",
+  "catalogueVersion": "1.0",
+  "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+  "environment": {
+    "name": "staging",
+    "apiOrigin": "https://api-staging.sidefx.io"
+  },
+  "hostBuild": {
+    "sourceCommit": "efc7d85",
+    "imageDigest": "sha256:717e346bfeda1d9a4dc6b85b0b5d2f95aa00d49b705eaca0d61a134a5aa3a5df",
+    "bundlePin": "pAvwUFKqjsf/DblykRPPM8yrS4eQLkhlxiPlJhmnpds=",
+    "kernelDigest": {
+      "csharp": "sha256:dee815757f6e0c3db5a6775dbf0b79c3f3171864aaebeefaef0ca0e7ebfce644",
+      "node": "sha256:1ebba73db31f91c4ebaee5701950752925d07ec38034345d59ed0776716606dd",
+      "python": "sha256:bb6ddc18af155293fd324c206aca715df9fe165cd9fec8436ebb7905eaa52ae3",
+      "java": "sha256:5863b9864f0efd6c361b88e8614a8e3d35ce8559cebf9a12d8274b4acb04b413"
+    },
+    "hostFilesDigest": "sha256:d138a215b59cbe10b0db078162fdb11d33d401a4d446289cecfb589a3ec66048"
+  },
+  "slo": "release-integrity",
+  "source": "release-record",
+  "subject": "GKE staging Deployment revision 10: the host's governed lane (governed-estate-change.feature) and no language placed on a slot the scheduler composes itself (select-api-run-language.feature)",
+  "observedAt": "2026-12-06T16:53:47Z",
+  "recordedAt": "2026-12-06T17:40:00Z",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "deploy/gke/README.md",
+    "docs/gke-staging-2026-12-06/acceptance-efac3594-receipt.json",
+    "docs/gke-staging-2026-12-06/acceptance-efac3594-readback.json",
+    "docs/gke-staging-2026-12-06/acceptance-efac3594-delivery-proof.json",
+    "docs/gke-staging-2026-12-06/governed-run-ba0091a2.json"
+  ],
+  "qualification": {
+    "status": "unverified",
+    "reason": "The routes this release did not change were not probed again: the release changes the run admission, the facade's queues and the bundle's settings, which the acceptance attempt and the governed run exercise. api-availability's measurement is not built (docs/sla/slo-catalogue.json), and no availability samples were taken during the swap. deploy/gke/staging.yaml's image reference was changed after the build and is committed with this record.",
+    "evidence": [
+      "docs/sla/slo-catalogue.json"
+    ]
+  },
+  "detail": {
+    "build": "Base build context image13 prepared from efc7d85 with revision 9's four kernels (SDA c919dab7); deploy/gke layer. Before it was applied, tools/test-hosted-languages.sh (csharp, node, python, java, the crossing and the language refusal) passed in the built image, and the local acceptance passed. Facade tests (tools/tests, 20) and the hosted provider checks (providers/hosted/tests, 48, including 11 governed gate checks) passed at efc7d85. Hosted profile sha256:421b9fb977b34c67bc214a2deb05e981300678dff248ade1c2112c208f70539e, unchanged.",
+    "timeline": [
+      "before 16:53:47 in-flight check: staging had no run for the 15 minutes before; the check's output was not kept with the release",
+      "16:53:47 kubectl apply: image and SFX_API_IMAGE_DIGEST set together; the Recreate strategy stops revision 9's Pod",
+      "16:54:25 Pod sfx-api-7cf45dcffb-gwm7q created",
+      "16:55:34 Pod ready, no restarts",
+      "16:56:08 acceptance attempt efac3594 executed",
+      "17:03:24 governed run ba0091a2 admitted; 17:03:25 started on queue governed, language csharp"
+    ],
+    "outage": "about 107 s, 16:53:47 to 16:55:34 (Pod ready), from the Recreate strategy; not sampled.",
+    "cause": "none",
+    "acceptance": "Attempt efac3594-7051-442f-8bf9-356229fc8734 ACCEPTED, executed at 16:56:08, T1 to T9 PASSED, delivery proof FULFILLED (run 6350ad97-2450-914a-df90-d284022dd32c).",
+    "governed": "open-capability-change, started by the host operator, was admitted (revision 9: 422 PROVIDER_BINDING_DIVERGENCE) and its run.started names queue governed on the C# kernel sha256:dee81575. The run failed at apply-capability-change-authoring-boundary-port, a projected invocation whose binding the estate retired on 2026-09-18; no declared change ran, so no receipt exists for this run.",
+    "rollback": "sha256:1ee305cddab14ccbeb939abea7d1af4b91e1103a2b551fb656bca6ab38014843, not used"
+  }
+}

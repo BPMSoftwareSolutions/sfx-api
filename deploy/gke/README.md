@@ -6,7 +6,32 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 
 ## Host catalog
 
-Deployment revision 9 uses image
+Deployment revision 10 uses image
+`sha256:717e346bfeda1d9a4dc6b85b0b5d2f95aa00d49b705eaca0d61a134a5aa3a5df`,
+built from `efc7d85`. Its kernels and hosted profile are revision 9's. It
+adds the host's governed lane (`features/governed-estate-change.feature`):
+`read-api-host-configuration` declares `governedChanges`,
+`admit-api-run-live` refuses a governed capability that a principal it
+does not authorize starts, or that no governed kernel can carry whole,
+and names the queue `governed` in the run's plan, and the facade hands that
+run to a C# kernel booted with `declaredChangeMode` `install`
+(`deploy/kernel-host.governed.json`). It also stops placing a language on a
+slot the scheduler composes itself (`features/select-api-run-language.feature`).
+Its deployed host files digest is
+`sha256:d138a215b59cbe10b0db078162fdb11d33d401a4d446289cecfb589a3ec66048`
+and its bootstrap pin is
+`sha256-base64:pAvwUFKqjsf/DblykRPPM8yrS4eQLkhlxiPlJhmnpds=`. Its release
+record is `docs/sla/ledger/2026-12-06-release-integrity-717e346b.json`.
+Staging was down for about 107 s while the Recreate strategy swapped the
+Pod. Attempt `efac3594-7051-442f-8bf9-356229fc8734` is `ACCEPTED`, with T1
+through T9 `PASSED`. On this revision `open-capability-change` is admitted
+(revision 9 answered 422 `PROVIDER_BINDING_DIVERGENCE`), and its run
+`ba0091a2-b241-1e50-2d8e-59dc7ef192cf` started on the governed queue. It
+then failed at its only effect, `apply-capability-change-authoring-boundary-port`,
+whose projected binding the estate retired on 2026-09-18. That is why the change
+lifecycle cannot be the governed change (`docs/gke-staging-2026-12-06/governed-run-ba0091a2.json`).
+
+Deployment revision 9 used image
 `sha256:1ee305cddab14ccbeb939abea7d1af4b91e1103a2b551fb656bca6ab38014843`.
 It is revision 8's host with four kernels built from SDA `c919dab7`. That
 commit adds resident delivery rule R7: a kernel shortens an answer or an

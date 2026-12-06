@@ -21,25 +21,22 @@
 # Status tags:
 #   @status:not-built      the owner's direction requires it; nothing implements it yet
 #
-# What blocks it, read on 2026-12-06 (revision 9, SDA c919dab7):
-# 1. Admission. Starting open-capability-change with {} answered 422 PROVIDER_BINDING_DIVERGENCE naming
-#    node:provider:invoke-scenario with no languages. Its six invoke-scenario operations (seal-capability-change has
-#    four) are bound there by the estate's realization, and nothing declares that profile. SDA's kernels never call such
-#    a slot's provider, so select-api-run-language now skips it ("A slot the scheduler composes itself places no
-#    language on the run", commit 43cda16). That fix is not yet in a released image.
-# 2. Commit. Every kernel on the host boots with deploy/kernel-host*.json, whose declaredChangeMode is "preflight". So
-#    every declared change a run makes is rolled back (README.md, "so every change rolls back"). An admitted
-#    open-capability-change would answer OPEN for a change set the estate does not keep. open-capability-change itself
-#    is 15 transformations and one projected invocation, apply-capability-change-authoring-boundary-port, which is the
-#    estate write. The owner's record docs/all-governed-change.md (2026-12-06, uncommitted) settles that the API makes
-#    governed changes: "The estate's admitted execution infrastructure handles the physical effect within the authority
-#    granted to that request". It also settles that each mutating capability declares its authority, preview,
-#    transaction, verification, recovery and evidence. So the commit path is the host's governed change, for the
-#    capabilities and principals it declares (governed-estate-change.feature), not a host-wide change of mode.
+# What blocks it, read on 2026-12-06 (revisions 9 and 10, SDA c919dab7):
+# 1. Admission, fixed. On revision 9, starting open-capability-change answered 422 PROVIDER_BINDING_DIVERGENCE naming
+#    node:provider:invoke-scenario; select-api-run-language now skips a slot the scheduler composes itself (43cda16).
+#    On revision 10 run ba0091a2-b241-1e50-2d8e-59dc7ef192cf admitted it.
+# 2. The lifecycle cannot execute. Run ba0091a2 ran on the governed queue and failed at
+#    apply-capability-change-authoring-boundary-port, open-capability-change's only effect: the estate retired that
+#    projected port's binding on 2026-09-18, with seal-capability-change's and publish-capability-change's effect ports
+#    (governed-estate-change.feature, sources; docs/gke-staging-2026-12-06/governed-run-ba0091a2.json). Their effects
+#    were file-system batches and a capsule collapse, not estate writes. So a change set is not submitted through
+#    open-capability-change. The catalog's clean SQL change is its declared-change writers: apply-declared-change and
+#    43 model-* capabilities, each applying one declared change of its own kind (model-author-capability-meaning,
+#    model-set-definition-label, model-declare-provider-role and the rest), which the host declares governed
+#    (governed-estate-change.feature, "The governed capabilities are the estate's declared-change writers").
 # 3. The request. A change set's changes are proposed values on a declaration (given, when, then, intent, outcome,
-#    promise, provider, role, classification, name, purpose). open-capability-change takes one root capability identity
-#    and one bounded reason. Mapping one to the other field for field needs the full schema of
-#    capability-change-open-request.v1, which this record has not read.
+#    promise, provider, role, classification, name, purpose). Mapping each field to a writer and its payload needs each
+#    writer's payload contract, which this record has not read.
 # 4. Recurrence. No estate capability found registers a rule for future declarations at publication.
 # Validation needs no estate change: the screens evaluate the checks (sfx-platform data/checks/checks.json) on the
 # proposed values.
@@ -52,18 +49,18 @@ Feature: A kept change set is submitted to the estate's governed change
   So that the estate decides it by its own lifecycle, and owns every transition after
 
   Settled from the owner's directions and three change surfaces: submission is a governed estate mutation, through the
-  estate's own change lifecycle; the API keeps the draft until then and owns no transition after it.
+  catalog's declared-change writers; the API keeps the draft until then and owns no transition after it.
 
-  Rule: A submitted change set opens a governed estate change
+  Rule: A submitted change set is applied through the catalog's declared-change writers
 
     @status:not-built
     @capability:submit-ontology-change-set
-    @provider:open-capability-change
-    Scenario: A kept change set opens one governed capability change
+    @provider:apply-declared-change
+    Scenario: A kept change set is applied as governed declared changes
       Given the caller kept a change set whose subject is a capability
       When the caller submits it
-      Then the estate's open-capability-change answers one OPEN change set for the subject, or its exact held findings
-      And the answer names the estate's change, which the estate owns from then on
+      Then each of its changes is applied by the declared-change writer of its kind, on the governed lane
+      And the answer carries each writer's declared-change receipt, COMMITTED, or its named refusal
 
     @status:not-built
     @capability:submit-ontology-change-set

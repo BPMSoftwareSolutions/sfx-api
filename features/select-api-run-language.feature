@@ -87,7 +87,7 @@ Feature: A run executes in a language whose kernel holds every provider it needs
       # The Python row is the case hosted-execution-profile.feature's T3 refuses today on a C# worker:
       # sfx-api-acceptance-python-only, PROVIDER_LANGUAGE_UNAVAILABLE.
 
-    @status:not-built
+    @status:proven
     @capability:select-api-run-language
     Scenario: A slot the scheduler composes itself places no language on the run
       Given a capability whose scenario invokes another of its scenarios, an invoke-scenario operation
@@ -103,7 +103,10 @@ Feature: A run executes in a language whose kernel holds every provider it needs
       # profile declared for another language (SDA d7727c36). The 2026-12-06 refusal this answers: open-capability-change,
       # admitted on revision 9 with {}, answered 422 PROVIDER_BINDING_DIVERGENCE naming node:provider:invoke-scenario with
       # no languages (submit-ontology-change-set.feature). A profile bound at any other slot keeps ADR-0019 4a's
-      # divergence below. Built in providers/hosted/RunLanguage.cs; not yet in a released image.
+      # divergence below. Built in providers/hosted/RunLanguage.cs (43cda16), released in staging revision 10. Proven
+      # there by run ba0091a2-b241-1e50-2d8e-59dc7ef192cf: open-capability-change, its six invoke-scenario slots still
+      # bound to node:provider:invoke-scenario, was admitted and started in csharp
+      # (docs/gke-staging-2026-12-06/governed-run-ba0091a2.json).
 
     @status:not-built
     @capability:select-api-run-language

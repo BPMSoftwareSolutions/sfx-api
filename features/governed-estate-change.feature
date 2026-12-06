@@ -1,7 +1,8 @@
 # The owner's record, 2026-12-06.
 #
 # What this file is: the behavior of the host's governed estate change, which lets a declared change commit to the
-# estate through the API, written as Gherkin. Nothing implements it yet. The sources are:
+# estate through the API, written as Gherkin. Built in 5aadf62 and efc7d85, released in staging revision 10
+# (deploy/gke/README.md). The sources are:
 # - the owner's directions of 2026-12-06: "The capability catalogue should provide everything we need to make SQL
 #   changes cleanly via the API", and "make sure we take care of what the frontend needs to get done. I'm not accepting
 #   any incomplete work. Everything is already approved.";
@@ -15,9 +16,25 @@
 #   change a run makes is rolled back (README.md, "so every change rolls back");
 # - SDA c919dab7, the kernels revision 9 runs: RuntimeConfiguration.cs reads declaredChangeMode "preflight" or
 #   "install"; SDA docs/request-declared-change-execution-class.md: "the change admission still authorizes the writer
-#   either way".
+#   either way", and its 4b: apply-declared-change, one invoke-port to sda-declared-change-port.v1, committed a
+#   first-install mutation on a C# kernel booted with declaredChangeMode "install" (2026-10-11);
+# - the estate's capability catalog as read on 2026-12-05 (sfx-platform
+#   docs/ontology-maintenance/evidence/2026-12-05/circuits.json.gz): apply-declared-change, "Execute one admitted
+#   declared change against the selected estate through the governed writer and return the mutation receipt", and 43
+#   model-* capabilities, each promising "Apply the existing stored procedure model.<name> as one declared change of
+#   kind model-<name>, without rewriting its SQL logic";
+# - staging revision 10's run ba0091a2-b241-1e50-2d8e-59dc7ef192cf (docs/gke-staging-2026-12-06/governed-run-ba0091a2.json):
+#   open-capability-change, started by the operator, ran on the governed queue and failed at its only effect,
+#   apply-capability-change-authoring-boundary-port, a projected invocation with no application to invoke. The estate
+#   retired that port's binding on 2026-09-18 with 57 other bindings "whose pinned projections exist in no commit",
+#   among them seal-capability-change's apply-sealed-capability-collapse-port and publish-capability-change's
+#   apply-capsule-estate-transaction-port. Their effects were file-system batches and a capsule collapse, not estate
+#   writes. SDA docs/estate-mcp-and-database-expressiveness-2026-09-21/mcp-capability-audit.md records the change
+#   envelope as "currently non-executable".
 #
 # Status tags:
+#   @status:installed      the host does this today, read from host/serve.py, tools/catalog_declarations.py and the
+#                          projected bundle at efc7d85, and checked by providers/hosted/tests and tools/tests
 #   @status:not-built      the owner's direction requires it; nothing implements it yet
 #
 # Terms:
@@ -63,7 +80,7 @@ Feature: A governed capability commits its declared changes to the estate, and n
 
   Rule: Only a governed capability, started by a principal it authorizes, commits
 
-    @status:not-built
+    @status:installed
     @capability:admit-api-run-live
     @provider:read-api-host-configuration
     Scenario: A governed capability's run executes on a governed worker and its changes commit
@@ -71,8 +88,11 @@ Feature: A governed capability commits its declared changes to the estate, and n
       When the caller starts it through POST /sfx/v1/runs
       Then the run executes on a governed worker, and its run.started event names the queue governed
       And each declared change it makes commits, and its receipt answers disposition COMMITTED
+      # Run ba0091a2 (revision 10) shows the first Then: open-capability-change's run.started names queue governed,
+      # language csharp. The second waits on a governed capability whose declared change runs, which the change
+      # lifecycle cannot be (above).
 
-    @status:not-built
+    @status:installed
     @capability:admit-api-run-live
     @provider:read-api-host-configuration
     Scenario: A governed capability started by a principal it does not authorize is refused
@@ -80,14 +100,14 @@ Feature: A governed capability commits its declared changes to the estate, and n
       When the caller starts it through POST /sfx/v1/runs
       Then admission answers 422 with GOVERNED_CHANGE_NOT_AUTHORIZED, naming the capability, and no run is admitted
 
-    @status:not-built
+    @status:installed
     @capability:admit-api-run-live
     Scenario: Any other run's declared changes still roll back
       When a capability the host does not declare governed makes a declared change
       Then the run executes on a worker, its run.started event names no queue, and the change's receipt answers
         disposition ROLLED_BACK, as on revision 9
 
-    @status:not-built
+    @status:installed
     @capability:admit-api-run-live
     @provider:select-api-run-language
     Scenario Outline: A governed run no governed kernel can carry whole is refused
@@ -104,11 +124,16 @@ Feature: A governed capability commits its declared changes to the estate, and n
 
     @status:not-built
     @capability:read-api-host-configuration
-    Scenario: The first governed capabilities are the estate's change lifecycle
+    Scenario: The governed capabilities are the estate's declared-change writers
       When the host's configuration is read
-      Then governedChanges declares open-capability-change and seal-capability-change for the host's operator
-        principal, run by a C# governed kernel
-      # submit-ontology-change-set.feature needs them. apply-estate-sql-change joins the list when it is built. The
+      Then governedChanges declares apply-declared-change and each model-* capability of the catalog that applies one
+        declared change of its own kind, for the host's operator principal, run by a C# governed kernel
+      And it declares no capability of the change lifecycle: open-capability-change, seal-capability-change or
+        publish-capability-change
+      # The catalog's writers are its clean SQL change: each runs an admitted declared change through the kernel's
+      # declared-change runner in one serializable transaction and answers declared-change-receipt.v1. The lifecycle's
+      # effect ports have no binding (above), so its runs fail on any kernel. Revision 10 declared open- and
+      # seal-capability-change; this replaces them. apply-estate-sql-change joins the list when it is built. The
       # operator principal is the one read-api-host-configuration already names for the host catalog
       # (hostCatalog.operatorPrincipalId).
 
