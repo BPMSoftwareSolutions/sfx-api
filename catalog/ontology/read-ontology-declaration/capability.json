@@ -112,13 +112,22 @@
                 "dispatchRequest": {
                   "op": "object",
                   "fields": {
-                    "capabilityId": {
-                      "op": "path",
-                      "path": "capabilityId"
+                    "contractId": {
+                      "op": "literal",
+                      "value": "capability-details-request.v1"
                     },
-                    "namespaceId": {
-                      "op": "path",
-                      "path": "namespaceId"
+                    "payload": {
+                      "op": "object",
+                      "fields": {
+                        "capabilityId": {
+                          "op": "path",
+                          "path": "capabilityId"
+                        },
+                        "namespaceId": {
+                          "op": "path",
+                          "path": "namespaceId"
+                        }
+                      }
                     }
                   }
                 }
@@ -201,7 +210,7 @@
       "event_id": "read-ontology-declaration-requested",
       "responsibility": "Read one estate declaration in full for an ontology maintenance screen, as the estate details read answers it.",
       "outcome_id": "read-ontology-declaration-outcome",
-      "scenario_definition_digest": "1LkqvvD3JOVuCUsTSHYw29n6YwOcxkaqpUekkT6poVU="
+      "scenario_definition_digest": "DBu6TCr6iJULmXifBGKBuQH9l2ZTE6dwhD7k7hfwnPI="
     }
   ]
 }

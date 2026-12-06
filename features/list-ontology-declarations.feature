@@ -13,6 +13,8 @@
 #   frontdoor's catalog join), as it serves read-api-estate-scopes on GET /sfx/v1/estate-execution/scopes.
 #
 # Status tags:
+#   @status:probed         ran on staging through the API; the comment cites what ran and names what it did not show
+#   @status:installed      the active catalog holds it (read from its published source, not from a run)
 #   @status:not-built      the owner's direction requires it; nothing implements it yet
 #
 # Terms:
@@ -54,7 +56,7 @@ Feature: The ontology maintenance screens read the estate's declarations through
 
   Rule: The screens' catalogue is the estate's, answered by the host's backend
 
-    @status:not-built
+    @status:probed
     @capability:list-ontology-declarations
     @provider:generic-capability-invocation.v1
     Scenario: The declarations are read through the backend's GET operation
@@ -63,17 +65,25 @@ Feature: The ontology maintenance screens read the estate's declarations through
       Then it answers 200 with the estate catalogue list-capabilities answers, entry for entry
       And no run is admitted for the read
       # The operation is the catalog's, cached 30 s and refreshed by ?refresh as GET /sfx/v1/circuits is.
-
-    @status:not-built
+      # Read 2026-12-06T14:36:19Z on revision 9 with a signed-in user session: 200, 892,512 bytes, 862 entries,
+      # sha256:ee5d43dc..., byte for byte GET /sfx/v1/circuits read 3 s later; 2.9 s. A diagnostic read, not acceptance
+      # (deploy/gke/README.md). Whether a run was admitted was not checked.
+    @status:probed
     @capability:list-ontology-declarations
     Scenario: The backend is published and activated without a host change
       When list-ontology-declarations and its operation are published and activated through publish-host-capabilities
       Then the running host serves the operation without a restart, and rolling the catalog back withdraws it
-      # verify-capability-evolution.feature proves the same of preview-ontology-concept-rename.
 
   Rule: Every provider-dependent step names its provider binding and proves it
+      # Published and activated on GKE staging revision 9 on 2026-12-06 (deploy/gke/README.md): catalog
+      # sha256:6181114b..., generation 13 (publish run 65dd0ce1-603e-ee14-8bd7-b4f6746546e3, activation
+      # cd9fb5d1-1d87-db24-4622-c70c4e04f490), then sha256:f936db1e..., generation 14, with read-ontology-declaration
+      # corrected (publish 6c11a83d-748e-6c55-b42a-d24594eedcb1, activation 583d536b-3762-bd8e-7203-3b591694f266). Pod
+      # sfx-api-7d7664fb56-792jx served it with no restart. Rolling this capability back was not exercised;
+      # verify-capability-evolution run e59dd518-9547-9598-d968-b47de671d689 proved publish, revise, roll back and
+      # retire on the same host revision for preview-ontology-concept-rename.
 
-    @status:not-built
+    @status:installed
     @capability:list-ontology-declarations
     @provider:sda-authority-transformation-port.v1
     @provider:generic-capability-invocation.v1
@@ -87,6 +97,9 @@ Feature: The ontology maintenance screens read the estate's declarations through
       Then each call produces the result its binding requires
 
   Rule: Acceptance holds only for what the reads prove
+      # The bindings are the published graph's ports (catalog/ontology/list-ontology-declarations/capability.json). The operation answers
+      # synchronously, without a retained delivery, so no run carries their invocations: the answer read equal to the
+      # estate read it wraps (above) is the only evidence, and it is not the delivery this scenario requires.
 
     @status:not-built
     @capability:list-ontology-declarations

@@ -213,7 +213,7 @@ not served.
 
 | Feature | Under test | Scenarios | Approved | Paused | Proven | Probed | Installed | Not built | Unchecked |
 | --- | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| [host-facade](host-facade.feature) | the facade | 60 | 4 | | 1 | 2 | 33 | 19 | |
+| [host-facade](host-facade.feature) | the facade | 61 | 5 | | 2 | 2 | 33 | 19 | |
 | [read-api-host-configuration](read-api-host-configuration.feature) | proposed capability | 7 | 1 | | | | 1 | 6 | |
 | [answer-host-declared-read](answer-host-declared-read.feature) | proposed provider capability | 28 | | | 1 | 2 | 3 | 22 | |
 | [sfx-api-host-catalog-read](sfx-api-host-catalog-read.feature) | proposed provider capability | 9 | | | | | | 9 | |
@@ -225,6 +225,9 @@ not served.
 | [verify-capability-evolution](verify-capability-evolution.feature) | proposed capability | 11 | | | | | | 11 | |
 | [preview-ontology-concept-rename](preview-ontology-concept-rename.feature) | proposed capability, published to the catalog store | 7 | | | | | | 7 | |
 | [read-capability-details](read-capability-details.feature) | the estate capability the maintenance screens read a declaration through | 4 | | | 1 | | 1 | 2 | |
+| [list-ontology-declarations](list-ontology-declarations.feature) | published host capability, the maintenance screens' catalogue | 4 | | | | 2 | 1 | 1 | |
+| [read-ontology-declaration](read-ontology-declaration.feature) | published host capability, a declaration in full for the maintenance screens | 4 | | | | 2 | 1 | 1 | |
+| [read-ontology-topology](read-ontology-topology.feature) | published host capability, the maintenance screens' topology | 4 | | | | 2 | 1 | 1 | |
 | [sfx-api-ingress-resolve](sfx-api-ingress-resolve.feature) | provider capability | 18 | | | 1 | 8 | 5 | 4 | |
 | [sfx-api-ingress-compose](sfx-api-ingress-compose.feature) | provider capability | 9 | | | 1 | 1 | 4 | 3 | |
 | [sfx-api-run-trace-encode](sfx-api-run-trace-encode.feature) | provider capability | 8 | | | 2 | 1 | 1 | 4 | |
@@ -256,7 +259,7 @@ not served.
 | [read-estate-drawing-changes](read-estate-drawing-changes.feature) | read-estate-drawing-changes | 14 | | | | | 7 | 2 | 5 |
 | [capture-estate-live-observation](capture-estate-live-observation.feature) | capture-estate-live-observation | 13 | 2 | | | | 1 | 3 | 9 |
 | [durable-credential-vault](durable-credential-vault.feature) | the container's vault | 10 | 9 | | | | 2 | 6 | 2 |
-| **Total** | | **426** | **56** | **5** | **22** | **27** | **138** | **208** | **26** |
+| **Total** | | **439** | **57** | **5** | **23** | **33** | **141** | **211** | **26** |
 
 Findings: 26 hidden authority, 15 fallbacks and 32 misaligned.
 
@@ -433,9 +436,15 @@ Where the design departs from the record, checked on 2026-12-05:
   On 2026-12-06 the screens (sfx-platform `live-circuit/circuit/ontology-review.js`, uncommitted) name three, all
   GET reads of the estate's own capabilities today: the catalogue (`/circuits`, list-capabilities), a declaration in
   full (`/circuits/{id}/details`, read-capability-details) and the estate topology (`/estate-execution/topology`,
-  read-estate-execution-topology). The details read refuses every declaration whose reading has no execution
-  operation (read-capability-details.feature); its open questions hold who repairs it and what the published backends
-  answer.
+  read-estate-execution-topology). Settled 2026-12-06 from the owner's direction: each has a published backend that
+  answers the estate's read as it comes, with its own GET operation in the catalog: `/ontology/declarations`
+  (list-ontology-declarations), `/ontology/declarations/{id}` (read-ontology-declaration) and `/ontology/topology`
+  (read-ontology-topology). All three are active on staging since catalog generation 14 and answered 200 on revision
+  9 (deploy/gke/README.md). The screens still call the `/circuits` routes; moving them is sfx-platform's change. The
+  details read refuses every declaration whose reading has no execution operation. Its repair is written and retained
+  but refused by the estate's engineering-change size bound, which waits on the owner (read-capability-details.feature).
+  sfx-platform's request of 2026-12-06 (`docs/request-ontology-maintenance-backends-2026-12-06.md`) names three more:
+  a batched declarations read, a review history, and change sets.
 
 ## Where the earlier features went
 

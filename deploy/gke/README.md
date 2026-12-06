@@ -6,16 +6,37 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 
 ## Host catalog
 
-Deployment revision 8 uses image
+Deployment revision 9 uses image
+`sha256:1ee305cddab14ccbeb939abea7d1af4b91e1103a2b551fb656bca6ab38014843`.
+It is revision 8's host with four kernels built from SDA `c919dab7`. That
+commit adds resident delivery rule R7: a kernel shortens an answer or an
+observation record whose compact JSON is over 4 MiB, half its 8 MiB line.
+A shortened answer drops its execution record. A shortened observation
+keeps only its identifying members. Both keep what the facade and
+`run.events` read, and add `truncated` and `byteLength`
+(`features/host-facade.feature`, "A run whose delivery would not fit a
+kernel's line still ends"). Its hosted profile is
+`sha256:421b9fb977b34c67bc214a2deb05e981300678dff248ade1c2112c208f70539e`,
+which names the new kernel digests. Its deployed host files digest is
+`sha256:ef9bc0055aebe86d78ed6948f3227baf67e0afd9fb12006e0a31dc78b53f7d7c`
+and its bootstrap pin is
+`sha256-base64:lPIWgsrjckqU3WvhGvLQRW/Ka06nBO0LqgiVbmWD2V0=`. Its release
+record is `docs/sla/ledger/2026-12-06-release-integrity-1ee305cd.json`.
+Staging was down for about 126 s while the Recreate strategy swapped the
+Pod. Attempt `bdfcaa3c-eae4-4079-bd4c-c75c688eb5a6` is `ACCEPTED`, with T1
+through T9 `PASSED`. On this revision `verify-capability-evolution`
+completes for the first time.
+
+Deployment revision 8 used image
 `sha256:2a669906c824b898a01b339badfdda5fb47072e6b14f1d466e52780a23c6bea6`.
 It is revision 7's build with one change to `host/serve.py`. The facade now
 hands a run's waiting observations to `run.events` in calls that each fit
 the kernel's 8 MiB line (`features/host-facade.feature`, "A run's waiting
 observations reach run.events in calls that each fit the kernel's line").
-Its kernels and hosted profile are revision 7's. Its deployed host files
-digest is
+Its kernels and hosted profile were revision 7's. Its deployed host files
+digest was
 `sha256:a3fc1f97296d7a8f90864bd92a8c371e8960fb6c9a21d3164d28a59421823288`,
-and its bootstrap pin is unchanged. Its release record is
+and its bootstrap pin was unchanged. Its release record is
 `docs/sla/ledger/2026-12-06-release-integrity-2a669906.json`. Staging was
 down for about 115 s while the Recreate strategy swapped the Pod. Attempt
 `bccc2dfb-6a81-47b1-bb26-9ea1a9e92c14` is `ACCEPTED`, with T1 through T9
@@ -163,6 +184,60 @@ the first two ran on different workers.
 
 ### Release checks
 
+On revision 9, attempt `bdfcaa3c-eae4-4079-bd4c-c75c688eb5a6` is
+`ACCEPTED`: T1 through T9 `PASSED` and its delivery proof `FULFILLED`, run
+`50e645e4-5974-98e6-ea2c-99516d7e75a8` (`docs/gke-staging-2026-12-06`). T7
+began 105.4 s into the 170 s budget and its last run ended at 119.6 s.
+Before the image was applied, the vault release imports and
+`tools/test-hosted-languages.sh` (csharp, node, python, java, the crossing
+and the language refusal) passed in the built image.
+
+The evolution attempt was made again on revision 9. Every step ran on Pod
+`sfx-api-7d7664fb56-792jx`, with no restart between the first step and the
+verifier. Release 1 was published over `sha256:18923cd3…`, revision 8's
+retirement catalog, at pointer `1796563491470556`.
+
+| Step | Operator run | Catalog | Invocation |
+| --- | --- | --- | --- |
+| publish release 1 | `e0ff5f3e-41f0-97db-b679-88a53d6ffb4f` | `sha256:4e4bb653455ebf19dea62c139e27372721f101ec59c12c000543709d15ce4b35`, generation 11 | |
+| activate release 1 | `e0fb04ce-dacf-7616-5fe0-f07f843a4a26` | pointer `1796566699872724` | `40386d68-fc59-67aa-a5d4-c7a1e0a94152`: release 1's expected outcome |
+| publish release 2 | `258eb2ba-4f5c-82fe-8817-e62b6f3285e9` | `sha256:ce726c7506e40208c57211badc7ea3387025826c7c75547af830eb25a4675431`, generation 12 | |
+| activate release 2 | `cc83d8b6-8733-3d06-9ac0-25b51ee8edc9` | pointer `1796566923514663` | `5ecfd216-f561-4a1d-b6c0-53da15df94aa`: release 2's, with `wouldChange` |
+| roll back to release 1 | `78f5cee1-d00d-d906-0154-5f01aae89caf` | pointer `1796567052426035` | `112179ae-c6b7-659e-9c55-7b53a60286ad`: release 1's again |
+| publish without it | `526a3d9a-81a1-4be3-90f4-cc589ac115b9` | `sha256:64f1eac1506478304597dfde4beca9cef90771213f5d2b84f21b076927adfc2f`, generation 12 | |
+| activate the retirement | `9e9e72a8-6232-1317-e320-57bd5f6c7827` | pointer `1796567197779217` | admission refused `CAPABILITY_NOT_DECLARED` |
+
+The verifier, run `e59dd518-9547-9598-d968-b47de671d689`, cited these four
+steps and completed in 43 s. Its receipt `capability-evolution-receipt.v1`
+answers disposition `HELD`, with `ADDED`, `REVISED`, `ROLLED_BACK`,
+`RETIRED`, `SAME_HOST` and `WARM_WORKER` each `HELD` and no failures. The
+run kept 3,011 events with no gap. One event, an `execution-graph-captured.v1`
+record of 5,914,664 bytes, is kept cut as its identifying members with
+`truncated` and `byteLength`. The host log names no refusal for the run.
+
+The maintenance screens' three backends were then published over the
+retirement catalog and activated on the same Pod. Generation 13
+(`sha256:6181114bf181a7f0459c87d56644c6818fb48501f04b33e689c49fdff976cb42`,
+publish `65dd0ce1-603e-ee14-8bd7-b4f6746546e3`, activation
+`cd9fb5d1-1d87-db24-4622-c70c4e04f490`) answered the catalogue and the
+topology, but `read-ontology-declaration` sent the estate a bare request
+and was answered `NOT_FOUND`, a 404. Generation 14
+(`sha256:f936db1e87432088bbf89d9e72e42c967435a97c7a36778e529b09fc226278e3`,
+publish `6c11a83d-748e-6c55-b42a-d24594eedcb1`, activation
+`583d536b-3762-bd8e-7203-3b591694f266`, pointer `1796567733882143`) sends
+`capability-details-request.v1` and is the active catalog. It holds the
+retirement catalog's 18 capabilities and routes and the three backends.
+Read with a signed-in session at 14:36 UTC, each answered 200:
+
+| Route | Bytes | Time | Same as |
+| --- | --: | --: | --- |
+| `GET /sfx/v1/ontology/declarations` | 892,512 | 2.9 s | `GET /sfx/v1/circuits`, byte for byte (862 entries) |
+| `GET /sfx/v1/ontology/declarations/read-capability-meaning` | 183,531 | 6.7 s | `GET /sfx/v1/circuits/read-capability-meaning/details`, all but `readAt` |
+| `GET /sfx/v1/ontology/topology` | 105,702 | 1.8 s | `GET /sfx/v1/estate-execution/topology`, byte for byte |
+
+These reads are diagnostics made with the client's session, not a
+declared acceptance. Whether a read admitted a run was not checked.
+
 On revision 8, attempt `bccc2dfb-6a81-47b1-bb26-9ea1a9e92c14` is
 `ACCEPTED`: T1 through T9 `PASSED` and its delivery proof `FULFILLED`
 (`docs/gke-staging-2026-12-06`). T7 began 101.5 s into the 170 s budget
@@ -188,10 +263,11 @@ The active catalog is `sha256:18923cd3…`. It holds generation 6's
 capabilities and operations and descends from revision 8's release 1. The
 verifier, run `770a5138-2a4f-06de-329b-dcc65081f8e5`, cited these four
 steps and did not complete. The bookkeeping kernel again refused one of
-its projections `INPUT_TOO_LARGE`, and the run's events stopped. Revision
-8 carries every call that fits the line whole, so that call held one
-observation over 8 MiB. The host log does not name it. How such an
-observation reaches `run.events` is the open question in that scenario.
+its projections `INPUT_TOO_LARGE`, and the run's events stopped. The
+refused item was the run's end, not an observation: the run's end carries
+the worker's delivery as it came, and this verifier's delivery held its
+execution record, larger than one line (`features/host-facade.feature`).
+Revision 9's kernels shorten such a delivery.
 
 On revision 7, attempt `4c2253c8-aab1-4bba-ab4d-ab901112769b` is
 `ACCEPTED`: T1 through T9 `PASSED` and its delivery proof `FULFILLED`

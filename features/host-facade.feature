@@ -489,7 +489,7 @@ Feature: The host is a facade
       # for a graph that retains nested executions, more than one line holds. The next scenario settles it.
 
     @approved:2026-12-06
-    @status:not-built
+    @status:proven
     @provider:project-api-run-events
     @provider:complete-api-run
     Scenario: A run whose delivery would not fit a kernel's line still ends
@@ -508,6 +508,14 @@ Feature: The host is a facade
       # a large observation. Half the line leaves room for the envelope the facade carries it in, even escaped. What the
       # projection reads of a delivery (disposition, error, outcome.error, outcome.result's disposition and failure) and
       # what complete-api-run stores (outcome.result.outcome) are kept whole; the facade itself changes nothing.
+      # On GKE staging since revision 9 (image sha256:1ee305cd..., kernels from SDA c919dab7, deploy/gke/README.md). The
+      # verifier that stopped on revisions 7 and 8 was run again on revision 9 over a fresh attempt:
+      # verify-capability-evolution run e59dd518-9547-9598-d968-b47de671d689, 14:28:38 to 14:29:21 on 2026-12-06, ended
+      # completed with exit code 0, its output stored (disposition HELD) and 3,011 events with no gap; its run.exited
+      # carries state completed. The host log names no refusal for it. Its event 9, execution-graph-captured.v1, is kept
+      # as {observationType, graphId, rootExecutionId, truncated: true, byteLength: 5914664}. The host does not keep the
+      # delivery the kernel wrote, so the first Then is not read from this run: R7's conformance suites in all four
+      # kernels (corpus carried-line-fit.v1.json) prove that a kernel writes an answer over 4 MiB that way.
 
     @status:installed
     Scenario Outline: A kernel that does not answer fails its delivery

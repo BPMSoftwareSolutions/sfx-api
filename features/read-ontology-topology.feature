@@ -13,6 +13,8 @@
 #   frontdoor's catalog join), as it serves read-api-estate-scopes on GET /sfx/v1/estate-execution/scopes.
 #
 # Status tags:
+#   @status:probed         ran on staging through the API; the comment cites what ran and names what it did not show
+#   @status:installed      the active catalog holds it (read from its published source, not from a run)
 #   @status:not-built      the owner's direction requires it; nothing implements it yet
 #
 # Terms:
@@ -55,7 +57,7 @@ Feature: The ontology maintenance screens read the estate topology through their
 
   Rule: The screens' topology is the estate's, answered by the host's backend
 
-    @status:not-built
+    @status:probed
     @capability:read-ontology-topology
     @provider:generic-capability-invocation.v1
     Scenario: The topology is read through the backend's GET operation
@@ -65,17 +67,25 @@ Feature: The ontology maintenance screens read the estate topology through their
         capabilities and 2000 relationships
       And no run is admitted for the read
       # The bounds are GET /sfx/v1/estate-execution/topology's (serve-api-request, read-estate-topology).
-
-    @status:not-built
+      # Read 2026-12-06T14:36:38Z on revision 9 with a signed-in user session: 200, 105,702 bytes, sha256:81b0118e...,
+      # byte for byte GET /sfx/v1/estate-execution/topology read 2 s later; 1.8 s. A diagnostic read, not acceptance
+      # (deploy/gke/README.md). Whether a run was admitted was not checked.
+    @status:probed
     @capability:read-ontology-topology
     Scenario: The backend is published and activated without a host change
       When read-ontology-topology and its operation are published and activated through publish-host-capabilities
       Then the running host serves the operation without a restart, and rolling the catalog back withdraws it
-      # verify-capability-evolution.feature proves the same of preview-ontology-concept-rename.
 
   Rule: Every provider-dependent step names its provider binding and proves it
+      # Published and activated on GKE staging revision 9 on 2026-12-06 (deploy/gke/README.md): catalog
+      # sha256:6181114b..., generation 13 (publish run 65dd0ce1-603e-ee14-8bd7-b4f6746546e3, activation
+      # cd9fb5d1-1d87-db24-4622-c70c4e04f490), then sha256:f936db1e..., generation 14, with read-ontology-declaration
+      # corrected (publish 6c11a83d-748e-6c55-b42a-d24594eedcb1, activation 583d536b-3762-bd8e-7203-3b591694f266). Pod
+      # sfx-api-7d7664fb56-792jx served it with no restart. Rolling this capability back was not exercised;
+      # verify-capability-evolution run e59dd518-9547-9598-d968-b47de671d689 proved publish, revise, roll back and
+      # retire on the same host revision for preview-ontology-concept-rename.
 
-    @status:not-built
+    @status:installed
     @capability:read-ontology-topology
     @provider:sda-authority-transformation-port.v1
     @provider:generic-capability-invocation.v1
@@ -89,6 +99,9 @@ Feature: The ontology maintenance screens read the estate topology through their
       Then each call produces the result its binding requires
 
   Rule: Acceptance holds only for what the reads prove
+      # The bindings are the published graph's ports (catalog/ontology/read-ontology-topology/capability.json). The operation answers
+      # synchronously, without a retained delivery, so no run carries their invocations: the answer read equal to the
+      # estate read it wraps (above) is the only evidence, and it is not the delivery this scenario requires.
 
     @status:not-built
     @capability:read-ontology-topology

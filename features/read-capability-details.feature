@@ -91,6 +91,15 @@ Feature: Every declared capability's details are read in full
       # procedure since sql/migrations/execution-narrative.sql (2026-10-04). The repair keeps the EMPTY row and lets the
       # key admit it (execution_operation_pk bigint NULL UNIQUE), as a preflight and commit migration pair copied from the
       # installed generation's source of record, as repair-capability-details-incomplete-count.sql was.
+      # Written and not applied, 2026-12-06: the pair is sfx-embody
+      # sql/migrations/repair-capability-details-empty-narration-key.sql and .commit.sql. Its procedure section is
+      # retained as engineering candidate sha256:8a9358b4... (draft-object-revision run 02bf1d80-bbc7-63a9-fec3-ce1ab032ce57,
+      # retention runs 80115740-7d09-0d50-aac7-12b40e2190dc and 1348491a-374b-1303-831a-4aa9bf7560e0). The governed route
+      # refused it: apply-engineering-change preflight, run 7e1f054c-0c74-eb81-54c1-a50845a2a25c, answered
+      # ENGINEERING_CHANGE_SOURCE_OVERSIZED, because analysis.engineering_change_apply refuses a source over 131,072
+      # characters and this procedure's is 286,292. Raising that bound changes the estate's own governance, so it waits
+      # on the owner. Read back after the refusal (run f8d5fd56-bd0d-c063-016a-936b7fc2d4e8): the installed generation is
+      # unchanged.
 
   Rule: Every provider-dependent step names its provider binding and proves it
 

@@ -1,0 +1,76 @@
+{
+  "origin": "https://api-staging.sidefx.io",
+  "imageDigest": "sha256:1ee305cddab14ccbeb939abea7d1af4b91e1103a2b551fb656bca6ab38014843",
+  "client": "curl, no caller and no cookie; the release probe capability is not built (docs/sla/slo-catalogue.json api-availability measurement)",
+  "probedAt": "2026-12-06T14:13:18.655Z",
+  "probes": [
+    {
+      "at": "2026-12-06T14:13:09.093Z",
+      "request": "GET /sfx/v1/nope",
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "OPERATION_NOT_DECLARED"
+        }
+      },
+      "ms": 2924,
+      "expected": "404 OPERATION_NOT_DECLARED",
+      "pass": true
+    },
+    {
+      "at": "2026-12-06T14:13:12.228Z",
+      "request": "GET /sfx/v1/session",
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "CALLER_REQUIRED"
+        }
+      },
+      "ms": 3091,
+      "expected": "401 CALLER_REQUIRED",
+      "pass": true
+    },
+    {
+      "at": "2026-12-06T14:13:15.511Z",
+      "request": "POST /sfx/v1/session {\"identifier\":\"\",\"password\":\"x\"}",
+      "status": 400,
+      "body": {
+        "status": "LOGIN_INPUT_INVALID"
+      },
+      "ms": 1094,
+      "expected": "400 LOGIN_INPUT_INVALID",
+      "pass": true
+    },
+    {
+      "at": "2026-12-06T14:13:16.766Z",
+      "request": "POST /sfx/v1/session {\"identifier\":\"nobody@invalid\",\"password\":\"not-it\"}",
+      "status": 401,
+      "body": {
+        "status": "AUTHENTICATION_REJECTED"
+      },
+      "ms": 1601,
+      "expected": "401 AUTHENTICATION_REJECTED",
+      "pass": true
+    },
+    {
+      "at": "2026-12-06T14:13:18.655Z",
+      "request": "POST /sfx/v1/hosted-execution/acceptance {}",
+      "status": 401,
+      "body": {
+        "contractId": "hosted-execution-invocation-error.v1",
+        "attemptId": "48b62ade-d897-4e52-8296-40f1d30c1ce5",
+        "outcome": "FAILED",
+        "stage": "caller",
+        "code": "CALLER_REQUIRED",
+        "httpStatus": 401,
+        "requestExecutionId": null,
+        "message": "The pinned operator session is required.",
+        "automaticRetry": false,
+        "receipt": null
+      },
+      "ms": 1476,
+      "expected": "401 CALLER_REQUIRED",
+      "pass": true
+    }
+  ]
+}

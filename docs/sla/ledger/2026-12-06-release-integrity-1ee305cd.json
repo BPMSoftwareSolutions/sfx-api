@@ -1,0 +1,69 @@
+{
+  "schema": "sfx-api.sli-observation.v1",
+  "observationId": "baseline:2026-12-06-release-integrity-1ee305cd",
+  "eventId": "release:sha256:1ee305cddab14ccbeb939abea7d1af4b91e1103a2b551fb656bca6ab38014843",
+  "catalogueVersion": "1.0",
+  "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+  "environment": {
+    "name": "staging",
+    "apiOrigin": "https://api-staging.sidefx.io"
+  },
+  "hostBuild": {
+    "sourceCommit": "b78a160",
+    "imageDigest": "sha256:1ee305cddab14ccbeb939abea7d1af4b91e1103a2b551fb656bca6ab38014843",
+    "bundlePin": "lPIWgsrjckqU3WvhGvLQRW/Ka06nBO0LqgiVbmWD2V0=",
+    "kernelDigest": {
+      "csharp": "sha256:dee815757f6e0c3db5a6775dbf0b79c3f3171864aaebeefaef0ca0e7ebfce644",
+      "node": "sha256:1ebba73db31f91c4ebaee5701950752925d07ec38034345d59ed0776716606dd",
+      "python": "sha256:bb6ddc18af155293fd324c206aca715df9fe165cd9fec8436ebb7905eaa52ae3",
+      "java": "sha256:5863b9864f0efd6c361b88e8614a8e3d35ce8559cebf9a12d8274b4acb04b413"
+    },
+    "hostFilesDigest": "sha256:ef9bc0055aebe86d78ed6948f3227baf67e0afd9fb12006e0a31dc78b53f7d7c"
+  },
+  "slo": "release-integrity",
+  "source": "release-record",
+  "subject": "GKE staging Deployment revision 9: kernels from SDA c919dab7 shorten an answer or observation record a kernel's line could not carry (resident delivery R7)",
+  "observedAt": "2026-12-06T14:11:03Z",
+  "recordedAt": "2026-12-06T14:45:00Z",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "deploy/gke/README.md",
+    "docs/gke-staging-2026-12-06/release-probes-revision-9.json",
+    "docs/gke-staging-2026-12-06/acceptance-bdfcaa3c-receipt.json",
+    "docs/gke-staging-2026-12-06/acceptance-bdfcaa3c-readback.json",
+    "docs/gke-staging-2026-12-06/acceptance-bdfcaa3c-delivery-proof.json"
+  ],
+  "qualification": {
+    "status": "unverified",
+    "reason": "The release probe set was sent with curl, not a declared probe capability: api-availability's measurement is not built (docs/sla/slo-catalogue.json). No availability samples were taken during the swap. deploy/gke/staging.yaml's image reference was changed after the build and is committed with this record.",
+    "evidence": [
+      "docs/sla/slo-catalogue.json",
+      "docs/sla/tool-audit-2026-11-07.md"
+    ]
+  },
+  "detail": {
+    "build": "Base build context image11 with the four kernels installed from SDA c919dab7 (codex/catalog-release); deploy/gke layer; tag sfx-api:r9-carried-line. Host files are revision 8's (host/serve.py at 940d050). Before it was applied, the vault release program's imports and tools/test-hosted-languages.sh (csharp, node, python, java, the crossing and the language refusal) passed in the built image. Kernel suites before the build: C# 76 targeted conformance tests, Java 811, Python 857, Node 72 targeted (two known line-ending failures elsewhere in the Node suite). Hosted profile sha256:421b9fb977b34c67bc214a2deb05e981300678dff248ade1c2112c208f70539e, which names the new kernel digests.",
+    "timeline": [
+      "before 14:11:03 in-flight check: no operator run was in flight; the check's output was not kept with the release",
+      "14:11:03 kubectl apply: image and SFX_API_IMAGE_DIGEST set together; the Recreate strategy stops revision 8's Pod",
+      "14:11:42 Pod sfx-api-7d7664fb56-792jx created",
+      "14:12:48 Pod ready, no restarts",
+      "14:13:09 GET /sfx/v1/nope answered 404 through the origin (502 from the load balancer until then)",
+      "14:13:09 to 14:13:18 release probe set passed on the new digest"
+    ],
+    "outage": "about 126 s, 14:11:03 to 14:13:09, from the Recreate strategy; not sampled.",
+    "cause": "none",
+    "releaseProbes": [
+      "GET /sfx/v1/nope: 404 OPERATION_NOT_DECLARED",
+      "GET /sfx/v1/session, no caller: 401 CALLER_REQUIRED",
+      "POST /sfx/v1/session, empty identifier: 400 LOGIN_INPUT_INVALID",
+      "POST /sfx/v1/session, identifier no principal has: 401 AUTHENTICATION_REJECTED",
+      "POST /sfx/v1/hosted-execution/acceptance, no caller: 401 CALLER_REQUIRED"
+    ],
+    "acceptance": "Attempt bdfcaa3c-eae4-4079-bd4c-c75c688eb5a6 ACCEPTED, executed at 14:13:51, T1 to T9 PASSED, delivery proof FULFILLED (run 50e645e4-5974-98e6-ea2c-99516d7e75a8). T7 began 105.4 s into the 170 s coordinator budget and its last run ended at 119.6 s (revision 8: 101.5 s and 117.1 s).",
+    "evolution": "verify-capability-evolution run e59dd518-9547-9598-d968-b47de671d689 completed with disposition HELD over the revision 9 attempt (deploy/gke/README.md); on revisions 7 and 8 the same verifier stopped.",
+    "rollback": "sha256:2a669906c824b898a01b339badfdda5fb47072e6b14f1d466e52780a23c6bea6, not used"
+  }
+}
