@@ -21,13 +21,28 @@
 # Status tags:
 #   @status:not-built      the owner's direction requires it; nothing implements it yet
 #
-# What is open, and why it is not built in this record:
-# - The change set's changes (given, when, then, intent, outcome, promise, provider, role, classification, name,
-#   purpose) are proposed values on a declaration. open-capability-change takes one root capability identity and one
-#   bounded reason. How a change set becomes that request, field for field, is design work against the request
-#   contract's full schema, which this record has not read.
-# - Validation evaluates the screens' checks (sfx-platform data/checks/checks.json) against the proposed declarations.
-# - Registering a recurrence rule for future declarations at publication has no estate capability this record has found.
+# What blocks it, read on 2026-12-06 (revision 9, SDA c919dab7):
+# 1. Admission. Starting open-capability-change with {} answered 422 PROVIDER_BINDING_DIVERGENCE naming
+#    node:provider:invoke-scenario with no languages. Its six invoke-scenario operations (seal-capability-change has
+#    four) are bound there by the estate's realization, and nothing declares that profile. SDA's kernels never call such
+#    a slot's provider, so select-api-run-language now skips it ("A slot the scheduler composes itself places no
+#    language on the run", commit 43cda16). That fix is not yet in a released image.
+# 2. Commit. Every kernel on the host boots with deploy/kernel-host*.json, whose declaredChangeMode is "preflight". So
+#    every declared change a run makes is rolled back (README.md, "so every change rolls back"). An admitted
+#    open-capability-change would answer OPEN for a change set the estate does not keep. open-capability-change itself
+#    is 15 transformations and one projected invocation, apply-capability-change-authoring-boundary-port, which is the
+#    estate write. The owner's record docs/all-governed-change.md (2026-12-06, uncommitted) settles that the API makes
+#    governed changes: "The estate's admitted execution infrastructure handles the physical effect within the authority
+#    granted to that request". It also settles that each mutating capability declares its authority, preview,
+#    transaction, verification, recovery and evidence. So the commit path is the host's governed change, for the
+#    capabilities and principals it declares (governed-estate-change.feature), not a host-wide change of mode.
+# 3. The request. A change set's changes are proposed values on a declaration (given, when, then, intent, outcome,
+#    promise, provider, role, classification, name, purpose). open-capability-change takes one root capability identity
+#    and one bounded reason. Mapping one to the other field for field needs the full schema of
+#    capability-change-open-request.v1, which this record has not read.
+# 4. Recurrence. No estate capability found registers a rule for future declarations at publication.
+# Validation needs no estate change: the screens evaluate the checks (sfx-platform data/checks/checks.json) on the
+# proposed values.
 
 @project:sfx-api
 @approved:2026-12-06

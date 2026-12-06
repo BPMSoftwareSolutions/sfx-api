@@ -43,8 +43,11 @@ Feature: An estate SQL change is made cleanly through the API's catalog
   - Its bound is its own, set for the estate's largest object, not the estate installer's 131,072 characters, and the
     refused-token rule is applied to the change, not to the capability's own definition.
 
-  Open before it is built: how the capability reaches the estate's database to run a change. The host's providers read
-  the estate; none writes a SQL object today. This is the build's first design step.
+  How it reaches the estate's database, read on 2026-12-06: a run on this host can make a declared change, but every
+  kernel boots with declaredChangeMode "preflight" (deploy/kernel-host*.json), so the change is rolled back. The commit
+  is the host's governed change (governed-estate-change.feature): a declared change commits only in a run of a
+  capability the host declares governed, started by a principal that declaration authorizes. This capability is one of
+  them. Its preflight runs on any worker and keeps nothing.
 
   Rule: A SQL change is applied only after its preflight, and read back
 
