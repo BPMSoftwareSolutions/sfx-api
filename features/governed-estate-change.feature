@@ -122,7 +122,7 @@ Feature: A governed capability commits its declared changes to the estate, and n
 
   Rule: The governed capabilities are the owner's to declare
 
-    @status:not-built
+    @status:installed
     @capability:read-api-host-configuration
     Scenario: The governed capabilities are the estate's declared-change writers
       When the host's configuration is read
@@ -133,7 +133,8 @@ Feature: A governed capability commits its declared changes to the estate, and n
       # The catalog's writers are its clean SQL change: each runs an admitted declared change through the kernel's
       # declared-change runner in one serializable transaction and answers declared-change-receipt.v1. The lifecycle's
       # effect ports have no binding (above), so its runs fail on any kernel. Revision 10 declared open- and
-      # seal-capability-change; this replaces them. apply-estate-sql-change joins the list when it is built. The
+      # seal-capability-change; this replaces them (authorities/host-bundle/capabilities/read-api-host-configuration.json,
+      # 44 capabilities; providers/hosted/tests checks apply-declared-change governed and open-capability-change not). apply-estate-sql-change joins the list when it is built. The
       # operator principal is the one read-api-host-configuration already names for the host catalog
       # (hostCatalog.operatorPrincipalId).
 

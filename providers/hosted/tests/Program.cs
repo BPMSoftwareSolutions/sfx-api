@@ -157,16 +157,17 @@ try {
     string? Refused(JsonNode answer)=>answer["executionTarget"]?.GetValue<string>()=="answer-api-response"
         ? answer["dispatchRequest"]?["body"]?["error"]?["code"]?.GetValue<string>() : null;
     var stranger=Guid.NewGuid().ToString();
-    Check(Refused(Register("open-capability-change",governedOperator))==null,"governed capability refused its operator");
-    Check(Refused(Register("open-capability-change",stranger))=="GOVERNED_CHANGE_NOT_AUTHORIZED","governed capability admitted a stranger");
-    Check(Register("seal-capability-change",stranger)["dispatchRequest"]!["status"]!.GetValue<int>()==422,"governed refusal is not 422");
-    Check(Refused(Register("open-capability-change",governedOperator,"csharp",new JsonArray(new JsonObject{["capabilityId"]="x",["language"]="python"})))
+    Check(Refused(Register("apply-declared-change",governedOperator))==null,"governed capability refused its operator");
+    Check(Refused(Register("apply-declared-change",stranger))=="GOVERNED_CHANGE_NOT_AUTHORIZED","governed capability admitted a stranger");
+    Check(Register("model-author-capability-meaning",stranger)["dispatchRequest"]!["status"]!.GetValue<int>()==422,"governed refusal is not 422");
+    Check(Refused(Register("apply-declared-change",governedOperator,"csharp",new JsonArray(new JsonObject{["capabilityId"]="x",["language"]="python"})))
         =="GOVERNED_CHANGE_CROSSING_UNSUPPORTED","governed crossing admitted");
-    Check(Refused(Register("open-capability-change",governedOperator,"node"))=="GOVERNED_CHANGE_LANGUAGE_UNAVAILABLE","governed run admitted without a governed kernel");
+    Check(Refused(Register("apply-declared-change",governedOperator,"node"))=="GOVERNED_CHANGE_LANGUAGE_UNAVAILABLE","governed run admitted without a governed kernel");
     Check(Refused(Register("read-ontology-declaration-set",stranger))==null,"an ordinary capability was gated");
+    Check(Refused(Register("open-capability-change",stranger))==null,"the retired change lifecycle is still governed");
     Check(Refused(Register("publish-host-capabilities",stranger))=="HOST_CATALOG_OPERATOR_REQUIRED","the operator gate was lost");
     var selectionRefused=engine.Transform(AdmitPort("register-prepare"),new JsonObject{["result"]=new JsonObject{["error"]=new JsonObject{["code"]="PROVIDER_BINDING_DIVERGENCE"},
-        ["registration"]=new JsonObject{["principalId"]=stranger,["admission"]=new JsonObject{["subject"]="open-capability-change"}}}})!;
+        ["registration"]=new JsonObject{["principalId"]=stranger,["admission"]=new JsonObject{["subject"]="apply-declared-change"}}}})!;
     Check(Refused(selectionRefused)=="PROVIDER_BINDING_DIVERGENCE","a selection refusal was replaced by the governed gate");
     JsonObject? queueExpression=null;
     void FindQueue(JsonNode? node){ if(node is JsonObject o){ if(o["op"]?.GetValue<string>()=="object"&&o["fields"] is JsonObject f&&f["queue"] is JsonObject q&&f["language"] is not null) queueExpression=q;
@@ -175,7 +176,8 @@ try {
     Check(queueExpression is not null,"the run plan names no queue");
     JsonNode? QueueOf(string subject)=>engine.Transform(new JsonObject{["op"]="let",["bindings"]=new JsonObject{["admitted"]=new JsonObject{["op"]="path",["path"]=""}},
         ["value"]=queueExpression!.DeepClone()},new JsonObject{["admission"]=new JsonObject{["subject"]=subject}});
-    Check(QueueOf("open-capability-change")?.GetValue<string>()=="governed","a governed run's plan names no governed queue");
+    Check(QueueOf("apply-declared-change")?.GetValue<string>()=="governed","a governed run's plan names no governed queue");
+    Check(QueueOf("open-capability-change") is null,"the retired change lifecycle still names the governed queue");
     Check(QueueOf("read-ontology-declaration-set") is null,"an ordinary run's plan names a queue");
     Console.WriteLine($"{passed} provider checks passed (synthetic; no deployment claim).");
 } catch(Exception error) { Console.Error.WriteLine(error); throw; }
