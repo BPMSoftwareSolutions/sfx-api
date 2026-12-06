@@ -753,3 +753,212 @@ But once that mechanism is established, your development lifecycle becomes remar
 No recurring API deployments for new supported capabilities.
 
 And that is exactly what *narrow execution, deep data* looks like at the enterprise API boundary.
+
+---
+
+Yes, Sidney. Now I see the more important architectural distinction you're making. **You're separating the change surface of the platform from the change surface of the consumer's estate.**
+
+That's a significant refinement to our previous discussion. I would withdraw my earlier recommendation to publish API maintenance capabilities into the consumer's estate database. That would undermine the separation you're establishing.
+
+You're creating three independently evolving surfaces.
+
+## 1. The three change surfaces
+
+| Surface | Responsibility | Change mechanism |
+|---|---|---|
+| **SFX Website / Platform** | User experience, interaction and visualization | Design, project and deploy |
+| **SFX API** | Consumer-facing management capabilities | Publish and resolve declarative JSON through GCS |
+| **Consumer Estate** | Consumer-owned capabilities, ontology, data and execution authority | Governed estate changes |
+
+Each surface can evolve according to its own requirements and lifecycle.
+
+```mermaid
+flowchart TB
+    subgraph Design["Design surface"]
+        W[SFX Website]
+        C[UX and UI contracts]
+        W --> C
+    end
+
+    subgraph Client["Consumer experience"]
+        P[SFX Platform]
+        C --> P
+    end
+
+    subgraph API["Backend for frontend"]
+        A[SFX API on GKE]
+        R[Declarative command resolution]
+        G[Google Cloud Storage]
+        A --> R
+        R --> G
+    end
+
+    subgraph Estate["Consumer estate"]
+        E[Governed provider boundary]
+        O[Ontology]
+        D[Consumer data]
+        K[Consumer capabilities]
+        E --> O
+        E --> D
+        E --> K
+    end
+
+    P --> A
+    R --> E
+```
+
+The API can serve the estate management experience while maintaining its own independent semantic authority.
+
+## 2. The distinction that matters most
+
+Consider these two capabilities.
+
+| Capability | Owner |
+|---|---|
+| `resolve-equity-market-price-evidence` | Consumer estate |
+| `read-ontology-concept-maintenance-details` | SFX API |
+
+The first delivers a feature belonging to the consumer.
+
+The second enables the consumer to manage the environment in which those features exist.
+
+They may both use SEJ. They may both use the same language kernels. They may both follow identical scenario laws.
+
+**Sharing execution mechanics does not require sharing semantic authority.**
+
+That's the architectural distinction that makes this work.
+
+## 3. Ontology maintenance becomes an ideal demonstration
+
+Imagine the ontology maintenance screen requires the following API commands.
+
+| API command | Responsibility |
+|---|---|
+| `list-ontology-concepts` | Populate the concept browser |
+| `read-ontology-concept-details` | Populate the selected concept panel |
+| `read-ontology-relationship-graph` | Populate the relationship visualization |
+| `assess-ontology-concept-impact` | Explain downstream dependencies |
+| `preview-ontology-concept-merge` | Present a proposed merge |
+| `submit-ontology-concept-change` | Submit a governed estate mutation |
+| `read-ontology-change-history` | Present historical changes |
+| `read-ontology-quality-findings` | Populate the quality dashboard |
+
+All eight can belong to the API's declarative catalog in Google Cloud Storage.
+
+The consumer estate retains its authoritative ontology and the governed mechanics necessary to read and modify it.
+
+The BFF owns the composition, projection and interaction requirements of the maintenance experience.
+
+This keeps screen-specific concerns out of the consumer's capability estate.
+
+## 4. The design-to-execution lifecycle
+
+What you're doing with `sfx-website` is particularly interesting because it gives you a dedicated environment for exploring the consumer experience before integrating it into the operational platform.
+
+Imagine this development sequence.
+
+```mermaid
+flowchart TD
+    A[Design ontology maintenance screen] --> B[Establish interaction contracts]
+    B --> C[Identify required API capabilities]
+    B --> D[Project design into SFX Platform]
+    C --> E[Author API SEJ]
+    E --> F[Verify and publish to GCS]
+    F --> G[Discover through SFX API]
+    D --> H[Deploy client experience]
+    G --> I[Verify end-to-end behavior]
+    H --> I
+    I --> J[Observe and refine]
+```
+
+Now the design surface actually helps drive capability authoring.
+
+A new screen establishes what information the consumer needs, what actions they can take, and what outcomes they must see. Those interaction contracts become the input to API capability design.
+
+That aligns beautifully with your existing architecture method of starting with the end-user change and working backward through the necessary contracts.
+
+## 5. The API's own declaration authority
+
+I would give the API its own independently governed publication catalog in Cloud Storage.
+
+An illustrative arrangement would be:
+
+| GCS resource | Purpose |
+|---|---|
+| `catalogs/` | Discoverable API command generations |
+| `capabilities/` | Immutable API capability declarations |
+| `contracts/` | Input and outcome contracts |
+| `profiles/` | Admitted execution and provider profiles |
+| `fixtures/` | Conformance vectors |
+| `releases/` | Verified publication manifests |
+| `receipts/` | Publication and admission evidence |
+
+The API resolves its own capabilities through this authority and reaches the appropriate consumer estate through its admitted providers.
+
+That also allows one API capability to serve many consumer estates without installing a copy of that API capability into every consumer database.
+
+**That's a substantial reduction in distributed maintenance.**
+
+## 6. What actually requires redeployment?
+
+Under your target architecture, the deployment matrix becomes very clean.
+
+| Change | Client deployment | API deployment |
+|---|:---:|:---:|
+| Add an API command | No | No |
+| Change an API transformation | No | No |
+| Add an ontology validation rule | No | No |
+| Change compatible response composition | No | No |
+| Add a consumer estate capability | No | No |
+| Change consumer estate data | No | No |
+| Add a screen using existing dynamic components | Potentially | No |
+| Introduce a new interaction design | Yes | No |
+| Introduce a new native host mechanic | No | Potentially |
+| Extend the interpreter's execution vocabulary | No | Potentially |
+
+The conditions are that existing client contracts remain compatible and the deployed execution substrate supports the new mechanics.
+
+For ordinary capability evolution, the only recurring application deployment would be associated with introducing new client experiences.
+
+## 7. One architectural detail I would protect aggressively
+
+The API's capability catalog must be discoverable and resolvable independently of the consumer estate database.
+
+That matters during:
+
+- Initial estate provisioning.
+- Estate connectivity failures.
+- Ontology corruption.
+- Estate diagnostics.
+- Database migrations.
+- Recovery operations.
+
+The management surface should remain available to diagnose an unhealthy estate. Individual operations that require estate connectivity can then return their appropriate failure outcomes.
+
+If the API depends on the estate it is attempting to repair to discover its own repair capabilities, we introduce an avoidable circular dependency.
+
+Your separation eliminates that dependency when implemented throughout the management path.
+
+## 8. Where the repository stands
+
+The current [sfx-api README](https://github.com/BPMSoftwareSolutions/sfx-api) still describes interface, ingress, front-door and provider declarations living in the estate database, alongside the hosted bundle mechanism.
+
+That identifies an important next architectural transition. We need a distinct resolution authority for the BFF's declarations, with GCS-backed publication and discovery, while retaining the consumer estate as the authority for its own capabilities and governed changes.
+
+The same kernel remains usable across both.
+
+## 9. The invariant I would capture
+
+> The SideFX API owns the declarative capabilities required to serve the consumer's management experience. These capabilities shall be independently discoverable, publishable, executable and versionable without modifying the consumer's capability estate or redeploying the API host, provided they remain within the admitted execution substrate.
+
+And a companion invariant:
+
+> Changes to the consumer experience shall propagate only to the architectural surfaces whose contracts or mechanics are affected.
+
+That's the real achievement here, Sidney.
+
+You're giving each surface an independent evolutionary lifecycle while preserving the contracts that connect them.
+
+**The website designs the experience. The platform delivers the experience. The API declaratively serves the experience. The estate retains the consumer's capabilities and authority.**
+
+Very clean.
