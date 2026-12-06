@@ -574,7 +574,7 @@ class Runs:
     def __init__(self):
         self.lock = threading.Lock()
         self.runs = {}
-        self.pending = {kernel.lane: queue.Queue() for kernel in every['workers'] + every['governed']}
+        self.pending = {kernel.lane: queue.Queue() for kernel in every['workers'] + every.get('governed', [])}
 
     def admit(self, plan):
         """Queue the run the plan names, once: 'queued', 'held' when the facade holds it already, or 'refused' when the
