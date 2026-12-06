@@ -9,7 +9,8 @@ between requests (--resident-envelopes: one envelope per line on stdin, one deli
 pays a kernel start.
 
 Before listening, the multi-language host delivers read-api-host-configuration to every resident process and checks
-that they agree. Request kernels, workers, bridges, the publisher and the drawing reader all admit the same bundle.
+that they agree. Request kernels, workers, bridges, the publisher, the drawing reader, the bookkeeping kernels and the
+facts capture kernel all admit the same bundle.
 
 A run outlives the request that admits it, so its admission answers a host directive: a response of type
 application/vnd.sfx.host-directive+json whose body names sfx-api-host-directive.v1. The facade carries out what it
@@ -301,14 +302,42 @@ def invoke(kernel, capability_id, payload):
     return ((delivery.get('outcome') or {}).get('result') or {}).get('outcome')
 
 
+class Turns:
+    """Kernels handed to callers in the order they asked: a freed kernel goes to the caller that has waited longest, and
+    a caller that asks again as soon as it is answered waits behind those already waiting."""
+
+    def __init__(self, kernels):
+        self.lock = threading.Lock()
+        self.free = collections.deque(kernels)
+        self.waiting = collections.deque()
+
+    def take(self):
+        with self.lock:
+            if self.free:
+                return self.free.popleft()
+            turn = [threading.Event(), None]
+            self.waiting.append(turn)
+        turn[0].wait()
+        return turn[1]
+
+    def give(self, kernel):
+        with self.lock:
+            if not self.waiting:
+                self.free.append(kernel)
+                return
+            turn = self.waiting.popleft()
+        turn[1] = kernel
+        turn[0].set()
+
+
 def bookkeep(capability_id, payload):
-    """One bookkeeping capability on the drawing reader's kernel, never a request kernel; its outcome or None. The
-    drawing reader takes its kernel the same way, so the two never deliver to it at once."""
-    kernel = bookkeepers.get()
+    """One bookkeeping capability on a bookkeeping kernel, in turn, never a request kernel, a worker, the drawing reader
+    or the facts capture kernel; its outcome or None."""
+    kernel = bookkeepers.take()
     try:
         return invoke(kernel, capability_id, payload)
     finally:
-        bookkeepers.put(kernel)
+        bookkeepers.give(kernel)
 
 
 class Run:
@@ -429,13 +458,15 @@ def chunks(events):
         yield chunk
 
 
-def finish(run, delivery, closing, started):
-    """End a run as its plan declares: its end to run.events, its trace retained, its completion stored, and only once
-    that is COMPLETED its end written to its streams, published and the run captured into the estate's facts. A run whose
-    completion is not COMPLETED publishes no end, and its streams end when their session does."""
+def finish(run, delivery, closing, started, ended=None):
+    """End a run as its plan declares, off its worker: its end at the instant its kernel answered to run.events, its
+    trace retained, its completion stored, and only once that is COMPLETED its end written to its streams, published
+    and the run queued for the facts capture kernel. A run whose completion is not COMPLETED publishes no end, and its
+    streams end when their session does."""
     plan = run.plan
     if run.settle():
-        run.note({'kind': 'ended', 'at': now(), 'delivery': delivery, 'closing': closing, 'dropped': run.dropped})
+        run.note({'kind': 'ended', 'at': ended or now(), 'delivery': delivery, 'closing': closing,
+                  'dropped': run.dropped})
     if not run.settle() or run.exited is None:
         sys.stderr.write('[sfx-api run %s] its events stopped before its end; it is not completed\n' % run.run_id)
         run.finish()
@@ -461,11 +492,28 @@ def finish(run, delivery, closing, started):
     run.end()
     if plan.get('published') is True:
         channel.append(run, exited, exited.get('at'))
-    answer = bookkeep(plan['facts']['capabilityId'], {'execution': run.identity(),
-                                                      'events': [event for event, _ in run.events]})
-    if not isinstance(answer, dict) or answer.get('status') != 'CAPTURED':
-        sys.stderr.write('[sfx-api run %s] facts answered %s\n' % (run.run_id, json.dumps(answer)))
+    facts.lane.put((run, [event for event, _ in run.events]))
     run.finish()
+
+
+class Facts:
+    """The facts capture kernel: completed runs captured into the estate's facts one at a time, in the order their
+    completions were stored, one capture for each chunk of the run's retained trace, in cursor order. A chunk not
+    answered CAPTURED is written to the host log, and the run stays completed."""
+
+    def __init__(self, kernel):
+        self.kernel = kernel
+        self.lane = queue.Queue()
+
+    def capture(self):
+        while True:
+            run, events = self.lane.get()
+            capability_id = run.plan['facts']['capabilityId']
+            for chunk in chunks(events):
+                answer = invoke(self.kernel, capability_id, {'execution': run.identity(), 'events': chunk})
+                if not isinstance(answer, dict) or answer.get('status') != 'CAPTURED':
+                    sys.stderr.write('[sfx-api run %s] facts %d..%d answered %s\n' % (
+                        run.run_id, chunk[0]['cursor'], chunk[-1]['cursor'], json.dumps(answer)))
 
 
 class Runs:
@@ -521,7 +569,7 @@ class Runs:
             delivery = kernel.deliver(envelope, deadline)
             closing = kernel.capture(envelope, deadline)
             kernel.expected.pop(ref, None)
-            finish(run, delivery, closing, started)
+            threading.Thread(target=finish, args=(run, delivery, closing, started, now()), daemon=True).start()
 
 
 def instant(text):
@@ -720,7 +768,7 @@ class Channel:
 
 
 class Drawings:
-    """The estate's circuit drawing changes, on the kernel the host's bookkeeping shares. The declared read capability,
+    """The estate's circuit drawing changes, on the drawing reader's own kernel. The declared read capability,
     invoked at the declared interval with the cursor it answered last, answers the channel events of the drawings that
     changed and what to read from next, and the facade appends each event as answered. The cursor advances only once the
     channel has published every one of them, so a failed publication is read again, and an unsettled pass is read on at
@@ -734,7 +782,7 @@ class Drawings:
         declared = settings['drawings']
         interval = declared['intervalMilliseconds'] / 1000
         while True:
-            answer = bookkeep(declared['capabilityId'], {'cursor': self.cursor, 'limit': declared['limit']})
+            answer = invoke(self.kernel, declared['capabilityId'], {'cursor': self.cursor, 'limit': declared['limit']})
             if not (isinstance(answer, dict) and answer.get('status') == 'READ' and isinstance(answer.get('events'), list)):
                 sys.stderr.write('[sfx-api drawings] %s answered %s\n' % (declared['capabilityId'], json.dumps(answer)))
                 time.sleep(interval)
@@ -1074,19 +1122,25 @@ def configured_kernels(role, environments=None):
 
 
 def main(config):
-    global host, every, bridges, settings, kernels, bookkeepers, sessions, channel, runs
+    global host, every, bridges, settings, kernels, bookkeepers, facts, sessions, channel, runs
     host = config
+    roles = ('kernel', 'workers', 'publisher', 'drawings', 'bookkeeping', 'facts')
+    missing = [role for role in roles if role not in host]
+    if missing:
+        sys.exit('[sfx-api] the configuration names no %s kernels' % ', '.join(missing))
     environments = kernel_environments(config, os.environ)
-    every = {role: configured_kernels(role, environments) for role in ('kernel', 'workers', 'publisher', 'drawings')}
+    every = {role: configured_kernels(role, environments) for role in roles}
     every['bridges'] = configured_kernels('bridges', environments) if 'languages' in host else []
     if len(every['publisher']) != 1 or len(every['drawings']) != 1:
         sys.exit('[sfx-api] the channel has one publisher and one drawing reader')
-    started = every['kernel'] + every['publisher'] + every['drawings']
+    if not every['bookkeeping'] or len(every['facts']) != 1:
+        sys.exit('[sfx-api] the host has at least one bookkeeping kernel and one facts capture kernel')
+    started = every['kernel'] + every['publisher'] + every['drawings'] + every['bookkeeping'] + every['facts']
     if 'languages' in host:
         started += every['workers'] + every['bridges']
     bridges = {}
     # Each cold kernel opens an estate session and verifies the catalog.
-    # Bound startup contention on the two-CPU Pod while admitting every process.
+    # Bound startup contention on the Pod while admitting every process.
     with ThreadPoolExecutor(max_workers=2) as admissions:
         answers = list(admissions.map(admit, started))
     if not all(isinstance(answer, dict) for answer in answers):
@@ -1115,8 +1169,9 @@ def main(config):
     kernels = queue.Queue()
     for kernel in every['kernel']:
         kernels.put(kernel)
-    bookkeepers = queue.Queue()
-    bookkeepers.put(every['drawings'][0])
+    bookkeepers = Turns(every['bookkeeping'])
+    facts = Facts(every['facts'][0])
+    threading.Thread(target=facts.capture, daemon=True).start()
     sessions = Sessions()
     channel = Channel(every['publisher'][0])
     threading.Thread(target=channel.publish, daemon=True).start()

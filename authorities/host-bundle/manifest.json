@@ -23,7 +23,7 @@
       "capabilityId": "capture-estate-live-observation-facts",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/capture-estate-live-observation-facts.json",
-      "sha256Base64": "yq29hezmPfUJ0TMVEyTbCQezAxPP4Ff+gh1+U3xzKmY="
+      "sha256Base64": "73kLXokP0zGtvMrDS1wpch3HxhFn/2q1735Qcqs6xOg="
     },
     {
       "capabilityId": "check-api-session",

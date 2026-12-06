@@ -1,0 +1,60 @@
+{
+  "schema": "sfx-api.sli-observation.v1",
+  "observationId": "baseline:2026-12-06-release-integrity-c9c1a214",
+  "eventId": "release:sha256:c9c1a214f660799df624aec6eaf6e893cedbbcd4ecf324f246a12c3ee4532fe6",
+  "catalogueVersion": "1.0",
+  "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+  "environment": { "name": "staging", "apiOrigin": "https://api-staging.sidefx.io" },
+  "hostBuild": {
+    "sourceCommit": "5a2bf19",
+    "imageDigest": "sha256:c9c1a214f660799df624aec6eaf6e893cedbbcd4ecf324f246a12c3ee4532fe6",
+    "bundlePin": "h/0QqNQ356wDyT6dSJfWshufx0Ehwp4/zd3IZ148mfE=",
+    "kernelDigest": {
+      "csharp": "sha256:9981fff61664d05024b1b648b031d7cfa8969bda405f814145a0dfa3ee25540b",
+      "node": "sha256:183aaf703cb36fc44d48645cca2f999ab9ed382843ac5164b417f2ed2190b382",
+      "python": "sha256:280ae6a124a79a82cce81dc6b76bac26f0cb2d137c7b097160499c2df842dc10",
+      "java": "sha256:ee9170ad43c4670e5acdcb14f8317d234f4bec7e832189f3078230ec75518c4a"
+    },
+    "hostFilesDigest": "sha256:61fdb2d00536036c84b2912005c4f6b1c0e42cccfe5fcde0cff5a33b0d44236f"
+  },
+  "slo": "release-integrity",
+  "source": "release-record",
+  "subject": "GKE staging Deployment revision 6: four request kernels and a 4 vCPU request",
+  "observedAt": "2026-12-06T05:06:11Z",
+  "recordedAt": "2026-12-06T05:30:00Z",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "deploy/gke/README.md",
+    "docs/gke-staging-2026-12-06/release-probes-revision-6.json",
+    "docs/gke-staging-2026-12-06/acceptance-85b33e2d-receipt.json",
+    "docs/gke-staging-2026-12-06/acceptance-85b33e2d-readback.json",
+    "docs/gke-staging-2026-12-06/acceptance-85b33e2d-delivery-proof.json"
+  ],
+  "qualification": {
+    "status": "unverified",
+    "reason": "The release probe set was sent with curl, not a declared probe capability: api-availability's measurement is not built (docs/sla/slo-catalogue.json). No availability samples were taken during the swap. The base image is revision 5's (5a2bf19); the GKE layer was built from the working tree's deploy/gke/profile.py and staging.yaml, uncommitted when the image was built.",
+    "evidence": ["docs/sla/slo-catalogue.json", "docs/sla/tool-audit-2026-11-07.md"]
+  },
+  "detail": {
+    "build": "deploy/gke layer over localhost/sfx-api:declared-base (revision 5's base) with config kernel.instances.csharp 4; tag sfx-api:capacity-4rk-29a2e01c. Hosted profile sha256:2cf5a7fd234b8a7e9dd7e01158df27935446714c98db2894f8ed8ad95c997ecf (request kernels 4). Pod request 4 vCPU, 8 GiB. The running host reports hostFilesDigest sha256:962cdbdf2dee66d4abeca3392e6191a9e53938474e66aa551533a6ba891e9aa2 after the GKE layer.",
+    "timeline": [
+      "05:06:11 kubectl apply: image and SFX_API_IMAGE_DIGEST set together; the Recreate strategy stops revision 5's Pod",
+      "05:06:42 Pod sfx-api-758c6db795-drp76 created",
+      "05:07:44 Pod ready; rollout complete",
+      "05:08:31 to 05:08:41 release probe set passed on the new digest"
+    ],
+    "outage": "about 93 s, 05:06:11 to 05:07:44, from the Recreate strategy; not sampled",
+    "cause": "none",
+    "releaseProbes": [
+      "GET /sfx/v1/nope: 404 OPERATION_NOT_DECLARED",
+      "GET /sfx/v1/session, no caller: 401 CALLER_REQUIRED",
+      "POST /sfx/v1/session, empty identifier: 400 LOGIN_INPUT_INVALID",
+      "POST /sfx/v1/session, identifier no principal has: 401 AUTHENTICATION_REJECTED",
+      "POST /sfx/v1/hosted-execution/acceptance, no caller: 401 CALLER_REQUIRED"
+    ],
+    "acceptance": "Attempt 85b33e2d-0c55-4fe0-950c-7c406775e049 ACCEPTED at 05:09:01, T1 to T9 PASSED, delivery proof FULFILLED; T6 observed request kernels 4. T7 began 124 s into the 170 s coordinator budget and its last run ended at 149 s (revision 5: 138 s and 163 s).",
+    "rollback": "sha256:67b2d25a1c2fc9492baaa5cc4fe572604a658301a09286e8de16750fd4c724c0, not used"
+  }
+}

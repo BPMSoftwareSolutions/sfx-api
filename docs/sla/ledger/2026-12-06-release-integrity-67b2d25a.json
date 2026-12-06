@@ -1,0 +1,60 @@
+{
+  "schema": "sfx-api.sli-observation.v1",
+  "observationId": "baseline:2026-12-06-release-integrity-67b2d25a",
+  "eventId": "release:sha256:67b2d25a1c2fc9492baaa5cc4fe572604a658301a09286e8de16750fd4c724c0",
+  "catalogueVersion": "1.0",
+  "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+  "environment": { "name": "staging", "apiOrigin": "https://api-staging.sidefx.io" },
+  "hostBuild": {
+    "sourceCommit": "5a2bf19",
+    "imageDigest": "sha256:67b2d25a1c2fc9492baaa5cc4fe572604a658301a09286e8de16750fd4c724c0",
+    "bundlePin": "5lm93ZF4suIuTsL0WMMGRAQwYfTb9A0rmV8eEzuygtw=",
+    "kernelDigest": {
+      "csharp": "sha256:9981fff61664d05024b1b648b031d7cfa8969bda405f814145a0dfa3ee25540b",
+      "node": "sha256:183aaf703cb36fc44d48645cca2f999ab9ed382843ac5164b417f2ed2190b382",
+      "python": "sha256:280ae6a124a79a82cce81dc6b76bac26f0cb2d137c7b097160499c2df842dc10",
+      "java": "sha256:ee9170ad43c4670e5acdcb14f8317d234f4bec7e832189f3078230ec75518c4a"
+    },
+    "hostFilesDigest": "sha256:61fdb2d00536036c84b2912005c4f6b1c0e42cccfe5fcde0cff5a33b0d44236f"
+  },
+  "slo": "release-integrity",
+  "source": "release-record",
+  "subject": "GKE staging Deployment revision 5: publication policy and the evolution proof as declared graphs",
+  "observedAt": "2026-12-06T04:15:48Z",
+  "recordedAt": "2026-12-06T05:05:00Z",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "deploy/gke/README.md",
+    "docs/gke-staging-2026-12-06/release-probes-revision-5.json",
+    "docs/gke-staging-2026-12-06/acceptance-ded057f4-receipt.json",
+    "docs/gke-staging-2026-12-06/acceptance-ded057f4-readback.json",
+    "docs/gke-staging-2026-12-06/acceptance-ded057f4-delivery-proof.json"
+  ],
+  "qualification": {
+    "status": "unverified",
+    "reason": "The release probe set was sent with curl, not a declared probe capability: api-availability's measurement is not built (docs/sla/slo-catalogue.json). No availability samples were taken during the swap, so the outage is bounded from the Deployment's own timestamps only. The image was built from the working tree 11 minutes before 5a2bf19 was committed; of the build context's files that 5a2bf19 tracks, only the eight that image preparation rewrites differ (sfx-api.config.json, the four provider authorities' pins, the bundle manifest, publish-host-capabilities and serve-api-request).",
+    "evidence": ["docs/sla/slo-catalogue.json", "docs/sla/tool-audit-2026-11-07.md"]
+  },
+  "detail": {
+    "build": "tools/prepare-hosted-image.ps1 context image7 (Host files sha256:61fdb2d0...), podman build localhost/sfx-api:declared-base, deploy/gke layer localhost/sfx-api:declared-gke, pushed to us-east4-docker.pkg.dev/sidefx-514513/sfx-api/sfx-api; SDA 29a2e01c36a2289e4b5e52cfa3c56f37b2708d07 for all four kernels; hosted profile sha256:16d6e6338e496001bae7fd7a0a7526055408ec55abc5c617a7e5dad1802fca15 unchanged. The running host reports hostFilesDigest sha256:155c53bcea8fd5c61a00244cba696c614584088eed84ef11f68cf60e42a21bac after the GKE layer.",
+    "timeline": [
+      "04:15:48 kubectl apply of deploy/gke/staging.yaml: image and SFX_API_IMAGE_DIGEST set together; ReplicaSet sfx-api-76768766b created; the Recreate strategy stops revision 4's Pod",
+      "04:15:49 Pod sfx-api-76768766b-hvnnz created and started",
+      "04:16:45 Pod ready (every kernel admitted the bundle); rollout complete",
+      "04:57:40 to 04:57:46 release probe set passed on the new digest"
+    ],
+    "outage": "about 57 s, 04:15:48 to 04:16:45, from the Recreate strategy; not sampled",
+    "cause": "none",
+    "releaseProbes": [
+      "GET /sfx/v1/nope: 404 OPERATION_NOT_DECLARED",
+      "GET /sfx/v1/session, no caller: 401 CALLER_REQUIRED",
+      "POST /sfx/v1/session, empty identifier: 400 LOGIN_INPUT_INVALID",
+      "POST /sfx/v1/session, identifier no principal has: 401 AUTHENTICATION_REJECTED",
+      "POST /sfx/v1/hosted-execution/acceptance, no caller: 401 CALLER_REQUIRED"
+    ],
+    "acceptance": "Attempt ded057f4-e71f-4760-acc5-30ab2a5a4d78 ACCEPTED at 04:53:11, T1 to T9 PASSED, delivery proof FULFILLED. Attempts e8ac00bb (REJECTED: T7 ACCEPTANCE_BUDGET_EXHAUSTED) and 0de6c8d9 (ACCEPTANCE_CLIENT_FAILED 503, the observation program stopped at 175 s) ran on a Pod still busy with three operator runs and each other. On the quiet Pod T7 began 138 s into the 170 s coordinator budget and its last run ended at 163 s.",
+    "rollback": "sha256:a07f66a0eb35b90f3aa05dafd6bbbd0ee4ef2dbc7b0a9a2df73ac580a9cb8990, not used"
+  }
+}

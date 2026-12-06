@@ -128,6 +128,32 @@
     ],
     "answerTimeoutMs": 58000
   },
+  "bookkeeping": {
+    "instances": {
+      "csharp": 2
+    },
+    "arguments": [
+      "--resident-envelopes",
+      "--config",
+      "sfx-kernel-host.json",
+      "--timeout",
+      "55000"
+    ],
+    "answerTimeoutMs": 58000
+  },
+  "facts": {
+    "instances": {
+      "csharp": 1
+    },
+    "arguments": [
+      "--resident-envelopes",
+      "--config",
+      "sfx-kernel-host.json",
+      "--timeout",
+      "55000"
+    ],
+    "answerTimeoutMs": 58000
+  },
   "http": {
     "host": "0.0.0.0",
     "port": 8787

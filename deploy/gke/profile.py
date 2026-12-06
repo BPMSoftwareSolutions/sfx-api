@@ -44,8 +44,9 @@ def host(root):
     discovery = None
     if "languages" in config:
         import multilingual
-        # One coordinator, one large output transfer and one independent request.
-        config["kernel"]["instances"]["csharp"] = 3
+        # One coordinator, one large output transfer and two independent requests. The owner raised it from three on
+        # 2026-12-06, until the load test sets it (host-facade.feature, @slo:pod-resources).
+        config["kernel"]["instances"]["csharp"] = 4
         (root / "sfx-api.config.json").write_bytes(encode(config))
         discovery = multilingual.build(root, config, json.loads(updated))
         sys.path.insert(0, str(root / "providers/schema-python"))

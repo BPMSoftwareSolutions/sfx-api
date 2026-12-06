@@ -32,3 +32,21 @@ Feature: A finished run's facts are captured into the estate
       Then its admission, and its return or failure, appear in the estate activity for its interval
       # Word for word from estate-live-observation.feature. README.md: the activity reader reads model.execution_fact,
       # and "runs this host executes are not captured there yet".
+
+  Rule: A long run's facts are captured within the bookkeeping bound
+
+    @status:not-built
+    Scenario: A run whose events one capture cannot answer within the bound is captured chunk by chunk
+      Given a completed run whose retained trace holds more events than one capture answers within the drawing reader's
+        55 s bound
+      When the facade captures the run's facts
+      Then it calls capture-estate-live-observation-facts once for each chunk of the run's retained trace, in cursor
+        order, with the execution and that chunk's events
+      And a chunk with no fact-bearing event answers CAPTURED with no facts, declared by the capability, not refused
+      And the run's facts are the facts one capture of all its events would have made, each keeping its event id as its
+        evidence reference
+      # Proposed 2026-12-05 for direction 23 ("Let's address the remaining limitations"). On staging, the facts capture of
+      # verifier run fd225889-d204-0dee-1b9b-ae00aca87054 (1,422 events) answered KERNEL_TIMEOUT on the drawing reader
+      # (deploy/gke/README.md). Each fact is made from one event (this capability's prepare step filters and maps events
+      # one by one), so chunking keeps the facts. host/serve.py's finish() already writes the trace in these chunks. Today
+      # an empty capture is refused ESTATE_FACTS_NONE, which the facade reports as a failure.

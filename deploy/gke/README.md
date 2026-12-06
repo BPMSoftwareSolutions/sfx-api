@@ -6,13 +6,45 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 
 ## Host catalog
 
-Deployment revision 4 uses image
-`sha256:a07f66a0eb35b90f3aa05dafd6bbbd0ee4ef2dbc7b0a9a2df73ac580a9cb8990`
-and hosted profile `sha256:16d6e6338e496001bae7fd7a0a7526055408ec55abc5c617a7e5dad1802fca15`.
+Deployment revision 6 uses image
+`sha256:c9c1a214f660799df624aec6eaf6e893cedbbcd4ecf324f246a12c3ee4532fe6`.
+It is revision 5's base with four C# request kernels, and the Pod requests
+4 vCPU. Its hosted profile is
+`sha256:2cf5a7fd234b8a7e9dd7e01158df27935446714c98db2894f8ed8ad95c997ecf`,
+its deployed host files digest is
+`sha256:962cdbdf2dee66d4abeca3392e6191a9e53938474e66aa551533a6ba891e9aa2`,
+and its bootstrap pin is
+`sha256-base64:h/0QqNQ356wDyT6dSJfWshufx0Ehwp4/zd3IZ148mfE=`.
+Its release record is
+`docs/sla/ledger/2026-12-06-release-integrity-c9c1a214.json`. Attempt
+`85b33e2d-0c55-4fe0-950c-7c406775e049` is `ACCEPTED`, with T1 through T9
+`PASSED`. T7 began 124 s into the 170 s budget, and its last run ended at
+149 s.
+
+Deployment revision 5 used image
+`sha256:67b2d25a1c2fc9492baaa5cc4fe572604a658301a09286e8de16750fd4c724c0`,
+built from 5a2bf19, with hosted profile
+`sha256:16d6e6338e496001bae7fd7a0a7526055408ec55abc5c617a7e5dad1802fca15`.
 The deployed host files digest is
-`sha256:a824789488951cd64024dc8fa53afa0da9502a3b9e39df5684506a67533d89de`.
+`sha256:155c53bcea8fd5c61a00244cba696c614584088eed84ef11f68cf60e42a21bac`.
 The bootstrap manifest pin is
-`sha256-base64:PIunGh0mGrMIEM5TuBsmfSkndim226LzCdnHqRMa/w8=`.
+`sha256-base64:5lm93ZF4suIuTsL0WMMGRAQwYfTb9A0rmV8eEzuygtw=`.
+Its release record is
+`docs/sla/ledger/2026-12-06-release-integrity-67b2d25a.json`.
+Revision 5 moved publication policy and the evolution proof into declared
+graphs. The declared publisher then published catalog
+`sha256:574932688a5267b0500825b898fb08abdd92c7de97f4d4b2e6d28a916852e79b`,
+generation 6, through read `2c66dfdd-b765-5c14-5a69-5630e26e0491`,
+publish `174dda82-b1f3-968e-a7c2-72667f048f3d` and activation
+`e579bae2-7342-1570-7a60-af132b1579c5`.
+The pointer moved from object generation `1796525025004528` to
+`1796530920140471`. The facts capture of each of those three runs reached
+its 55 s bound (`KERNEL_TIMEOUT`), so their facts are not in the estate.
+
+Deployment revision 4 used image
+`sha256:a07f66a0eb35b90f3aa05dafd6bbbd0ee4ef2dbc7b0a9a2df73ac580a9cb8990`,
+host files `sha256:a824789488951cd64024dc8fa53afa0da9502a3b9e39df5684506a67533d89de`
+and bootstrap pin `sha256-base64:PIunGh0mGrMIEM5TuBsmfSkndim226LzCdnHqRMa/w8=`.
 Deployment revision 3 is the preceding image described under v6 below.
 
 Build all four kernels from the same commit on SDA's `codex/catalog-release`
@@ -35,7 +67,13 @@ pointer reads from a staging check Pod had median 42 ms, p95 86 ms and
 maximum 89 ms. These measurements cover one object read. A cold selection
 also verifies the catalog and its documents.
 
-Only the configured operator can use `publish-host-capabilities`. The
+Only the configured operator can use `publish-host-capabilities` and
+`verify-capability-evolution`. Admission refuses anyone else with 422
+`HOST_CATALOG_OPERATOR_REQUIRED`, and both declarations check again. Every
+rule of publication and of the evolution proof is in their declared graphs
+(`tools/catalog_declarations.py`). Their C# providers only read and write
+the store, report facts, decode traces and run a contained host invocation.
+The
 writer opens `sfx-api-staging-catalog-publisher` in the separate
 `host-catalog-vault` on the home claim. Its bucket permissions cover
 creating and reading immutable documents and conditionally replacing the
@@ -65,17 +103,30 @@ node $client capability observe publish-host-capabilities --input '@command.json
 
 The preview documents and expected outcomes are in `catalog/preview`.
 For a same-instance proof, retain each activation and invocation run ID.
-After retirement retain the operator's admission refusal reference. Run
-`verify-capability-evolution` before replacing the Pod. Its input names
+Run `verify-capability-evolution` before replacing the Pod. Its input names
 `capabilityId`, `hostFilesDigest`, `bootstrapPin` and ordered `steps`.
-Each step supplies `activationRunId` and `catalogDigest`, plus either
-`invocationRunId`, `input` and `expected`, or the retirement
-`refusalReference`. Include another invocation if the first two ran on
-different workers. The refusal reference is local to that running host.
+Each step supplies `activationRunId` and `catalogDigest`. An invocation
+step also supplies `invocationRunId`, `input` and `expected`. A retirement
+step has no invocation. The verifier reads the catalog the step activated
+and runs the capability's admission selection under that revision itself,
+which must answer `CAPABILITY_NOT_DECLARED`. Include another invocation if
+the first two ran on different workers.
 
 ### Release checks
 
-The public hosted execution acceptance receipt for attempt
+On revision 5, attempt `ded057f4-e71f-4760-acc5-30ab2a5a4d78` is
+`ACCEPTED`: T1 through T9 `PASSED` and its delivery proof `FULFILLED`
+(`docs/gke-staging-2026-12-06`). Two earlier attempts on revision 5 ran
+while the Pod was still busy with the three operator runs. Attempt
+`e8ac00bb-164c-4a5f-b92d-0a1614184b2a` returned `REJECTED`, with T7
+`ACCEPTANCE_BUDGET_EXHAUSTED`, and attempt
+`0de6c8d9-8586-4c4f-bfcf-9bb0f740a85a` returned
+`ACCEPTANCE_CLIENT_FAILED` 503. Even on a quiet Pod, T7 began 138 s into
+the 170 s budget and its last run ended at 163 s. Run completion, traces,
+facts capture and session rechecks all wait on the one drawing reader's
+kernel.
+
+On revision 4, the public hosted execution acceptance receipt for attempt
 `9a128163-8f3c-4c4f-8d29-7e8f2cd9901d` is `ACCEPTED`. T1 through T9
 each returned `PASSED`. The client verified delivery for run
 `91bf1913-91e3-2586-a464-0b52af9dc3ca`. This retry followed an earlier
@@ -240,8 +291,9 @@ docker build --build-arg BASE=sfx-api:four-kernel-local -t sfx-api:gke-four-cand
 
 Run [local language acceptance](../../README.md#run-local-language-acceptance) with the candidate tag.
 It covers the four language-specific providers and the Node-to-Python crossing using fixture estate rows.
-Also check startup with real estate access. All 14 processes must agree on the host settings before port
-8787 opens. There are three C# request kernels, five workers, four bridges, one publisher and one drawing reader.
+Also check startup with real estate access. All 15 processes must agree on the host settings before port
+8787 opens. There are four C# request kernels, five workers, four bridges, one publisher and one drawing reader.
+The Pod requests 4 vCPU and 8 GiB.
 
 The API container reads the `vault` Secret through `envFrom`. With
 `SFX_JAVA_ESTATE_FROM_VAULT=1`, the facade uses the installed Python credential resolver after

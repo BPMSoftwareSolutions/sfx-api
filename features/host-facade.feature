@@ -82,7 +82,11 @@ Feature: The host is a facade
       Then one Pod runs one linux-x64 API container on a Linux amd64 node
       And a health sidecar checks the facade socket for the load balancer
       And the Deployment replaces the Pod with the Recreate strategy
-      # deploy/gke/staging.yaml
+      And the Pod requests 4 vCPU and 8 GiB and runs four C# request kernels until the load test sets them
+      # deploy/gke/staging.yaml and deploy/gke/profile.py. The owner's direction, 2026-12-06, approving "Raise the pod's
+      # CPU request from 2 to 4 and add a fourth request kernel (the acceptance run holds one of three for about
+      # 2.5 min)": "approved, do all four in that order". On revision 5 a quiet acceptance used 116 s of request-kernel
+      # CPU in 185 s, and the Pod requested 2 vCPU on a 4 vCPU node.
 
     @status:not-built
     Scenario: The Pod reads the host's catalog store with its own identity, and writes none of it
@@ -323,6 +327,8 @@ Feature: The host is a facade
         | run worker        | 2 csharp, 1 node, 1 python                       |
         | channel publisher | 1 csharp                                         |
         | drawing reader    | 1 csharp                                         |
+        | bookkeeping       | 2 csharp                                         |
+        | facts capture     | 1 csharp                                         |
         | bridge kernel     | 1 csharp, 1 node, 1 python, once the bridge is deployed |
       And each runs in its language's configured install root with its kind's command
       # Proposed 2026-11-30. The owner's direction: "the existing C# publisher can stay on C# while capability workers
@@ -395,13 +401,6 @@ Feature: The host is a facade
       # new one. The image digest is the deployment's SFX_API_IMAGE_DIGEST (deploy/gke/staging.yaml:31), as hosted
       # acceptance reads it (providers/host-acceptance.py:104-106). Both are facts the facade holds, as the pid is. At
       # 2ef8dbf run.started carries the pid, language and kernel install digest only (host/serve.py:512-513).
-
-    @status:installed
-    Scenario: Bookkeeping never borrows a request kernel
-      Then session rechecks, run selections, and a run's events, trace, completion and facts run on the drawing reader's kernel
-      And no request waits behind them, and none of them waits behind a request
-      # host/serve.py:218-225 and 633-668 take that kernel from one queue, so bookkeeping and the drawing poll never
-      # deliver to it at once. A recheck can wait behind a drawing poll, about 1 s on WSL.
 
     @status:not-built
     Scenario: Every kernel of every language admits the host's bundle before the facade listens
@@ -479,6 +478,61 @@ Feature: The host is a facade
       Then the delivery answers KERNEL_ANSWER_INVALID
       And that kernel is stopped, so no later line it writes is read as another envelope's answer
       # host/serve.py:128-137.
+
+  Rule: A run's post-run work never holds a worker, and bookkeeping callers are served in turn
+
+    # The owner's direction, 2026-12-06, approving "Split post-run work: a small FIFO pool for user-visible bookkeeping,
+    # facts capture on its own kernel off that path, and free the worker before post-run work": "approved, do all four
+    # in that order". Until then (5a2bf19, revision 6) session rechecks, run selections, a run's events, trace,
+    # completion and facts, and the drawing poll all took the drawing reader's one kernel from one queue
+    # (host/serve.py:304-310, 1121-1122), and a run worker held its run through all of that run's bookkeeping
+    # (host/serve.py:508-524). On revision 5 the facts capture of each of three 1,000-event publisher runs held that
+    # kernel for its 55 s bound and answered KERNEL_TIMEOUT, and every recheck, selection and projection waited behind
+    # it (deploy/gke/README.md). The counts are proposed and are set from the Pod's load test (@slo:pod-resources).
+
+    @status:not-built
+    Scenario: Bookkeeping never borrows a request kernel, a worker or the drawing reader
+      Then session rechecks, run selections, and a run's events, trace and completion run on the bookkeeping kernels
+      And the drawing reader's kernel reads drawing changes only, and the facts capture kernel captures facts only
+      And no request waits behind any of them, and none of them waits behind a request
+      And the host does not listen unless its configuration names at least one bookkeeping kernel and exactly one facts
+        capture kernel
+      # Replaces "Bookkeeping never borrows a request kernel", installed at 5a2bf19 with all of them on the drawing
+      # reader's kernel. Without a kind the facade does not fall back to another kernel; it stops, as it does without a
+      # publisher or a drawing reader.
+
+    @status:not-built
+    Scenario: A freed bookkeeping kernel goes to the caller that has waited longest
+      Given every bookkeeping kernel is delivering
+      And callers are waiting for one
+      When a bookkeeping kernel answers
+      Then it is handed to the caller that has waited longest
+      And a caller that asks again as soon as it is answered waits behind the callers already waiting
+      # A run's event projection asks again as soon as it is answered. On revision 5 Python's queue let it take the
+      # kernel back ahead of a recheck or a trace chunk that was already waiting.
+
+    @status:not-built
+    Scenario: A run worker takes its next run as soon as its kernel has answered
+      When a run worker's kernel answers a run's delivery and the worker has captured its closing lines
+      Then the facade notes the run's end at that instant and the worker takes its next run
+      And the run's end to run.events, its trace, its completion, its end to its streams and its facts capture follow off
+        the worker, in that order
+      And run.exited carries the instant the kernel answered, not the instant the bookkeeping reached it
+      # On revision 6 the acceptance's third run started only once the second's trace and completion were stored, so the
+      # run's bookkeeping counted against T7's budget (accept-hosted-execution-profile, maxConcurrent 2).
+
+    @status:not-built
+    @provider:capture-estate-live-observation-facts
+    Scenario: A run's facts are captured on their own kernel, off the user-visible path
+      When a run's completion answers COMPLETED and its end is written to its streams
+      Then the facade queues the run for the facts capture kernel
+      And that kernel captures queued runs one at a time, in the order their completions were stored, chunk by chunk
+        (capture-estate-live-observation-facts.feature)
+      And no session recheck, run selection, or run's events, trace or completion waits behind a facts capture
+      And a chunk not answered CAPTURED is written to the host log with the run and its cursors, and the run stays
+        completed
+      # A run's facts were captured last, after its end reached its streams, before this too; only the kernel and the
+      # wait change.
 
   Rule: The facade fans in what kernels write, as they wrote it
 

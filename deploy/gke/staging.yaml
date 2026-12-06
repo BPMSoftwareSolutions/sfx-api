@@ -31,22 +31,23 @@ spec:
         kubernetes.io/arch: amd64
       containers:
         - name: api
-          image: us-east4-docker.pkg.dev/sidefx-514513/sfx-api/sfx-api@sha256:67b2d25a1c2fc9492baaa5cc4fe572604a658301a09286e8de16750fd4c724c0
+          image: us-east4-docker.pkg.dev/sidefx-514513/sfx-api/sfx-api@sha256:7cac15a525f9f0435657a42d8e959d72e4abf5868fa58045a3821c9e251ce390
           env:
             - {name: SFX_JAVA_ESTATE_FROM_VAULT, value: "1"}
-            - {name: SFX_API_IMAGE_DIGEST, value: 'sha256:67b2d25a1c2fc9492baaa5cc4fe572604a658301a09286e8de16750fd4c724c0'}
+            - {name: SFX_API_IMAGE_DIGEST, value: 'sha256:7cac15a525f9f0435657a42d8e959d72e4abf5868fa58045a3821c9e251ce390'}
           envFrom:
             - secretRef: {name: vault}
           ports: [{containerPort: 8787}]
           readinessProbe:
             tcpSocket: {port: 8787}
           resources:
-            requests: {cpu: "2", memory: 8Gi}
+            # Four vCPU from 2026-12-06 until the load test sets it (host-facade.feature, @slo:pod-resources).
+            requests: {cpu: "4", memory: 8Gi}
           volumeMounts: [{name: home, mountPath: /home}]
         # The API returns 404 at /. Give the load balancer a separate listener
         # that checks the API socket without invoking an estate operation.
         - name: health
-          image: us-east4-docker.pkg.dev/sidefx-514513/sfx-api/sfx-api@sha256:67b2d25a1c2fc9492baaa5cc4fe572604a658301a09286e8de16750fd4c724c0
+          image: us-east4-docker.pkg.dev/sidefx-514513/sfx-api/sfx-api@sha256:7cac15a525f9f0435657a42d8e959d72e4abf5868fa58045a3821c9e251ce390
           securityContext: {runAsUser: 65534, allowPrivilegeEscalation: false}
           ports: [{containerPort: 8081}]
           resources:

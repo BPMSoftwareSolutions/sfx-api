@@ -33,7 +33,7 @@ def manifest_for(language, install):
 class StageTest(unittest.TestCase):
     def test_reproduces_each_committed_command(self):
         config = json.loads((ROOT / 'sfx-api.config.json').read_bytes())
-        for role in ('kernel', 'workers', 'bridges', 'publisher', 'drawings'):
+        for role in ('kernel', 'workers', 'bridges', 'publisher', 'drawings', 'bookkeeping', 'facts'):
             self.assertLessEqual(set(config[role]['instances']), set(config['languages']), role)
         for language, install in config['languages'].items():
             with self.subTest(language=language):

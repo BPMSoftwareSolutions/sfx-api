@@ -51,9 +51,21 @@
             "portId": "capture-estate-live-observation-facts-prepare"
           },
           {
+            "providerId": "generic-capability-invocation",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution",
             "operationId": "capture-estate-live-observation-facts.ingest",
-            "kind": "invoke-port",
-            "portId": "capture-estate-live-observation-facts-ingest"
+            "kind": "for-each",
+            "collectionContractId": "capture-estate-live-observation-facts-ingestions.v1",
+            "collectionValuePath": "/ingestions",
+            "elementContractId": "capture-estate-live-observation-facts-ingestion.v1",
+            "bodyCapabilityId": "generic-capability-invocation.v1",
+            "maximumIterations": 1
           },
           {
             "operationId": "capture-estate-live-observation-facts.answer",
@@ -883,110 +895,114 @@
                 }
               },
               "value": {
-                "op": "if",
-                "when": {
-                  "op": "length",
-                  "value": {
-                    "op": "path",
-                    "path": "",
-                    "from": "facts"
-                  }
-                },
-                "then": {
-                  "op": "object",
-                  "fields": {
-                    "executionTarget": {
-                      "op": "literal",
-                      "value": "apply-declared-change"
+                "op": "object",
+                "fields": {
+                  "ingestions": {
+                    "op": "if",
+                    "when": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "",
+                        "from": "facts"
+                      }
                     },
-                    "executionNamespace": {
-                      "op": "literal",
-                      "value": "sidefx:capabilities"
-                    },
-                    "executionScenario": {
-                      "op": "literal",
-                      "value": "apply-declared-change"
-                    },
-                    "inputType": {
-                      "op": "literal",
-                      "value": "json"
-                    },
-                    "dispatchRequest": {
-                      "op": "object",
-                      "fields": {
-                        "contractId": {
-                          "op": "literal",
-                          "value": "declared-change.v1"
-                        },
-                        "changeKind": {
-                          "op": "literal",
-                          "value": "execution-fact-ingestion"
-                        },
-                        "payload": {
+                    "then": {
+                      "op": "array",
+                      "items": [
+                        {
                           "op": "object",
                           "fields": {
-                            "contractId": {
+                            "executionTarget": {
                               "op": "literal",
-                              "value": "execution-fact-ingestion-change.v1"
+                              "value": "apply-declared-change"
                             },
-                            "source": {
+                            "executionNamespace": {
                               "op": "literal",
-                              "value": {
-                                "sourceId": "platform-hosted-execution-v1",
-                                "label": "Hosted execution admissions and outcomes",
-                                "state": "partial"
-                              }
+                              "value": "sidefx:capabilities"
                             },
-                            "facts": {
-                              "op": "path",
-                              "path": "",
-                              "from": "facts"
-                            },
-                            "verificationCapabilityId": {
+                            "executionScenario": {
                               "op": "literal",
-                              "value": "read-estate-execution-coverage"
+                              "value": "apply-declared-change"
                             },
-                            "preflight": {
+                            "inputType": {
                               "op": "literal",
-                              "value": {
-                                "input": {},
-                                "expected": {
-                                  "status": "READ"
+                              "value": "json"
+                            },
+                            "dispatchRequest": {
+                              "op": "object",
+                              "fields": {
+                                "contractId": {
+                                  "op": "literal",
+                                  "value": "declared-change.v1"
+                                },
+                                "changeKind": {
+                                  "op": "literal",
+                                  "value": "execution-fact-ingestion"
+                                },
+                                "payload": {
+                                  "op": "object",
+                                  "fields": {
+                                    "contractId": {
+                                      "op": "literal",
+                                      "value": "execution-fact-ingestion-change.v1"
+                                    },
+                                    "source": {
+                                      "op": "literal",
+                                      "value": {
+                                        "sourceId": "platform-hosted-execution-v1",
+                                        "label": "Hosted execution admissions and outcomes",
+                                        "state": "partial"
+                                      }
+                                    },
+                                    "facts": {
+                                      "op": "path",
+                                      "path": "",
+                                      "from": "facts"
+                                    },
+                                    "verificationCapabilityId": {
+                                      "op": "literal",
+                                      "value": "read-estate-execution-coverage"
+                                    },
+                                    "preflight": {
+                                      "op": "literal",
+                                      "value": {
+                                        "input": {},
+                                        "expected": {
+                                          "status": "READ"
+                                        }
+                                      }
+                                    },
+                                    "route": {
+                                      "op": "literal",
+                                      "value": {
+                                        "resolvedDisposition": "RETURNED"
+                                      }
+                                    }
+                                  }
                                 }
                               }
                             },
-                            "route": {
-                              "op": "literal",
+                            "factCount": {
+                              "op": "length",
                               "value": {
-                                "resolvedDisposition": "RETURNED"
+                                "op": "path",
+                                "path": "",
+                                "from": "facts"
                               }
                             }
                           }
                         }
-                      }
+                      ]
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": []
                     }
                   }
-                },
-                "else": {
-                  "op": "refuse",
-                  "code": "ESTATE_FACTS_NONE"
                 }
               }
             }
-          }
-        },
-        {
-          "portId": "capture-estate-live-observation-facts-ingest",
-          "platformCapabilityId": "generic-capability-invocation.v1",
-          "configuration": {
-            "providerId": "generic-capability-invocation",
-            "authoritySource": "DATABASE",
-            "capabilityIdPath": "executionTarget",
-            "namespacePath": "executionNamespace",
-            "scenarioPath": "executionScenario",
-            "requestPath": "dispatchRequest",
-            "resultPath": "result",
-            "lineageMode": "retain-nested-execution"
           }
         },
         {
@@ -994,115 +1010,149 @@
           "platformCapabilityId": "sda-authority-transformation-port.v1",
           "configuration": {
             "expression": {
-              "op": "let",
-              "bindings": {
-                "receipt": {
-                  "op": "find",
-                  "as": "v",
-                  "where": {
-                    "op": "structural-equals",
-                    "left": {
-                      "op": "lookup",
-                      "value": {
-                        "op": "path",
-                        "path": "",
-                        "from": "v"
-                      },
-                      "path": {
-                        "op": "literal",
-                        "value": "contractId"
-                      }
-                    },
-                    "right": {
+              "op": "if",
+              "when": {
+                "op": "equals",
+                "left": {
+                  "op": "length",
+                  "value": {
+                    "op": "path",
+                    "path": ""
+                  }
+                },
+                "right": {
+                  "op": "literal",
+                  "value": 0
+                }
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "capture-estate-live-observation-facts-result.v1"
+                  },
+                  "status": {
+                    "op": "literal",
+                    "value": "CAPTURED"
+                  },
+                  "facts": {
+                    "op": "literal",
+                    "value": 0
+                  }
+                }
+              },
+              "else": {
+                "op": "let",
+                "bindings": {
+                  "ingested": {
+                    "op": "find",
+                    "as": "r",
+                    "where": {
                       "op": "literal",
-                      "value": "execution-fact-ingestion-receipt.v1"
+                      "value": true
+                    },
+                    "from": {
+                      "op": "path",
+                      "path": ""
                     }
                   },
-                  "from": {
-                    "op": "map",
-                    "as": "row",
-                    "from": {
-                      "op": "flat-map",
-                      "from": {
-                        "op": "path",
-                        "path": "result.result"
-                      },
-                      "as": "set",
-                      "value": {
-                        "op": "path",
-                        "path": "",
-                        "from": "set"
-                      }
-                    },
-                    "value": {
-                      "op": "if",
-                      "when": {
-                        "op": "equals",
-                        "left": {
-                          "op": "type",
-                          "value": {
-                            "op": "path",
-                            "path": "value",
-                            "from": "row"
-                          }
+                  "receipt": {
+                    "op": "find",
+                    "as": "v",
+                    "where": {
+                      "op": "structural-equals",
+                      "left": {
+                        "op": "lookup",
+                        "value": {
+                          "op": "path",
+                          "path": "",
+                          "from": "v"
                         },
-                        "right": {
+                        "path": {
                           "op": "literal",
-                          "value": "string"
+                          "value": "contractId"
                         }
                       },
-                      "then": {
-                        "op": "let",
-                        "bindings": {
-                          "parsed": {
-                            "op": "try-parse-json",
+                      "right": {
+                        "op": "literal",
+                        "value": "execution-fact-ingestion-receipt.v1"
+                      }
+                    },
+                    "from": {
+                      "op": "map",
+                      "as": "row",
+                      "from": {
+                        "op": "flat-map",
+                        "from": {
+                          "op": "path",
+                          "path": "result.result",
+                          "from": "ingested"
+                        },
+                        "as": "set",
+                        "value": {
+                          "op": "path",
+                          "path": "",
+                          "from": "set"
+                        }
+                      },
+                      "value": {
+                        "op": "if",
+                        "when": {
+                          "op": "equals",
+                          "left": {
+                            "op": "type",
                             "value": {
                               "op": "path",
                               "path": "value",
                               "from": "row"
                             }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "string"
                           }
                         },
-                        "value": {
-                          "op": "path",
-                          "path": "value",
-                          "from": "parsed"
+                        "then": {
+                          "op": "let",
+                          "bindings": {
+                            "parsed": {
+                              "op": "try-parse-json",
+                              "value": {
+                                "op": "path",
+                                "path": "value",
+                                "from": "row"
+                              }
+                            }
+                          },
+                          "value": {
+                            "op": "path",
+                            "path": "value",
+                            "from": "parsed"
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": null
                         }
-                      },
-                      "else": {
-                        "op": "literal",
-                        "value": null
                       }
                     }
                   }
-                }
-              },
-              "value": {
-                "op": "if",
-                "when": {
+                },
+                "value": {
                   "op": "if",
                   "when": {
-                    "op": "structural-equals",
-                    "left": {
-                      "op": "path",
-                      "path": "result.contractId"
-                    },
-                    "right": {
-                      "op": "literal",
-                      "value": "declared-change-receipt.v1"
-                    }
-                  },
-                  "then": {
                     "op": "if",
                     "when": {
                       "op": "structural-equals",
                       "left": {
                         "op": "path",
-                        "path": "result.disposition"
+                        "path": "result.contractId",
+                        "from": "ingested"
                       },
                       "right": {
                         "op": "literal",
-                        "value": "COMMITTED"
+                        "value": "declared-change-receipt.v1"
                       }
                     },
                     "then": {
@@ -1111,24 +1161,43 @@
                         "op": "structural-equals",
                         "left": {
                           "op": "path",
-                          "path": "status",
-                          "from": "receipt"
+                          "path": "result.disposition",
+                          "from": "ingested"
                         },
                         "right": {
                           "op": "literal",
-                          "value": "INGESTED"
+                          "value": "COMMITTED"
                         }
                       },
                       "then": {
-                        "op": "structural-equals",
-                        "left": {
-                          "op": "path",
-                          "path": "summary.conflictsWithheld",
-                          "from": "receipt"
+                        "op": "if",
+                        "when": {
+                          "op": "structural-equals",
+                          "left": {
+                            "op": "path",
+                            "path": "status",
+                            "from": "receipt"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "INGESTED"
+                          }
                         },
-                        "right": {
+                        "then": {
+                          "op": "structural-equals",
+                          "left": {
+                            "op": "path",
+                            "path": "summary.conflictsWithheld",
+                            "from": "receipt"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 0
+                          }
+                        },
+                        "else": {
                           "op": "literal",
-                          "value": 0
+                          "value": false
                         }
                       },
                       "else": {
@@ -1141,39 +1210,40 @@
                       "value": false
                     }
                   },
-                  "else": {
-                    "op": "literal",
-                    "value": false
-                  }
-                },
-                "then": {
-                  "op": "object",
-                  "fields": {
-                    "contractId": {
-                      "op": "literal",
-                      "value": "capture-estate-live-observation-facts-result.v1"
-                    },
-                    "status": {
-                      "op": "literal",
-                      "value": "CAPTURED"
-                    },
-                    "summary": {
-                      "op": "path",
-                      "path": "summary",
-                      "from": "receipt"
+                  "then": {
+                    "op": "object",
+                    "fields": {
+                      "contractId": {
+                        "op": "literal",
+                        "value": "capture-estate-live-observation-facts-result.v1"
+                      },
+                      "status": {
+                        "op": "literal",
+                        "value": "CAPTURED"
+                      },
+                      "summary": {
+                        "op": "path",
+                        "path": "summary",
+                        "from": "receipt"
+                      },
+                      "facts": {
+                        "op": "path",
+                        "path": "factCount",
+                        "from": "ingested"
+                      }
                     }
-                  }
-                },
-                "else": {
-                  "op": "object",
-                  "fields": {
-                    "code": {
-                      "op": "literal",
-                      "value": "CELL_EXECUTION_FAILED"
-                    },
-                    "message": {
-                      "op": "literal",
-                      "value": "ESTATE_INGESTION_OUTCOME_UNCONFIRMED"
+                  },
+                  "else": {
+                    "op": "object",
+                    "fields": {
+                      "code": {
+                        "op": "literal",
+                        "value": "CELL_EXECUTION_FAILED"
+                      },
+                      "message": {
+                        "op": "literal",
+                        "value": "ESTATE_INGESTION_OUTCOME_UNCONFIRMED"
+                      }
                     }
                   }
                 }
@@ -1211,6 +1281,18 @@
           "schema": {
             "type": "object"
           }
+        },
+        "capture-estate-live-observation-facts-ingestion.v1": {
+          "schemaRef": "capture-estate-live-observation-facts-ingestion.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "capture-estate-live-observation-facts-ingestions.v1": {
+          "schemaRef": "capture-estate-live-observation-facts-ingestions.v1.schema.json",
+          "schema": {
+            "type": "array"
+          }
         }
       }
     }
@@ -1233,7 +1315,7 @@
       "owning_capability_id": "capture-estate-live-observation-facts",
       "input_id": "capture-estate-live-observation-facts-request",
       "event_id": "capture-estate-live-observation-facts-requested",
-      "responsibility": "its facts are derived and ingested through apply-declared-change",
+      "responsibility": "its facts are derived from the events it is given and ingested through apply-declared-change; events with no fact are captured with none",
       "outcome_id": "capture-estate-live-observation-facts-outcome",
       "scenario_definition_digest": "KVEq65tzE84sX2QRtacoTpflAH5Zj7eoRxtgd86WLu8="
     }
