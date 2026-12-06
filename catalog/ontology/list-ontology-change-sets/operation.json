@@ -1,0 +1,26 @@
+{
+  "operationId": "list-ontology-change-sets",
+  "method": "GET",
+  "path": "/ontology/change-sets",
+  "callers": [
+    "user"
+  ],
+  "resolves": {
+    "kind": "capability",
+    "capabilityId": "list-ontology-change-sets",
+    "outputContractId": "ontology-change-set-list.v1",
+    "timeoutMilliseconds": 90000
+  },
+  "input": {
+    "principalId": "$caller.principalId"
+  },
+  "meaning": "The change sets the caller kept, newest first, each once as its newest keep among their 24 newest answered it, with its finding, subject, status and author: the list the ontology maintenance screens' Change sets draws, through the host catalog's list-ontology-change-sets.",
+  "telemetry": "ontology.change-sets",
+  "segments": {
+    "0": "",
+    "1": "sfx",
+    "2": "v1",
+    "3": "ontology",
+    "4": "change-sets"
+  }
+}

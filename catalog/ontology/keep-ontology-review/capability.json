@@ -1,0 +1,332 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "keep-ontology-review",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "keep-ontology-review",
+  "graphSource": {
+    "capabilityId": "keep-ontology-review",
+    "rootScenarioId": "keep-ontology-review",
+    "scenarios": [
+      {
+        "scenarioId": "keep-ontology-review",
+        "input": {
+          "inputId": "keep-ontology-review-request",
+          "contract": {
+            "contractId": "keep-ontology-review-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "keep-ontology-review-requested",
+          "executionAuthorityId": "keep-ontology-review.v1"
+        },
+        "outcome": {
+          "outcomeId": "keep-ontology-review-outcome",
+          "contract": {
+            "contractId": "ontology-review-kept.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "keep-ontology-review",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "executionAuthorities": [
+      {
+        "id": "keep-ontology-review.v1",
+        "owningScenarioId": "keep-ontology-review",
+        "operations": [
+          {
+            "operationId": "keep-ontology-review.answer",
+            "kind": "invoke-port",
+            "portId": "keep-ontology-review-answer"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "portBindings": [
+        {
+          "portId": "keep-ontology-review-answer",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "review"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "object"
+                  }
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": "review.read"
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "object"
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "structural-equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "review.read.at"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "string"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "length",
+                            "value": {
+                              "op": "path",
+                              "path": "review.read.at"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 0
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "structural-equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "review.findings"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "array"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": true
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "else": {
+                  "op": "literal",
+                  "value": false
+                }
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "ontology-review-kept.v1"
+                  },
+                  "status": {
+                    "op": "literal",
+                    "value": "KEPT"
+                  },
+                  "code": {
+                    "op": "literal",
+                    "value": null
+                  },
+                  "review": {
+                    "op": "path",
+                    "path": "review"
+                  }
+                }
+              },
+              "else": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "ontology-review-kept.v1"
+                  },
+                  "status": {
+                    "op": "literal",
+                    "value": "REFUSED"
+                  },
+                  "code": {
+                    "op": "literal",
+                    "value": "ONTOLOGY_REVIEW_INVALID"
+                  },
+                  "review": {
+                    "op": "literal",
+                    "value": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "projectionBindings": [],
+      "interfaces": [
+        {
+          "interfaceId": "keep-ontology-review-cli",
+          "kind": "cli",
+          "rootScenarioId": "keep-ontology-review",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "keep-ontology-review-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ]
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "keep-ontology-review-request.v1": {
+          "schemaRef": "keep-ontology-review-request.v1.schema.json",
+          "schema": {
+            "type": "object",
+            "required": [
+              "review"
+            ],
+            "properties": {
+              "review": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "ontology-review-kept.v1": {
+          "schemaRef": "ontology-review-kept.v1.schema.json",
+          "schema": {
+            "type": "object",
+            "required": [
+              "contractId",
+              "status",
+              "code",
+              "review"
+            ],
+            "properties": {
+              "contractId": {
+                "const": "ontology-review-kept.v1"
+              },
+              "status": {
+                "enum": [
+                  "KEPT",
+                  "REFUSED"
+                ]
+              },
+              "code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "review": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "keep-ontology-review-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "keep-ontology-review",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "keep-ontology-review",
+      "input_id": "keep-ontology-review-request",
+      "event_id": "keep-ontology-review-requested",
+      "responsibility": "Keep a review the ontology maintenance screens laid out as this run's output, as sent, once it is a review.",
+      "outcome_id": "keep-ontology-review-outcome",
+      "scenario_definition_digest": "R34OuJa/2+U2QYYiGV/0gVkdF1JZ8fsS8pF1VfHDttc="
+    }
+  ]
+}

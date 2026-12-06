@@ -238,6 +238,38 @@ Read with a signed-in session at 14:36 UTC, each answered 200:
 These reads are diagnostics made with the client's session, not a
 declared acceptance. Whether a read admitted a run was not checked.
 
+The screens' other backends followed on the same Pod, each generation
+published over the one before it:
+
+| Generation | Catalog | Publish | Activation | What changed |
+| --- | --- | --- | --- | --- |
+| 15 | `sha256:0d9f8ee3a6650434429f17b97a12cf90fecf2486a98dd5dc81945ef7e6111114` | `ff44eb8b-0584-8f1a-d277-82f0169d8a28` | `d0c74c82-a43c-08d5-e2a6-7dbe7e79a856` | `read-ontology-declaration-set`, the batched read |
+| 16 | `sha256:2826ffb42538af6cb80801f2f5865d21da1f2aff1938470b9acacfc1e5d22269` | `630f4322-5418-a2e4-92e9-99a4851c93ad` | `92614fd8-b38d-0c2b-5b6e-18edbad66f5f` | the page checked by a refuse in the graph; it failed every invalid page |
+| 17 | `sha256:6a3e9bfac6f55e304171b961297db09223e80af7c058a9eb9c8598d8e42b85d4` | `2e0bcef8-b08a-62cb-1b82-ceae504182a3` | `f6647424-5dae-a2ef-dfee-e62d2dac2102` | refusals answered as values; `keep-ontology-review`, `list-ontology-reviews` (`GET /ontology/reviews`) |
+| 18 | `sha256:59c470b940e0e3fbdafea5d196cef7bd06feed2e6350498c4935e772fd9d9e4b` | `ece379cd-e831-52ec-3666-52415944372f` | `665e3a9a-a9eb-9939-6def-c8d57ca84399` | `keep-ontology-change-set`, `list-ontology-change-sets` (`GET /ontology/change-sets`), `read-ontology-change-set` (`GET /ontology/change-sets/{runId}`) |
+| 19 | `sha256:9cdca80224acdff52ea4f5db8bd39d2640351373202951e7b601b7bebb9ee484` | `43ce72b3-abe8-438a-07e1-0734ac2028b8` | `705f8e74-372a-5ea5-3c00-f2e61a3104da`, pointer `1796573102711619` | the batched read's page bound, 8 |
+
+Generation 19 is the active catalog: 27 capabilities and 24 routes. The
+runs and reads that prove each backend are cited in its feature. Two
+findings bear on the host:
+
+- A `refuse` inside a transformation never fails a run. The kernel's
+  mechanic provider catches it and answers the cell's input (SDA
+  `c919dab7`, `SemanticExecutionGraphMechanicProvider.cs` lines 39 to 43),
+  so generation 16's invalid pages reached the fold as requests and failed
+  `FOR_EACH_COLLECTION_REJECTED`. The backends answer refusals as values.
+- A page of 16 whole declarations stopped its run's events: at
+  15:37:09 UTC, 4 min 11 s into run `0378af1e-2584-4c26-c7f9-dcd0b67769cf`,
+  the bookkeeping kernel overran its 58 s answer bound projecting them
+  (`project-api-run-events {"code": "KERNEL_TIMEOUT"}`), and the host
+  stopped following the run. The estate's details request names no sets,
+  so each nested read carries the whole declaration (178,640 to 749,844
+  bytes among those measured) and every one is in the run's events.
+  Pages of 4 and 8 of the same declarations completed (runs
+  `ca1d40d0-a8d1-6e3d-5933-9932b7538e91` in 58 s and
+  `73ef39b8-5fe4-5bd2-a2cd-1179e3c65450` in 110 s), so generation 19 bounds
+  a page at 8. The orphaned run's worker was not read.
+
 On revision 8, attempt `bccc2dfb-6a81-47b1-bb26-9ea1a9e92c14` is
 `ACCEPTED`: T1 through T9 `PASSED` and its delivery proof `FULFILLED`
 (`docs/gke-staging-2026-12-06`). T7 began 101.5 s into the 170 s budget

@@ -1,0 +1,747 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "keep-ontology-change-set",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "keep-ontology-change-set",
+  "graphSource": {
+    "capabilityId": "keep-ontology-change-set",
+    "rootScenarioId": "keep-ontology-change-set",
+    "scenarios": [
+      {
+        "scenarioId": "keep-ontology-change-set",
+        "input": {
+          "inputId": "keep-ontology-change-set-request",
+          "contract": {
+            "contractId": "keep-ontology-change-set-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "keep-ontology-change-set-requested",
+          "executionAuthorityId": "keep-ontology-change-set.v1"
+        },
+        "outcome": {
+          "outcomeId": "keep-ontology-change-set-outcome",
+          "contract": {
+            "contractId": "ontology-change-set-kept.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "keep-ontology-change-set",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "executionAuthorities": [
+      {
+        "id": "keep-ontology-change-set.v1",
+        "owningScenarioId": "keep-ontology-change-set",
+        "operations": [
+          {
+            "operationId": "keep-ontology-change-set.answer",
+            "kind": "invoke-port",
+            "portId": "keep-ontology-change-set-answer"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "portBindings": [
+        {
+          "portId": "keep-ontology-change-set-answer",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "type",
+                    "value": {
+                      "op": "path",
+                      "path": "changeSet"
+                    }
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "object"
+                  }
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "path",
+                      "path": "changeSet.$schema"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "contracts/change-set.schema.json"
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "structural-equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "changeSet.id"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "string"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "matches",
+                        "value": {
+                          "op": "path",
+                          "path": "changeSet.id"
+                        },
+                        "pattern": "^cs-[0-9]{4}$"
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "structural-equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "changeSet.title"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "string"
+                            }
+                          },
+                          "then": {
+                            "op": "if",
+                            "when": {
+                              "op": "greater-than",
+                              "left": {
+                                "op": "length",
+                                "value": {
+                                  "op": "path",
+                                  "path": "changeSet.title"
+                                }
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": 0
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": true
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "structural-equals",
+                            "left": {
+                              "op": "type",
+                              "value": {
+                                "op": "path",
+                                "path": "changeSet.status"
+                              }
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "string"
+                            }
+                          },
+                          "then": {
+                            "op": "if",
+                            "when": {
+                              "op": "includes",
+                              "in": {
+                                "op": "literal",
+                                "value": [
+                                  "draft",
+                                  "awaiting-evidence",
+                                  "awaiting-decision"
+                                ]
+                              },
+                              "value": {
+                                "op": "path",
+                                "path": "changeSet.status"
+                              }
+                            },
+                            "then": {
+                              "op": "if",
+                              "when": {
+                                "op": "if",
+                                "when": {
+                                  "op": "structural-equals",
+                                  "left": {
+                                    "op": "type",
+                                    "value": {
+                                      "op": "path",
+                                      "path": "changeSet.finding"
+                                    }
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": "string"
+                                  }
+                                },
+                                "then": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "greater-than",
+                                    "left": {
+                                      "op": "length",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "changeSet.finding"
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "literal",
+                                      "value": 0
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "literal",
+                                    "value": true
+                                  },
+                                  "else": {
+                                    "op": "literal",
+                                    "value": false
+                                  }
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": false
+                                }
+                              },
+                              "then": {
+                                "op": "if",
+                                "when": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "structural-equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "changeSet.level"
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "literal",
+                                      "value": "string"
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "greater-than",
+                                      "left": {
+                                        "op": "length",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "changeSet.level"
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "literal",
+                                        "value": 0
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "literal",
+                                      "value": true
+                                    },
+                                    "else": {
+                                      "op": "literal",
+                                      "value": false
+                                    }
+                                  },
+                                  "else": {
+                                    "op": "literal",
+                                    "value": false
+                                  }
+                                },
+                                "then": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "structural-equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "changeSet.subject"
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "literal",
+                                      "value": "object"
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "structural-equals",
+                                        "left": {
+                                          "op": "type",
+                                          "value": {
+                                            "op": "path",
+                                            "path": "changeSet.subject.id"
+                                          }
+                                        },
+                                        "right": {
+                                          "op": "literal",
+                                          "value": "string"
+                                        }
+                                      },
+                                      "then": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "greater-than",
+                                          "left": {
+                                            "op": "length",
+                                            "value": {
+                                              "op": "path",
+                                              "path": "changeSet.subject.id"
+                                            }
+                                          },
+                                          "right": {
+                                            "op": "literal",
+                                            "value": 0
+                                          }
+                                        },
+                                        "then": {
+                                          "op": "literal",
+                                          "value": true
+                                        },
+                                        "else": {
+                                          "op": "literal",
+                                          "value": false
+                                        }
+                                      },
+                                      "else": {
+                                        "op": "literal",
+                                        "value": false
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "structural-equals",
+                                          "left": {
+                                            "op": "type",
+                                            "value": {
+                                              "op": "path",
+                                              "path": "changeSet.changes"
+                                            }
+                                          },
+                                          "right": {
+                                            "op": "literal",
+                                            "value": "array"
+                                          }
+                                        },
+                                        "then": {
+                                          "op": "if",
+                                          "when": {
+                                            "op": "greater-than",
+                                            "left": {
+                                              "op": "length",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "changeSet.changes"
+                                              }
+                                            },
+                                            "right": {
+                                              "op": "literal",
+                                              "value": 0
+                                            }
+                                          },
+                                          "then": {
+                                            "op": "literal",
+                                            "value": true
+                                          },
+                                          "else": {
+                                            "op": "literal",
+                                            "value": false
+                                          }
+                                        },
+                                        "else": {
+                                          "op": "literal",
+                                          "value": false
+                                        }
+                                      },
+                                      "then": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "if",
+                                          "when": {
+                                            "op": "structural-equals",
+                                            "left": {
+                                              "op": "type",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "changeSet.checks"
+                                              }
+                                            },
+                                            "right": {
+                                              "op": "literal",
+                                              "value": "array"
+                                            }
+                                          },
+                                          "then": {
+                                            "op": "if",
+                                            "when": {
+                                              "op": "greater-than",
+                                              "left": {
+                                                "op": "length",
+                                                "value": {
+                                                  "op": "path",
+                                                  "path": "changeSet.checks"
+                                                }
+                                              },
+                                              "right": {
+                                                "op": "literal",
+                                                "value": 0
+                                              }
+                                            },
+                                            "then": {
+                                              "op": "literal",
+                                              "value": true
+                                            },
+                                            "else": {
+                                              "op": "literal",
+                                              "value": false
+                                            }
+                                          },
+                                          "else": {
+                                            "op": "literal",
+                                            "value": false
+                                          }
+                                        },
+                                        "then": {
+                                          "op": "if",
+                                          "when": {
+                                            "op": "structural-equals",
+                                            "left": {
+                                              "op": "type",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "changeSet.recurrence"
+                                              }
+                                            },
+                                            "right": {
+                                              "op": "literal",
+                                              "value": "object"
+                                            }
+                                          },
+                                          "then": {
+                                            "op": "if",
+                                            "when": {
+                                              "op": "if",
+                                              "when": {
+                                                "op": "structural-equals",
+                                                "left": {
+                                                  "op": "type",
+                                                  "value": {
+                                                    "op": "path",
+                                                    "path": "changeSet.by"
+                                                  }
+                                                },
+                                                "right": {
+                                                  "op": "literal",
+                                                  "value": "string"
+                                                }
+                                              },
+                                              "then": {
+                                                "op": "if",
+                                                "when": {
+                                                  "op": "greater-than",
+                                                  "left": {
+                                                    "op": "length",
+                                                    "value": {
+                                                      "op": "path",
+                                                      "path": "changeSet.by"
+                                                    }
+                                                  },
+                                                  "right": {
+                                                    "op": "literal",
+                                                    "value": 0
+                                                  }
+                                                },
+                                                "then": {
+                                                  "op": "literal",
+                                                  "value": true
+                                                },
+                                                "else": {
+                                                  "op": "literal",
+                                                  "value": false
+                                                }
+                                              },
+                                              "else": {
+                                                "op": "literal",
+                                                "value": false
+                                              }
+                                            },
+                                            "then": {
+                                              "op": "literal",
+                                              "value": true
+                                            },
+                                            "else": {
+                                              "op": "literal",
+                                              "value": false
+                                            }
+                                          },
+                                          "else": {
+                                            "op": "literal",
+                                            "value": false
+                                          }
+                                        },
+                                        "else": {
+                                          "op": "literal",
+                                          "value": false
+                                        }
+                                      },
+                                      "else": {
+                                        "op": "literal",
+                                        "value": false
+                                      }
+                                    },
+                                    "else": {
+                                      "op": "literal",
+                                      "value": false
+                                    }
+                                  },
+                                  "else": {
+                                    "op": "literal",
+                                    "value": false
+                                  }
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": false
+                                }
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "else": {
+                  "op": "literal",
+                  "value": false
+                }
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "ontology-change-set-kept.v1"
+                  },
+                  "status": {
+                    "op": "literal",
+                    "value": "KEPT"
+                  },
+                  "code": {
+                    "op": "literal",
+                    "value": null
+                  },
+                  "changeSet": {
+                    "op": "path",
+                    "path": "changeSet"
+                  }
+                }
+              },
+              "else": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "ontology-change-set-kept.v1"
+                  },
+                  "status": {
+                    "op": "literal",
+                    "value": "REFUSED"
+                  },
+                  "code": {
+                    "op": "literal",
+                    "value": "ONTOLOGY_CHANGE_SET_INVALID"
+                  },
+                  "changeSet": {
+                    "op": "literal",
+                    "value": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "projectionBindings": [],
+      "interfaces": [
+        {
+          "interfaceId": "keep-ontology-change-set-cli",
+          "kind": "cli",
+          "rootScenarioId": "keep-ontology-change-set",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "keep-ontology-change-set-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ]
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "keep-ontology-change-set-request.v1": {
+          "schemaRef": "keep-ontology-change-set-request.v1.schema.json",
+          "schema": {
+            "type": "object",
+            "required": [
+              "changeSet"
+            ],
+            "properties": {
+              "changeSet": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "ontology-change-set-kept.v1": {
+          "schemaRef": "ontology-change-set-kept.v1.schema.json",
+          "schema": {
+            "type": "object",
+            "required": [
+              "contractId",
+              "status",
+              "code",
+              "changeSet"
+            ],
+            "properties": {
+              "contractId": {
+                "const": "ontology-change-set-kept.v1"
+              },
+              "status": {
+                "enum": [
+                  "KEPT",
+                  "REFUSED"
+                ]
+              },
+              "code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "changeSet": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "keep-ontology-change-set-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "keep-ontology-change-set",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "keep-ontology-change-set",
+      "input_id": "keep-ontology-change-set-request",
+      "event_id": "keep-ontology-change-set-requested",
+      "responsibility": "Keep a change set a person drafted on the ontology maintenance screens as this run's output, as sent, once it is a change set.",
+      "outcome_id": "keep-ontology-change-set-outcome",
+      "scenario_definition_digest": "SI1zj4XzMeQxjVHZBF+5AJzj1bcP+9ho1s3zbf/bppc="
+    }
+  ]
+}

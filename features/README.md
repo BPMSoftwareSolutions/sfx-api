@@ -228,6 +228,14 @@ not served.
 | [list-ontology-declarations](list-ontology-declarations.feature) | published host capability, the maintenance screens' catalogue | 4 | | | | 2 | 1 | 1 | |
 | [read-ontology-declaration](read-ontology-declaration.feature) | published host capability, a declaration in full for the maintenance screens | 4 | | | | 2 | 1 | 1 | |
 | [read-ontology-topology](read-ontology-topology.feature) | published host capability, the maintenance screens' topology | 4 | | | | 2 | 1 | 1 | |
+| [read-ontology-declaration-set](read-ontology-declaration-set.feature) | published host capability, Run checks' page of up to 8 declarations, a run | 6 | | | 5 |  |  | 1 | |
+| [keep-ontology-review](keep-ontology-review.feature) | published host capability, keeps a review as a run's output | 3 | | | 2 |  |  | 1 | |
+| [list-ontology-reviews](list-ontology-reviews.feature) | published host capability, Quality trends' history | 4 | | | 2 |  | 1 | 1 | |
+| [keep-ontology-change-set](keep-ontology-change-set.feature) | published host capability, keeps a change set draft as a run's output | 3 | | | 2 |  |  | 1 | |
+| [list-ontology-change-sets](list-ontology-change-sets.feature) | published host capability, the Change sets list | 4 | | | 2 |  | 1 | 1 | |
+| [read-ontology-change-set](read-ontology-change-set.feature) | published host capability, one kept change set | 4 | | | 2 |  | 1 | 1 | |
+| [submit-ontology-change-set](submit-ontology-change-set.feature) | proposed capability, a change set handed to the estate's governed change | 3 | | |  |  |  | 3 | |
+| [apply-estate-sql-change](apply-estate-sql-change.feature) | proposed capability, an estate SQL change through the API's catalog | 3 | | |  |  |  | 3 | |
 | [sfx-api-ingress-resolve](sfx-api-ingress-resolve.feature) | provider capability | 18 | | | 1 | 8 | 5 | 4 | |
 | [sfx-api-ingress-compose](sfx-api-ingress-compose.feature) | provider capability | 9 | | | 1 | 1 | 4 | 3 | |
 | [sfx-api-run-trace-encode](sfx-api-run-trace-encode.feature) | provider capability | 8 | | | 2 | 1 | 1 | 4 | |
@@ -259,7 +267,7 @@ not served.
 | [read-estate-drawing-changes](read-estate-drawing-changes.feature) | read-estate-drawing-changes | 14 | | | | | 7 | 2 | 5 |
 | [capture-estate-live-observation](capture-estate-live-observation.feature) | capture-estate-live-observation | 13 | 2 | | | | 1 | 3 | 9 |
 | [durable-credential-vault](durable-credential-vault.feature) | the container's vault | 10 | 9 | | | | 2 | 6 | 2 |
-| **Total** | | **439** | **57** | **5** | **23** | **33** | **141** | **211** | **26** |
+| **Total** | | **469** | **57** | **5** | **38** | **33** | **144** | **223** | **26** |
 
 Findings: 26 hidden authority, 15 fallbacks and 32 misaligned.
 
@@ -440,11 +448,25 @@ Where the design departs from the record, checked on 2026-12-05:
   answers the estate's read as it comes, with its own GET operation in the catalog: `/ontology/declarations`
   (list-ontology-declarations), `/ontology/declarations/{id}` (read-ontology-declaration) and `/ontology/topology`
   (read-ontology-topology). All three are active on staging since catalog generation 14 and answered 200 on revision
-  9 (deploy/gke/README.md). The screens still call the `/circuits` routes; moving them is sfx-platform's change. The
-  details read refuses every declaration whose reading has no execution operation. Its repair is written and retained
-  but refused by the estate's engineering-change size bound, which waits on the owner (read-capability-details.feature).
-  sfx-platform's request of 2026-12-06 (`docs/request-ontology-maintenance-backends-2026-12-06.md`) names three more:
-  a batched declarations read, a review history, and change sets.
+  9 (deploy/gke/README.md). sfx-platform has moved the screens to them in its working tree (its
+  `docs/ontology-maintenance/integration-status.md`). The details read refuses every declaration whose reading has no
+  execution operation. Its repair is written and retained but not applied. The owner's direction of 2026-12-06 puts it,
+  and every estate SQL change, through the API: "The capability catalogue should provide everything we need to make
+  SQL changes cleanly via the API." That capability is not built yet (read-capability-details.feature).
+  sfx-platform's request of 2026-12-06 (`docs/request-ontology-maintenance-backends-2026-12-06.md`) names three more,
+  built the same day from the owner's direction ("approved, raise the limit and build the batch read next") and the
+  owner's three change surfaces (docs/stable-evolvable-execution-surface.md):
+  - call 1, a batched declarations read: read-ontology-declaration-set, a run the person starts, up to 16 declarations a
+    run, with named sets;
+  - call 2, a review history: keep-ontology-review keeps a review as a run's output, and list-ontology-reviews answers
+    `GET /ontology/reviews`, the caller's six newest;
+  - call 3, change sets: the API keeps a draft, not the estate. keep-ontology-change-set keeps it as a run's output,
+    list-ontology-change-sets answers `GET /ontology/change-sets` and read-ontology-change-set answers
+    `GET /ontology/change-sets/{runId}`. Submitting hands a change set to the estate's governed change
+    (open-capability-change); that, validation and the recurrence rule are not built
+    (submit-ontology-change-set.feature).
+  The hosted kernel passes a refuse inside a transformation through as the cell's input instead of failing the run, so
+  each of these answers a refusal as a value (read-ontology-declaration-set.feature).
 
 ## Where the earlier features went
 

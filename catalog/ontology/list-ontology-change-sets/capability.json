@@ -1,0 +1,924 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "list-ontology-change-sets",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "list-ontology-change-sets",
+  "graphSource": {
+    "capabilityId": "list-ontology-change-sets",
+    "rootScenarioId": "list-ontology-change-sets",
+    "scenarios": [
+      {
+        "scenarioId": "list-ontology-change-sets",
+        "input": {
+          "inputId": "list-ontology-change-sets-request",
+          "contract": {
+            "contractId": "list-ontology-change-sets-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "list-ontology-change-sets-requested",
+          "executionAuthorityId": "list-ontology-change-sets.v1"
+        },
+        "outcome": {
+          "outcomeId": "list-ontology-change-sets-outcome",
+          "contract": {
+            "contractId": "ontology-change-set-list-state.v1"
+          },
+          "terminal": false
+        }
+      },
+      {
+        "scenarioId": "list-ontology-change-sets-read",
+        "input": {
+          "inputId": "list-ontology-change-sets-read-request",
+          "contract": {
+            "contractId": "ontology-change-set-list-state.v1"
+          }
+        },
+        "event": {
+          "eventId": "list-ontology-change-sets-read-requested",
+          "executionAuthorityId": "list-ontology-change-sets-read.v1"
+        },
+        "outcome": {
+          "outcomeId": "list-ontology-change-sets-read-outcome",
+          "contract": {
+            "contractId": "ontology-change-set-list.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "list-ontology-change-sets",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      },
+      {
+        "scenarioId": "list-ontology-change-sets-read",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [
+      {
+        "transitionId": "list-ontology-change-sets.list-ontology-change-sets-read",
+        "from": {
+          "scenarioId": "list-ontology-change-sets",
+          "outcomeId": "list-ontology-change-sets-outcome",
+          "contractId": "ontology-change-set-list-state.v1"
+        },
+        "to": {
+          "scenarioId": "list-ontology-change-sets-read",
+          "inputId": "list-ontology-change-sets-read-request",
+          "contractId": "ontology-change-set-list-state.v1"
+        },
+        "topologyKind": "sequence"
+      }
+    ],
+    "executionAuthorities": [
+      {
+        "id": "list-ontology-change-sets.v1",
+        "owningScenarioId": "list-ontology-change-sets",
+        "operations": [
+          {
+            "operationId": "list-ontology-change-sets.prepare",
+            "kind": "invoke-port",
+            "portId": "list-ontology-change-sets-prepare"
+          },
+          {
+            "operationId": "list-ontology-change-sets.list",
+            "kind": "invoke-port",
+            "portId": "list-ontology-change-sets-list"
+          },
+          {
+            "operationId": "list-ontology-change-sets.state",
+            "kind": "invoke-port",
+            "portId": "list-ontology-change-sets-state"
+          }
+        ]
+      },
+      {
+        "id": "list-ontology-change-sets-read.v1",
+        "owningScenarioId": "list-ontology-change-sets-read",
+        "operations": [
+          {
+            "providerId": "generic-capability-invocation",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution",
+            "operationId": "list-ontology-change-sets-read.read",
+            "kind": "for-each",
+            "collectionContractId": "ontology-change-set-reads.v1",
+            "collectionValuePath": "/reads",
+            "elementContractId": "ontology-change-set-read.v1",
+            "bodyCapabilityId": "generic-capability-invocation.v1",
+            "maximumIterations": 24
+          },
+          {
+            "operationId": "list-ontology-change-sets-read.answer",
+            "kind": "invoke-port",
+            "portId": "list-ontology-change-sets-read-answer"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "portBindings": [
+        {
+          "portId": "list-ontology-change-sets-prepare",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "object",
+              "fields": {
+                "executionTarget": {
+                  "op": "literal",
+                  "value": "list-retained-runs"
+                },
+                "executionNamespace": {
+                  "op": "literal",
+                  "value": "sidefx:capabilities"
+                },
+                "executionScenario": {
+                  "op": "literal",
+                  "value": "list-retained-runs"
+                },
+                "inputType": {
+                  "op": "literal",
+                  "value": "json"
+                },
+                "dispatchRequest": {
+                  "op": "object",
+                  "fields": {
+                    "principalId": {
+                      "op": "path",
+                      "path": "principalId"
+                    },
+                    "capabilityId": {
+                      "op": "literal",
+                      "value": "keep-ontology-change-set"
+                    },
+                    "limit": {
+                      "op": "literal",
+                      "value": "24"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "portId": "list-ontology-change-sets-list",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "generic-capability-invocation",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        {
+          "portId": "list-ontology-change-sets-state",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "completed": {
+                  "op": "filter",
+                  "from": {
+                    "op": "if",
+                    "when": {
+                      "op": "structural-equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "result.runs"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "array"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "result.runs"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": []
+                    }
+                  },
+                  "as": "run",
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "structural-equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "completedAt",
+                            "from": "run"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "string"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "length",
+                            "value": {
+                              "op": "path",
+                              "path": "completedAt",
+                              "from": "run"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 0
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "structural-equals",
+                        "left": {
+                          "op": "path",
+                          "path": "exitCode",
+                          "from": "run"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 0
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": true
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "kept": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "",
+                    "from": "completed"
+                  },
+                  "as": "done",
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "greater-than",
+                      "left": {
+                        "op": "path",
+                        "path": "",
+                        "from": "doneIndex"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 23
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": false
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "principalId": {
+                    "op": "path",
+                    "path": "principalId",
+                    "from": "root"
+                  },
+                  "listStatus": {
+                    "op": "path",
+                    "path": "result.status"
+                  },
+                  "runs": {
+                    "op": "path",
+                    "path": "",
+                    "from": "kept"
+                  },
+                  "reads": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "",
+                      "from": "kept"
+                    },
+                    "as": "run",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "executionTarget": {
+                          "op": "literal",
+                          "value": "read-run-output"
+                        },
+                        "executionNamespace": {
+                          "op": "literal",
+                          "value": "sidefx:capabilities"
+                        },
+                        "executionScenario": {
+                          "op": "literal",
+                          "value": "read-run-output"
+                        },
+                        "inputType": {
+                          "op": "literal",
+                          "value": "json"
+                        },
+                        "dispatchRequest": {
+                          "op": "object",
+                          "fields": {
+                            "principalId": {
+                              "op": "path",
+                              "path": "principalId",
+                              "from": "root"
+                            },
+                            "runId": {
+                              "op": "path",
+                              "path": "runId",
+                              "from": "run"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "portId": "list-ontology-change-sets-read-answer",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "results": {
+                  "op": "if",
+                  "when": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "type",
+                      "value": {
+                        "op": "path",
+                        "path": ""
+                      }
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "array"
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": ""
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": []
+                  }
+                },
+                "read_": {
+                  "op": "map",
+                  "from": {
+                    "op": "if",
+                    "when": {
+                      "op": "structural-equals",
+                      "left": {
+                        "op": "type",
+                        "value": {
+                          "op": "path",
+                          "path": "runs",
+                          "from": "root"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "array"
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "runs",
+                      "from": "root"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": []
+                    }
+                  },
+                  "as": "run",
+                  "value": {
+                    "op": "let",
+                    "bindings": {
+                      "element": {
+                        "op": "find",
+                        "from": {
+                          "op": "path",
+                          "path": "",
+                          "from": "results"
+                        },
+                        "as": "result",
+                        "where": {
+                          "op": "structural-equals",
+                          "left": {
+                            "op": "path",
+                            "path": "",
+                            "from": "resultIndex"
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "",
+                            "from": "runIndex"
+                          }
+                        }
+                      }
+                    },
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "runId": {
+                          "op": "path",
+                          "path": "runId",
+                          "from": "run"
+                        },
+                        "keptAt": {
+                          "op": "path",
+                          "path": "completedAt",
+                          "from": "run"
+                        },
+                        "readStatus": {
+                          "op": "path",
+                          "path": "result.status",
+                          "from": "element"
+                        },
+                        "contractId": {
+                          "op": "path",
+                          "path": "result.output.contractId",
+                          "from": "element"
+                        },
+                        "outcome": {
+                          "op": "path",
+                          "path": "result.output.status",
+                          "from": "element"
+                        },
+                        "changeSet": {
+                          "op": "path",
+                          "path": "result.output.changeSet",
+                          "from": "element"
+                        }
+                      }
+                    }
+                  }
+                },
+                "kept": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "",
+                    "from": "read_"
+                  },
+                  "as": "entry",
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "structural-equals",
+                      "left": {
+                        "op": "path",
+                        "path": "readStatus",
+                        "from": "entry"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "READ"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "structural-equals",
+                        "left": {
+                          "op": "path",
+                          "path": "contractId",
+                          "from": "entry"
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "ontology-change-set-kept.v1"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "structural-equals",
+                          "left": {
+                            "op": "path",
+                            "path": "outcome",
+                            "from": "entry"
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": "KEPT"
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  }
+                },
+                "newest": {
+                  "op": "filter",
+                  "from": {
+                    "op": "path",
+                    "path": "",
+                    "from": "kept"
+                  },
+                  "as": "entry",
+                  "where": {
+                    "op": "if",
+                    "when": {
+                      "op": "find",
+                      "from": {
+                        "op": "path",
+                        "path": "",
+                        "from": "kept"
+                      },
+                      "as": "other",
+                      "where": {
+                        "op": "if",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "path",
+                            "path": "",
+                            "from": "entryIndex"
+                          },
+                          "right": {
+                            "op": "path",
+                            "path": "",
+                            "from": "otherIndex"
+                          }
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "structural-equals",
+                            "left": {
+                              "op": "path",
+                              "path": "changeSet.id",
+                              "from": "other"
+                            },
+                            "right": {
+                              "op": "path",
+                              "path": "changeSet.id",
+                              "from": "entry"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": true
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": false
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  }
+                }
+              },
+              "value": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "ontology-change-set-list.v1"
+                  },
+                  "status": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "structural-equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "listStatus",
+                            "from": "root"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "string"
+                        }
+                      },
+                      "then": {
+                        "op": "if",
+                        "when": {
+                          "op": "greater-than",
+                          "left": {
+                            "op": "length",
+                            "value": {
+                              "op": "path",
+                              "path": "listStatus",
+                              "from": "root"
+                            }
+                          },
+                          "right": {
+                            "op": "literal",
+                            "value": 0
+                          }
+                        },
+                        "then": {
+                          "op": "literal",
+                          "value": true
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "then": {
+                      "op": "path",
+                      "path": "listStatus",
+                      "from": "root"
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": "FAILED"
+                    }
+                  },
+                  "changeSets": {
+                    "op": "map",
+                    "from": {
+                      "op": "path",
+                      "path": "",
+                      "from": "newest"
+                    },
+                    "as": "entry",
+                    "value": {
+                      "op": "object",
+                      "fields": {
+                        "runId": {
+                          "op": "path",
+                          "path": "runId",
+                          "from": "entry"
+                        },
+                        "keptAt": {
+                          "op": "path",
+                          "path": "keptAt",
+                          "from": "entry"
+                        },
+                        "id": {
+                          "op": "path",
+                          "path": "changeSet.id",
+                          "from": "entry"
+                        },
+                        "title": {
+                          "op": "path",
+                          "path": "changeSet.title",
+                          "from": "entry"
+                        },
+                        "status": {
+                          "op": "path",
+                          "path": "changeSet.status",
+                          "from": "entry"
+                        },
+                        "finding": {
+                          "op": "path",
+                          "path": "changeSet.finding",
+                          "from": "entry"
+                        },
+                        "level": {
+                          "op": "path",
+                          "path": "changeSet.level",
+                          "from": "entry"
+                        },
+                        "subject": {
+                          "op": "path",
+                          "path": "changeSet.subject",
+                          "from": "entry"
+                        },
+                        "by": {
+                          "op": "path",
+                          "path": "changeSet.by",
+                          "from": "entry"
+                        },
+                        "drafted": {
+                          "op": "path",
+                          "path": "changeSet.drafted",
+                          "from": "entry"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "projectionBindings": [],
+      "interfaces": [
+        {
+          "interfaceId": "list-ontology-change-sets-cli",
+          "kind": "cli",
+          "rootScenarioId": "list-ontology-change-sets",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "list-ontology-change-sets-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ]
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "list-ontology-change-sets-request.v1": {
+          "schemaRef": "list-ontology-change-sets-request.v1.schema.json",
+          "schema": {
+            "type": "object",
+            "required": [
+              "principalId"
+            ],
+            "properties": {
+              "principalId": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "ontology-change-set-list-state.v1": {
+          "schemaRef": "ontology-change-set-list-state.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "ontology-change-set-reads.v1": {
+          "schemaRef": "ontology-change-set-reads.v1.schema.json",
+          "schema": {
+            "type": "array"
+          }
+        },
+        "ontology-change-set-read.v1": {
+          "schemaRef": "ontology-change-set-read.v1.schema.json",
+          "schema": {
+            "type": "object"
+          }
+        },
+        "ontology-change-set-list.v1": {
+          "schemaRef": "ontology-change-set-list.v1.schema.json",
+          "schema": {
+            "type": "object",
+            "required": [
+              "contractId",
+              "status",
+              "changeSets"
+            ],
+            "properties": {
+              "contractId": {
+                "const": "ontology-change-set-list.v1"
+              },
+              "changeSets": {
+                "type": "array",
+                "maxItems": 24
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "list-ontology-change-sets-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "list-ontology-change-sets",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "list-ontology-change-sets",
+      "input_id": "list-ontology-change-sets-request",
+      "event_id": "list-ontology-change-sets-requested",
+      "responsibility": "List the change sets the caller kept, newest first, each once as its newest keep answered it.",
+      "outcome_id": "list-ontology-change-sets-outcome",
+      "scenario_definition_digest": "C5SWyVQbIJwyL45F+pDSiv3L+iGsClEG2FDea9DA7ek="
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "operationId": "read-ontology-change-set",
+  "method": "GET",
+  "path": "/ontology/change-sets/{runId}",
+  "callers": [
+    "user"
+  ],
+  "resolves": {
+    "kind": "capability",
+    "capabilityId": "read-ontology-change-set",
+    "outputContractId": "ontology-change-set.v1",
+    "timeoutMilliseconds": 90000
+  },
+  "input": {
+    "principalId": "$caller.principalId",
+    "runId": "$path.runId"
+  },
+  "meaning": "One change set the caller kept, by the run that kept it, as keep-ontology-change-set kept it: what the ontology maintenance screens open from Change sets, through the host catalog's read-ontology-change-set.",
+  "telemetry": "ontology.change-set",
+  "segments": {
+    "0": "",
+    "1": "sfx",
+    "2": "v1",
+    "3": "ontology",
+    "4": "change-sets",
+    "5": {
+      "param": "runId"
+    }
+  }
+}

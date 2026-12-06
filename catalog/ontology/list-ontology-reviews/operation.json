@@ -1,0 +1,26 @@
+{
+  "operationId": "list-ontology-reviews",
+  "method": "GET",
+  "path": "/ontology/reviews",
+  "callers": [
+    "user"
+  ],
+  "resolves": {
+    "kind": "capability",
+    "capabilityId": "list-ontology-reviews",
+    "outputContractId": "ontology-review-history.v1",
+    "timeoutMilliseconds": 90000
+  },
+  "input": {
+    "principalId": "$caller.principalId"
+  },
+  "meaning": "The caller's kept ontology reviews, newest first, up to six from their twelve newest completed keeps, each as keep-ontology-review kept it: the history the ontology maintenance screens' Quality trends draws, through the host catalog's list-ontology-reviews.",
+  "telemetry": "ontology.reviews",
+  "segments": {
+    "0": "",
+    "1": "sfx",
+    "2": "v1",
+    "3": "ontology",
+    "4": "reviews"
+  }
+}

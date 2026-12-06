@@ -1,0 +1,345 @@
+{
+  "contractId": "sfx-api-host-capability.v1",
+  "capabilityId": "read-ontology-change-set",
+  "namespaceId": "sidefx:capabilities",
+  "rootScenarioId": "read-ontology-change-set",
+  "graphSource": {
+    "capabilityId": "read-ontology-change-set",
+    "rootScenarioId": "read-ontology-change-set",
+    "scenarios": [
+      {
+        "scenarioId": "read-ontology-change-set",
+        "input": {
+          "inputId": "read-ontology-change-set-request",
+          "contract": {
+            "contractId": "read-ontology-change-set-request.v1"
+          }
+        },
+        "event": {
+          "eventId": "read-ontology-change-set-requested",
+          "executionAuthorityId": "read-ontology-change-set.v1"
+        },
+        "outcome": {
+          "outcomeId": "read-ontology-change-set-outcome",
+          "contract": {
+            "contractId": "ontology-change-set.v1"
+          },
+          "terminal": true
+        }
+      }
+    ],
+    "scenarioOutcomes": [
+      {
+        "scenarioId": "read-ontology-change-set",
+        "variants": [
+          {
+            "variantId": "RETURNED",
+            "classification": "success"
+          }
+        ]
+      }
+    ],
+    "transitions": [],
+    "executionAuthorities": [
+      {
+        "id": "read-ontology-change-set.v1",
+        "owningScenarioId": "read-ontology-change-set",
+        "operations": [
+          {
+            "operationId": "read-ontology-change-set.prepare",
+            "kind": "invoke-port",
+            "portId": "read-ontology-change-set-prepare"
+          },
+          {
+            "operationId": "read-ontology-change-set.read",
+            "kind": "invoke-port",
+            "portId": "read-ontology-change-set-read"
+          },
+          {
+            "operationId": "read-ontology-change-set.answer",
+            "kind": "invoke-port",
+            "portId": "read-ontology-change-set-answer"
+          }
+        ]
+      }
+    ],
+    "interfaceAuthority": {
+      "interfaceAuthorityType": "consumer-interface-authority.v1",
+      "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+      "contractCatalog": "contracts/contract-catalog.json",
+      "portBindings": [
+        {
+          "portId": "read-ontology-change-set-prepare",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "object",
+              "fields": {
+                "executionTarget": {
+                  "op": "literal",
+                  "value": "read-run-output"
+                },
+                "executionNamespace": {
+                  "op": "literal",
+                  "value": "sidefx:capabilities"
+                },
+                "executionScenario": {
+                  "op": "literal",
+                  "value": "read-run-output"
+                },
+                "inputType": {
+                  "op": "literal",
+                  "value": "json"
+                },
+                "dispatchRequest": {
+                  "op": "object",
+                  "fields": {
+                    "principalId": {
+                      "op": "path",
+                      "path": "principalId"
+                    },
+                    "runId": {
+                      "op": "path",
+                      "path": "runId"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "portId": "read-ontology-change-set-read",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "providerId": "generic-capability-invocation",
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "requestPath": "dispatchRequest",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution"
+          }
+        },
+        {
+          "portId": "read-ontology-change-set-answer",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "if",
+              "when": {
+                "op": "if",
+                "when": {
+                  "op": "structural-equals",
+                  "left": {
+                    "op": "path",
+                    "path": "result.status"
+                  },
+                  "right": {
+                    "op": "literal",
+                    "value": "READ"
+                  }
+                },
+                "then": {
+                  "op": "if",
+                  "when": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "path",
+                      "path": "result.output.contractId"
+                    },
+                    "right": {
+                      "op": "literal",
+                      "value": "ontology-change-set-kept.v1"
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "structural-equals",
+                      "left": {
+                        "op": "path",
+                        "path": "result.output.status"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "KEPT"
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": true
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "else": {
+                  "op": "literal",
+                  "value": false
+                }
+              },
+              "then": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "ontology-change-set.v1"
+                  },
+                  "status": {
+                    "op": "literal",
+                    "value": "READ"
+                  },
+                  "code": {
+                    "op": "literal",
+                    "value": null
+                  },
+                  "runId": {
+                    "op": "path",
+                    "path": "runId",
+                    "from": "root"
+                  },
+                  "changeSet": {
+                    "op": "path",
+                    "path": "result.output.changeSet"
+                  }
+                }
+              },
+              "else": {
+                "op": "object",
+                "fields": {
+                  "contractId": {
+                    "op": "literal",
+                    "value": "ontology-change-set.v1"
+                  },
+                  "status": {
+                    "op": "literal",
+                    "value": "NOT_FOUND"
+                  },
+                  "code": {
+                    "op": "literal",
+                    "value": "ONTOLOGY_CHANGE_SET_NOT_FOUND"
+                  },
+                  "runId": {
+                    "op": "path",
+                    "path": "runId",
+                    "from": "root"
+                  },
+                  "changeSet": {
+                    "op": "literal",
+                    "value": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "projectionBindings": [],
+      "interfaces": [
+        {
+          "interfaceId": "read-ontology-change-set-cli",
+          "kind": "cli",
+          "rootScenarioId": "read-ontology-change-set",
+          "platformCapabilityId": "sda-json-cli.v1",
+          "configuration": {
+            "input": {
+              "type": "json",
+              "contract": "read-ontology-change-set-request.v1"
+            },
+            "display": {
+              "select": "outcome",
+              "as": "json"
+            }
+          }
+        }
+      ]
+    },
+    "semanticTransformations": [],
+    "contractAuthorities": {
+      "authorityType": "consumer-contract-authorities.v1",
+      "contracts": {
+        "read-ontology-change-set-request.v1": {
+          "schemaRef": "read-ontology-change-set-request.v1.schema.json",
+          "schema": {
+            "type": "object",
+            "required": [
+              "principalId",
+              "runId"
+            ],
+            "properties": {
+              "principalId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "runId": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "ontology-change-set.v1": {
+          "schemaRef": "ontology-change-set.v1.schema.json",
+          "schema": {
+            "type": "object",
+            "required": [
+              "contractId",
+              "status",
+              "code",
+              "runId",
+              "changeSet"
+            ],
+            "properties": {
+              "contractId": {
+                "const": "ontology-change-set.v1"
+              },
+              "status": {
+                "enum": [
+                  "READ",
+                  "NOT_FOUND"
+                ]
+              },
+              "changeSet": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "cliConfiguration": {
+    "input": {
+      "type": "json",
+      "contract": "read-ontology-change-set-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "closure": [
+    {
+      "downstream_scenario_id": "read-ontology-change-set",
+      "minimum_depth": 0,
+      "cycle_detected": 0,
+      "owning_capability_id": "read-ontology-change-set",
+      "input_id": "read-ontology-change-set-request",
+      "event_id": "read-ontology-change-set-requested",
+      "responsibility": "Read one change set the caller kept, by the run that kept it, as it was kept.",
+      "outcome_id": "read-ontology-change-set-outcome",
+      "scenario_definition_digest": "atV7F8sgssOFDq56/TnKGFhKUzY/jn8vdViGgOTFijE="
+    }
+  ]
+}
