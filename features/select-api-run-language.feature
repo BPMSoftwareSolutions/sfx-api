@@ -89,6 +89,24 @@ Feature: A run executes in a language whose kernel holds every provider it needs
 
     @status:not-built
     @capability:select-api-run-language
+    Scenario: A slot the scheduler composes itself places no language on the run
+      Given a capability whose scenario invokes another of its scenarios, an invoke-scenario operation
+      And the estate's realization binds that operation's slot to a provider profile with no declared provider entry,
+        such as node:provider:invoke-scenario
+      When select-api-run-language answers for it
+      Then that profile counts with no language and refuses nothing
+      And the capability's other providers choose the run's language as before
+      # SDA's kernels compile an invoke-scenario operation as a decomposition of the nested scenario and never call the
+      # slot's provider: conformance/suites/graph-execution.v1.json, vector
+      # a-nested-scenario-root-is-the-executing-scenario-input, binds cell:mechanic:root.invoke to a provider and expects
+      # no call to it among its exact provider calls; DeclaredProviderResolver.cs:43-48 requires an entry only for a
+      # profile declared for another language (SDA d7727c36). The 2026-12-06 refusal this answers: open-capability-change,
+      # admitted on revision 9 with {}, answered 422 PROVIDER_BINDING_DIVERGENCE naming node:provider:invoke-scenario with
+      # no languages (submit-ontology-change-set.feature). A profile bound at any other slot keeps ADR-0019 4a's
+      # divergence below. Built in providers/hosted/RunLanguage.cs; not yet in a released image.
+
+    @status:not-built
+    @capability:select-api-run-language
     @provider:read-api-host-configuration
     Scenario: When several languages can execute a capability, the declared preference decides
       Given a capability whose own providers each have entries for more than one language

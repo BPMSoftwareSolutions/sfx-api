@@ -88,9 +88,12 @@ public static class RunLanguage
             var providers = new JsonArray();
             var eligible = preference.ToHashSet(StringComparer.Ordinal);
             var missing = false;
+            var composed = Composed(cap);
             foreach (var provider in cap["providers"]!.AsArray())
             {
                 var profile = (string)provider!["providerProfileId"]!;
+                // The scheduler enters an invoke-scenario slot's nested scenario itself and never calls its provider.
+                if (composed.Contains(profile)) continue;
                 var installed = host[profile] as JsonArray;
                 if (installed == null && (bool)provider["kernelProvided"]!) continue;
                 var languages = provider["languages"]!.AsArray().Concat(installed ?? new JsonArray())
@@ -115,4 +118,15 @@ public static class RunLanguage
                 crossings.Add(new JsonObject { ["capabilityId"] = route.Capability, ["language"] = route.Language });
         return new JsonObject { ["language"] = routes[0].Language, ["crossings"] = crossings };
     }
+
+    // The profiles a capability binds only at invoke-scenario slots. SDA's kernels compile such an operation as a
+    // decomposition of the nested scenario and call no provider for it (SDA conformance/suites/graph-execution.v1.json,
+    // a-nested-scenario-root-is-the-executing-scenario-input), so its profile needs no entry in any language.
+    private static HashSet<string> Composed(JsonObject requirements) =>
+        ((requirements["bindings"] as JsonArray) ?? new JsonArray()).OfType<JsonObject>()
+            .Where(binding => binding["providerProfileId"] is JsonValue)
+            .GroupBy(binding => (string)binding["providerProfileId"]!, StringComparer.Ordinal)
+            .Where(group => group.All(binding => (string?)binding["mechanicId"] == "invoke-scenario"))
+            .Select(group => group.Key)
+            .ToHashSet(StringComparer.Ordinal);
 }

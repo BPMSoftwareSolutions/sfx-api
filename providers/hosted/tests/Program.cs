@@ -128,6 +128,22 @@ try {
     manifestRequest["path"]=Path.Combine(repo,"authorities/host-bundle/manifest.json");
     var manifestRead=await DeclaredProviderResolver.ResolveProvider(bundleProvider)(manifestRequest,context,CancellationToken.None);
     Check(manifestRead.OutcomeValue?["text"]?.GetValue<string>()==File.ReadAllText(Path.Combine(repo,"authorities/host-bundle/manifest.json")),"startup manifest byte pin failed");
+    // select-api-run-language.feature, "A slot the scheduler composes itself places no language on the run".
+    var languages=new JsonObject{["preference"]=JsonNode.Parse("[\"csharp\",\"node\",\"python\",\"java\"]"),["providerLanguages"]=new JsonObject()};
+    JsonObject Requirements(params (string Mechanic,string Profile,string[] Languages,bool Kernel)[] slots)=>new JsonObject{["capabilityId"]="cap",
+        ["bindings"]=new JsonArray(slots.Select(s=>(JsonNode)new JsonObject{["mechanicId"]=s.Mechanic,["providerProfileId"]=s.Profile}).ToArray()),
+        ["providers"]=new JsonArray(slots.DistinctBy(s=>s.Profile).Select(s=>(JsonNode)new JsonObject{["providerProfileId"]=s.Profile,
+            ["languages"]=new JsonArray(s.Languages.Select(l=>(JsonNode)JsonValue.Create(l)).ToArray()),["kernelProvided"]=s.Kernel}).ToArray())};
+    var composedOnly=RunLanguage.Select([Requirements(("invoke-scenario","node:provider:invoke-scenario",[],false),
+        ("let","sda-semantic-value-graph-provider.v1",[],true))],languages);
+    Check(composedOnly["language"]?.GetValue<string>()=="csharp","an invoke-scenario slot refused the run: "+composedOnly.ToJsonString());
+    var composedPython=RunLanguage.Select([Requirements(("invoke-scenario","node:provider:invoke-scenario",[],false),
+        ("python-port","python-only",["python"],false))],languages);
+    Check(composedPython["language"]?.GetValue<string>()=="python","an invoke-scenario slot constrained the language: "+composedPython.ToJsonString());
+    var shared=RunLanguage.Select([Requirements(("invoke-scenario","shared-profile",[],false),("some-port","shared-profile",[],false))],languages);
+    Check(shared["error"]?["code"]?.GetValue<string>()=="PROVIDER_BINDING_DIVERGENCE","a profile also bound at a called slot was let through: "+shared.ToJsonString());
+    var unentered=RunLanguage.Select([Requirements(("some-port","no-entry",[],false))],languages);
+    Check(unentered["error"]?["code"]?.GetValue<string>()=="PROVIDER_BINDING_DIVERGENCE","ADR-0019 4a divergence lost: "+unentered.ToJsonString());
     Console.WriteLine($"{passed} provider checks passed (synthetic; no deployment claim).");
 } catch(Exception error) { Console.Error.WriteLine(error); throw; }
 finally { try { Directory.Delete(directory,true); } catch(IOException) { Console.Error.WriteLine("Test temporary directory retained: "+directory); } }
