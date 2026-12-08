@@ -1,0 +1,298 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "list-agent-conversations",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "list-agent-conversations",
+ "graphSource": {
+  "capabilityId": "list-agent-conversations",
+  "rootScenarioId": "list-agent-conversations",
+  "scenarios": [
+   {
+    "scenarioId": "list-agent-conversations",
+    "input": {
+     "inputId": "list-agent-conversations-request",
+     "contract": {
+      "contractId": "list-agent-conversations-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "list-agent-conversations-requested",
+     "executionAuthorityId": "list-agent-conversations.v1"
+    },
+    "outcome": {
+     "outcomeId": "list-agent-conversations-outcome",
+     "contract": {
+      "contractId": "agent-conversation-list.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "list-agent-conversations",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [],
+  "executionAuthorities": [
+   {
+    "id": "list-agent-conversations.v1",
+    "owningScenarioId": "list-agent-conversations",
+    "operations": [
+     {
+      "operationId": "list-agent-conversations.prepare",
+      "kind": "invoke-port",
+      "portId": "list-agent-conversations-prepare"
+     },
+     {
+      "operationId": "list-agent-conversations.read",
+      "kind": "invoke-port",
+      "portId": "list-agent-conversations-read"
+     },
+     {
+      "operationId": "list-agent-conversations.answer",
+      "kind": "invoke-port",
+      "portId": "list-agent-conversations-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "list-agent-conversations-cli",
+     "kind": "cli",
+     "rootScenarioId": "list-agent-conversations",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "list-agent-conversations-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "list-agent-conversations-prepare",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "executionTarget": {
+         "op": "literal",
+         "value": "sql-database-reader"
+        },
+        "executionNamespace": {
+         "op": "literal",
+         "value": "sidefx:capabilities"
+        },
+        "executionScenario": {
+         "op": "literal",
+         "value": "sql-database-reader"
+        },
+        "inputType": {
+         "op": "literal",
+         "value": "json"
+        },
+        "dispatchRequest": {
+         "op": "object",
+         "fields": {
+          "dataSource": {
+           "op": "literal",
+           "value": "sfx-identity-database"
+          },
+          "statement": {
+           "op": "literal",
+           "value": "SET NOCOUNT ON; EXEC evidence.list_agent_conversations @input = @input;"
+          },
+          "resultColumn": {
+           "op": "literal",
+           "value": "value"
+          },
+          "input": {
+           "op": "object",
+           "fields": {
+            "principalId": {
+             "op": "path",
+             "path": "principalId"
+            },
+            "limit": {
+             "op": "literal",
+             "value": 200
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "list-agent-conversations-read",
+     "platformCapabilityId": "generic-capability-invocation.v1",
+     "configuration": {
+      "providerId": "generic-capability-invocation",
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution"
+     }
+    },
+    {
+     "portId": "list-agent-conversations-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "page": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "type",
+           "value": {
+            "op": "path",
+            "path": "result.value"
+           }
+          },
+          "right": {
+           "op": "literal",
+           "value": "string"
+          }
+         },
+         "then": {
+          "op": "lookup",
+          "value": {
+           "op": "try-parse-json",
+           "value": {
+            "op": "path",
+            "path": "result.value"
+           },
+           "stripBom": true
+          },
+          "path": {
+           "op": "literal",
+           "value": "value"
+          }
+         },
+         "else": {
+          "op": "path",
+          "path": "result.value"
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "type",
+          "value": {
+           "op": "path",
+           "path": "conversations",
+           "from": "page"
+          }
+         },
+         "right": {
+          "op": "literal",
+          "value": "array"
+         }
+        },
+        "then": {
+         "op": "object",
+         "fields": {
+          "contractId": {
+           "op": "literal",
+           "value": "agent-conversation-list.v1"
+          },
+          "conversations": {
+           "op": "path",
+           "path": "conversations",
+           "from": "page"
+          }
+         }
+        },
+        "else": {
+         "op": "object",
+         "fields": {
+          "code": {
+           "op": "literal",
+           "value": "AGENT_CONVERSATIONS_UNAVAILABLE"
+          },
+          "message": {
+           "op": "literal",
+           "value": "AGENT_CONVERSATIONS_UNAVAILABLE"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "list-agent-conversations-request.v1": {
+     "schemaRef": "list-agent-conversations-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "agent-conversation-list.v1": {
+     "schemaRef": "agent-conversation-list.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "list-agent-conversations-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "list-agent-conversations",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "list-agent-conversations",
+   "input_id": "list-agent-conversations-request",
+   "event_id": "list-agent-conversations-requested",
+   "responsibility": "List the caller's coding agent conversations, most recently changed first, from the identity database.",
+   "outcome_id": "list-agent-conversations-outcome",
+   "scenario_definition_digest": "IvobVETNcYdHujihKNrkKpDAc0iHHoktL22J6Z7/wS4="
+  }
+ ]
+}

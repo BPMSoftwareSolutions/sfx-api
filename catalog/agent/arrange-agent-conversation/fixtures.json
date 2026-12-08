@@ -1,0 +1,63 @@
+[
+ {
+  "input": {
+   "conversationId": "c-1",
+   "title": "Market prices",
+   "pinned": true
+  },
+  "expected": {
+   "contractId": "agent-occurrence.v1",
+   "command": "arrange-agent-conversation",
+   "status": "KEPT",
+   "code": null,
+   "conversationId": "c-1",
+   "changes": {
+    "pinned": true,
+    "title": "Market prices"
+   }
+  }
+ },
+ {
+  "input": {
+   "conversationId": "c-1",
+   "title": null
+  },
+  "expected": {
+   "contractId": "agent-occurrence.v1",
+   "command": "arrange-agent-conversation",
+   "status": "KEPT",
+   "code": null,
+   "conversationId": "c-1",
+   "changes": {
+    "title": null
+   }
+  }
+ },
+ {
+  "input": {
+   "conversationId": "c-1"
+  },
+  "expected": {
+   "contractId": "agent-occurrence.v1",
+   "command": "arrange-agent-conversation",
+   "status": "REFUSED",
+   "code": "AGENT_REQUEST_INVALID",
+   "conversationId": null,
+   "detail": "AGENT_ARRANGEMENT_EMPTY"
+  }
+ },
+ {
+  "input": {
+   "conversationId": "c-1",
+   "pinned": "yes"
+  },
+  "expected": {
+   "contractId": "agent-occurrence.v1",
+   "command": "arrange-agent-conversation",
+   "status": "REFUSED",
+   "code": "AGENT_REQUEST_INVALID",
+   "conversationId": null,
+   "detail": "AGENT_ARRANGEMENT_PIN_INVALID"
+  }
+ }
+]

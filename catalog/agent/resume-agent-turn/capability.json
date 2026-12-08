@@ -1,0 +1,333 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "resume-agent-turn",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "resume-agent-turn",
+ "graphSource": {
+  "capabilityId": "resume-agent-turn",
+  "rootScenarioId": "resume-agent-turn",
+  "scenarios": [
+   {
+    "scenarioId": "resume-agent-turn",
+    "input": {
+     "inputId": "resume-agent-turn-request",
+     "contract": {
+      "contractId": "resume-agent-turn-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "resume-agent-turn-requested",
+     "executionAuthorityId": "resume-agent-turn.v1"
+    },
+    "outcome": {
+     "outcomeId": "resume-agent-turn-outcome",
+     "contract": {
+      "contractId": "agent-occurrence.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "resume-agent-turn",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [],
+  "executionAuthorities": [
+   {
+    "id": "resume-agent-turn.v1",
+    "owningScenarioId": "resume-agent-turn",
+    "operations": [
+     {
+      "operationId": "resume-agent-turn.answer",
+      "kind": "invoke-port",
+      "portId": "resume-agent-turn-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "resume-agent-turn-cli",
+     "kind": "cli",
+     "rootScenarioId": "resume-agent-turn",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "resume-agent-turn-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "resume-agent-turn-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "code": {
+         "op": "if",
+         "when": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "type",
+             "value": {
+              "op": "path",
+              "path": "conversationId"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": "string"
+            }
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "matches",
+             "value": {
+              "op": "path",
+              "path": "conversationId"
+             },
+             "pattern": "^[A-Za-z0-9-]{1,80}$"
+            },
+            "then": {
+             "op": "literal",
+             "value": true
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "then": {
+           "op": "literal",
+           "value": false
+          },
+          "else": {
+           "op": "literal",
+           "value": true
+          }
+         },
+         "then": {
+          "op": "literal",
+          "value": "AGENT_CONVERSATION_ID_INVALID"
+         },
+         "else": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "type",
+              "value": {
+               "op": "path",
+               "path": "turnId"
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": "string"
+             }
+            },
+            "then": {
+             "op": "if",
+             "when": {
+              "op": "matches",
+              "value": {
+               "op": "path",
+               "path": "turnId"
+              },
+              "pattern": "^[A-Za-z0-9-]{1,80}$"
+             },
+             "then": {
+              "op": "literal",
+              "value": true
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": false
+           },
+           "else": {
+            "op": "literal",
+            "value": true
+           }
+          },
+          "then": {
+           "op": "literal",
+           "value": "AGENT_TURN_ID_INVALID"
+          },
+          "else": {
+           "op": "literal",
+           "value": null
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "type",
+          "value": {
+           "op": "path",
+           "path": "",
+           "from": "code"
+          }
+         },
+         "right": {
+          "op": "literal",
+          "value": "null"
+         }
+        },
+        "then": {
+         "op": "object",
+         "fields": {
+          "contractId": {
+           "op": "literal",
+           "value": "agent-occurrence.v1"
+          },
+          "command": {
+           "op": "literal",
+           "value": "resume-agent-turn"
+          },
+          "status": {
+           "op": "literal",
+           "value": "KEPT"
+          },
+          "code": {
+           "op": "literal",
+           "value": null
+          },
+          "conversationId": {
+           "op": "path",
+           "path": "conversationId"
+          },
+          "turnId": {
+           "op": "path",
+           "path": "turnId"
+          }
+         }
+        },
+        "else": {
+         "op": "object",
+         "fields": {
+          "contractId": {
+           "op": "literal",
+           "value": "agent-occurrence.v1"
+          },
+          "command": {
+           "op": "literal",
+           "value": "resume-agent-turn"
+          },
+          "status": {
+           "op": "literal",
+           "value": "REFUSED"
+          },
+          "code": {
+           "op": "literal",
+           "value": "AGENT_REQUEST_INVALID"
+          },
+          "conversationId": {
+           "op": "literal",
+           "value": null
+          },
+          "detail": {
+           "op": "path",
+           "path": "",
+           "from": "code"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "resume-agent-turn-request.v1": {
+     "schemaRef": "resume-agent-turn-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "agent-occurrence.v1": {
+     "schemaRef": "agent-occurrence.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "resume-agent-turn-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "resume-agent-turn",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "resume-agent-turn",
+   "input_id": "resume-agent-turn-request",
+   "event_id": "resume-agent-turn-requested",
+   "responsibility": "Ask a stopped turn to carry on from where it stopped, as an occurrence of its conversation.",
+   "outcome_id": "resume-agent-turn-outcome",
+   "scenario_definition_digest": "5NsqUn1sffFPbvmmHcwCUXCp86Okzg/o9ric64SibWY="
+  }
+ ]
+}

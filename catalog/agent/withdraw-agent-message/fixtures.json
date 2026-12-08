@@ -1,0 +1,30 @@
+[
+ {
+  "input": {
+   "conversationId": "c-1",
+   "messageId": "m-2"
+  },
+  "expected": {
+   "contractId": "agent-occurrence.v1",
+   "command": "withdraw-agent-message",
+   "status": "KEPT",
+   "code": null,
+   "conversationId": "c-1",
+   "messageId": "m-2"
+  }
+ },
+ {
+  "input": {
+   "conversationId": "",
+   "messageId": "m-2"
+  },
+  "expected": {
+   "contractId": "agent-occurrence.v1",
+   "command": "withdraw-agent-message",
+   "status": "REFUSED",
+   "code": "AGENT_REQUEST_INVALID",
+   "conversationId": null,
+   "detail": "AGENT_CONVERSATION_ID_INVALID"
+  }
+ }
+]

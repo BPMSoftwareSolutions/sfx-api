@@ -1,0 +1,333 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "stop-agent-turn",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "stop-agent-turn",
+ "graphSource": {
+  "capabilityId": "stop-agent-turn",
+  "rootScenarioId": "stop-agent-turn",
+  "scenarios": [
+   {
+    "scenarioId": "stop-agent-turn",
+    "input": {
+     "inputId": "stop-agent-turn-request",
+     "contract": {
+      "contractId": "stop-agent-turn-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "stop-agent-turn-requested",
+     "executionAuthorityId": "stop-agent-turn.v1"
+    },
+    "outcome": {
+     "outcomeId": "stop-agent-turn-outcome",
+     "contract": {
+      "contractId": "agent-occurrence.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "stop-agent-turn",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [],
+  "executionAuthorities": [
+   {
+    "id": "stop-agent-turn.v1",
+    "owningScenarioId": "stop-agent-turn",
+    "operations": [
+     {
+      "operationId": "stop-agent-turn.answer",
+      "kind": "invoke-port",
+      "portId": "stop-agent-turn-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "stop-agent-turn-cli",
+     "kind": "cli",
+     "rootScenarioId": "stop-agent-turn",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "stop-agent-turn-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "stop-agent-turn-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "code": {
+         "op": "if",
+         "when": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "type",
+             "value": {
+              "op": "path",
+              "path": "conversationId"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": "string"
+            }
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "matches",
+             "value": {
+              "op": "path",
+              "path": "conversationId"
+             },
+             "pattern": "^[A-Za-z0-9-]{1,80}$"
+            },
+            "then": {
+             "op": "literal",
+             "value": true
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "then": {
+           "op": "literal",
+           "value": false
+          },
+          "else": {
+           "op": "literal",
+           "value": true
+          }
+         },
+         "then": {
+          "op": "literal",
+          "value": "AGENT_CONVERSATION_ID_INVALID"
+         },
+         "else": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "type",
+              "value": {
+               "op": "path",
+               "path": "turnId"
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": "string"
+             }
+            },
+            "then": {
+             "op": "if",
+             "when": {
+              "op": "matches",
+              "value": {
+               "op": "path",
+               "path": "turnId"
+              },
+              "pattern": "^[A-Za-z0-9-]{1,80}$"
+             },
+             "then": {
+              "op": "literal",
+              "value": true
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": false
+           },
+           "else": {
+            "op": "literal",
+            "value": true
+           }
+          },
+          "then": {
+           "op": "literal",
+           "value": "AGENT_TURN_ID_INVALID"
+          },
+          "else": {
+           "op": "literal",
+           "value": null
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "type",
+          "value": {
+           "op": "path",
+           "path": "",
+           "from": "code"
+          }
+         },
+         "right": {
+          "op": "literal",
+          "value": "null"
+         }
+        },
+        "then": {
+         "op": "object",
+         "fields": {
+          "contractId": {
+           "op": "literal",
+           "value": "agent-occurrence.v1"
+          },
+          "command": {
+           "op": "literal",
+           "value": "stop-agent-turn"
+          },
+          "status": {
+           "op": "literal",
+           "value": "KEPT"
+          },
+          "code": {
+           "op": "literal",
+           "value": null
+          },
+          "conversationId": {
+           "op": "path",
+           "path": "conversationId"
+          },
+          "turnId": {
+           "op": "path",
+           "path": "turnId"
+          }
+         }
+        },
+        "else": {
+         "op": "object",
+         "fields": {
+          "contractId": {
+           "op": "literal",
+           "value": "agent-occurrence.v1"
+          },
+          "command": {
+           "op": "literal",
+           "value": "stop-agent-turn"
+          },
+          "status": {
+           "op": "literal",
+           "value": "REFUSED"
+          },
+          "code": {
+           "op": "literal",
+           "value": "AGENT_REQUEST_INVALID"
+          },
+          "conversationId": {
+           "op": "literal",
+           "value": null
+          },
+          "detail": {
+           "op": "path",
+           "path": "",
+           "from": "code"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "stop-agent-turn-request.v1": {
+     "schemaRef": "stop-agent-turn-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "agent-occurrence.v1": {
+     "schemaRef": "agent-occurrence.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "stop-agent-turn-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "stop-agent-turn",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "stop-agent-turn",
+   "input_id": "stop-agent-turn-request",
+   "event_id": "stop-agent-turn-requested",
+   "responsibility": "Ask the working turn to stop at its next checkpoint, as an occurrence of its conversation.",
+   "outcome_id": "stop-agent-turn-outcome",
+   "scenario_definition_digest": "BMp5JmRSC6/DcoaOvT7X+MTMYI3kUowHKQMAlrEEvak="
+  }
+ ]
+}

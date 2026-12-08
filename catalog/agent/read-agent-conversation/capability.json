@@ -1,0 +1,522 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "read-agent-conversation",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "read-agent-conversation",
+ "graphSource": {
+  "capabilityId": "read-agent-conversation",
+  "rootScenarioId": "read-agent-conversation",
+  "scenarios": [
+   {
+    "scenarioId": "read-agent-conversation",
+    "input": {
+     "inputId": "read-agent-conversation-request",
+     "contract": {
+      "contractId": "read-agent-conversation-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "read-agent-conversation-requested",
+     "executionAuthorityId": "read-agent-conversation.v1"
+    },
+    "outcome": {
+     "outcomeId": "read-agent-conversation-outcome",
+     "contract": {
+      "contractId": "agent-conversation.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "read-agent-conversation",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [],
+  "executionAuthorities": [
+   {
+    "id": "read-agent-conversation.v1",
+    "owningScenarioId": "read-agent-conversation",
+    "operations": [
+     {
+      "operationId": "read-agent-conversation.prepare",
+      "kind": "invoke-port",
+      "portId": "read-agent-conversation-prepare"
+     },
+     {
+      "operationId": "read-agent-conversation.read",
+      "kind": "invoke-port",
+      "portId": "read-agent-conversation-read"
+     },
+     {
+      "operationId": "read-agent-conversation.answer",
+      "kind": "invoke-port",
+      "portId": "read-agent-conversation-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "read-agent-conversation-cli",
+     "kind": "cli",
+     "rootScenarioId": "read-agent-conversation",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "read-agent-conversation-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "read-agent-conversation-prepare",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "executionTarget": {
+         "op": "literal",
+         "value": "sql-database-reader"
+        },
+        "executionNamespace": {
+         "op": "literal",
+         "value": "sidefx:capabilities"
+        },
+        "executionScenario": {
+         "op": "literal",
+         "value": "sql-database-reader"
+        },
+        "inputType": {
+         "op": "literal",
+         "value": "json"
+        },
+        "dispatchRequest": {
+         "op": "object",
+         "fields": {
+          "dataSource": {
+           "op": "literal",
+           "value": "sfx-identity-database"
+          },
+          "statement": {
+           "op": "literal",
+           "value": "SET NOCOUNT ON; EXEC evidence.read_agent_conversation @input = @input;"
+          },
+          "resultColumn": {
+           "op": "literal",
+           "value": "value"
+          },
+          "input": {
+           "op": "object",
+           "fields": {
+            "principalId": {
+             "op": "path",
+             "path": "principalId"
+            },
+            "conversationId": {
+             "op": "path",
+             "path": "conversationId"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "read-agent-conversation-read",
+     "platformCapabilityId": "generic-capability-invocation.v1",
+     "configuration": {
+      "providerId": "generic-capability-invocation",
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution"
+     }
+    },
+    {
+     "portId": "read-agent-conversation-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "page": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "type",
+           "value": {
+            "op": "path",
+            "path": "result.value"
+           }
+          },
+          "right": {
+           "op": "literal",
+           "value": "string"
+          }
+         },
+         "then": {
+          "op": "lookup",
+          "value": {
+           "op": "try-parse-json",
+           "value": {
+            "op": "path",
+            "path": "result.value"
+           },
+           "stripBom": true
+          },
+          "path": {
+           "op": "literal",
+           "value": "value"
+          }
+         },
+         "else": {
+          "op": "path",
+          "path": "result.value"
+         }
+        },
+        "sends": {
+         "op": "filter",
+         "from": {
+          "op": "if",
+          "when": {
+           "op": "structural-equals",
+           "left": {
+            "op": "type",
+            "value": {
+             "op": "path",
+             "path": "occurrences",
+             "from": "page"
+            }
+           },
+           "right": {
+            "op": "literal",
+            "value": "array"
+           }
+          },
+          "then": {
+           "op": "path",
+           "path": "occurrences",
+           "from": "page"
+          },
+          "else": {
+           "op": "literal",
+           "value": []
+          }
+         },
+         "as": "o",
+         "where": {
+          "op": "structural-equals",
+          "left": {
+           "op": "path",
+           "path": "capabilityId",
+           "from": "o"
+          },
+          "right": {
+           "op": "literal",
+           "value": "send-agent-message"
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "type",
+           "value": {
+            "op": "path",
+            "path": "occurrences",
+            "from": "page"
+           }
+          },
+          "right": {
+           "op": "literal",
+           "value": "array"
+          }
+         },
+         "then": {
+          "op": "literal",
+          "value": false
+         },
+         "else": {
+          "op": "literal",
+          "value": true
+         }
+        },
+        "then": {
+         "op": "object",
+         "fields": {
+          "code": {
+           "op": "literal",
+           "value": "AGENT_CONVERSATION_UNAVAILABLE"
+          },
+          "message": {
+           "op": "literal",
+           "value": "AGENT_CONVERSATION_UNAVAILABLE"
+          }
+         }
+        },
+        "else": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "length",
+           "value": {
+            "op": "path",
+            "path": "",
+            "from": "sends"
+           }
+          },
+          "right": {
+           "op": "literal",
+           "value": 0
+          }
+         },
+         "then": {
+          "op": "object",
+          "fields": {
+           "contractId": {
+            "op": "literal",
+            "value": "agent-conversation.v1"
+           },
+           "status": {
+            "op": "literal",
+            "value": "NOT_FOUND"
+           },
+           "code": {
+            "op": "literal",
+            "value": "AGENT_CONVERSATION_NOT_FOUND"
+           },
+           "conversationId": {
+            "op": "path",
+            "path": "conversationId",
+            "from": "root"
+           }
+          }
+         },
+         "else": {
+          "op": "object",
+          "fields": {
+           "contractId": {
+            "op": "literal",
+            "value": "agent-conversation.v1"
+           },
+           "conversationId": {
+            "op": "path",
+            "path": "conversationId",
+            "from": "page"
+           },
+           "title": {
+            "op": "path",
+            "path": "title",
+            "from": "page"
+           },
+           "working": {
+            "op": "literal",
+            "value": false
+           },
+           "turns": {
+            "op": "map",
+            "from": {
+             "op": "path",
+             "path": "",
+             "from": "sends"
+            },
+            "as": "s",
+            "value": {
+             "op": "object",
+             "fields": {
+              "turnId": {
+               "op": "path",
+               "path": "occurrence.turn.turnId",
+               "from": "s"
+              },
+              "messageId": {
+               "op": "path",
+               "path": "occurrence.messageId",
+               "from": "s"
+              },
+              "text": {
+               "op": "path",
+               "path": "occurrence.text",
+               "from": "s"
+              },
+              "attach": {
+               "op": "path",
+               "path": "occurrence.attach",
+               "from": "s"
+              },
+              "startedAt": {
+               "op": "path",
+               "path": "admittedAt",
+               "from": "s"
+              },
+              "state": {
+               "op": "path",
+               "path": "occurrence.turn.state",
+               "from": "s"
+              },
+              "elapsed": {
+               "op": "path",
+               "path": "seconds",
+               "from": "s"
+              },
+              "status": {
+               "op": "literal",
+               "value": null
+              },
+              "stop": {
+               "op": "literal",
+               "value": null
+              },
+              "steers": {
+               "op": "literal",
+               "value": []
+              },
+              "lines": {
+               "op": "map",
+               "from": {
+                "op": "if",
+                "when": {
+                 "op": "structural-equals",
+                 "left": {
+                  "op": "type",
+                  "value": {
+                   "op": "path",
+                   "path": "occurrence.turn.lines",
+                   "from": "s"
+                  }
+                 },
+                 "right": {
+                  "op": "literal",
+                  "value": "array"
+                 }
+                },
+                "then": {
+                 "op": "path",
+                 "path": "occurrence.turn.lines",
+                 "from": "s"
+                },
+                "else": {
+                 "op": "literal",
+                 "value": []
+                }
+               },
+               "as": "line",
+               "value": {
+                "op": "merge",
+                "values": [
+                 {
+                  "op": "path",
+                  "path": "",
+                  "from": "line"
+                 },
+                 {
+                  "op": "object",
+                  "fields": {
+                   "at": {
+                    "op": "path",
+                    "path": "seconds",
+                    "from": "s"
+                   },
+                   "run": {
+                    "op": "path",
+                    "path": "runId",
+                    "from": "s"
+                   }
+                  }
+                 }
+                ]
+               }
+              }
+             }
+            }
+           },
+           "queue": {
+            "op": "literal",
+            "value": []
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "read-agent-conversation-request.v1": {
+     "schemaRef": "read-agent-conversation-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "agent-conversation.v1": {
+     "schemaRef": "agent-conversation.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "read-agent-conversation-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "read-agent-conversation",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "read-agent-conversation",
+   "input_id": "read-agent-conversation-request",
+   "event_id": "read-agent-conversation-requested",
+   "responsibility": "Read one of the caller's coding agent conversations whole, from the identity database.",
+   "outcome_id": "read-agent-conversation-outcome",
+   "scenario_definition_digest": "qgGgFXkcazNA8Md0k+L4h4j84qWGIC3+86RtswfAm5E="
+  }
+ ]
+}

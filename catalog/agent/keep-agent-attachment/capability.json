@@ -1,0 +1,1150 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "keep-agent-attachment",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "keep-agent-attachment",
+ "graphSource": {
+  "capabilityId": "keep-agent-attachment",
+  "rootScenarioId": "keep-agent-attachment",
+  "scenarios": [
+   {
+    "scenarioId": "keep-agent-attachment",
+    "input": {
+     "inputId": "keep-agent-attachment-request",
+     "contract": {
+      "contractId": "keep-agent-attachment-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "keep-agent-attachment-requested",
+     "executionAuthorityId": "keep-agent-attachment.v1"
+    },
+    "outcome": {
+     "outcomeId": "keep-agent-attachment-outcome",
+     "contract": {
+      "contractId": "keep-agent-attachment-state.v1"
+     },
+     "terminal": false
+    }
+   },
+   {
+    "scenarioId": "keep-agent-attachment-work",
+    "input": {
+     "inputId": "keep-agent-attachment-work-request",
+     "contract": {
+      "contractId": "keep-agent-attachment-state.v1"
+     }
+    },
+    "event": {
+     "eventId": "keep-agent-attachment-work-requested",
+     "executionAuthorityId": "keep-agent-attachment-work.v1"
+    },
+    "outcome": {
+     "outcomeId": "keep-agent-attachment-work-outcome",
+     "contract": {
+      "contractId": "agent-occurrence.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "keep-agent-attachment",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   },
+   {
+    "scenarioId": "keep-agent-attachment-work",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [
+   {
+    "transitionId": "keep-agent-attachment.keep-agent-attachment-work",
+    "from": {
+     "scenarioId": "keep-agent-attachment",
+     "outcomeId": "keep-agent-attachment-outcome",
+     "contractId": "keep-agent-attachment-state.v1"
+    },
+    "to": {
+     "scenarioId": "keep-agent-attachment-work",
+     "inputId": "keep-agent-attachment-work-request",
+     "contractId": "keep-agent-attachment-state.v1"
+    },
+    "topologyKind": "sequence"
+   }
+  ],
+  "executionAuthorities": [
+   {
+    "id": "keep-agent-attachment.v1",
+    "owningScenarioId": "keep-agent-attachment",
+    "operations": [
+     {
+      "operationId": "keep-agent-attachment.check",
+      "kind": "invoke-port",
+      "portId": "keep-agent-attachment-check"
+     }
+    ]
+   },
+   {
+    "id": "keep-agent-attachment-work.v1",
+    "owningScenarioId": "keep-agent-attachment-work",
+    "operations": [
+     {
+      "providerId": "generic-capability-invocation",
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution",
+      "operationId": "keep-agent-attachment-work.work",
+      "kind": "for-each",
+      "collectionContractId": "keep-agent-attachment-invocations.v1",
+      "collectionValuePath": "/work",
+      "elementContractId": "keep-agent-attachment-invocation.v1",
+      "bodyCapabilityId": "generic-capability-invocation.v1",
+      "maximumIterations": 1
+     },
+     {
+      "operationId": "keep-agent-attachment-work.answer",
+      "kind": "invoke-port",
+      "portId": "keep-agent-attachment-work-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "keep-agent-attachment-cli",
+     "kind": "cli",
+     "rootScenarioId": "keep-agent-attachment",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "keep-agent-attachment-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "keep-agent-attachment-check",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "code": {
+         "op": "if",
+         "when": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "type",
+              "value": {
+               "op": "path",
+               "path": "name"
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": "string"
+             }
+            },
+            "then": {
+             "op": "if",
+             "when": {
+              "op": "greater-than",
+              "left": {
+               "op": "length",
+               "value": {
+                "op": "path",
+                "path": "name"
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": 0
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": true
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "if",
+             "when": {
+              "op": "greater-than",
+              "left": {
+               "op": "length",
+               "value": {
+                "op": "path",
+                "path": "name"
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": 260
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": false
+             },
+             "else": {
+              "op": "literal",
+              "value": true
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": true
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "then": {
+           "op": "literal",
+           "value": false
+          },
+          "else": {
+           "op": "literal",
+           "value": true
+          }
+         },
+         "then": {
+          "op": "literal",
+          "value": "AGENT_ATTACHMENT_NAME_INVALID"
+         },
+         "else": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "type",
+              "value": {
+               "op": "path",
+               "path": "digest"
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": "string"
+             }
+            },
+            "then": {
+             "op": "if",
+             "when": {
+              "op": "matches",
+              "value": {
+               "op": "path",
+               "path": "digest"
+              },
+              "pattern": "^sha256:[0-9a-f]{64}$"
+             },
+             "then": {
+              "op": "literal",
+              "value": true
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": false
+           },
+           "else": {
+            "op": "literal",
+            "value": true
+           }
+          },
+          "then": {
+           "op": "literal",
+           "value": "AGENT_ATTACHMENT_DIGEST_INVALID"
+          },
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "path": "size"
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "number"
+              }
+             },
+             "then": {
+              "op": "if",
+              "when": {
+               "op": "if",
+               "when": {
+                "op": "greater-than",
+                "left": {
+                 "op": "literal",
+                 "value": 0
+                },
+                "right": {
+                 "op": "path",
+                 "path": "size"
+                }
+               },
+               "then": {
+                "op": "literal",
+                "value": false
+               },
+               "else": {
+                "op": "literal",
+                "value": true
+               }
+              },
+              "then": {
+               "op": "if",
+               "when": {
+                "op": "if",
+                "when": {
+                 "op": "greater-than",
+                 "left": {
+                  "op": "path",
+                  "path": "size"
+                 },
+                 "right": {
+                  "op": "literal",
+                  "value": 524288
+                 }
+                },
+                "then": {
+                 "op": "literal",
+                 "value": false
+                },
+                "else": {
+                 "op": "literal",
+                 "value": true
+                }
+               },
+               "then": {
+                "op": "literal",
+                "value": true
+               },
+               "else": {
+                "op": "literal",
+                "value": false
+               }
+              },
+              "else": {
+               "op": "literal",
+               "value": false
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": false
+            },
+            "else": {
+             "op": "literal",
+             "value": true
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": "AGENT_ATTACHMENT_TOO_LARGE"
+           },
+           "else": {
+            "op": "if",
+            "when": {
+             "op": "if",
+             "when": {
+              "op": "if",
+              "when": {
+               "op": "structural-equals",
+               "left": {
+                "op": "type",
+                "value": {
+                 "op": "path",
+                 "path": "mediaType"
+                }
+               },
+               "right": {
+                "op": "literal",
+                "value": "null"
+               }
+              },
+              "then": {
+               "op": "literal",
+               "value": true
+              },
+              "else": {
+               "op": "if",
+               "when": {
+                "op": "if",
+                "when": {
+                 "op": "if",
+                 "when": {
+                  "op": "structural-equals",
+                  "left": {
+                   "op": "type",
+                   "value": {
+                    "op": "path",
+                    "path": "mediaType"
+                   }
+                  },
+                  "right": {
+                   "op": "literal",
+                   "value": "string"
+                  }
+                 },
+                 "then": {
+                  "op": "if",
+                  "when": {
+                   "op": "greater-than",
+                   "left": {
+                    "op": "length",
+                    "value": {
+                     "op": "path",
+                     "path": "mediaType"
+                    }
+                   },
+                   "right": {
+                    "op": "literal",
+                    "value": 0
+                   }
+                  },
+                  "then": {
+                   "op": "literal",
+                   "value": true
+                  },
+                  "else": {
+                   "op": "literal",
+                   "value": false
+                  }
+                 },
+                 "else": {
+                  "op": "literal",
+                  "value": false
+                 }
+                },
+                "then": {
+                 "op": "if",
+                 "when": {
+                  "op": "if",
+                  "when": {
+                   "op": "greater-than",
+                   "left": {
+                    "op": "length",
+                    "value": {
+                     "op": "path",
+                     "path": "mediaType"
+                    }
+                   },
+                   "right": {
+                    "op": "literal",
+                    "value": 200
+                   }
+                  },
+                  "then": {
+                   "op": "literal",
+                   "value": false
+                  },
+                  "else": {
+                   "op": "literal",
+                   "value": true
+                  }
+                 },
+                 "then": {
+                  "op": "literal",
+                  "value": true
+                 },
+                 "else": {
+                  "op": "literal",
+                  "value": false
+                 }
+                },
+                "else": {
+                 "op": "literal",
+                 "value": false
+                }
+               },
+               "then": {
+                "op": "literal",
+                "value": true
+               },
+               "else": {
+                "op": "literal",
+                "value": false
+               }
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": false
+             },
+             "else": {
+              "op": "literal",
+              "value": true
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": "AGENT_ATTACHMENT_MEDIA_TYPE_INVALID"
+            },
+            "else": {
+             "op": "if",
+             "when": {
+              "op": "if",
+              "when": {
+               "op": "if",
+               "when": {
+                "op": "structural-equals",
+                "left": {
+                 "op": "type",
+                 "value": {
+                  "op": "path",
+                  "path": "content"
+                 }
+                },
+                "right": {
+                 "op": "literal",
+                 "value": "string"
+                }
+               },
+               "then": {
+                "op": "if",
+                "when": {
+                 "op": "if",
+                 "when": {
+                  "op": "greater-than",
+                  "left": {
+                   "op": "length",
+                   "value": {
+                    "op": "path",
+                    "path": "content"
+                   }
+                  },
+                  "right": {
+                   "op": "literal",
+                   "value": 699052
+                  }
+                 },
+                 "then": {
+                  "op": "literal",
+                  "value": false
+                 },
+                 "else": {
+                  "op": "literal",
+                  "value": true
+                 }
+                },
+                "then": {
+                 "op": "literal",
+                 "value": true
+                },
+                "else": {
+                 "op": "literal",
+                 "value": false
+                }
+               },
+               "else": {
+                "op": "literal",
+                "value": false
+               }
+              },
+              "then": {
+               "op": "literal",
+               "value": false
+              },
+              "else": {
+               "op": "literal",
+               "value": true
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": "AGENT_ATTACHMENT_CONTENT_INVALID"
+             },
+             "else": {
+              "op": "literal",
+              "value": null
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "request": {
+          "op": "path",
+          "path": ""
+         },
+         "code": {
+          "op": "path",
+          "path": "",
+          "from": "code"
+         },
+         "work": {
+          "op": "if",
+          "when": {
+           "op": "structural-equals",
+           "left": {
+            "op": "type",
+            "value": {
+             "op": "path",
+             "path": "",
+             "from": "code"
+            }
+           },
+           "right": {
+            "op": "literal",
+            "value": "null"
+           }
+          },
+          "then": {
+           "op": "array",
+           "items": [
+            {
+             "op": "object",
+             "fields": {
+              "executionTarget": {
+               "op": "literal",
+               "value": "sql-database-reader"
+              },
+              "executionNamespace": {
+               "op": "literal",
+               "value": "sidefx:capabilities"
+              },
+              "executionScenario": {
+               "op": "literal",
+               "value": "sql-database-reader"
+              },
+              "inputType": {
+               "op": "literal",
+               "value": "json"
+              },
+              "dispatchRequest": {
+               "op": "object",
+               "fields": {
+                "dataSource": {
+                 "op": "literal",
+                 "value": "sfx-identity-database"
+                },
+                "statement": {
+                 "op": "literal",
+                 "value": "SET NOCOUNT ON; EXEC evidence.digest_agent_attachment @input = @input;"
+                },
+                "resultColumn": {
+                 "op": "literal",
+                 "value": "value"
+                },
+                "input": {
+                 "op": "object",
+                 "fields": {
+                  "content": {
+                   "op": "path",
+                   "path": "content"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           ]
+          },
+          "else": {
+           "op": "literal",
+           "value": []
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "keep-agent-attachment-work-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "done": {
+         "op": "find",
+         "from": {
+          "op": "if",
+          "when": {
+           "op": "structural-equals",
+           "left": {
+            "op": "type",
+            "value": {
+             "op": "path",
+             "path": ""
+            }
+           },
+           "right": {
+            "op": "literal",
+            "value": "array"
+           }
+          },
+          "then": {
+           "op": "path",
+           "path": ""
+          },
+          "else": {
+           "op": "literal",
+           "value": []
+          }
+         },
+         "as": "element",
+         "where": {
+          "op": "literal",
+          "value": true
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "type",
+           "value": {
+            "op": "path",
+            "path": "code",
+            "from": "root"
+           }
+          },
+          "right": {
+           "op": "literal",
+           "value": "null"
+          }
+         },
+         "then": {
+          "op": "literal",
+          "value": false
+         },
+         "else": {
+          "op": "literal",
+          "value": true
+         }
+        },
+        "then": {
+         "op": "object",
+         "fields": {
+          "contractId": {
+           "op": "literal",
+           "value": "agent-occurrence.v1"
+          },
+          "command": {
+           "op": "literal",
+           "value": "keep-agent-attachment"
+          },
+          "status": {
+           "op": "literal",
+           "value": "REFUSED"
+          },
+          "code": {
+           "op": "literal",
+           "value": "AGENT_ATTACHMENT_INVALID"
+          },
+          "conversationId": {
+           "op": "literal",
+           "value": null
+          },
+          "detail": {
+           "op": "path",
+           "path": "code",
+           "from": "root"
+          }
+         }
+        },
+        "else": {
+         "op": "let",
+         "bindings": {
+          "measured": {
+           "op": "let",
+           "bindings": {
+            "parsed": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "path": "result.value",
+                "from": "done"
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "string"
+              }
+             },
+             "then": {
+              "op": "lookup",
+              "value": {
+               "op": "try-parse-json",
+               "value": {
+                "op": "path",
+                "path": "result.value",
+                "from": "done"
+               },
+               "stripBom": true
+              },
+              "path": {
+               "op": "literal",
+               "value": "value"
+              }
+             },
+             "else": {
+              "op": "path",
+              "path": "result.value",
+              "from": "done"
+             }
+            }
+           },
+           "value": {
+            "op": "path",
+            "path": "",
+            "from": "parsed"
+           }
+          }
+         },
+         "value": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "type",
+             "value": {
+              "op": "path",
+              "path": "",
+              "from": "measured"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": "object"
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": false
+           },
+           "else": {
+            "op": "literal",
+            "value": true
+           }
+          },
+          "then": {
+           "op": "object",
+           "fields": {
+            "contractId": {
+             "op": "literal",
+             "value": "agent-occurrence.v1"
+            },
+            "command": {
+             "op": "literal",
+             "value": "keep-agent-attachment"
+            },
+            "status": {
+             "op": "literal",
+             "value": "REFUSED"
+            },
+            "code": {
+             "op": "literal",
+             "value": "AGENT_ATTACHMENT_UNREAD"
+            },
+            "conversationId": {
+             "op": "literal",
+             "value": null
+            },
+            "detail": {
+             "op": "literal",
+             "value": null
+            }
+           }
+          },
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "path",
+               "path": "digest",
+               "from": "measured"
+              },
+              "right": {
+               "op": "path",
+               "path": "request.digest",
+               "from": "root"
+              }
+             },
+             "then": {
+              "op": "if",
+              "when": {
+               "op": "structural-equals",
+               "left": {
+                "op": "path",
+                "path": "size",
+                "from": "measured"
+               },
+               "right": {
+                "op": "path",
+                "path": "request.size",
+                "from": "root"
+               }
+              },
+              "then": {
+               "op": "literal",
+               "value": true
+              },
+              "else": {
+               "op": "literal",
+               "value": false
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": false
+            },
+            "else": {
+             "op": "literal",
+             "value": true
+            }
+           },
+           "then": {
+            "op": "object",
+            "fields": {
+             "contractId": {
+              "op": "literal",
+              "value": "agent-occurrence.v1"
+             },
+             "command": {
+              "op": "literal",
+              "value": "keep-agent-attachment"
+             },
+             "status": {
+              "op": "literal",
+              "value": "REFUSED"
+             },
+             "code": {
+              "op": "literal",
+              "value": "AGENT_ATTACHMENT_DIGEST_MISMATCH"
+             },
+             "conversationId": {
+              "op": "literal",
+              "value": null
+             },
+             "detail": {
+              "op": "literal",
+              "value": null
+             }
+            }
+           },
+           "else": {
+            "op": "object",
+            "fields": {
+             "contractId": {
+              "op": "literal",
+              "value": "agent-occurrence.v1"
+             },
+             "command": {
+              "op": "literal",
+              "value": "keep-agent-attachment"
+             },
+             "status": {
+              "op": "literal",
+              "value": "KEPT"
+             },
+             "code": {
+              "op": "literal",
+              "value": null
+             },
+             "conversationId": {
+              "op": "literal",
+              "value": null
+             },
+             "name": {
+              "op": "path",
+              "path": "request.name",
+              "from": "root"
+             },
+             "digest": {
+              "op": "path",
+              "path": "request.digest",
+              "from": "root"
+             },
+             "size": {
+              "op": "path",
+              "path": "request.size",
+              "from": "root"
+             },
+             "mediaType": {
+              "op": "path",
+              "path": "request.mediaType",
+              "from": "root"
+             },
+             "content": {
+              "op": "path",
+              "path": "request.content",
+              "from": "root"
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "keep-agent-attachment-request.v1": {
+     "schemaRef": "keep-agent-attachment-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "agent-occurrence.v1": {
+     "schemaRef": "agent-occurrence.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "keep-agent-attachment-state.v1": {
+     "schemaRef": "keep-agent-attachment-state.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "keep-agent-attachment-invocation.v1": {
+     "schemaRef": "keep-agent-attachment-invocation.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "keep-agent-attachment-invocations.v1": {
+     "schemaRef": "keep-agent-attachment-invocations.v1.schema.json",
+     "schema": {
+      "type": "array"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "keep-agent-attachment-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "keep-agent-attachment",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "keep-agent-attachment",
+   "input_id": "keep-agent-attachment-request",
+   "event_id": "keep-agent-attachment-requested",
+   "responsibility": "Keep a file once as the person's, named by the SHA-256 of its bytes, once its bytes are measured to be the file it names.",
+   "outcome_id": "keep-agent-attachment-outcome",
+   "scenario_definition_digest": "CPRPhOo/WV69Pfrn1iBV1WMDhQiCsJH043jBRRqL+E4="
+  }
+ ]
+}

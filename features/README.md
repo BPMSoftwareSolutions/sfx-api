@@ -236,6 +236,7 @@ not served.
 | [read-ontology-change-set](read-ontology-change-set.feature) | published host capability, one kept change set | 4 | | | 2 |  | 1 | 1 | |
 | [submit-ontology-change-set](submit-ontology-change-set.feature) | published host capability, governed: a change set applied through the estate's declared-change writers | 10 | | | 4 |  | 5 | 1 | |
 | [preview-ontology-change-set](preview-ontology-change-set.feature) | proposed capability, a change set's writers run and rolled back | 6 | | | | | | 6 | |
+| [coding-agent-conversations](coding-agent-conversations.feature) | proposed host capabilities, the coding agent's nine commands: conversations kept as the caller's own runs in the identity database | 10 | | | | | | 10 | |
 | [apply-estate-sql-change](apply-estate-sql-change.feature) | proposed capability, an estate SQL change through the API's catalog | 3 | | |  |  |  | 3 | |
 | [governed-estate-change](governed-estate-change.feature) | host behavior, a declared change committed only by a governed capability | 6 | | | 1 |  | 4 | 1 | |
 | [sfx-api-ingress-resolve](sfx-api-ingress-resolve.feature) | provider capability | 18 | | | 1 | 8 | 5 | 4 | |

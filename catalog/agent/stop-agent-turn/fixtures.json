@@ -1,0 +1,30 @@
+[
+ {
+  "input": {
+   "conversationId": "c-1",
+   "turnId": "t-1"
+  },
+  "expected": {
+   "contractId": "agent-occurrence.v1",
+   "command": "stop-agent-turn",
+   "status": "KEPT",
+   "code": null,
+   "conversationId": "c-1",
+   "turnId": "t-1"
+  }
+ },
+ {
+  "input": {
+   "conversationId": "c-1",
+   "turnId": "not an id"
+  },
+  "expected": {
+   "contractId": "agent-occurrence.v1",
+   "command": "stop-agent-turn",
+   "status": "REFUSED",
+   "code": "AGENT_REQUEST_INVALID",
+   "conversationId": null,
+   "detail": "AGENT_TURN_ID_INVALID"
+  }
+ }
+]

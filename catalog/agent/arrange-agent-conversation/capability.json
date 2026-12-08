@@ -1,0 +1,855 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "arrange-agent-conversation",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "arrange-agent-conversation",
+ "graphSource": {
+  "capabilityId": "arrange-agent-conversation",
+  "rootScenarioId": "arrange-agent-conversation",
+  "scenarios": [
+   {
+    "scenarioId": "arrange-agent-conversation",
+    "input": {
+     "inputId": "arrange-agent-conversation-request",
+     "contract": {
+      "contractId": "arrange-agent-conversation-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "arrange-agent-conversation-requested",
+     "executionAuthorityId": "arrange-agent-conversation.v1"
+    },
+    "outcome": {
+     "outcomeId": "arrange-agent-conversation-outcome",
+     "contract": {
+      "contractId": "agent-occurrence.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "arrange-agent-conversation",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [],
+  "executionAuthorities": [
+   {
+    "id": "arrange-agent-conversation.v1",
+    "owningScenarioId": "arrange-agent-conversation",
+    "operations": [
+     {
+      "operationId": "arrange-agent-conversation.answer",
+      "kind": "invoke-port",
+      "portId": "arrange-agent-conversation-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "arrange-agent-conversation-cli",
+     "kind": "cli",
+     "rootScenarioId": "arrange-agent-conversation",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "arrange-agent-conversation-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "arrange-agent-conversation-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "code": {
+         "op": "let",
+         "bindings": {
+          "given": {
+           "op": "filter",
+           "from": {
+            "op": "object-entries",
+            "value": {
+             "op": "path",
+             "path": ""
+            }
+           },
+           "as": "entry",
+           "where": {
+            "op": "includes",
+            "in": {
+             "op": "literal",
+             "value": [
+              "archived",
+              "pinned",
+              "project",
+              "title"
+             ]
+            },
+            "value": {
+             "op": "path",
+             "path": "key",
+             "from": "entry"
+            }
+           }
+          }
+         },
+         "value": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "type",
+              "value": {
+               "op": "path",
+               "path": "conversationId"
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": "string"
+             }
+            },
+            "then": {
+             "op": "if",
+             "when": {
+              "op": "matches",
+              "value": {
+               "op": "path",
+               "path": "conversationId"
+              },
+              "pattern": "^[A-Za-z0-9-]{1,80}$"
+             },
+             "then": {
+              "op": "literal",
+              "value": true
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": false
+           },
+           "else": {
+            "op": "literal",
+            "value": true
+           }
+          },
+          "then": {
+           "op": "literal",
+           "value": "AGENT_CONVERSATION_ID_INVALID"
+          },
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "length",
+             "value": {
+              "op": "path",
+              "path": "",
+              "from": "given"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": 0
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": "AGENT_ARRANGEMENT_EMPTY"
+           },
+           "else": {
+            "op": "if",
+            "when": {
+             "op": "if",
+             "when": {
+              "op": "some",
+              "from": {
+               "op": "path",
+               "path": "",
+               "from": "given"
+              },
+              "as": "entry",
+              "where": {
+               "op": "structural-equals",
+               "left": {
+                "op": "path",
+                "path": "key",
+                "from": "entry"
+               },
+               "right": {
+                "op": "literal",
+                "value": "title"
+               }
+              }
+             },
+             "then": {
+              "op": "if",
+              "when": {
+               "op": "if",
+               "when": {
+                "op": "if",
+                "when": {
+                 "op": "structural-equals",
+                 "left": {
+                  "op": "type",
+                  "value": {
+                   "op": "path",
+                   "path": "title"
+                  }
+                 },
+                 "right": {
+                  "op": "literal",
+                  "value": "null"
+                 }
+                },
+                "then": {
+                 "op": "literal",
+                 "value": true
+                },
+                "else": {
+                 "op": "if",
+                 "when": {
+                  "op": "if",
+                  "when": {
+                   "op": "if",
+                   "when": {
+                    "op": "structural-equals",
+                    "left": {
+                     "op": "type",
+                     "value": {
+                      "op": "path",
+                      "path": "title"
+                     }
+                    },
+                    "right": {
+                     "op": "literal",
+                     "value": "string"
+                    }
+                   },
+                   "then": {
+                    "op": "if",
+                    "when": {
+                     "op": "greater-than",
+                     "left": {
+                      "op": "length",
+                      "value": {
+                       "op": "path",
+                       "path": "title"
+                      }
+                     },
+                     "right": {
+                      "op": "literal",
+                      "value": 0
+                     }
+                    },
+                    "then": {
+                     "op": "literal",
+                     "value": true
+                    },
+                    "else": {
+                     "op": "literal",
+                     "value": false
+                    }
+                   },
+                   "else": {
+                    "op": "literal",
+                    "value": false
+                   }
+                  },
+                  "then": {
+                   "op": "if",
+                   "when": {
+                    "op": "if",
+                    "when": {
+                     "op": "greater-than",
+                     "left": {
+                      "op": "length",
+                      "value": {
+                       "op": "path",
+                       "path": "title"
+                      }
+                     },
+                     "right": {
+                      "op": "literal",
+                      "value": 200
+                     }
+                    },
+                    "then": {
+                     "op": "literal",
+                     "value": false
+                    },
+                    "else": {
+                     "op": "literal",
+                     "value": true
+                    }
+                   },
+                   "then": {
+                    "op": "literal",
+                    "value": true
+                   },
+                   "else": {
+                    "op": "literal",
+                    "value": false
+                   }
+                  },
+                  "else": {
+                   "op": "literal",
+                   "value": false
+                  }
+                 },
+                 "then": {
+                  "op": "literal",
+                  "value": true
+                 },
+                 "else": {
+                  "op": "literal",
+                  "value": false
+                 }
+                }
+               },
+               "then": {
+                "op": "literal",
+                "value": false
+               },
+               "else": {
+                "op": "literal",
+                "value": true
+               }
+              },
+              "then": {
+               "op": "literal",
+               "value": true
+              },
+              "else": {
+               "op": "literal",
+               "value": false
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": "AGENT_ARRANGEMENT_TITLE_INVALID"
+            },
+            "else": {
+             "op": "if",
+             "when": {
+              "op": "if",
+              "when": {
+               "op": "some",
+               "from": {
+                "op": "path",
+                "path": "",
+                "from": "given"
+               },
+               "as": "entry",
+               "where": {
+                "op": "structural-equals",
+                "left": {
+                 "op": "path",
+                 "path": "key",
+                 "from": "entry"
+                },
+                "right": {
+                 "op": "literal",
+                 "value": "project"
+                }
+               }
+              },
+              "then": {
+               "op": "if",
+               "when": {
+                "op": "if",
+                "when": {
+                 "op": "if",
+                 "when": {
+                  "op": "structural-equals",
+                  "left": {
+                   "op": "type",
+                   "value": {
+                    "op": "path",
+                    "path": "project"
+                   }
+                  },
+                  "right": {
+                   "op": "literal",
+                   "value": "null"
+                  }
+                 },
+                 "then": {
+                  "op": "literal",
+                  "value": true
+                 },
+                 "else": {
+                  "op": "if",
+                  "when": {
+                   "op": "if",
+                   "when": {
+                    "op": "if",
+                    "when": {
+                     "op": "structural-equals",
+                     "left": {
+                      "op": "type",
+                      "value": {
+                       "op": "path",
+                       "path": "project"
+                      }
+                     },
+                     "right": {
+                      "op": "literal",
+                      "value": "string"
+                     }
+                    },
+                    "then": {
+                     "op": "if",
+                     "when": {
+                      "op": "greater-than",
+                      "left": {
+                       "op": "length",
+                       "value": {
+                        "op": "path",
+                        "path": "project"
+                       }
+                      },
+                      "right": {
+                       "op": "literal",
+                       "value": 0
+                      }
+                     },
+                     "then": {
+                      "op": "literal",
+                      "value": true
+                     },
+                     "else": {
+                      "op": "literal",
+                      "value": false
+                     }
+                    },
+                    "else": {
+                     "op": "literal",
+                     "value": false
+                    }
+                   },
+                   "then": {
+                    "op": "if",
+                    "when": {
+                     "op": "if",
+                     "when": {
+                      "op": "greater-than",
+                      "left": {
+                       "op": "length",
+                       "value": {
+                        "op": "path",
+                        "path": "project"
+                       }
+                      },
+                      "right": {
+                       "op": "literal",
+                       "value": 200
+                      }
+                     },
+                     "then": {
+                      "op": "literal",
+                      "value": false
+                     },
+                     "else": {
+                      "op": "literal",
+                      "value": true
+                     }
+                    },
+                    "then": {
+                     "op": "literal",
+                     "value": true
+                    },
+                    "else": {
+                     "op": "literal",
+                     "value": false
+                    }
+                   },
+                   "else": {
+                    "op": "literal",
+                    "value": false
+                   }
+                  },
+                  "then": {
+                   "op": "literal",
+                   "value": true
+                  },
+                  "else": {
+                   "op": "literal",
+                   "value": false
+                  }
+                 }
+                },
+                "then": {
+                 "op": "literal",
+                 "value": false
+                },
+                "else": {
+                 "op": "literal",
+                 "value": true
+                }
+               },
+               "then": {
+                "op": "literal",
+                "value": true
+               },
+               "else": {
+                "op": "literal",
+                "value": false
+               }
+              },
+              "else": {
+               "op": "literal",
+               "value": false
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": "AGENT_ARRANGEMENT_PROJECT_INVALID"
+             },
+             "else": {
+              "op": "if",
+              "when": {
+               "op": "if",
+               "when": {
+                "op": "some",
+                "from": {
+                 "op": "path",
+                 "path": "",
+                 "from": "given"
+                },
+                "as": "entry",
+                "where": {
+                 "op": "structural-equals",
+                 "left": {
+                  "op": "path",
+                  "path": "key",
+                  "from": "entry"
+                 },
+                 "right": {
+                  "op": "literal",
+                  "value": "pinned"
+                 }
+                }
+               },
+               "then": {
+                "op": "if",
+                "when": {
+                 "op": "if",
+                 "when": {
+                  "op": "structural-equals",
+                  "left": {
+                   "op": "type",
+                   "value": {
+                    "op": "path",
+                    "path": "pinned"
+                   }
+                  },
+                  "right": {
+                   "op": "literal",
+                   "value": "boolean"
+                  }
+                 },
+                 "then": {
+                  "op": "literal",
+                  "value": false
+                 },
+                 "else": {
+                  "op": "literal",
+                  "value": true
+                 }
+                },
+                "then": {
+                 "op": "literal",
+                 "value": true
+                },
+                "else": {
+                 "op": "literal",
+                 "value": false
+                }
+               },
+               "else": {
+                "op": "literal",
+                "value": false
+               }
+              },
+              "then": {
+               "op": "literal",
+               "value": "AGENT_ARRANGEMENT_PIN_INVALID"
+              },
+              "else": {
+               "op": "if",
+               "when": {
+                "op": "if",
+                "when": {
+                 "op": "some",
+                 "from": {
+                  "op": "path",
+                  "path": "",
+                  "from": "given"
+                 },
+                 "as": "entry",
+                 "where": {
+                  "op": "structural-equals",
+                  "left": {
+                   "op": "path",
+                   "path": "key",
+                   "from": "entry"
+                  },
+                  "right": {
+                   "op": "literal",
+                   "value": "archived"
+                  }
+                 }
+                },
+                "then": {
+                 "op": "if",
+                 "when": {
+                  "op": "if",
+                  "when": {
+                   "op": "structural-equals",
+                   "left": {
+                    "op": "type",
+                    "value": {
+                     "op": "path",
+                     "path": "archived"
+                    }
+                   },
+                   "right": {
+                    "op": "literal",
+                    "value": "boolean"
+                   }
+                  },
+                  "then": {
+                   "op": "literal",
+                   "value": false
+                  },
+                  "else": {
+                   "op": "literal",
+                   "value": true
+                  }
+                 },
+                 "then": {
+                  "op": "literal",
+                  "value": true
+                 },
+                 "else": {
+                  "op": "literal",
+                  "value": false
+                 }
+                },
+                "else": {
+                 "op": "literal",
+                 "value": false
+                }
+               },
+               "then": {
+                "op": "literal",
+                "value": "AGENT_ARRANGEMENT_ARCHIVE_INVALID"
+               },
+               "else": {
+                "op": "literal",
+                "value": null
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "type",
+          "value": {
+           "op": "path",
+           "path": "",
+           "from": "code"
+          }
+         },
+         "right": {
+          "op": "literal",
+          "value": "null"
+         }
+        },
+        "then": {
+         "op": "object",
+         "fields": {
+          "contractId": {
+           "op": "literal",
+           "value": "agent-occurrence.v1"
+          },
+          "command": {
+           "op": "literal",
+           "value": "arrange-agent-conversation"
+          },
+          "status": {
+           "op": "literal",
+           "value": "KEPT"
+          },
+          "code": {
+           "op": "literal",
+           "value": null
+          },
+          "conversationId": {
+           "op": "path",
+           "path": "conversationId"
+          },
+          "changes": {
+           "op": "object-from-entries",
+           "value": {
+            "op": "filter",
+            "from": {
+             "op": "object-entries",
+             "value": {
+              "op": "path",
+              "path": ""
+             }
+            },
+            "as": "entry",
+            "where": {
+             "op": "includes",
+             "in": {
+              "op": "literal",
+              "value": [
+               "archived",
+               "pinned",
+               "project",
+               "title"
+              ]
+             },
+             "value": {
+              "op": "path",
+              "path": "key",
+              "from": "entry"
+             }
+            }
+           }
+          }
+         }
+        },
+        "else": {
+         "op": "object",
+         "fields": {
+          "contractId": {
+           "op": "literal",
+           "value": "agent-occurrence.v1"
+          },
+          "command": {
+           "op": "literal",
+           "value": "arrange-agent-conversation"
+          },
+          "status": {
+           "op": "literal",
+           "value": "REFUSED"
+          },
+          "code": {
+           "op": "literal",
+           "value": "AGENT_REQUEST_INVALID"
+          },
+          "conversationId": {
+           "op": "literal",
+           "value": null
+          },
+          "detail": {
+           "op": "path",
+           "path": "",
+           "from": "code"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "arrange-agent-conversation-request.v1": {
+     "schemaRef": "arrange-agent-conversation-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "agent-occurrence.v1": {
+     "schemaRef": "agent-occurrence.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "arrange-agent-conversation-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "arrange-agent-conversation",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "arrange-agent-conversation",
+   "input_id": "arrange-agent-conversation-request",
+   "event_id": "arrange-agent-conversation-requested",
+   "responsibility": "Rename, pin, archive or restore a conversation, or move it to a project, as an occurrence of it.",
+   "outcome_id": "arrange-agent-conversation-outcome",
+   "scenario_definition_digest": "vTZZ6vZrl2fUn1fFR1RapmlIzELOmnjwoQ7VokFerUY="
+  }
+ ]
+}

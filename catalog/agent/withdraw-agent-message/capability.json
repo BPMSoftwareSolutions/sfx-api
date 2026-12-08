@@ -1,0 +1,333 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "withdraw-agent-message",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "withdraw-agent-message",
+ "graphSource": {
+  "capabilityId": "withdraw-agent-message",
+  "rootScenarioId": "withdraw-agent-message",
+  "scenarios": [
+   {
+    "scenarioId": "withdraw-agent-message",
+    "input": {
+     "inputId": "withdraw-agent-message-request",
+     "contract": {
+      "contractId": "withdraw-agent-message-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "withdraw-agent-message-requested",
+     "executionAuthorityId": "withdraw-agent-message.v1"
+    },
+    "outcome": {
+     "outcomeId": "withdraw-agent-message-outcome",
+     "contract": {
+      "contractId": "agent-occurrence.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "withdraw-agent-message",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [],
+  "executionAuthorities": [
+   {
+    "id": "withdraw-agent-message.v1",
+    "owningScenarioId": "withdraw-agent-message",
+    "operations": [
+     {
+      "operationId": "withdraw-agent-message.answer",
+      "kind": "invoke-port",
+      "portId": "withdraw-agent-message-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "withdraw-agent-message-cli",
+     "kind": "cli",
+     "rootScenarioId": "withdraw-agent-message",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "withdraw-agent-message-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "withdraw-agent-message-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "code": {
+         "op": "if",
+         "when": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "type",
+             "value": {
+              "op": "path",
+              "path": "conversationId"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": "string"
+            }
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "matches",
+             "value": {
+              "op": "path",
+              "path": "conversationId"
+             },
+             "pattern": "^[A-Za-z0-9-]{1,80}$"
+            },
+            "then": {
+             "op": "literal",
+             "value": true
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "then": {
+           "op": "literal",
+           "value": false
+          },
+          "else": {
+           "op": "literal",
+           "value": true
+          }
+         },
+         "then": {
+          "op": "literal",
+          "value": "AGENT_CONVERSATION_ID_INVALID"
+         },
+         "else": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "type",
+              "value": {
+               "op": "path",
+               "path": "messageId"
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": "string"
+             }
+            },
+            "then": {
+             "op": "if",
+             "when": {
+              "op": "matches",
+              "value": {
+               "op": "path",
+               "path": "messageId"
+              },
+              "pattern": "^[A-Za-z0-9-]{1,80}$"
+             },
+             "then": {
+              "op": "literal",
+              "value": true
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": false
+           },
+           "else": {
+            "op": "literal",
+            "value": true
+           }
+          },
+          "then": {
+           "op": "literal",
+           "value": "AGENT_MESSAGE_ID_INVALID"
+          },
+          "else": {
+           "op": "literal",
+           "value": null
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "type",
+          "value": {
+           "op": "path",
+           "path": "",
+           "from": "code"
+          }
+         },
+         "right": {
+          "op": "literal",
+          "value": "null"
+         }
+        },
+        "then": {
+         "op": "object",
+         "fields": {
+          "contractId": {
+           "op": "literal",
+           "value": "agent-occurrence.v1"
+          },
+          "command": {
+           "op": "literal",
+           "value": "withdraw-agent-message"
+          },
+          "status": {
+           "op": "literal",
+           "value": "KEPT"
+          },
+          "code": {
+           "op": "literal",
+           "value": null
+          },
+          "conversationId": {
+           "op": "path",
+           "path": "conversationId"
+          },
+          "messageId": {
+           "op": "path",
+           "path": "messageId"
+          }
+         }
+        },
+        "else": {
+         "op": "object",
+         "fields": {
+          "contractId": {
+           "op": "literal",
+           "value": "agent-occurrence.v1"
+          },
+          "command": {
+           "op": "literal",
+           "value": "withdraw-agent-message"
+          },
+          "status": {
+           "op": "literal",
+           "value": "REFUSED"
+          },
+          "code": {
+           "op": "literal",
+           "value": "AGENT_REQUEST_INVALID"
+          },
+          "conversationId": {
+           "op": "literal",
+           "value": null
+          },
+          "detail": {
+           "op": "path",
+           "path": "",
+           "from": "code"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "withdraw-agent-message-request.v1": {
+     "schemaRef": "withdraw-agent-message-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "agent-occurrence.v1": {
+     "schemaRef": "agent-occurrence.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "withdraw-agent-message-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "withdraw-agent-message",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "withdraw-agent-message",
+   "input_id": "withdraw-agent-message-request",
+   "event_id": "withdraw-agent-message-requested",
+   "responsibility": "Take a queued message back before its turn starts, as an occurrence of its conversation.",
+   "outcome_id": "withdraw-agent-message-outcome",
+   "scenario_definition_digest": "68cFMa/5ySbFDNfgrYhKtTXW7k9BXWzxzmpgLJ/EHXI="
+  }
+ ]
+}
