@@ -108,7 +108,7 @@ def test_a_message_starts_a_conversation_named_by_its_message_and_works_its_turn
     assert turn['lines'][0]['words'] == 'Called resolve-equity-market-price-evidence-v2: EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED'
     assert turn['lines'][0]['object'] == {'kind': 'capability', 'id': 'resolve-equity-market-price-evidence-v2',
                                           'revision': None, 'digest': None}
-    assert json.loads(turn['lines'][2]['words'])['observedPrice'] == 450
+    assert turn['lines'][2]['words'] == 'currency USD · marketState CLOSED · observedPrice 450 · symbol MSFT'
     done = turn['lines'][-1]
     assert done['finish'] == {'changed': [], 'checked': ['The objective is FULFILLED, by OUTCOME_CONTRACT'], 'open': []}
     assert occurrence['pursuit'] == {'status': 'RETURNED', 'disposition': 'ANSWERED', 'fulfillment': 'FULFILLED',

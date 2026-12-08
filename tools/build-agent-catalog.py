@@ -19,7 +19,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from catalog_declarations import (  # noqa: E402
-    INVOKE, NAMESPACE, Graph, arr, at, both, each, either, entries, eq, first, fmt, gt, includes, is_kind, items,
+    INVOKE, NAMESPACE, Graph, arr, both, each, either, entries, eq, first, fmt, gt, includes, is_kind, items, join,
     keep, length, let, lit, lookup, matches, merge, no, obj, ref, text, var, when)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -161,7 +161,10 @@ def turn_lines():
                     arr(obj(lineId=lit('result'), at=lit(0), kind=lit('say'), words=var('written'),
                             object=lit(None), run=lit(None))),
                     lit([])),
-               written=stringify(result))
+               written=join(each(entries(when(is_kind(result, 'object'), result, lit({}))), 'entry', fmt(
+                   '{key} {value}', key=ref('key', 'entry'),
+                   value=when(is_kind(ref('value', 'entry'), 'string'), ref('value', 'entry'),
+                              stringify(ref('value', 'entry'))))), ' · '))
     fulfilled = eq(p('objectiveFulfillment'), lit('FULFILLED'))
     answer = fmt('{capability} answered {status}', capability=when(text(p('capabilityId')), p('capabilityId'),
                                                                   lit('No capability')),

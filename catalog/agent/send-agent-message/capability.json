@@ -1804,12 +1804,84 @@
                    "op": "let",
                    "bindings": {
                     "written": {
-                     "op": "json-stringify",
+                     "op": "join",
                      "value": {
-                      "op": "path",
-                      "path": "invocationResult.result.payload",
-                      "from": "pursuit"
-                     }
+                      "op": "map",
+                      "from": {
+                       "op": "object-entries",
+                       "value": {
+                        "op": "if",
+                        "when": {
+                         "op": "structural-equals",
+                         "left": {
+                          "op": "type",
+                          "value": {
+                           "op": "path",
+                           "path": "invocationResult.result.payload",
+                           "from": "pursuit"
+                          }
+                         },
+                         "right": {
+                          "op": "literal",
+                          "value": "object"
+                         }
+                        },
+                        "then": {
+                         "op": "path",
+                         "path": "invocationResult.result.payload",
+                         "from": "pursuit"
+                        },
+                        "else": {
+                         "op": "literal",
+                         "value": {}
+                        }
+                       }
+                      },
+                      "as": "entry",
+                      "value": {
+                       "op": "format",
+                       "template": "{key} {value}",
+                       "values": {
+                        "key": {
+                         "op": "path",
+                         "path": "key",
+                         "from": "entry"
+                        },
+                        "value": {
+                         "op": "if",
+                         "when": {
+                          "op": "structural-equals",
+                          "left": {
+                           "op": "type",
+                           "value": {
+                            "op": "path",
+                            "path": "value",
+                            "from": "entry"
+                           }
+                          },
+                          "right": {
+                           "op": "literal",
+                           "value": "string"
+                          }
+                         },
+                         "then": {
+                          "op": "path",
+                          "path": "value",
+                          "from": "entry"
+                         },
+                         "else": {
+                          "op": "json-stringify",
+                          "value": {
+                           "op": "path",
+                           "path": "value",
+                           "from": "entry"
+                          }
+                         }
+                        }
+                       }
+                      }
+                     },
+                     "separator": " · "
                     }
                    },
                    "value": {
@@ -3044,7 +3116,7 @@
    "event_id": "send-agent-message-requested",
    "responsibility": "Keep the person's message in its conversation and work the turn it starts to its finish through the objective pursuit, answering the turn as an occurrence of the conversation.",
    "outcome_id": "send-agent-message-outcome",
-   "scenario_definition_digest": "6klMp71Jkh2PYPc2CrkV4S053EoWYYjuhighQxHoGAM="
+   "scenario_definition_digest": "RdhDqrUCKOH7YVHuNSoCwMixu+19MbBfXlwnqFBlbPQ="
   }
  ]
 }
