@@ -6,7 +6,40 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 
 ## Host catalog
 
-Deployment revision 12 uses image
+Deployment revision 13 (Kubernetes revision 15) uses image
+`sha256:56f3b033070c251828237b683f905e036568d74491401d6ea19204d4cac4127c`,
+built from `5c6a122`. It is revision 12's host with four kernels built from
+SDA `87fb0734` (branch `fix/resident-line-reader-release`, on `c919dab7`),
+and every kernel's boot configuration declares
+`resident.maximumEnvelopeLineBytes` null (`deploy/kernel-host*.json`). A C#
+kernel used to read its envelope line through a `StreamReader` that could
+read past the line's end and then wait for input the host never sent. This
+hit lines with multi-byte characters whose length falls in a 4 KB band every
+64 KiB. The kernel never answered, and the client received 502
+`KERNEL_DELIVERY_FAILED` after 198 s. The kernel now reads its standard input
+as bytes, and no kernel bounds a line, so a request is bounded only where a
+capability declares a bound in the catalogue (`features/host-facade.feature`,
+"A request is answered whatever its length and its characters" and "The
+transport bounds no request"). Its deployed host files digest is
+`sha256:3cd5595855476eb50e55f639585f187b15df751e34e1a76aa4a55be7f8c8c360`,
+its bootstrap pin is
+`sha256-base64:8gB0rSnm0jJPxLcqtyU5M5+NVpNF2tHhqQMWQE+k1nY=` and its hosted
+profile is
+`sha256:c37aec06bdf8f765b2dbd54aadf7e90526a56fd6b768505bf893f91a0b17cc81`.
+Its release record is
+`docs/sla/ledger/2026-12-09-release-integrity-56f3b033.json`. Staging was
+down for about 2 min while the Recreate strategy swapped the Pod (applied
+16:22:20 UTC, Pod ready by 16:24:25). Attempt
+`fde9071d-2ad3-444f-bccc-c93b65fc5c2b` is `ACCEPTED`, with T1 through T9
+`PASSED` and its delivery proof `FULFILLED`
+(`docs/gke-staging-2026-12-09`). The 406,100-byte request that hung on
+revision 12 was answered 401 `CALLER_REQUIRED` in 2.9 s. A 9,843,303-byte
+request was read whole and answered 401 after 188.7 s, while its request
+kernel rose to 5.3 GB. The ingress's own cost bounds a large request now
+(host-facade.feature, "A request of many megabytes is answered within the
+kernel's timeout and the Pod's memory", not built).
+
+Deployment revision 12 used image
 `sha256:072aceb0adeb248fc57e5ee8c46ca2392b86735fe8aa7f5e1d605582f867c2ab`,
 built from `c11fb82`. It is revision 11's host with one capability added to
 the bundle's `governedChanges`: `submit-ontology-change-set`

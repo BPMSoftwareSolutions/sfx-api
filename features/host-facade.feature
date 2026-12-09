@@ -238,7 +238,7 @@ Feature: The host is a facade
       Then the facade hands it to serve-http-request, and the client receives what the ingress answers
       # host/serve.py:731-735 answers every do_<method> with the same handler.
 
-    @status:not-built
+    @status:probed
     @provider:serve-http-request
     Scenario: A request is answered whatever its length and its characters
       When a client sends a request whose envelope line holds characters of more than one UTF-8 byte
@@ -256,8 +256,10 @@ Feature: The host is a facade
       # publisher) read its input this way. Java's, Python's and Node's readers return what the input holds, so they do not hang.
       # SDA 87fb0734 (resident delivery R8) reads the kernel's own standard input as bytes and splits on LF. Its
       # conformance replays lines in the band against a pipe that fails any read past the written line.
+      # On revision 13 (image sha256:56f3b033..., kernels from SDA 87fb0734, deploy/gke/README.md) the same 406,100-byte
+      # body, sent without a session at 16:26:42 UTC on 2026-12-09, was answered 401 CALLER_REQUIRED in 2.9 s.
 
-    @status:not-built
+    @status:probed
     @provider:serve-http-request
     Scenario: The transport bounds no request; the capability catalogue's declarations do
       Given every kernel's boot configuration declares resident.maximumEnvelopeLineBytes null
@@ -276,6 +278,22 @@ Feature: The host is a facade
       # The facade still reads the whole body into memory before a kernel sees it (host/serve.py), so the Pod's 8 GiB
       # holds the largest request that no declaration bounds. A chunked body is still taken as the next request on the
       # connection.
+      # On revision 13 a 9,843,303-byte body of multi-byte characters, sent without a session at 16:26:45 UTC on
+      # 2026-12-09, was read whole and answered 401 CALLER_REQUIRED. Before SDA 87fb0734 its kernel refused it with
+      # INPUT_TOO_LARGE. It took 188.7 s, though: the next scenario.
+
+    @status:not-built
+    @provider:serve-http-request
+    Scenario: A request of many megabytes is answered within the kernel's timeout and the Pod's memory
+      When a client sends a request of 10 MB
+      Then the client receives what the ingress answers before its kernel's 195 s timeout
+      And the request kernels can each hold such a request at once within the Pod's memory
+      # The owner, 2026-12-09: "We will be handling large requests." On revision 13 the 9,843,303-byte request above
+      # was answered after 188.7 s, 6.3 s inside the request kernel's 195 s timer, and refused only for its missing
+      # caller. While serve-http-request evaluated it, its C# request kernel rose to 5.3 GB resident, about 500 times
+      # the body, then fell back to 1.3 GB. The Pod has 8 GiB for four request kernels and 14 other processes. A
+      # somewhat larger request times out, and two at once can exhaust the Pod. Where the time and memory go inside
+      # the evaluation was not traced. A 406,100-byte request took 2.9 s.
 
     @status:not-built
     @finding:fallback

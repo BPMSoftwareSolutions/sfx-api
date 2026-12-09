@@ -1,0 +1,71 @@
+{
+ "schema": "sfx-api.sli-observation.v1",
+ "observationId": "baseline:2026-12-09-release-integrity-56f3b033",
+ "eventId": "release:sha256:56f3b033070c251828237b683f905e036568d74491401d6ea19204d4cac4127c",
+ "catalogueVersion": "1.0",
+ "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+ "environment": {
+  "name": "staging",
+  "apiOrigin": "https://api-staging.sidefx.io"
+ },
+ "hostBuild": {
+  "sourceCommit": "5c6a122",
+  "imageDigest": "sha256:56f3b033070c251828237b683f905e036568d74491401d6ea19204d4cac4127c",
+  "bundlePin": "8gB0rSnm0jJPxLcqtyU5M5+NVpNF2tHhqQMWQE+k1nY=",
+  "kernelDigest": {
+   "csharp": "sha256:5e768a3165cf158e862b2b112fe1293e4b9c502a897ac1edebedfd03ec370559",
+   "node": "sha256:de2e229605032e7e92897d2d0babdfff4c9e31b225f73e4c9bd27a0464f69d59",
+   "python": "sha256:d92cf5de922765d2c2f79f07f568f9d5b00ebff29bccfd1c7fd3d07d1dcf6cbe",
+   "java": "sha256:94f860660a30ee14757109ba84dfa0eac975befe03d4f09e33a998383e81910c"
+  },
+  "hostFilesDigest": "sha256:3cd5595855476eb50e55f639585f187b15df751e34e1a76aa4a55be7f8c8c360"
+ },
+ "slo": "release-integrity",
+ "source": "release-record",
+ "subject": "GKE staging Deployment revision 13 (Kubernetes revision 15): kernels from SDA 87fb0734 read each envelope line to its LF, and every kernel declares no envelope line bound (host-facade.feature)",
+ "observedAt": "2026-12-09T16:22:20Z",
+ "recordedAt": "2026-12-09T16:45:00Z",
+ "good": 1,
+ "bad": 0,
+ "excluded": 0,
+ "evidence": [
+  "deploy/gke/README.md",
+  "features/host-facade.feature",
+  "docs/gke-staging-2026-12-09/acceptance-fde9071d-receipt.json",
+  "docs/gke-staging-2026-12-09/acceptance-fde9071d-readback.json",
+  "docs/gke-staging-2026-12-09/acceptance-fde9071d-delivery-proof.json"
+ ],
+ "qualification": {
+  "status": "unverified",
+  "reason": "Routes this release did not change were not probed again. The release changes how each kernel reads its envelope lines, which every request and the acceptance attempt exercise. api-availability's measurement is not built (docs/sla/slo-catalogue.json), and no availability samples were taken during the swap. deploy/gke/staging.yaml's image reference was changed after the build and is committed with this record.",
+  "evidence": [
+   "docs/sla/slo-catalogue.json"
+  ]
+ },
+ "detail": {
+  "build": "Four kernels installed from SDA 87fb0734 (fix/resident-line-reader-release, on c919dab7): C# cs13, Python py13l (linux-site on PYTHONPATH), Java java13, Node in WSL; each manifest sourceState clean, with revision 9's vault roster. Base build context image16 prepared from 5c6a122 by tools/prepare-hosted-image.ps1 (HostedProviders built against the new C# kernel); deploy/gke layer; tag sfx-api:r13-line-bound. Before it was applied, the vault release program's imports passed in the image's Python root, the Python kernel read sfx-kernel-host.json with maximum_envelope_line_bytes None, all five kernel configurations in the image declared the null bound, and tools/test-hosted-languages.sh (csharp, node, python, java, the crossing and the language refusal) passed with the checks published as tests14. Kernel suites on 87fb0734 before the build: C# 640, Java 812, Python 858, Node resident 65 and full list 192 of 194 (the two failures also fail on c919dab7).",
+  "timeline": [
+   "16:21 in-flight check: no run open in list-retained-runs but the read itself; the facade's log had no run in the last 30 minutes; its last entries were the KERNEL_TIMEOUTs of the hanging publications from 15:21 to 15:50; the api container at 95m CPU",
+   "16:22:20 kubectl apply: image and SFX_API_IMAGE_DIGEST set together; the Recreate strategy stops revision 12's Pod",
+   "16:22:59 Pod sfx-api-55bd7dbd87-ppttc created",
+   "16:24:27 Pod ready, no restarts",
+   "16:25 release probe set on the new digest",
+   "16:26:42 the 406,100-byte body that hung on revision 12 answered 401 CALLER_REQUIRED in 2.9 s",
+   "16:26:45 a 9,843,303-byte body answered 401 CALLER_REQUIRED after 188.7 s; its request kernel peaked at 5.3 GB resident",
+   "16:31:46 acceptance attempt fde9071d executed"
+  ],
+  "outage": "about 127 s, 16:22:20 to 16:24:27 (Pod ready), from the Recreate strategy; not sampled.",
+  "cause": "none",
+  "releaseProbes": [
+   "GET /sfx/v1/nope: 404 OPERATION_NOT_DECLARED",
+   "GET /sfx/v1/session, no caller: 401 CALLER_REQUIRED",
+   "POST /sfx/v1/session, empty identifier: 400 LOGIN_INPUT_INVALID",
+   "POST /sfx/v1/hosted-execution/acceptance, no caller: 401 CALLER_REQUIRED",
+   "GET /sfx/v1/conversations and /sfx/v1/ontology/reviews, catalog routes, no caller: 401 CALLER_REQUIRED",
+   "POST /sfx/v1/runs, 406,100 bytes, no caller: 401 CALLER_REQUIRED in 2.9 s (revision 12: 502 after 198 s)",
+   "POST /sfx/v1/runs, 9,843,303 bytes, no caller: 401 CALLER_REQUIRED in 188.7 s (revision 12: INPUT_TOO_LARGE)"
+  ],
+  "acceptance": "Attempt fde9071d-2ad3-444f-bccc-c93b65fc5c2b ACCEPTED, executed at 16:31:46, T1 to T9 PASSED, delivery proof FULFILLED (run 1287aa30-34a5-7c62-3fc3-3169d1ea89ff). T7's three runs ran from 16:33:33 to 16:33:47, two at once.",
+  "rollback": "sha256:072aceb0adeb248fc57e5ee8c46ca2392b86735fe8aa7f5e1d605582f867c2ab, not used"
+ }
+}
