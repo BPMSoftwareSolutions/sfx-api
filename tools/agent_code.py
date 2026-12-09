@@ -49,7 +49,7 @@ POINTER = r'(/[^/]*)*'
 PART = r'(given|then|event|capability|(field|operation|model|provider|slot|variant):[A-Za-z0-9._-]+)'
 WORDS = 8000
 CONTENT = 699052                  # the base64 length of the largest file kept: 4 * ceil(524288 / 3)
-LANGUAGES = [('node', r'[\s\S]*\.(mjs|cjs|js|ts)'), ('python', r'[\s\S]*\.py'), ('csharp', r'[\s\S]*\.cs'),
+LANGUAGES = [('node', r'[\s\S]*\.(mjs|cjs|js)'), ('python', r'[\s\S]*\.py'), ('csharp', r'[\s\S]*\.cs'),
              ('java', r'[\s\S]*\.java')]
 CONSTRUCT_KINDS = ['signature', 'parameter', 'default', 'guard', 'call', 'prompt', 'schema', 'secret', 'catch',
                    'branch', 'condition', 'lookup', 'arithmetic', 'rounding', 'return', 'raise']
@@ -80,15 +80,18 @@ expression whose value is an object, whose members later steps and the outcomes 
 and request is one SEJ expression whose value is that capability's request. words are two to five of the code's own \
 words that say what the call does. candidates are the three closest of those given, the bound one first, each with \
 match (0 to 100), gives (what it gives this call) and lacks (what it lacks for it; empty when nothing). gives is one \
-JSON pointer to the part of the capability's answer the code reads, such as /normalizedResponse/structuredValue.
+JSON pointer to the part of the capability's answer the code reads (/value, /body, /income/netIncome).
 - SEJ reads a given value as {"op":"path","path":"<given name>"}, a member of an earlier step's answer as \
 {"op":"path","path":"<step id>.<member>"} (an item by its index: "<step id>.<member>.0"), and a let binding as \
 {"op":"path","from":"<binding>","path":""}. Its operations: literal {value}; path {path, from}; object {fields}; \
 array {items}; let {bindings, value}; if {when, then, else}; equals {left, right}; greater-than {left, right} (strict); \
 add, subtract, multiply, divide, modulo {left, right}; every, some {from, as, where}; includes {in, value}; type \
 {value}; lookup {value, path}; format {template, values}; lower-case {value}; length {value}; map {from, as, value}; \
-filter {from, as, where}; parse-json {value}. Write the code's own arithmetic and rules exactly, its rounding \
-included, and nothing it does not do.
+filter {from, as, where}; parse-json {value}. "a is at least b" is {"op":"if","when":{"op":"greater-than","left":b,\
+"right":a},"then":false,"else":true}. Write the code's own arithmetic and rules exactly, its rounding included, and \
+nothing it does not do.
+- A work step's sej is an object even when the step decides one thing ({"op":"object","fields":{"quality":...}}), so \
+an outcome's when.path names a member, never the whole answer.
 - outcomes: each way the function ends, named as the code names it, in UPPER_SNAKE_CASE. when names the work step \
 whose answer decides it, the member, and the value it has.
 - constructs: what you read, in the file's order, 6 to 30 of them. text is words those lines hold, copied exactly. \
