@@ -68,15 +68,35 @@ def invoked(dispatch, result):
     return {'executionTarget': dispatch['executionTarget'], 'disposition': 'RETURNED', 'result': result}
 
 
+ECHO = 'SELECT @input AS value;'
+
+
+def trail(req, reader=READER, models=(MODEL,)):
+    """The whole command, each invocation answering as given: what each step sent, the occurrence as `answer`, and the
+    model's answers left unasked. The estate database echoes what an echo sends it and answers a read as `reader`; the
+    model gives its answers in turn."""
+    asks = list(models)
+
+    def answered(dispatch):
+        if dispatch['executionTarget'] == 'ask-model':
+            return invoked(dispatch, asks.pop(0))
+        d = dispatch['dispatchRequest']
+        if d['statement'] == ECHO:
+            return invoked(dispatch, {'contractId': 'sql-database-reader-result.v1', 'status': 'READ',
+                                      'value': json.dumps(d['input'])})
+        return invoked(dispatch, reader)
+
+    sent = {'check': sej('check', req, req)}
+    for before, step in (('check', 'ask'), ('ask', 'again'), ('again', 'reask'), ('reask', 'answer')):
+        sent[step] = sej(step, answered(sent[before]), req)
+    return sent, asks
+
+
 def read(req, reader=READER, model=MODEL):
-    """The whole command, each invocation answering as given: the occurrence, and what each step sent."""
-    checked = sej('check', req, req)
-    asked = sej('ask', invoked(checked, reader), req)
-    if asked['executionTarget'] == 'sql-database-reader':
-        # The estate database's echo answers the request it was sent.
-        model = {'contractId': 'sql-database-reader-result.v1', 'status': 'READ',
-                 'value': json.dumps(asked['dispatchRequest']['input'])}
-    return checked, asked, sej('answer', invoked(asked, model), req)
+    """The whole command with the model giving the same answer each time it is asked: the occurrence, and what the
+    first two steps sent."""
+    sent, _ = trail(req, reader, (model, model))
+    return sent['check'], sent['ask'], sent['answer']
 
 
 def unpacked(statement):
@@ -256,6 +276,61 @@ def test_a_model_that_gives_no_reading_is_refused_saying_why(disposition):
     _, _, occurrence = read(request(), model={'disposition': disposition, 'normalizedResponse': {'format': 'text'}})
     assert occurrence['status'] == 'REFUSED' and occurrence['code'] == 'AGENT_CODE_UNREAD'
     assert occurrence['detail'] == disposition
+
+
+# Asked again ----------------------------------------------------------------------------------------------------------
+# Staging run 422ebce1 (2026-12-09): ask-model's normalize step failed after the provider answered, and its result
+# carried no disposition. The same file read again was kept (runs 63b79616 and 2a764770).
+FAILED = [None, {'disposition': 'RESPONSE_FORMAT_NOT_SATISFIED', 'normalizedResponse': {'format': 'text'}},
+          {'disposition': 'MODEL_RESPONSE_OBTAINED', 'normalizedResponse': {'format': 'json', 'structuredValue': 'no'}}]
+
+
+def test_a_reading_the_model_gave_is_kept_without_asking_the_model_or_reading_the_file_again():
+    sent, left = trail(request(), models=(MODEL, MODEL))
+    assert left == [MODEL], 'the model is asked once'
+    for step in ('again', 'reask'):
+        assert sent[step]['executionTarget'] == 'sql-database-reader'
+        assert sent[step]['dispatchRequest']['statement'] == ECHO, step
+    assert sent['answer'] == kept()
+
+
+@pytest.mark.parametrize('failed', FAILED)
+def test_a_model_that_gives_no_reading_is_asked_once_more_with_the_file_read_again(failed):
+    sent, left = trail(request(), models=(failed, MODEL))
+    assert left == []
+    assert sent['again'] == sent['check'], 'the file goes to the estate database again'
+    again, first = sent['reask']['dispatchRequest'], sent['ask']['dispatchRequest']
+    assert sent['reask']['executionTarget'] == 'ask-model'
+    assert again['requestId'] == 'read-code-m-read-1-again'
+    assert {k: v for k, v in again.items() if k != 'requestId'} == {k: v for k, v in first.items() if k != 'requestId'}
+    assert sent['answer'] == kept()
+
+
+@pytest.mark.parametrize('second, detail', [
+    (None, 'MODEL_RESPONSE_UNREAD'),
+    ({'disposition': 'PROVIDER_UNAVAILABLE', 'normalizedResponse': {'format': 'text'}}, 'PROVIDER_UNAVAILABLE'),
+])
+def test_a_model_that_gives_no_reading_twice_is_refused_saying_why_the_second_time(second, detail):
+    sent, left = trail(request(), models=(FAILED[1], second, MODEL))
+    assert left == [MODEL], 'the model is asked twice, never a third time'
+    assert sent['answer']['status'] == 'REFUSED' and sent['answer']['code'] == 'AGENT_CODE_UNREAD'
+    assert sent['answer']['detail'] == detail
+
+
+@pytest.mark.parametrize('req, reader, refusal', [
+    (request(messageId='not an id!'), {'status': 'READ', 'value': {'status': 'AGENT_MESSAGE_ID_INVALID'}},
+     'AGENT_CODE_INVALID'),
+    (request(), {'status': 'READ', 'value': {'status': 'NOT_TEXT', 'digest': DIGEST, 'size': 3}}, 'AGENT_CODE_NOT_TEXT'),
+    (request(file={'name': 'earnings_quality.py', 'digest': 'sha256:' + 'a' * 64,
+                   'content': base64.b64encode(FILE).decode()}), READER, 'AGENT_CODE_DIGEST_MISMATCH'),
+])
+def test_a_file_not_read_is_answered_as_found_and_never_sent_to_the_model(req, reader, refusal):
+    sent, left = trail(req, reader, models=(MODEL,))
+    assert left == [MODEL]
+    for step in ('ask', 'again', 'reask'):
+        assert sent[step]['executionTarget'] == 'sql-database-reader'
+        assert sent[step]['dispatchRequest']['statement'] == ECHO, step
+    assert sent['answer']['status'] == 'REFUSED' and sent['answer']['code'] == refusal
 
 
 # The conversation -----------------------------------------------------------------------------------------------------

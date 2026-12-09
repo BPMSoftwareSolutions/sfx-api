@@ -17,6 +17,11 @@ Its steps, each a declared port:
   ask      the reading asked of the model through ask-model, with the numbered code and the candidates; a file that is
            not the one named, or not text, sends no model request and is answered as it was found;
   read     ask-model (or the estate database's echo of what was found);
+  again    when ask-model's answer holds no reading, the file sent to the estate database again as `check` sent it;
+           otherwise what the answer reads of it, sent to the estate database's echo to carry it on;
+  remeasure  sql-database-reader on sfx-estate-database;
+  reask    the model asked once more as `ask` asked it, under its own request id; or what was carried, carried on;
+  reread   ask-model (or the estate database's echo);
   answer   the occurrence: the program arranged from the reading, its circuit in circuit maintenance's model (the parts
            js/layout.js lays out), and the turn's lines. A part of the reading that breaks the program's contract is
            left out, never guessed; a reading left without a call, a construct or an example is refused.
@@ -58,6 +63,7 @@ PLATFORM = 'ScenarioKernel.NodePlatform'
 TRANSFORM = 'sda-authority-transformation-port.v1'
 INVOCATION = 'generic-capability-invocation.v1'
 INVOKED = {**INVOKE, 'providerId': PLATFORM}
+ECHO = 'SELECT @input AS value;'
 
 RULES = """You read one source file into a SideFX capability circuit, the way an engineer reads code before rebuilding \
 it from declared parts. Answer with one JSON object that holds to the schema given.
@@ -254,6 +260,16 @@ def occurrence(status, code, **fields):
                   code=code, conversationId=when(is_text(root('conversationId'), MESSAGE), root('conversationId'),
                                                  when(is_text(root('messageId'), MESSAGE), root('messageId'),
                                                       lit(None))), **fields)
+
+
+def holds(scope):
+    """Whether the invocation answered in `scope` (None: the step's input) is ask-model's, with a reading the program
+    can be arranged from: a capability id and an entry, given on the file as the estate database read it."""
+    reading = ref('result.normalizedResponse.structuredValue', scope)
+    return both(eq(ref('executionTarget', scope), lit('ask-model')),
+                eq(ref('result.disposition', scope), lit('MODEL_RESPONSE_OBTAINED')), is_kind(reading, 'object'),
+                is_text(lookup(reading, lit('capability.id')), ID), is_text(lookup(reading, lit('entry.name')), ENTRY),
+                eq(ref('result.receipt.requestLineage.status', scope), lit('READ')))
 
 
 def refused(code, detail):
@@ -486,12 +502,12 @@ def read_code(read_sql):
     check = let(sql(packed(read_sql), obj(fault=var('fault'), content=when(is_kind(var('fault'), 'null'),
                                                                             root('file.content'), lit(None)))),
                 fault=checks(root))
-    ask = shaped(
+    asked = lambda request_id: shaped(
         {'executionTarget': 'ask-model', 'executionNamespace': NAMESPACE, 'executionScenario': 'ask-model',
          'inputType': 'json'},
         dispatchRequest=shaped(
             {'modelRole': c, 'modelProvider': MODEL_PROVIDER},
-            requestId=fmt('read-code-{message}', message=root('messageId')),
+            requestId=fmt(request_id, message=root('messageId')),
             requestLineage=obj(status=m('status'), digest=m('digest'), lineCount=m('lineCount'), text=m('text'),
                                candidates=m('candidates'), language=var('language')),
             modelRequest=obj(
@@ -507,9 +523,24 @@ def read_code(read_sql):
                 responsePolicy=shaped({'format': 'json', 'maximumOutputTokens': 16000, 'temperature': 0},
                                       schema=m('schema')))))
     # A file that is not the one named, or not text, and a request that does not hold, are answered as found.
-    echo = sql('SELECT @input AS value;', obj(status=said(m('status'), lit('UNREAD'))))
+    echo = sql(ECHO, obj(status=said(m('status'), lit('UNREAD'))))
+    # The model is asked with the file as the estate database measured it: once, and once more when its first answer
+    # holds no reading (staging run 422ebce1: ask-model's normalize step failed after the provider answered).
+    asking = lambda request_id: let(
+        when(both(eq(m('status'), lit('READ')), eq(m('digest'), root('file.digest'))), asked(request_id), echo),
+        m=parsed(ref('result.value')), language=language_of(root('file.name')))
+    # What the answer reads of a model's answer, carried through the estate database's echo when it is not asked again.
+    carried = obj(executionTarget=ref('executionTarget'), result=obj(
+        disposition=ref('result.disposition'), value=ref('result.value'),
+        normalizedResponse=obj(structuredValue=ref('result.normalizedResponse.structuredValue')),
+        receipt=obj(requestLineage=ref('result.receipt.requestLineage'))))
+    again = when(both(eq(ref('executionTarget'), lit('ask-model')), no(holds(None))), check,
+                 sql(ECHO, obj(kept=carried)))
+    kept = ref('kept', 'k')
+    reask = let(when(is_kind(kept, 'object'), sql(ECHO, obj(kept=kept)), asking('read-code-{message}-again')),
+                k=parsed(ref('result.value')))
     found = ref('status', 'e')
-    evidence = lambda path: ref('result.' + path)
+    evidence = lambda path: ref('result.' + path, 'X')
     reading = evidence('normalizedResponse.structuredValue')
     P = lambda path: ref(path, 'P')
     refusal = lambda code, detail=None: lit({'code': code, 'detail': detail})
@@ -520,17 +551,16 @@ def read_code(read_sql):
                         turn=shaped({'state': 'done'}, turnId=root('messageId'), lines=turn_lines()),
                         program=var('P'), **{'as': lit('turn')}),
              refused(ref('code', 'refusal'), ref('detail', 'refusal'))),
+        # The model's answer, as carried when it was not asked again.
+        k=parsed(ref('result.value')), X=when(is_kind(kept, 'object'), kept, carried),
         e=parsed(evidence('value')),
         R=reading, cap=lookup(reading, lit('capability.id')), L=evidence('receipt.requestLineage'),
-        held=both(eq(ref('executionTarget'), lit('ask-model')),
-                  eq(evidence('disposition'), lit('MODEL_RESPONSE_OBTAINED')), is_kind(reading, 'object'),
-                  is_text(var('cap'), ID), is_text(lookup(reading, lit('entry.name')), ENTRY),
-                  eq(ref('status', 'L'), lit('READ'))),
+        held=holds('X'),
         P=when(var('held'), program(), lit(None)),
         # What the command refuses, or null: what the estate database found, a reading the model did not give, or
         # a reading left without a call, a construct or an example.
         refusal=when(
-            eq(ref('executionTarget'), lit('sql-database-reader')),
+            eq(ref('executionTarget', 'X'), lit('sql-database-reader')),
             when(eq(found, lit('READ')), refusal('AGENT_CODE_DIGEST_MISMATCH'),
                  when(is_text(found, 'AGENT_[A-Z_]+'), obj(code=lit('AGENT_CODE_INVALID'), detail=found),
                       obj(code=fmt('AGENT_CODE_{status}', status=said(found, lit('UNREAD'))), detail=lit(None)))),
@@ -542,9 +572,12 @@ def read_code(read_sql):
     g.scenario(c, c + '-request.v1', OCCURRENCE, [
         g.sej(c, 'check', check),
         g.port(c, 'measure', INVOCATION, INVOKE),
-        g.sej(c, 'ask', let(when(both(eq(m('status'), lit('READ')), eq(m('digest'), root('file.digest'))), ask, echo),
-                            m=parsed(ref('result.value')), language=language_of(root('file.name')))),
+        g.sej(c, 'ask', asking('read-code-{message}')),
         g.port(c, 'read', INVOCATION, INVOKE),
+        g.sej(c, 'again', again),
+        g.port(c, 'remeasure', INVOCATION, INVOKE),
+        g.sej(c, 'reask', reask),
+        g.port(c, 'reread', INVOCATION, INVOKE),
         g.sej(c, 'answer', answer),
     ], True)
     return g

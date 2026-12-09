@@ -138,17 +138,6 @@ Feature: A code file the person attaches is read into a capability circuit, as a
         detail READING_INCOMPLETE
 
     @status:proven
-    @capability:read-code-into-circuit
-    Scenario: A model that gives no reading is refused, saying why
-      When ask-model answers a disposition other than MODEL_RESPONSE_OBTAINED, or no object
-      Then the run completes REFUSED with code AGENT_CODE_UNREAD and the disposition as its detail
-      # Generation 28, sidefx-web-staging, 2026-12-09: run 422ebce1-9928-a396-892b-7cf0bf8bcfbf. ask-model's provider
-      # exchange completed in 82 s, and then its ask-model.normalize step failed. The run answered no disposition and
-      # completed REFUSED, AGENT_CODE_UNREAD, detail MODEL_RESPONSE_UNREAD, in 139 s; the page gave the message and
-      # the file back. The run's events keep no reason for the failure. The same request sent twice later that day
-      # was read both times.
-
-    @status:proven
     @capability:read-agent-conversation
     Scenario: The conversation read folds the reading as a turn, each program line naming its run
       When a signed-in caller reads a conversation that holds a code reading
@@ -156,6 +145,43 @@ Feature: A code file the person attaches is read into a capability circuit, as a
         rests on as object.program
       # Generation 28: GET /sfx/v1/conversations/ff199c5c-1925-47aa-9d83-35db0a1bf041 answered 200 with the turn of run
       # 63b79616 and its 17 lines; the page read GET /runs/63b79616-…/output for the program, 200.
+
+  Rule: The model is asked once more when its answer holds no reading
+
+    @status:installed
+    @capability:read-code-into-circuit
+    Scenario: A reading the model gave is kept without asking the model again
+      When ask-model answers MODEL_RESPONSE_OBTAINED with a reading
+      Then the model is asked once, and the file is not read again
+      And what the answer reads of the model's answer is carried on through the estate database's echo
+
+    @status:installed
+    @capability:read-code-into-circuit
+    Scenario: A model whose answer holds no reading is asked once more
+      When ask-model answers no reading: no disposition, a disposition other than MODEL_RESPONSE_OBTAINED, or no
+        reading object with a capability and an entry
+      Then the file goes to the estate database again as it went the first time
+      And the model is asked again as it was asked the first time, under request id read-code-<message id>-again
+      And a reading it gives then is kept as the first would have been
+      # Why: generation 28, sidefx-web-staging, 2026-12-09, run 422ebce1-9928-a396-892b-7cf0bf8bcfbf. ask-model's
+      # provider exchange completed in 82 s, and then its ask-model.normalize step failed. The run answered no
+      # disposition and completed REFUSED, AGENT_CODE_UNREAD, detail MODEL_RESPONSE_UNREAD, in 139 s; the page gave
+      # the message and the file back. The run's events keep no reason for the failure. The same request sent twice
+      # later that day was read both times. The owner asked for the retry the same day.
+
+    @status:installed
+    @capability:read-code-into-circuit
+    Scenario: A model that gives no reading twice is refused, saying why the second time
+      When ask-model answers no reading when asked, and none when asked again
+      Then the model is not asked a third time
+      And the run completes REFUSED with code AGENT_CODE_UNREAD and the second disposition as its detail, or
+        MODEL_RESPONSE_UNREAD when it answered none
+
+    @status:installed
+    @capability:read-code-into-circuit
+    Scenario: A file not read is answered as found, and never sent to the model
+      When the request does not hold, or the estate database reads the file as another or not as text
+      Then neither the model nor the estate database's read is asked again, and the run is refused as it was found
 
   Rule: The circuit is run on the examples where the person's code is allowed to run
 
