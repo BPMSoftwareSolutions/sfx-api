@@ -1,0 +1,977 @@
+{
+ "contractId": "sfx-api-scale-evidence.v1",
+ "kind": "record",
+ "recordedAt": "2026-12-09",
+ "source": "Cloud Logging, resource.type=http_load_balancer, backend service k8s1-807533b0-sfx-api-api-80-db48514f (logging enabled, sample rate 1.0), read only",
+ "window": {
+  "first": "2026-12-05T17:16:52.006727Z",
+  "last": "2026-12-09T17:22:47.277470Z",
+  "hours": 96.1,
+  "entries": 35210
+ },
+ "latencyDefinition": "the load balancer latency of requests the backend answered (status details response_sent_by_backend); it includes upload and download time",
+ "overlapDefinition": "alone: no other request in flight at the load balancer while it was served; overlapped: at least one",
+ "classes": {
+  "session-read": {
+   "count": 19541,
+   "share": 0.555,
+   "status": {
+    "200": 19227,
+    "401": 15,
+    "502": 297,
+    "503": 2
+   },
+   "latencySeconds": {
+    "p50": 1.206,
+    "p90": 2.171,
+    "p95": 3.223,
+    "p99": 6.673,
+    "max": 32.49
+   },
+   "requestBytes": {
+    "p50": 280,
+    "p99": 280,
+    "max": 280
+   },
+   "responseBytes": {
+    "p50": 383,
+    "p99": 520,
+    "max": 545
+   },
+   "aloneVsOverlapped": {
+    "alone": {
+     "n": 14904,
+     "p50": 1.167,
+     "p90": 1.515,
+     "p99": 3.058,
+     "mean": 1.212
+    },
+    "overlapped": {
+     "n": 4340,
+     "p50": 1.691,
+     "p90": 4.215,
+     "p99": 12.046
+    }
+   }
+  },
+  "run-readback": {
+   "count": 8964,
+   "share": 0.2546,
+   "status": {
+    "200": 8930,
+    "401": 1,
+    "404": 29,
+    "501": 1,
+    "none": 3
+   },
+   "latencySeconds": {
+    "p50": 1.709,
+    "p90": 3.755,
+    "p95": 4.789,
+    "p99": 10.193,
+    "max": 31.114
+   },
+   "requestBytes": {
+    "p50": 321,
+    "p99": 689,
+    "max": 828
+   },
+   "responseBytes": {
+    "p50": 2102,
+    "p99": 791674,
+    "max": 12190225
+   },
+   "aloneVsOverlapped": {
+    "alone": {
+     "n": 2152,
+     "p50": 1.349,
+     "p90": 2.479,
+     "p99": 4.791,
+     "mean": 1.636
+    },
+    "overlapped": {
+     "n": 6800,
+     "p50": 1.831,
+     "p90": 4.068,
+     "p99": 12.646
+    }
+   }
+  },
+  "interactive-read": {
+   "count": 2741,
+   "share": 0.0778,
+   "status": {
+    "200": 2136,
+    "401": 6,
+    "404": 320,
+    "422": 270,
+    "501": 1,
+    "503": 8
+   },
+   "latencySeconds": {
+    "p50": 3.758,
+    "p90": 15.102,
+    "p95": 18.24,
+    "p99": 30.017,
+    "max": 56.616
+   },
+   "requestBytes": {
+    "p50": 328,
+    "p99": 509,
+    "max": 577
+   },
+   "responseBytes": {
+    "p50": 183732,
+    "p99": 892738,
+    "max": 1994995
+   },
+   "aloneVsOverlapped": {
+    "alone": {
+     "n": 537,
+     "p50": 1.751,
+     "p90": 5.486,
+     "p99": 8.458,
+     "mean": 2.53
+    },
+    "overlapped": {
+     "n": 2109,
+     "p50": 4.491,
+     "p90": 15.957,
+     "p99": 30.585
+    }
+   }
+  },
+  "unrouted-scanner": {
+   "count": 1911,
+   "share": 0.0543,
+   "status": {
+    "404": 1662,
+    "502": 5,
+    "none": 244
+   },
+   "latencySeconds": {
+    "p50": 1.2,
+    "p90": 1.886,
+    "p95": 2.751,
+    "p99": 10.943,
+    "max": 12.874
+   },
+   "requestBytes": {
+    "p50": 303,
+    "p99": 732,
+    "max": 14244
+   },
+   "responseBytes": {
+    "p50": 247,
+    "p99": 291,
+    "max": 520
+   },
+   "aloneVsOverlapped": {
+    "alone": {
+     "n": 1181,
+     "p50": 1.163,
+     "p90": 1.545,
+     "p99": 2.227,
+     "mean": 1.206
+    },
+    "overlapped": {
+     "n": 481,
+     "p50": 1.393,
+     "p90": 4.296,
+     "p99": 12.387
+    }
+   }
+  },
+  "run-admission": {
+   "count": 835,
+   "share": 0.0237,
+   "status": {
+    "200": 16,
+    "202": 723,
+    "401": 12,
+    "422": 67,
+    "502": 15,
+    "503": 2
+   },
+   "latencySeconds": {
+    "p50": 1.985,
+    "p90": 4.292,
+    "p95": 6.531,
+    "p99": 198.132,
+    "max": 200.11
+   },
+   "requestBytes": {
+    "p50": 563,
+    "p99": 406563,
+    "max": 9843527
+   },
+   "responseBytes": {
+    "p50": 614,
+    "p99": 15392,
+    "max": 15427
+   },
+   "aloneVsOverlapped": {
+    "alone": {
+     "n": 331,
+     "p50": 1.646,
+     "p90": 2.591,
+     "p99": 6.193,
+     "mean": 1.859
+    },
+    "overlapped": {
+     "n": 502,
+     "p50": 2.464,
+     "p90": 5.014,
+     "p99": 198.287
+    }
+   }
+  },
+  "run-stream": {
+   "count": 646,
+   "share": 0.0183,
+   "status": {
+    "200": 646
+   },
+   "latencySeconds": {
+    "p50": 5.913,
+    "p90": 66.588,
+    "p95": 91.297,
+    "p99": 200.792,
+    "max": 221.748
+   },
+   "requestBytes": {
+    "p50": 318,
+    "p99": 391,
+    "max": 391
+   },
+   "responseBytes": {
+    "p50": 32108,
+    "p99": 4861771,
+    "max": 5927984
+   },
+   "aloneVsOverlapped": null
+  },
+  "conversation-stream-unbuilt": {
+   "count": 302,
+   "share": 0.0086,
+   "status": {
+    "200": 223,
+    "400": 1,
+    "404": 78
+   },
+   "latencySeconds": {
+    "p50": 1.856,
+    "p90": 4.307,
+    "p95": 5.755,
+    "p99": 14.916,
+    "max": 19.934
+   },
+   "requestBytes": {
+    "p50": 367,
+    "p99": 421,
+    "max": 421
+   },
+   "responseBytes": {
+    "p50": 255,
+    "p99": 2908,
+    "max": 5166
+   },
+   "aloneVsOverlapped": {
+    "alone": {
+     "n": 70,
+     "p50": 1.274,
+     "p90": 1.533,
+     "p99": 3.69,
+     "mean": 1.369
+    },
+    "overlapped": {
+     "n": 232,
+     "p50": 2.47,
+     "p90": 4.754,
+     "p99": 17.5
+    }
+   }
+  },
+  "estate-stream": {
+   "count": 191,
+   "share": 0.0054,
+   "status": {
+    "200": 143,
+    "502": 48
+   },
+   "latencySeconds": {
+    "p50": 120.395,
+    "p90": 120.395,
+    "p95": 120.395,
+    "p99": 120.395,
+    "max": 120.395
+   },
+   "requestBytes": {
+    "p50": 273,
+    "p99": 327,
+    "max": 328
+   },
+   "responseBytes": {
+    "p50": 520,
+    "p99": 37539738,
+    "max": 40639019
+   },
+   "aloneVsOverlapped": null
+  },
+  "refusal-probe": {
+   "count": 42,
+   "share": 0.0012,
+   "status": {
+    "404": 22,
+    "502": 20
+   },
+   "latencySeconds": {
+    "p50": 1.834,
+    "p90": 3.539,
+    "p95": 3.762,
+    "p99": 3.924,
+    "max": 3.924
+   },
+   "requestBytes": {
+    "p50": 96,
+    "p99": 281,
+    "max": 281
+   },
+   "responseBytes": {
+    "p50": 272,
+    "p99": 545,
+    "max": 545
+   },
+   "aloneVsOverlapped": {
+    "alone": {
+     "n": 10,
+     "p50": 1.834,
+     "p90": 2.998,
+     "p99": 3.19,
+     "mean": 2.076
+    },
+    "overlapped": {
+     "n": 12,
+     "p50": 1.501,
+     "p90": 3.762,
+     "p99": 3.924
+    }
+   }
+  },
+  "sign-in": {
+   "count": 31,
+   "share": 0.0009,
+   "status": {
+    "200": 17,
+    "400": 8,
+    "401": 6
+   },
+   "latencySeconds": {
+    "p50": 1.491,
+    "p90": 1.996,
+    "p95": 2.032,
+    "p99": 2.285,
+    "max": 2.285
+   },
+   "requestBytes": {
+    "p50": 203,
+    "p99": 337,
+    "max": 337
+   },
+   "responseBytes": {
+    "p50": 447,
+    "p99": 477,
+    "max": 477
+   },
+   "aloneVsOverlapped": {
+    "alone": {
+     "n": 26,
+     "p50": 1.471,
+     "p90": 1.996,
+     "p99": 2.285,
+     "mean": 1.409
+    },
+    "overlapped": {
+     "n": 5,
+     "p50": 1.656,
+     "p90": 2.032,
+     "p99": 2.032
+    }
+   }
+  },
+  "sign-out": {
+   "count": 6,
+   "share": 0.0002,
+   "status": {
+    "200": 5,
+    "401": 1
+   },
+   "latencySeconds": {
+    "p50": 1.368,
+    "p90": 1.471,
+    "p95": 1.471,
+    "p99": 1.471,
+    "max": 1.471
+   },
+   "requestBytes": {
+    "p50": 289,
+    "p99": 289,
+    "max": 289
+   },
+   "responseBytes": {
+    "p50": 283,
+    "p99": 283,
+    "max": 283
+   },
+   "aloneVsOverlapped": {
+    "alone": {
+     "n": 6,
+     "p50": 1.368,
+     "p90": 1.471,
+     "p99": 1.471,
+     "mean": 1.329
+    },
+    "overlapped": {
+     "n": 0,
+     "p50": null,
+     "p90": null,
+     "p99": null
+    }
+   }
+  }
+ },
+ "availability": {
+  "good": 32887,
+  "bad": 409,
+  "ratio": 0.98772,
+  "badKinds": {
+   "failed_to_pick_backend 502": 361,
+   "internal_error 200": 17,
+   "response_sent_by_backend 502": 13,
+   "response_sent_by_backend 503": 12,
+   "failed_to_connect_to_backend 502": 6
+  },
+  "perDay": {
+   "2026-12-05": {
+    "good": 1899,
+    "bad": 23,
+    "ratio": 0.988
+   },
+   "2026-12-06": {
+    "good": 7128,
+    "bad": 312,
+    "ratio": 0.9581
+   },
+   "2026-12-07": {
+    "good": 9308,
+    "bad": 17,
+    "ratio": 0.9982
+   },
+   "2026-12-08": {
+    "good": 3238,
+    "bad": 0,
+    "ratio": 1.0
+   },
+   "2026-12-09": {
+    "good": 11314,
+    "bad": 57,
+    "ratio": 0.995
+   }
+  }
+ },
+ "latencyThresholdShares": {
+  "session-read": {
+   "n": 19242,
+   "<= 1.0s": 0.1125,
+   "<= 1.5s": 0.7861,
+   "<= 2.0s": 0.8877,
+   "<= 3.0s": 0.9421
+  },
+  "sign-in": {
+   "n": 31,
+   "<= 1.0s": 0.1935,
+   "<= 2.0s": 0.9032,
+   "<= 3.0s": 1.0
+  },
+  "run-readback": {
+   "n": 8951,
+   "<= 1.5s": 0.3803,
+   "<= 2.0s": 0.618,
+   "<= 3.0s": 0.8266,
+   "<= 5.0s": 0.957
+  },
+  "interactive-read": {
+   "n": 2637,
+   "<= 2.0s": 0.2306,
+   "<= 3.0s": 0.3978,
+   "<= 5.0s": 0.6143,
+   "<= 10.0s": 0.8032
+  },
+  "run-admission": {
+   "n": 818,
+   "<= 2.0s": 0.5122,
+   "<= 3.0s": 0.7848,
+   "<= 5.0s": 0.9438
+  },
+  "refusal-probe": {
+   "n": 22,
+   "<= 0.88s": 0.0455,
+   "<= 1.5s": 0.4091,
+   "<= 3.35s": 0.8636
+  }
+ },
+ "busiestHours": [
+  [
+   "2026-12-09T14",
+   1913
+  ],
+  [
+   "2026-12-09T10",
+   1847
+  ],
+  [
+   "2026-12-09T12",
+   1293
+  ],
+  [
+   "2026-12-07T20",
+   1098
+  ],
+  [
+   "2026-12-09T09",
+   1060
+  ]
+ ],
+ "routes": [
+  {
+   "method": "GET",
+   "route": "/sfx/v1/runs/{runId}/events/stream",
+   "n": 647,
+   "requestBytesTotal": 193583,
+   "requestBytesMax": 391,
+   "responseBytesTotal": 357086752,
+   "responseBytesP95": 2519047,
+   "responseBytesMax": 5927984,
+   "latencySecondsP50": 6.38997,
+   "latencySecondsP95": 99.889553
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/runs/{runId}/output",
+   "n": 5893,
+   "requestBytesTotal": 1965792,
+   "requestBytesMax": 376,
+   "responseBytesTotal": 325494319,
+   "responseBytesP95": 41725,
+   "responseBytesMax": 12190225,
+   "latencySecondsP50": 1.67943,
+   "latencySecondsP95": 4.653464
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/circuits",
+   "n": 319,
+   "requestBytesTotal": 93680,
+   "requestBytesMax": 336,
+   "responseBytesTotal": 272640685,
+   "responseBytesP95": 892738,
+   "responseBytesMax": 892738,
+   "latencySecondsP50": 3.22095,
+   "latencySecondsP95": 8.109754
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/runs/{runId}/graph",
+   "n": 249,
+   "requestBytesTotal": 149848,
+   "requestBytesMax": 828,
+   "responseBytesTotal": 190525343,
+   "responseBytesP95": 791699,
+   "responseBytesMax": 791699,
+   "latencySecondsP50": 2.659016,
+   "latencySecondsP95": 4.53238
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/circuits/{capabilityId}/details",
+   "n": 632,
+   "requestBytesTotal": 217670,
+   "requestBytesMax": 418,
+   "responseBytesTotal": 181099806,
+   "responseBytesP95": 714940,
+   "responseBytesMax": 1994995,
+   "latencySecondsP50": 14.018097,
+   "latencySecondsP95": 26.257165
+  },
+  {
+   "method": "GET",
+   "route": "(outside /sfx/v1) /events",
+   "n": 191,
+   "requestBytesTotal": 53556,
+   "requestBytesMax": 328,
+   "responseBytesTotal": 158738545,
+   "responseBytesP95": 3663586,
+   "responseBytesMax": 40639019,
+   "latencySecondsP50": 19.1133,
+   "latencySecondsP95": 3599.730926
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/circuits/{capabilityId}/scenario",
+   "n": 699,
+   "requestBytesTotal": 267352,
+   "requestBytesMax": 577,
+   "responseBytesTotal": 131625769,
+   "responseBytesP95": 393244,
+   "responseBytesMax": 426211,
+   "latencySecondsP50": 4.116931,
+   "latencySecondsP95": 12.681744
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/runs/{runId}/events",
+   "n": 595,
+   "requestBytesTotal": 191858,
+   "requestBytesMax": 376,
+   "responseBytesTotal": 93000468,
+   "responseBytesP95": 266183,
+   "responseBytesMax": 266208,
+   "latencySecondsP50": 1.464259,
+   "latencySecondsP95": 4.041203
+  },
+  {
+   "method": "POST",
+   "route": "/sfx/v1/runs",
+   "n": 811,
+   "requestBytesTotal": 34252576,
+   "requestBytesMax": 9843527,
+   "responseBytesTotal": 484460,
+   "responseBytesP95": 645,
+   "responseBytesMax": 652,
+   "latencySecondsP50": 1.965548,
+   "latencySecondsP95": 5.085681
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/host-catalog/active",
+   "n": 81,
+   "requestBytesTotal": 24699,
+   "requestBytesMax": 347,
+   "responseBytesTotal": 24674789,
+   "responseBytesP95": 418235,
+   "responseBytesMax": 418260,
+   "latencySecondsP50": 5.29923,
+   "latencySecondsP95": 8.544055
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/ontology/declarations",
+   "n": 25,
+   "requestBytesTotal": 7599,
+   "requestBytesMax": 359,
+   "responseBytesTotal": 19867341,
+   "responseBytesP95": 892738,
+   "responseBytesMax": 892738,
+   "latencySecondsP50": 3.652962,
+   "latencySecondsP95": 7.143602
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/ontology/declarations/{capabilityId}",
+   "n": 72,
+   "requestBytesTotal": 22896,
+   "requestBytesMax": 377,
+   "responseBytesTotal": 13708808,
+   "responseBytesP95": 714940,
+   "responseBytesMax": 979582,
+   "latencySecondsP50": 9.166672,
+   "latencySecondsP95": 50.257328
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/session",
+   "n": 19608,
+   "requestBytesTotal": 5483245,
+   "requestBytesMax": 280,
+   "responseBytesTotal": 7644556,
+   "responseBytesP95": 408,
+   "responseBytesMax": 545,
+   "latencySecondsP50": 1.20106,
+   "latencySecondsP95": 3.213882
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/engineering/sql/estate/changes",
+   "n": 58,
+   "requestBytesTotal": 18690,
+   "requestBytesMax": 358,
+   "responseBytesTotal": 11467565,
+   "responseBytesP95": 369716,
+   "responseBytesMax": 369716,
+   "latencySecondsP50": 3.254221,
+   "latencySecondsP95": 9.741295
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/engineering/sql/{database}/objects",
+   "n": 116,
+   "requestBytesTotal": 37486,
+   "requestBytesMax": 360,
+   "responseBytesTotal": 6480402,
+   "responseBytesP95": 202201,
+   "responseBytesMax": 202201,
+   "latencySecondsP50": 2.246371,
+   "latencySecondsP95": 8.358322
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/retained-runs",
+   "n": 509,
+   "requestBytesTotal": 170193,
+   "requestBytesMax": 417,
+   "responseBytesTotal": 4328643,
+   "responseBytesP95": 23846,
+   "responseBytesMax": 57858,
+   "latencySecondsP50": 2.086492,
+   "latencySecondsP95": 6.02371
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/retained-runs/{runId}",
+   "n": 33,
+   "requestBytesTotal": 10311,
+   "requestBytesMax": 323,
+   "responseBytesTotal": 3409191,
+   "responseBytesP95": 877663,
+   "responseBytesMax": 877663,
+   "latencySecondsP50": 2.185645,
+   "latencySecondsP95": 9.478079
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/ontology/topology",
+   "n": 23,
+   "requestBytesTotal": 6799,
+   "requestBytesMax": 345,
+   "responseBytesTotal": 2435869,
+   "responseBytesP95": 105928,
+   "responseBytesMax": 105928,
+   "latencySecondsP50": 3.31332,
+   "latencySecondsP95": 5.32425
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/runs/{runId}",
+   "n": 1813,
+   "requestBytesTotal": 536959,
+   "requestBytesMax": 369,
+   "responseBytesTotal": 1291717,
+   "responseBytesP95": 750,
+   "responseBytesMax": 12402,
+   "latencySecondsP50": 1.723372,
+   "latencySecondsP95": 5.416113
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/hosted-execution/profile",
+   "n": 76,
+   "requestBytesTotal": 23499,
+   "requestBytesMax": 352,
+   "responseBytesTotal": 1462597,
+   "responseBytesP95": 20041,
+   "responseBytesMax": 20041,
+   "latencySecondsP50": 1.548188,
+   "latencySecondsP95": 4.047666
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/hosted-execution/acceptance/{attemptId}",
+   "n": 28,
+   "requestBytesTotal": 8932,
+   "requestBytesMax": 319,
+   "responseBytesTotal": 765909,
+   "responseBytesP95": 36126,
+   "responseBytesMax": 36139,
+   "latencySecondsP50": 1.17683,
+   "latencySecondsP95": 3.248997
+  },
+  {
+   "method": "GET",
+   "route": "(outside /sfx/v1) /<seg>/...",
+   "n": 1148,
+   "requestBytesTotal": 320902,
+   "requestBytesMax": 706,
+   "responseBytesTotal": 262950,
+   "responseBytesP95": 272,
+   "responseBytesMax": 291,
+   "latencySecondsP50": 1.224613,
+   "latencySecondsP95": 3.000634
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/conversations",
+   "n": 321,
+   "requestBytesTotal": 88869,
+   "requestBytesMax": 341,
+   "responseBytesTotal": 213817,
+   "responseBytesP95": 2533,
+   "responseBytesMax": 2558,
+   "latencySecondsP50": 1.40508,
+   "latencySecondsP95": 4.612458
+  },
+  {
+   "method": "POST",
+   "route": "/sfx/v1/hosted-execution/acceptance",
+   "n": 25,
+   "requestBytesTotal": 10301,
+   "requestBytesMax": 505,
+   "responseBytesTotal": 245656,
+   "responseBytesP95": 15417,
+   "responseBytesMax": 15427,
+   "latencySecondsP50": 134.548412,
+   "latencySecondsP95": 176.233746
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/conversation-events",
+   "n": 360,
+   "requestBytesTotal": 128031,
+   "requestBytesMax": 421,
+   "responseBytesTotal": 110241,
+   "responseBytesP95": 280,
+   "responseBytesMax": 5166,
+   "latencySecondsP50": 1.77436,
+   "latencySecondsP95": 5.34821
+  },
+  {
+   "method": "GET",
+   "route": "(outside /sfx/v1) /<seg>",
+   "n": 546,
+   "requestBytesTotal": 130100,
+   "requestBytesMax": 408,
+   "responseBytesTotal": 99366,
+   "responseBytesP95": 272,
+   "responseBytesMax": 383,
+   "latencySecondsP50": 1.432543,
+   "latencySecondsP95": 5.281029
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/ontology/reviews",
+   "n": 63,
+   "requestBytesTotal": 18432,
+   "requestBytesMax": 344,
+   "responseBytesTotal": 197026,
+   "responseBytesP95": 3271,
+   "responseBytesMax": 3271,
+   "latencySecondsP50": 2.347659,
+   "latencySecondsP95": 3.522962
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/conversations/{conversationId}",
+   "n": 54,
+   "requestBytesTotal": 17822,
+   "requestBytesMax": 378,
+   "responseBytesTotal": 81263,
+   "responseBytesP95": 2737,
+   "responseBytesMax": 4263,
+   "latencySecondsP50": 2.493913,
+   "latencySecondsP95": 9.300964
+  },
+  {
+   "method": "GET",
+   "route": "(outside /sfx/v1) /",
+   "n": 144,
+   "requestBytesTotal": 38722,
+   "requestBytesMax": 683,
+   "responseBytesTotal": 33634,
+   "responseBytesP95": 291,
+   "responseBytesMax": 520,
+   "latencySecondsP50": 0.730859,
+   "latencySecondsP95": 2.148696
+  },
+  {
+   "method": "POST",
+   "route": "(outside /sfx/v1) /",
+   "n": 25,
+   "requestBytesTotal": 65137,
+   "requestBytesMax": 14244,
+   "responseBytesTotal": 6376,
+   "responseBytesP95": 272,
+   "responseBytesMax": 291,
+   "latencySecondsP50": 1.339528,
+   "latencySecondsP95": 2.01761
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/engineering/... (undeclared, 2 segments)",
+   "n": 85,
+   "requestBytesTotal": 26822,
+   "requestBytesMax": 351,
+   "responseBytesTotal": 21545,
+   "responseBytesP95": 272,
+   "responseBytesMax": 272,
+   "latencySecondsP50": 1.930223,
+   "latencySecondsP95": 4.613649
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/engineering/... (undeclared, 3 segments)",
+   "n": 50,
+   "requestBytesTotal": 16696,
+   "requestBytesMax": 368,
+   "responseBytesTotal": 12775,
+   "responseBytesP95": 272,
+   "responseBytesMax": 272,
+   "latencySecondsP50": 1.614569,
+   "latencySecondsP95": 4.083105
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/engineering/sql-sources/{digest}",
+   "n": 30,
+   "requestBytesTotal": 10620,
+   "requestBytesMax": 356,
+   "responseBytesTotal": 12878,
+   "responseBytesP95": 711,
+   "responseBytesMax": 782,
+   "latencySecondsP50": 2.092064,
+   "latencySecondsP95": 3.267882
+  },
+  {
+   "method": "GET",
+   "route": "/sfx/v1/<seg>/... (undeclared, 1 segments)",
+   "n": 42,
+   "requestBytesTotal": 4330,
+   "requestBytesMax": 281,
+   "responseBytesTotal": 16159,
+   "responseBytesP95": 545,
+   "responseBytesMax": 545,
+   "latencySecondsP50": 1.013322,
+   "latencySecondsP95": 3.761805
+  },
+  {
+   "method": "POST",
+   "route": "/sfx/v1/session",
+   "n": 31,
+   "requestBytesTotal": 6980,
+   "requestBytesMax": 337,
+   "responseBytesTotal": 11151,
+   "responseBytesP95": 477,
+   "responseBytesMax": 477,
+   "latencySecondsP50": 1.490994,
+   "latencySecondsP95": 2.031601
+  }
+ ],
+ "compressionSample": {
+  "source": "35 saved API answer bodies (sfx-platform docs/capability-experience/evidence/321bffd5/bodies)",
+  "rawBytes": 6719978,
+  "gzip6Bytes": 753763,
+  "byContract": {
+   "live-scenario-circuit.v1": 0.116,
+   "capability-details.v1": 0.074,
+   "other": 0.681
+  }
+ }
+}

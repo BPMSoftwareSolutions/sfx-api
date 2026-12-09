@@ -291,9 +291,12 @@ Feature: The host is a facade
       # The owner, 2026-12-09: "We will be handling large requests." On revision 13 the 9,843,303-byte request above
       # was answered after 188.7 s, 6.3 s inside the request kernel's 195 s timer, and refused only for its missing
       # caller. While serve-http-request evaluated it, its C# request kernel rose to 5.3 GB resident, about 500 times
-      # the body, then fell back to 1.3 GB. The Pod has 8 GiB for four request kernels and 14 other processes. A
-      # somewhat larger request times out, and two at once can exhaust the Pod. Where the time and memory go inside
-      # the evaluation was not traced. A 406,100-byte request took 2.9 s.
+      # the body, then fell back to 1.3 GB. The Pod requests 8 GiB, with no memory limit, for four request kernels and
+      # 15 other kernel processes. A
+      # somewhat larger request times out, and two at once can exhaust the Pod. A 406,100-byte request took 2.9 s.
+      # Where the time and memory go is traced in docs/scale/01-load-stress-discovery.md (2026-12-09). About 0.5 GB
+      # was work and the rest the collector's slack, as the Pod sets no memory limit. docs/scale/README.md stage 1
+      # replaces this scenario's aim: a large request is admitted or refused from its head.
 
     @status:not-built
     @finding:fallback

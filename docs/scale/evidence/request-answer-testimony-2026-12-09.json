@@ -1,0 +1,66 @@
+{
+ "contractId": "sfx-api-scale-evidence.v1",
+ "kind": "diagnostic",
+ "recordedAt": "2026-12-09",
+ "what": "The kernel's answer line for one serve-http-request envelope of a 250-byte request (POST /sfx/v1/runs, no credential), from the ingress replay. The facade reads only outcome.result.outcome (host/serve.py:960).",
+ "answerBytes": 455286,
+ "cellTestimony": {
+  "entries": 146,
+  "bytes": 265521
+ },
+ "edgeTestimony": {
+  "entries": 145,
+  "bytes": 186407
+ },
+ "cellTestimonyFields": [
+  "testimonyType",
+  "graphId",
+  "canonicalGraphDigest",
+  "realizedGraphDigest",
+  "cellId",
+  "cellAltitude",
+  "cellExecutionId",
+  "rootExecutionId",
+  "parentCellExecutionId",
+  "occurrenceId",
+  "inputContractId",
+  "inputDigest",
+  "executionAuthorityId",
+  "authorityDigest",
+  "outcomeVariant",
+  "outcomeContractId",
+  "outcomeDigest",
+  "disposition",
+  "selectedEdgeIds",
+  "logicalOrder",
+  "providerProfileId",
+  "semanticAddress",
+  "display",
+  "startedAt",
+  "completedAt",
+  "durationMilliseconds"
+ ],
+ "edgeTestimonyFields": [
+  "testimonyType",
+  "graphId",
+  "canonicalGraphDigest",
+  "edgeId",
+  "edgeAuthorityDigest",
+  "sourceCellExecutionId",
+  "sourceOutcomeDigest",
+  "destinationCellId",
+  "destinationPortId",
+  "admissionDisposition",
+  "logicalOrder",
+  "semanticAddress",
+  "display",
+  "startedAt",
+  "completedAt",
+  "durationMilliseconds"
+ ],
+ "graphs": [
+  "graph:serve-http-request"
+ ],
+ "oneMiBRequestAnswerBytes": 455304,
+ "oneMiBRequestCells": 146
+}

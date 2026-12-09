@@ -1,0 +1,363 @@
+{
+ "contractId": "sfx-api-scale-evidence.v1",
+ "kind": "record",
+ "recordedAt": "2026-12-09",
+ "what": "For each catalogue the staging store holds: the bytes of a publication request that carries every capability document (what publish sends today) against one that carries only the documents the store did not yet hold (delta), raw and gzip.",
+ "store": {
+  "bucket": "gs://sidefx-514513-sfx-api-staging-catalog",
+  "objects": 95,
+  "bytes": 1342923
+ },
+ "generations": [
+  {
+   "generation": 1,
+   "digest": "sha256:3aa771c3e5dd",
+   "capabilities": 1,
+   "wholeBody": 4862,
+   "wholeGzip": 1162,
+   "deltaBody": 4862,
+   "deltaGzip": 1162,
+   "newDocuments": 1
+  },
+  {
+   "generation": 2,
+   "digest": "sha256:88a818486a44",
+   "capabilities": 1,
+   "wholeBody": 5234,
+   "wholeGzip": 1266,
+   "deltaBody": 5234,
+   "deltaGzip": 1266,
+   "newDocuments": 1
+  },
+  {
+   "generation": 2,
+   "digest": "sha256:d02b451c06f0",
+   "capabilities": 0,
+   "wholeBody": 281,
+   "wholeGzip": 202,
+   "deltaBody": 281,
+   "deltaGzip": 202,
+   "newDocuments": 0
+  },
+  {
+   "generation": 3,
+   "digest": "sha256:f5b840801e20",
+   "capabilities": 18,
+   "wholeBody": 105253,
+   "wholeGzip": 9469,
+   "deltaBody": 105253,
+   "deltaGzip": 9469,
+   "newDocuments": 18
+  },
+  {
+   "generation": 4,
+   "digest": "sha256:af54d53efdd3",
+   "capabilities": 19,
+   "wholeBody": 109750,
+   "wholeGzip": 10008,
+   "deltaBody": 18788,
+   "deltaGzip": 3782,
+   "newDocuments": 1
+  },
+  {
+   "generation": 4,
+   "digest": "sha256:d647972e3979",
+   "capabilities": 19,
+   "wholeBody": 109904,
+   "wholeGzip": 10007,
+   "deltaBody": 18942,
+   "deltaGzip": 3778,
+   "newDocuments": 1
+  },
+  {
+   "generation": 5,
+   "digest": "sha256:1c498f8f74ee",
+   "capabilities": 18,
+   "wholeBody": 105253,
+   "wholeGzip": 9470,
+   "deltaBody": 14291,
+   "deltaGzip": 2786,
+   "newDocuments": 0
+  },
+  {
+   "generation": 5,
+   "digest": "sha256:e78b5e230623",
+   "capabilities": 19,
+   "wholeBody": 110207,
+   "wholeGzip": 10046,
+   "deltaBody": 19245,
+   "deltaGzip": 3819,
+   "newDocuments": 1
+  },
+  {
+   "generation": 6,
+   "digest": "sha256:574932688a52",
+   "capabilities": 18,
+   "wholeBody": 107127,
+   "wholeGzip": 9660,
+   "deltaBody": 16165,
+   "deltaGzip": 2984,
+   "newDocuments": 0
+  },
+  {
+   "generation": 7,
+   "digest": "sha256:3095f66d32e9",
+   "capabilities": 19,
+   "wholeBody": 111778,
+   "wholeGzip": 10200,
+   "deltaBody": 20816,
+   "deltaGzip": 3969,
+   "newDocuments": 1
+  },
+  {
+   "generation": 8,
+   "digest": "sha256:51b3c11c9962",
+   "capabilities": 18,
+   "wholeBody": 107127,
+   "wholeGzip": 9660,
+   "deltaBody": 16165,
+   "deltaGzip": 2986,
+   "newDocuments": 0
+  },
+  {
+   "generation": 8,
+   "digest": "sha256:d5a4c1692ac4",
+   "capabilities": 19,
+   "wholeBody": 112081,
+   "wholeGzip": 10242,
+   "deltaBody": 21119,
+   "deltaGzip": 4019,
+   "newDocuments": 1
+  },
+  {
+   "generation": 9,
+   "digest": "sha256:bc16c5fede21",
+   "capabilities": 19,
+   "wholeBody": 111778,
+   "wholeGzip": 10198,
+   "deltaBody": 20816,
+   "deltaGzip": 3968,
+   "newDocuments": 1
+  },
+  {
+   "generation": 10,
+   "digest": "sha256:18923cd3dbb3",
+   "capabilities": 18,
+   "wholeBody": 107127,
+   "wholeGzip": 9657,
+   "deltaBody": 16165,
+   "deltaGzip": 2984,
+   "newDocuments": 0
+  },
+  {
+   "generation": 10,
+   "digest": "sha256:fbfc945d850a",
+   "capabilities": 19,
+   "wholeBody": 112081,
+   "wholeGzip": 10238,
+   "deltaBody": 21119,
+   "deltaGzip": 4018,
+   "newDocuments": 1
+  },
+  {
+   "generation": 11,
+   "digest": "sha256:4e4bb653455e",
+   "capabilities": 19,
+   "wholeBody": 111778,
+   "wholeGzip": 10198,
+   "deltaBody": 20816,
+   "deltaGzip": 3969,
+   "newDocuments": 1
+  },
+  {
+   "generation": 12,
+   "digest": "sha256:64f1eac15064",
+   "capabilities": 18,
+   "wholeBody": 107127,
+   "wholeGzip": 9660,
+   "deltaBody": 16165,
+   "deltaGzip": 2985,
+   "newDocuments": 0
+  },
+  {
+   "generation": 12,
+   "digest": "sha256:ce726c7506e4",
+   "capabilities": 19,
+   "wholeBody": 112081,
+   "wholeGzip": 10241,
+   "deltaBody": 21119,
+   "deltaGzip": 4012,
+   "newDocuments": 1
+  },
+  {
+   "generation": 13,
+   "digest": "sha256:6181114bf181",
+   "capabilities": 21,
+   "wholeBody": 120921,
+   "wholeGzip": 11038,
+   "deltaBody": 29959,
+   "deltaGzip": 4882,
+   "newDocuments": 3
+  },
+  {
+   "generation": 14,
+   "digest": "sha256:f936db1e8743",
+   "capabilities": 21,
+   "wholeBody": 121028,
+   "wholeGzip": 11057,
+   "deltaBody": 22668,
+   "deltaGzip": 4420,
+   "newDocuments": 1
+  },
+  {
+   "generation": 15,
+   "digest": "sha256:0d9f8ee3a665",
+   "capabilities": 22,
+   "wholeBody": 129727,
+   "wholeGzip": 12153,
+   "deltaBody": 27361,
+   "deltaGzip": 5096,
+   "newDocuments": 1
+  },
+  {
+   "generation": 16,
+   "digest": "sha256:2826ffb42538",
+   "capabilities": 22,
+   "wholeBody": 132949,
+   "wholeGzip": 12414,
+   "deltaBody": 30583,
+   "deltaGzip": 5298,
+   "newDocuments": 1
+  },
+  {
+   "generation": 17,
+   "digest": "sha256:6a3e9bfac6f5",
+   "capabilities": 24,
+   "wholeBody": 152911,
+   "wholeGzip": 14010,
+   "deltaBody": 50545,
+   "deltaGzip": 6966,
+   "newDocuments": 3
+  },
+  {
+   "generation": 18,
+   "digest": "sha256:59c470b940e0",
+   "capabilities": 27,
+   "wholeBody": 180806,
+   "wholeGzip": 15870,
+   "deltaBody": 47774,
+   "deltaGzip": 6997,
+   "newDocuments": 3
+  },
+  {
+   "generation": 19,
+   "digest": "sha256:9cdca80224ac",
+   "capabilities": 27,
+   "wholeBody": 180800,
+   "wholeGzip": 15866,
+   "deltaBody": 37255,
+   "deltaGzip": 6045,
+   "newDocuments": 1
+  },
+  {
+   "generation": 20,
+   "digest": "sha256:329cf3c858cd",
+   "capabilities": 28,
+   "wholeBody": 218171,
+   "wholeGzip": 18243,
+   "deltaBody": 59185,
+   "deltaGzip": 7364,
+   "newDocuments": 1
+  },
+  {
+   "generation": 20,
+   "digest": "sha256:526243414fc8",
+   "capabilities": 29,
+   "wholeBody": 255507,
+   "wholeGzip": 20567,
+   "deltaBody": 96521,
+   "deltaGzip": 9721,
+   "newDocuments": 2
+  },
+  {
+   "generation": 21,
+   "digest": "sha256:b48c6b120f05",
+   "capabilities": 36,
+   "wholeBody": 303268,
+   "wholeGzip": 24895,
+   "deltaBody": 107098,
+   "deltaGzip": 11548,
+   "newDocuments": 8
+  },
+  {
+   "generation": 22,
+   "digest": "sha256:7a3fde74f7b0",
+   "capabilities": 36,
+   "wholeBody": 303986,
+   "wholeGzip": 25134,
+   "deltaBody": 59565,
+   "deltaGzip": 8484,
+   "newDocuments": 1
+  },
+  {
+   "generation": 23,
+   "digest": "sha256:7aed7fc63981",
+   "capabilities": 36,
+   "wholeBody": 312888,
+   "wholeGzip": 27242,
+   "deltaBody": 61751,
+   "deltaGzip": 10022,
+   "newDocuments": 3
+  },
+  {
+   "generation": 24,
+   "digest": "sha256:8c0f8a1cd311",
+   "capabilities": 36,
+   "wholeBody": 317327,
+   "wholeGzip": 27807,
+   "deltaBody": 63933,
+   "deltaGzip": 8750,
+   "newDocuments": 1
+  },
+  {
+   "generation": 25,
+   "digest": "sha256:833c0a1e3277",
+   "capabilities": 41,
+   "wholeBody": 369283,
+   "wholeGzip": 34082,
+   "deltaBody": 79113,
+   "deltaGzip": 12322,
+   "newDocuments": 5
+  },
+  {
+   "generation": 25,
+   "digest": "sha256:834faca4a4ca",
+   "capabilities": 40,
+   "wholeBody": 358885,
+   "wholeGzip": 33054,
+   "deltaBody": 68715,
+   "deltaGzip": 11290,
+   "newDocuments": 4
+  },
+  {
+   "generation": 26,
+   "digest": "sha256:436bd6fcf36d",
+   "capabilities": 42,
+   "wholeBody": 389305,
+   "wholeGzip": 37747,
+   "deltaBody": 52048,
+   "deltaGzip": 11491,
+   "newDocuments": 1
+  },
+  {
+   "generation": 27,
+   "digest": "sha256:05480c78d85e",
+   "capabilities": 43,
+   "wholeBody": 399094,
+   "wholeGzip": 41374,
+   "deltaBody": 41994,
+   "deltaGzip": 10842,
+   "newDocuments": 1
+  }
+ ]
+}

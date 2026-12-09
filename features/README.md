@@ -91,6 +91,17 @@ Given the same day, after the catalog was deployed to staging:
 23. "Let's address the remaining limitations, especially moving publication policy out of C# and into declared
     capabilities, then rerun acceptance testing."
 
+Given on 2026-12-09, after a 406,100-byte publication hung and a 9,843,303-byte request took 188.7 s and 5.3 GB:
+
+24. "We don't want these limits on our requests. We will be handling large requests."
+25. "We need the capability catalogue declarations to determine limits so that limits are configurable without
+    redeploy."
+26. "The beautiful thing is for us not to try to mask the design issue with patching for limitations. The product needs
+    to be reliable at scale."
+
+Directions 24 and 25 are in host-facade.feature. Direction 26 is carried out in [docs/scale/](../docs/scale/README.md):
+what the load stress found, and the staged strategy that makes the product reliable at scale.
+
 Direction 20 places cloud storage: it holds the host's own capabilities, isolated from the estate, which stays the
 consumer's and the ontology's. That keeps direction 3, because nothing of the host goes into the estate. It replaces the
 2026-11-03 settlement that the host's declarations ship inside the image, except for the bootstrap bundle that reads,
