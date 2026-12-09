@@ -1,0 +1,26 @@
+{
+  "operationId": "read-active-host-catalog",
+  "resolves": {
+    "kind": "capability",
+    "capabilityId": "read-active-host-catalog",
+    "outputContractId": "active-host-catalog.v1",
+    "timeoutMilliseconds": 90000
+  },
+  "meaning": "Read the active catalogue manifest and all its documents by digest for the catalogue operator.",
+  "telemetry": "host.catalog.active",
+  "method": "GET",
+  "path": "/host-catalog/active",
+  "callers": [
+    "user"
+  ],
+  "input": {
+    "principalId": "$caller.principalId"
+  },
+  "segments": {
+    "0": "",
+    "1": "sfx",
+    "2": "v1",
+    "3": "host-catalog",
+    "4": "active"
+  }
+}

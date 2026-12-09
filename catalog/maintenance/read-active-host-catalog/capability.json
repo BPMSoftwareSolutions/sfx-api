@@ -1,0 +1,644 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "read-active-host-catalog",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "read-active-host-catalog",
+ "graphSource": {
+  "capabilityId": "read-active-host-catalog",
+  "rootScenarioId": "read-active-host-catalog",
+  "scenarios": [
+   {
+    "scenarioId": "read-active-host-catalog",
+    "input": {
+     "inputId": "read-active-host-catalog-request",
+     "contract": {
+      "contractId": "read-active-host-catalog-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "read-active-host-catalog-requested",
+     "executionAuthorityId": "read-active-host-catalog.v1"
+    },
+    "outcome": {
+     "outcomeId": "read-active-host-catalog-outcome",
+     "contract": {
+      "contractId": "active-host-catalog.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "read-active-host-catalog",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [],
+  "executionAuthorities": [
+   {
+    "id": "read-active-host-catalog.v1",
+    "owningScenarioId": "read-active-host-catalog",
+    "operations": [
+     {
+      "operationId": "read-active-host-catalog.settings-prepare",
+      "kind": "invoke-port",
+      "portId": "read-active-host-catalog-settings-prepare"
+     },
+     {
+      "operationId": "read-active-host-catalog.settings",
+      "kind": "invoke-port",
+      "portId": "read-active-host-catalog-settings"
+     },
+     {
+      "operationId": "read-active-host-catalog.facts",
+      "kind": "invoke-port",
+      "portId": "read-active-host-catalog-facts"
+     },
+     {
+      "operationId": "read-active-host-catalog.authorize",
+      "kind": "invoke-port",
+      "portId": "read-active-host-catalog-authorize"
+     },
+     {
+      "operationId": "read-active-host-catalog.pointer",
+      "kind": "invoke-port",
+      "portId": "read-active-host-catalog-pointer"
+     },
+     {
+      "operationId": "read-active-host-catalog.plan-manifest",
+      "kind": "invoke-port",
+      "portId": "read-active-host-catalog-plan-manifest"
+     },
+     {
+      "operationId": "read-active-host-catalog.manifests",
+      "kind": "invoke-port",
+      "portId": "read-active-host-catalog-manifests"
+     },
+     {
+      "operationId": "read-active-host-catalog.plan-documents",
+      "kind": "invoke-port",
+      "portId": "read-active-host-catalog-plan-documents"
+     },
+     {
+      "operationId": "read-active-host-catalog.documents",
+      "kind": "invoke-port",
+      "portId": "read-active-host-catalog-documents"
+     },
+     {
+      "operationId": "read-active-host-catalog.answer",
+      "kind": "invoke-port",
+      "portId": "read-active-host-catalog-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "read-active-host-catalog-cli",
+     "kind": "cli",
+     "rootScenarioId": "read-active-host-catalog",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "read-active-host-catalog-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "read-active-host-catalog-settings-prepare",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "executionTarget": {
+         "op": "literal",
+         "value": "read-api-host-configuration"
+        },
+        "executionNamespace": {
+         "op": "literal",
+         "value": "sidefx:capabilities"
+        },
+        "executionScenario": {
+         "op": "literal",
+         "value": "read-api-host-configuration"
+        },
+        "inputType": {
+         "op": "literal",
+         "value": "json"
+        },
+        "dispatchRequest": {
+         "op": "literal",
+         "value": {}
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "read-active-host-catalog-settings",
+     "platformCapabilityId": "generic-capability-invocation.v1",
+     "configuration": {
+      "providerId": "generic-capability-invocation",
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution"
+     }
+    },
+    {
+     "portId": "read-active-host-catalog-facts",
+     "platformCapabilityId": "sfx-api-delivery-facts-port.v1",
+     "configuration": {
+      "resultPath": "facts"
+     }
+    },
+    {
+     "portId": "read-active-host-catalog-authorize",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "authorized": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "path",
+           "path": "facts.invocationChain"
+          },
+          "right": {
+           "op": "literal",
+           "value": [
+            "serve-http-request",
+            "serve-api-request",
+            "read-active-host-catalog"
+           ]
+          }
+         },
+         "then": {
+          "op": "if",
+          "when": {
+           "op": "structural-equals",
+           "left": {
+            "op": "type",
+            "value": {
+             "op": "path",
+             "path": "result.hostCatalog.operatorPrincipalId"
+            }
+           },
+           "right": {
+            "op": "literal",
+            "value": "string"
+           }
+          },
+          "then": {
+           "op": "if",
+           "when": {
+            "op": "greater-than",
+            "left": {
+             "op": "length",
+             "value": {
+              "op": "path",
+              "path": "result.hostCatalog.operatorPrincipalId"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": 0
+            }
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "path",
+              "path": "principalId",
+              "from": "root"
+             },
+             "right": {
+              "op": "path",
+              "path": "result.hostCatalog.operatorPrincipalId"
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": true
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": false
+          }
+         },
+         "else": {
+          "op": "literal",
+          "value": false
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "read-active-host-catalog-pointer",
+     "platformCapabilityId": "sfx-api-host-catalog-read-port.v1",
+     "configuration": {
+      "bucket": "sidefx-514513-sfx-api-staging-catalog",
+      "operation": "read-pointer",
+      "resultPath": "pointer"
+     }
+    },
+    {
+     "portId": "read-active-host-catalog-plan-manifest",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "authorized": {
+         "op": "path",
+         "path": "authorized"
+        },
+        "catalogDigest": {
+         "op": "path",
+         "path": "pointer.catalogDigest"
+        },
+        "reads": {
+         "op": "object",
+         "fields": {
+          "digests": {
+           "op": "if",
+           "when": {
+            "op": "path",
+            "path": "authorized"
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "path",
+             "path": "pointer.catalogDigest"
+            },
+            "then": {
+             "op": "array",
+             "items": [
+              {
+               "op": "path",
+               "path": "pointer.catalogDigest"
+              }
+             ]
+            },
+            "else": {
+             "op": "literal",
+             "value": []
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": []
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "read-active-host-catalog-manifests",
+     "platformCapabilityId": "sfx-api-host-catalog-read-port.v1",
+     "configuration": {
+      "bucket": "sidefx-514513-sfx-api-staging-catalog",
+      "operation": "read-documents",
+      "argumentsPath": "reads",
+      "resultPath": "manifests"
+     }
+    },
+    {
+     "portId": "read-active-host-catalog-plan-documents",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "authorized": {
+         "op": "path",
+         "path": "authorized"
+        },
+        "catalogDigest": {
+         "op": "path",
+         "path": "catalogDigest"
+        },
+        "manifest": {
+         "op": "path",
+         "path": "manifests.0.document"
+        },
+        "documentReads": {
+         "op": "object",
+         "fields": {
+          "digests": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "type",
+             "value": {
+              "op": "path",
+              "path": "manifests.0.document.capabilities"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": "array"
+            }
+           },
+           "then": {
+            "op": "map",
+            "from": {
+             "op": "path",
+             "path": "manifests.0.document.capabilities"
+            },
+            "as": "entry",
+            "value": {
+             "op": "path",
+             "path": "documentDigest",
+             "from": "entry"
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": []
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "read-active-host-catalog-documents",
+     "platformCapabilityId": "sfx-api-host-catalog-read-port.v1",
+     "configuration": {
+      "bucket": "sidefx-514513-sfx-api-staging-catalog",
+      "operation": "read-documents",
+      "argumentsPath": "documentReads",
+      "resultPath": "candidateDocuments"
+     }
+    },
+    {
+     "portId": "read-active-host-catalog-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "path",
+        "path": "authorized"
+       },
+       "then": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "path",
+           "path": "manifest.contractId"
+          },
+          "right": {
+           "op": "literal",
+           "value": "host-catalog.v1"
+          }
+         },
+         "then": {
+          "op": "if",
+          "when": {
+           "op": "structural-equals",
+           "left": {
+            "op": "type",
+            "value": {
+             "op": "path",
+             "path": "manifest.capabilities"
+            }
+           },
+           "right": {
+            "op": "literal",
+            "value": "array"
+           }
+          },
+          "then": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "type",
+             "value": {
+              "op": "path",
+              "path": "manifest.operations"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": "array"
+            }
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "length",
+              "value": {
+               "op": "path",
+               "path": "candidateDocuments"
+              }
+             },
+             "right": {
+              "op": "length",
+              "value": {
+               "op": "path",
+               "path": "manifest.capabilities"
+              }
+             }
+            },
+            "then": {
+             "op": "if",
+             "when": {
+              "op": "every",
+              "from": {
+               "op": "path",
+               "path": "candidateDocuments"
+              },
+              "as": "item",
+              "where": {
+               "op": "structural-equals",
+               "left": {
+                "op": "path",
+                "path": "document.contractId",
+                "from": "item"
+               },
+               "right": {
+                "op": "literal",
+                "value": "sfx-api-host-capability.v1"
+               }
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": true
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": false
+          }
+         },
+         "else": {
+          "op": "literal",
+          "value": false
+         }
+        },
+        "then": {
+         "op": "object",
+         "fields": {
+          "contractId": {
+           "op": "literal",
+           "value": "active-host-catalog.v1"
+          },
+          "catalogDigest": {
+           "op": "path",
+           "path": "catalogDigest"
+          },
+          "manifest": {
+           "op": "path",
+           "path": "manifest"
+          },
+          "documents": {
+           "op": "path",
+           "path": "candidateDocuments"
+          }
+         }
+        },
+        "else": {
+         "op": "object",
+         "fields": {
+          "code": {
+           "op": "literal",
+           "value": "HOST_CATALOG_INCOMPLETE"
+          },
+          "message": {
+           "op": "literal",
+           "value": "HOST_CATALOG_INCOMPLETE"
+          }
+         }
+        }
+       },
+       "else": {
+        "op": "object",
+        "fields": {
+         "code": {
+          "op": "literal",
+          "value": "HOST_CATALOG_OPERATOR_REQUIRED"
+         },
+         "message": {
+          "op": "literal",
+          "value": "HOST_CATALOG_OPERATOR_REQUIRED"
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "read-active-host-catalog-request.v1": {
+     "schemaRef": "read-active-host-catalog-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "active-host-catalog.v1": {
+     "schemaRef": "active-host-catalog.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "read-active-host-catalog-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "read-active-host-catalog",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "read-active-host-catalog",
+   "input_id": "read-active-host-catalog-request",
+   "event_id": "read-active-host-catalog-requested",
+   "responsibility": "Read the active catalogue manifest and all its documents by digest for the catalogue operator.",
+   "outcome_id": "read-active-host-catalog-outcome",
+   "scenario_definition_digest": "TILkuL10EozScy8Ry2i9AooSdmD+Y0tNviouSij11E0="
+  }
+ ]
+}
