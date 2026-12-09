@@ -50,29 +50,30 @@ rebuild everything around them:
 - the SQL providers: `Microsoft.Data.SqlClient` in C#, `pyodbc` in Python, and the port platforms that bind them in
   [providers/](../../providers/).
 
-Spanner's schema rules would also reshape the tables. Monotonic keys make hotspots, 27 of the estate's programmable
-objects use `IDENTITY` values, and a commit is limited in how many mutations it can carry.
+Spanner's schema rules would also reshape the tables: monotonic keys make hotspots, and a commit is limited in how many
+mutations it can carry.
 
 **3. Cost is not the reason, either way.**
 
 | Option | List price | At today's size (estimate) |
 | --- | --- | --- |
 | Azure SQL, today | S3 $4.84 a day; serverless $0.5218 per vCore-hour (eastus) | about $147 + $260 = **about $410 a month** |
-| Spanner Standard, us-east4 | $0.99 per node-hour (1,000 processing units), $0.099 per 100 PU; SSD $0.33 per GiB-month | 100 PU and 21 GB: **about $80 a month**; at 10K users, 300–1,000 PU: about $220–725 |
-| Cloud SQL for SQL Server, us-east4 | $0.0442 per vCPU-hour and $0.0075 per GiB-hour (attribution to the SQL Server table is our reading of the page); license per vCPU-hour: Standard $0.13, Enterprise $0.47 | 2 vCPU, 8 GiB, Standard, one zone: **about $300 a month**; high availability doubles the compute |
+| Spanner Standard, us-east4 | $0.99 per node-hour (1,000 processing units), so $0.099 per 100 PU by division; SSD $0.33 per GiB-month | 100 PU and 21 GB: **about $80 a month**; at 10K users, 300–1,000 PU: about $220–725 |
+| Cloud SQL for SQL Server, us-east4 | $0.0442 per vCPU-hour and $0.0075 per GiB-hour (attribution to the SQL Server table is our reading of the page); license per vCPU-hour: Standard $0.13, Enterprise $0.47, billed for at least four vCPUs | 2 vCPU, 8 GiB, Standard, one zone: **about $490 a month**, of which $380 is the license; high availability doubles compute and memory, not the license |
 
-Spanner's minimum is cheap. Its price is the rewrite, not the bill.
+That Spanner instances start at 100 processing units is our reading; the price page does not state the minimum. Either
+way the smallest Spanner instance is cheap. Its price is the rewrite, not the bill.
 
 **4. The move with the least risk is engine-for-engine.** Cloud SQL for SQL Server keeps every procedure, lock and JSON
-function. It removes the cross-cloud hop: today each GiB costs $0.165 going to Azure ($0.045 NAT and $0.12 egress) and
-$0.138 coming back. Azure SQL Database is not a SQL Server instance and cannot produce native backups, so data would move
+function. It removes the cross-cloud hop. Today each GiB costs $0.165 going to Azure ($0.045 NAT and $0.12 egress) and $0.132
+coming back ($0.045 NAT and $0.087 Azure egress, after Azure's first 100 GB a month). Azure SQL Database is not a SQL Server instance and cannot produce native backups, so data would move
 by export (BACPAC), bulk copy or replication. Whether Database Migration Service accepts an Azure SQL Database source is
 not verified. Once [05](05-database.md)'s fixes stop request bodies crossing clouds, the hop costs little.
 That makes the move a matter of consolidation, not of scale.
 
 ## When to reopen it
 
-Reopen this decision when one of these holds after stage 6 of [the roadmap](README.md#the-roadmap):
+Reopen this decision when one of these holds after stage 5 of [the roadmap](README.md#the-roadmap):
 
 - sustained writes exceed what one SQL Server primary can carry at its largest sensible size;
 - the product needs active-active writes in more than one region with strong consistency;

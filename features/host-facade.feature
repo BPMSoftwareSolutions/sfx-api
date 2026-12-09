@@ -295,8 +295,9 @@ Feature: The host is a facade
       # 15 other kernel processes. A
       # somewhat larger request times out, and two at once can exhaust the Pod. A 406,100-byte request took 2.9 s.
       # Where the time and memory go is traced in docs/scale/01-load-stress-discovery.md (2026-12-09). About 0.5 GB
-      # was work and the rest the collector's slack, as the Pod sets no memory limit. docs/scale/README.md stage 1
-      # replaces this scenario's aim: a large request is admitted or refused from its head.
+      # was work. The rest was, by inference, the collector's slack: the Pod sets no memory limit. docs/scale/README.md
+      # carries this scenario's aim in stages 1 and 3. A large request is admitted or refused from its head, and an
+      # admitted large body is carried by reference within its declared timeout and memory.
 
     @status:not-built
     @finding:fallback

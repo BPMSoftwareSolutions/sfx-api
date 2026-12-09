@@ -91,7 +91,8 @@ Given the same day, after the catalog was deployed to staging:
 23. "Let's address the remaining limitations, especially moving publication policy out of C# and into declared
     capabilities, then rerun acceptance testing."
 
-Given on 2026-12-09, after a 406,100-byte publication hung and a 9,843,303-byte request took 188.7 s and 5.3 GB:
+Given on 2026-12-09, after a 406,100-byte publication hung, and a 9,843,303-byte request took 188.7 s at the client and
+5.3 GB:
 
 24. "We don't want these limits on our requests. We will be handling large requests."
 25. "We need the capability catalogue declarations to determine limits so that limits are configurable without
