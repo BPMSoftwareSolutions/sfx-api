@@ -1,0 +1,541 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "read-estate-sql-object",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "read-estate-sql-object",
+ "graphSource": {
+  "capabilityId": "read-estate-sql-object",
+  "rootScenarioId": "read-estate-sql-object",
+  "scenarios": [
+   {
+    "scenarioId": "read-estate-sql-object",
+    "input": {
+     "inputId": "read-estate-sql-object-request",
+     "contract": {
+      "contractId": "read-estate-sql-object-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "read-estate-sql-object-requested",
+     "executionAuthorityId": "read-estate-sql-object.v1"
+    },
+    "outcome": {
+     "outcomeId": "read-estate-sql-object-outcome",
+     "contract": {
+      "contractId": "estate-sql-object.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "read-estate-sql-object",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [],
+  "executionAuthorities": [
+   {
+    "id": "read-estate-sql-object.v1",
+    "owningScenarioId": "read-estate-sql-object",
+    "operations": [
+     {
+      "operationId": "read-estate-sql-object.prepare",
+      "kind": "invoke-port",
+      "portId": "read-estate-sql-object-prepare"
+     },
+     {
+      "operationId": "read-estate-sql-object.read",
+      "kind": "invoke-port",
+      "portId": "read-estate-sql-object-read"
+     },
+     {
+      "operationId": "read-estate-sql-object.answer",
+      "kind": "invoke-port",
+      "portId": "read-estate-sql-object-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "read-estate-sql-object-cli",
+     "kind": "cli",
+     "rootScenarioId": "read-estate-sql-object",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "read-estate-sql-object-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "read-estate-sql-object-prepare",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "executionTarget": {
+         "op": "literal",
+         "value": "sql-database-reader"
+        },
+        "executionNamespace": {
+         "op": "literal",
+         "value": "sidefx:capabilities"
+        },
+        "executionScenario": {
+         "op": "literal",
+         "value": "sql-database-reader"
+        },
+        "inputType": {
+         "op": "literal",
+         "value": "json"
+        },
+        "dispatchRequest": {
+         "op": "object",
+         "fields": {
+          "dataSource": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "path",
+             "path": "database"
+            },
+            "right": {
+             "op": "literal",
+             "value": "identity"
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": "sfx-identity-database"
+           },
+           "else": {
+            "op": "literal",
+            "value": "sfx-estate-database"
+           }
+          },
+          "statement": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {
+             "op": "includes",
+             "in": {
+              "op": "literal",
+              "value": [
+               "estate",
+               "identity"
+              ]
+             },
+             "value": {
+              "op": "path",
+              "path": "database"
+             }
+            },
+            "then": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "path": "object"
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "string"
+              }
+             },
+             "then": {
+              "op": "if",
+              "when": {
+               "op": "matches",
+               "value": {
+                "op": "path",
+                "path": "object"
+               },
+               "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}\\.[A-Za-z_][A-Za-z0-9_]{0,127}$"
+              },
+              "then": {
+               "op": "literal",
+               "value": true
+              },
+              "else": {
+               "op": "literal",
+               "value": false
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "path",
+              "path": "database"
+             },
+             "right": {
+              "op": "literal",
+              "value": "identity"
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": "SET NOCOUNT ON;\nDECLARE @object nvarchar(300) = JSON_VALUE(@input, '$.object');\nDECLARE @id int = CASE WHEN PARSENAME(@object, 3) IS NULL AND PARSENAME(@object, 2) IS NOT NULL\n    THEN OBJECT_ID(QUOTENAME(PARSENAME(@object, 2)) + N'.' + QUOTENAME(PARSENAME(@object, 1))) END;\nIF @id IS NULL OR NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = @id AND is_ms_shipped = 0 AND type IN ('P','FN','IF','TF','V','TR','U'))\nBEGIN\n    SELECT (SELECT N'NOT_FOUND' AS status FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS value;\n    RETURN;\nEND;\nDECLARE @name nvarchar(300) = OBJECT_SCHEMA_NAME(@id) + N'.' + OBJECT_NAME(@id);\nSELECT (SELECT @name AS object, RTRIM(o.type) AS type,\n    LOWER(CONVERT(varchar(64), HASHBYTES('SHA2_256', CAST(m.definition COLLATE Latin1_General_100_CI_AS_SC_UTF8 AS varchar(max))), 2)) AS digest,\n    m.definition AS source,\n    JSON_QUERY(CASE WHEN o.type = 'U' THEN (\n        SELECT c.name,\n            LOWER(t.name) + CASE\n                WHEN t.name IN ('varchar', 'char', 'varbinary', 'binary') THEN '(' + CASE WHEN c.max_length = -1 THEN 'max' ELSE CONVERT(varchar(10), c.max_length) END + ')'\n                WHEN t.name IN ('nvarchar', 'nchar') THEN '(' + CASE WHEN c.max_length = -1 THEN 'max' ELSE CONVERT(varchar(10), c.max_length / 2) END + ')'\n                WHEN t.name IN ('decimal', 'numeric') THEN '(' + CONVERT(varchar(10), c.precision) + ', ' + CONVERT(varchar(10), c.scale) + ')'\n                WHEN t.name IN ('datetime2', 'time', 'datetimeoffset') THEN '(' + CONVERT(varchar(10), c.scale) + ')'\n                ELSE '' END AS type,\n            CONVERT(bit, c.is_nullable) AS nullable\n        FROM sys.columns c JOIN sys.types t ON t.user_type_id = c.system_type_id\n        WHERE c.object_id = @id ORDER BY c.column_id FOR JSON PATH) END) AS columns,\n    JSON_QUERY(N'[' + COALESCE((SELECT STRING_AGG(CONVERT(nvarchar(max), N'\"' + STRING_ESCAPE(u.name, 'json') + N'\"'), N',') WITHIN GROUP (ORDER BY u.name)\n        FROM (SELECT DISTINCT OBJECT_SCHEMA_NAME(d.referenced_id) + N'.' + OBJECT_NAME(d.referenced_id) AS name\n              FROM sys.sql_expression_dependencies d WHERE d.referencing_id = @id AND d.referenced_id IS NOT NULL) u\n        WHERE u.name IS NOT NULL), N'') + N']') AS uses,\n    JSON_QUERY(N'[' + COALESCE((SELECT STRING_AGG(CONVERT(nvarchar(max), N'\"' + STRING_ESCAPE(u.name, 'json') + N'\"'), N',') WITHIN GROUP (ORDER BY u.name)\n        FROM (SELECT DISTINCT OBJECT_SCHEMA_NAME(d.referencing_id) + N'.' + OBJECT_NAME(d.referencing_id) AS name\n              FROM sys.sql_expression_dependencies d WHERE d.referenced_id = @id) u\n        WHERE u.name IS NOT NULL), N'') + N']') AS usedBy,\n    JSON_QUERY(N'[]') AS runBy\n    FROM sys.objects o LEFT JOIN sys.sql_modules m ON m.object_id = o.object_id\n    WHERE o.object_id = @id\n    FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES) AS value;"
+            },
+            "else": {
+             "op": "literal",
+             "value": "SET NOCOUNT ON;\nDECLARE @object nvarchar(300) = JSON_VALUE(@input, '$.object');\nDECLARE @id int = CASE WHEN PARSENAME(@object, 3) IS NULL AND PARSENAME(@object, 2) IS NOT NULL\n    THEN OBJECT_ID(QUOTENAME(PARSENAME(@object, 2)) + N'.' + QUOTENAME(PARSENAME(@object, 1))) END;\nIF @id IS NULL OR NOT EXISTS (SELECT 1 FROM sys.objects WHERE object_id = @id AND is_ms_shipped = 0 AND type IN ('P','FN','IF','TF','V','TR','U'))\nBEGIN\n    SELECT (SELECT N'NOT_FOUND' AS status FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS value;\n    RETURN;\nEND;\nDECLARE @name nvarchar(300) = OBJECT_SCHEMA_NAME(@id) + N'.' + OBJECT_NAME(@id);\nDECLARE @needle varchar(400) = REPLACE(CONVERT(varchar(300), @name), '_', '[_]');\nDECLARE @model bigint = (SELECT estate_model_pk FROM source.current_model WHERE singleton_id = 1);\nSELECT (SELECT @name AS object, RTRIM(o.type) AS type,\n    LOWER(CONVERT(varchar(64), HASHBYTES('SHA2_256', CAST(m.definition COLLATE Latin1_General_100_CI_AS_SC_UTF8 AS varchar(max))), 2)) AS digest,\n    m.definition AS source,\n    JSON_QUERY(CASE WHEN o.type = 'U' THEN (\n        SELECT c.name,\n            LOWER(t.name) + CASE\n                WHEN t.name IN ('varchar', 'char', 'varbinary', 'binary') THEN '(' + CASE WHEN c.max_length = -1 THEN 'max' ELSE CONVERT(varchar(10), c.max_length) END + ')'\n                WHEN t.name IN ('nvarchar', 'nchar') THEN '(' + CASE WHEN c.max_length = -1 THEN 'max' ELSE CONVERT(varchar(10), c.max_length / 2) END + ')'\n                WHEN t.name IN ('decimal', 'numeric') THEN '(' + CONVERT(varchar(10), c.precision) + ', ' + CONVERT(varchar(10), c.scale) + ')'\n                WHEN t.name IN ('datetime2', 'time', 'datetimeoffset') THEN '(' + CONVERT(varchar(10), c.scale) + ')'\n                ELSE '' END AS type,\n            CONVERT(bit, c.is_nullable) AS nullable\n        FROM sys.columns c JOIN sys.types t ON t.user_type_id = c.system_type_id\n        WHERE c.object_id = @id ORDER BY c.column_id FOR JSON PATH) END) AS columns,\n    JSON_QUERY(N'[' + COALESCE((SELECT STRING_AGG(CONVERT(nvarchar(max), N'\"' + STRING_ESCAPE(u.name, 'json') + N'\"'), N',') WITHIN GROUP (ORDER BY u.name)\n        FROM (SELECT DISTINCT OBJECT_SCHEMA_NAME(d.referenced_id) + N'.' + OBJECT_NAME(d.referenced_id) AS name\n              FROM sys.sql_expression_dependencies d WHERE d.referencing_id = @id AND d.referenced_id IS NOT NULL) u\n        WHERE u.name IS NOT NULL), N'') + N']') AS uses,\n    JSON_QUERY(N'[' + COALESCE((SELECT STRING_AGG(CONVERT(nvarchar(max), N'\"' + STRING_ESCAPE(u.name, 'json') + N'\"'), N',') WITHIN GROUP (ORDER BY u.name)\n        FROM (SELECT DISTINCT OBJECT_SCHEMA_NAME(d.referencing_id) + N'.' + OBJECT_NAME(d.referencing_id) AS name\n              FROM sys.sql_expression_dependencies d WHERE d.referenced_id = @id) u\n        WHERE u.name IS NOT NULL), N'') + N']') AS usedBy,\n    JSON_QUERY(COALESCE((SELECT r.capability, r.operation FROM (\n            SELECT DISTINCT cap.capability_id AS capability, eo.operation_id AS operation, eo.ordinal\n            FROM model.capability_version cv\n            JOIN model.estate_definition ed ON ed.semantic_object_definition_pk = cv.semantic_object_definition_pk AND ed.estate_model_pk = @model\n            JOIN model.capability cap ON cap.capability_pk = cv.capability_pk\n            JOIN model.capability_scenario cs ON cs.capability_version_pk = cv.capability_version_pk\n            JOIN model.scenario_event se ON se.scenario_version_pk = cs.scenario_version_pk\n            JOIN model.execution_operation eo ON eo.execution_authority_version_pk = se.execution_authority_version_pk\n            JOIN model.operation_port_invocation opi ON opi.execution_operation_pk = eo.execution_operation_pk\n            JOIN model.port_version pv ON pv.port_version_pk = opi.port_version_pk\n            JOIN model.semantic_object_definition sod ON sod.semantic_object_definition_pk = pv.semantic_object_definition_pk\n            JOIN source.content_object co ON co.content_object_pk = sod.canonical_content_pk\n            WHERE CONVERT(varchar(max), co.content_bytes) LIKE '%' + @needle + '[^A-Za-z0-9_]%') r\n        ORDER BY r.capability, r.ordinal FOR JSON PATH), N'[]')) AS runBy\n    FROM sys.objects o LEFT JOIN sys.sql_modules m ON m.object_id = o.object_id\n    WHERE o.object_id = @id\n    FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES) AS value;"
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": "SET NOCOUNT ON;\nSELECT N'{\"status\":\"INVALID\"}' AS value;"
+           }
+          },
+          "resultColumn": {
+           "op": "literal",
+           "value": "value"
+          },
+          "input": {
+           "op": "object",
+           "fields": {
+            "object": {
+             "op": "path",
+             "path": "object"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "read-estate-sql-object-read",
+     "platformCapabilityId": "generic-capability-invocation.v1",
+     "configuration": {
+      "providerId": "generic-capability-invocation",
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution"
+     }
+    },
+    {
+     "portId": "read-estate-sql-object-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "page": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "type",
+           "value": {
+            "op": "path",
+            "path": "result.value"
+           }
+          },
+          "right": {
+           "op": "literal",
+           "value": "string"
+          }
+         },
+         "then": {
+          "op": "lookup",
+          "value": {
+           "op": "try-parse-json",
+           "value": {
+            "op": "path",
+            "path": "result.value"
+           },
+           "stripBom": true
+          },
+          "path": {
+           "op": "literal",
+           "value": "value"
+          }
+         },
+         "else": {
+          "op": "path",
+          "path": "result.value"
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "path",
+          "path": "status",
+          "from": "page"
+         },
+         "right": {
+          "op": "literal",
+          "value": "INVALID"
+         }
+        },
+        "then": {
+         "op": "object",
+         "fields": {
+          "code": {
+           "op": "literal",
+           "value": "ENGINEERING_SQL_OBJECT_INVALID"
+          },
+          "message": {
+           "op": "literal",
+           "value": "ENGINEERING_SQL_OBJECT_INVALID"
+          }
+         }
+        },
+        "else": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "path",
+           "path": "status",
+           "from": "page"
+          },
+          "right": {
+           "op": "literal",
+           "value": "NOT_FOUND"
+          }
+         },
+         "then": {
+          "op": "object",
+          "fields": {
+           "contractId": {
+            "op": "literal",
+            "value": "estate-sql-object.v1"
+           },
+           "status": {
+            "op": "literal",
+            "value": "NOT_FOUND"
+           },
+           "code": {
+            "op": "literal",
+            "value": "ENGINEERING_SQL_OBJECT_NOT_FOUND"
+           },
+           "database": {
+            "op": "path",
+            "path": "database",
+            "from": "root"
+           },
+           "object": {
+            "op": "path",
+            "path": "object",
+            "from": "root"
+           }
+          }
+         },
+         "else": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "type",
+             "value": {
+              "op": "path",
+              "path": "",
+              "from": "page"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": "object"
+            }
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "type",
+              "value": {
+               "op": "path",
+               "path": "object",
+               "from": "page"
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": "string"
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": true
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "then": {
+           "op": "object",
+           "fields": {
+            "contractId": {
+             "op": "literal",
+             "value": "estate-sql-object.v1"
+            },
+            "database": {
+             "op": "path",
+             "path": "database",
+             "from": "root"
+            },
+            "object": {
+             "op": "path",
+             "path": "object",
+             "from": "page"
+            },
+            "type": {
+             "op": "path",
+             "path": "type",
+             "from": "page"
+            },
+            "digest": {
+             "op": "path",
+             "path": "digest",
+             "from": "page"
+            },
+            "source": {
+             "op": "path",
+             "path": "source",
+             "from": "page"
+            },
+            "columns": {
+             "op": "path",
+             "path": "columns",
+             "from": "page"
+            },
+            "uses": {
+             "op": "path",
+             "path": "uses",
+             "from": "page"
+            },
+            "usedBy": {
+             "op": "path",
+             "path": "usedBy",
+             "from": "page"
+            },
+            "runBy": {
+             "op": "path",
+             "path": "runBy",
+             "from": "page"
+            }
+           }
+          },
+          "else": {
+           "op": "object",
+           "fields": {
+            "code": {
+             "op": "literal",
+             "value": "ENGINEERING_SQL_UNAVAILABLE"
+            },
+            "message": {
+             "op": "literal",
+             "value": "ENGINEERING_SQL_UNAVAILABLE"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "read-estate-sql-object-request.v1": {
+     "schemaRef": "read-estate-sql-object-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "estate-sql-object.v1": {
+     "schemaRef": "estate-sql-object.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "read-estate-sql-object-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "read-estate-sql-object",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "read-estate-sql-object",
+   "input_id": "read-estate-sql-object-request",
+   "event_id": "read-estate-sql-object-requested",
+   "responsibility": "Read one SQL object of the estate's or the identity database whole: its installed definition and digest, a table's columns, what it uses and is used by, and the capability steps that run it.",
+   "outcome_id": "read-estate-sql-object-outcome",
+   "scenario_definition_digest": "/TDwMyXDR5u9gRIRBwGs8TxTBTVM1aU10mzG6cAQZb4="
+  }
+ ]
+}

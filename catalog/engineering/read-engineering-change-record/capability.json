@@ -1,0 +1,421 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "read-engineering-change-record",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "read-engineering-change-record",
+ "graphSource": {
+  "capabilityId": "read-engineering-change-record",
+  "rootScenarioId": "read-engineering-change-record",
+  "scenarios": [
+   {
+    "scenarioId": "read-engineering-change-record",
+    "input": {
+     "inputId": "read-engineering-change-record-request",
+     "contract": {
+      "contractId": "read-engineering-change-record-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "read-engineering-change-record-requested",
+     "executionAuthorityId": "read-engineering-change-record.v1"
+    },
+    "outcome": {
+     "outcomeId": "read-engineering-change-record-outcome",
+     "contract": {
+      "contractId": "engineering-change-record.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "read-engineering-change-record",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [],
+  "executionAuthorities": [
+   {
+    "id": "read-engineering-change-record.v1",
+    "owningScenarioId": "read-engineering-change-record",
+    "operations": [
+     {
+      "operationId": "read-engineering-change-record.prepare",
+      "kind": "invoke-port",
+      "portId": "read-engineering-change-record-prepare"
+     },
+     {
+      "operationId": "read-engineering-change-record.read",
+      "kind": "invoke-port",
+      "portId": "read-engineering-change-record-read"
+     },
+     {
+      "operationId": "read-engineering-change-record.answer",
+      "kind": "invoke-port",
+      "portId": "read-engineering-change-record-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "read-engineering-change-record-cli",
+     "kind": "cli",
+     "rootScenarioId": "read-engineering-change-record",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "read-engineering-change-record-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "read-engineering-change-record-prepare",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "executionTarget": {
+         "op": "literal",
+         "value": "sql-database-reader"
+        },
+        "executionNamespace": {
+         "op": "literal",
+         "value": "sidefx:capabilities"
+        },
+        "executionScenario": {
+         "op": "literal",
+         "value": "sql-database-reader"
+        },
+        "inputType": {
+         "op": "literal",
+         "value": "json"
+        },
+        "dispatchRequest": {
+         "op": "object",
+         "fields": {
+          "dataSource": {
+           "op": "literal",
+           "value": "sfx-estate-database"
+          },
+          "statement": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "type",
+              "value": {
+               "op": "path",
+               "path": "after"
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": "string"
+             }
+            },
+            "then": {
+             "op": "matches",
+             "value": {
+              "op": "path",
+              "path": "after"
+             },
+             "pattern": "^[0-9]{1,19}$"
+            },
+            "else": {
+             "op": "literal",
+             "value": true
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": "SET NOCOUNT ON;\nDECLARE @after bigint = COALESCE(TRY_CONVERT(bigint, JSON_VALUE(@input, '$.after')), 0);\nDECLARE @page int = 1000;\nDECLARE @changes TABLE(change_id uniqueidentifier NOT NULL PRIMARY KEY, first_pk bigint NOT NULL);\nINSERT @changes(change_id, first_pk)\nSELECT TOP (@page + 1) change_id, MIN(engineering_change_pk)\nFROM model.engineering_change\nGROUP BY change_id\nHAVING MIN(engineering_change_pk) > @after\nORDER BY MIN(engineering_change_pk);\nDECLARE @more bit = CASE WHEN (SELECT COUNT(*) FROM @changes) > @page THEN 1 ELSE 0 END;\nIF @more = 1 DELETE FROM @changes WHERE first_pk = (SELECT MAX(first_pk) FROM @changes);\nDECLARE @last bigint = (SELECT MAX(first_pk) FROM @changes);\nSELECT (SELECT CASE WHEN @more = 1 THEN CONVERT(varchar(20), @last) END AS next,\n    JSON_QUERY(COALESCE((\n        SELECT LOWER(CONVERT(varchar(36), k.change_id)) AS changeId,\n            CONVERT(varchar(27), h.changed_at, 126) + 'Z' AS at,\n            h.change_kind AS kind, COALESCE(h.mode, '') AS mode, COALESCE(h.disposition, '') AS disposition,\n            COALESCE(h.evidence_kind, '') AS evidence, COALESCE(h.note, N'') AS note,\n            JSON_QUERY((SELECT LEFT(COALESCE(e.object_name, N''), 300) AS object, COALESCE(e.object_type, '') AS type,\n                    LOWER(CONVERT(varchar(64), e.before_digest, 2)) AS before, LOWER(CONVERT(varchar(64), e.after_digest, 2)) AS after\n                FROM model.engineering_change e WHERE e.change_id = k.change_id\n                ORDER BY e.engineering_change_pk FOR JSON PATH, INCLUDE_NULL_VALUES)) AS objects\n        FROM @changes k\n        CROSS APPLY (SELECT TOP (1) x.changed_at, x.change_kind, x.mode, x.disposition, x.evidence_kind, x.note\n                     FROM model.engineering_change x WHERE x.change_id = k.change_id ORDER BY x.engineering_change_pk) h\n        ORDER BY k.first_pk\n        FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]')) AS changes\n    FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES) AS value;"
+           },
+           "else": {
+            "op": "literal",
+            "value": "SET NOCOUNT ON;\nSELECT N'{\"status\":\"INVALID\"}' AS value;"
+           }
+          },
+          "resultColumn": {
+           "op": "literal",
+           "value": "value"
+          },
+          "input": {
+           "op": "object",
+           "fields": {
+            "after": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "path": "after"
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "string"
+              }
+             },
+             "then": {
+              "op": "path",
+              "path": "after"
+             },
+             "else": {
+              "op": "literal",
+              "value": null
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "read-engineering-change-record-read",
+     "platformCapabilityId": "generic-capability-invocation.v1",
+     "configuration": {
+      "providerId": "generic-capability-invocation",
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution"
+     }
+    },
+    {
+     "portId": "read-engineering-change-record-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "page": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "type",
+           "value": {
+            "op": "path",
+            "path": "result.value"
+           }
+          },
+          "right": {
+           "op": "literal",
+           "value": "string"
+          }
+         },
+         "then": {
+          "op": "lookup",
+          "value": {
+           "op": "try-parse-json",
+           "value": {
+            "op": "path",
+            "path": "result.value"
+           },
+           "stripBom": true
+          },
+          "path": {
+           "op": "literal",
+           "value": "value"
+          }
+         },
+         "else": {
+          "op": "path",
+          "path": "result.value"
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "path",
+          "path": "status",
+          "from": "page"
+         },
+         "right": {
+          "op": "literal",
+          "value": "INVALID"
+         }
+        },
+        "then": {
+         "op": "object",
+         "fields": {
+          "code": {
+           "op": "literal",
+           "value": "ENGINEERING_CHANGE_CURSOR_INVALID"
+          },
+          "message": {
+           "op": "literal",
+           "value": "ENGINEERING_CHANGE_CURSOR_INVALID"
+          }
+         }
+        },
+        "else": {
+         "op": "if",
+         "when": {
+          "op": "if",
+          "when": {
+           "op": "structural-equals",
+           "left": {
+            "op": "type",
+            "value": {
+             "op": "path",
+             "path": "",
+             "from": "page"
+            }
+           },
+           "right": {
+            "op": "literal",
+            "value": "object"
+           }
+          },
+          "then": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "type",
+             "value": {
+              "op": "path",
+              "path": "changes",
+              "from": "page"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": "array"
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": true
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": false
+          }
+         },
+         "then": {
+          "op": "object",
+          "fields": {
+           "contractId": {
+            "op": "literal",
+            "value": "engineering-change-record.v1"
+           },
+           "database": {
+            "op": "literal",
+            "value": "estate"
+           },
+           "next": {
+            "op": "path",
+            "path": "next",
+            "from": "page"
+           },
+           "changes": {
+            "op": "path",
+            "path": "changes",
+            "from": "page"
+           }
+          }
+         },
+         "else": {
+          "op": "object",
+          "fields": {
+           "code": {
+            "op": "literal",
+            "value": "ENGINEERING_CHANGE_RECORD_UNAVAILABLE"
+           },
+           "message": {
+            "op": "literal",
+            "value": "ENGINEERING_CHANGE_RECORD_UNAVAILABLE"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "read-engineering-change-record-request.v1": {
+     "schemaRef": "read-engineering-change-record-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "engineering-change-record.v1": {
+     "schemaRef": "engineering-change-record.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "read-engineering-change-record-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "read-engineering-change-record",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "read-engineering-change-record",
+   "input_id": "read-engineering-change-record-request",
+   "event_id": "read-engineering-change-record-requested",
+   "responsibility": "Read the estate's record of engineering changes, oldest first, a page at a time.",
+   "outcome_id": "read-engineering-change-record-outcome",
+   "scenario_definition_digest": "zZ2VBm0t+EseuMLTVSWAW5t83VpThFTAjRRuUR/QGwg="
+  }
+ ]
+}

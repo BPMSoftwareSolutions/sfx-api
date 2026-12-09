@@ -1,0 +1,29 @@
+{
+  "operationId": "read-retained-sql-source",
+  "method": "GET",
+  "path": "/engineering/sql-sources/{digest}",
+  "callers": [
+    "user"
+  ],
+  "resolves": {
+    "kind": "capability",
+    "capabilityId": "read-retained-sql-source",
+    "outputContractId": "retained-sql-source.v1",
+    "timeoutMilliseconds": 90000
+  },
+  "input": {
+    "digest": "$path.digest"
+  },
+  "meaning": "A SQL source the estate's record retained, by its SHA-256 as lower-case hex: a change's source, or a definition before or after it, whose bytes the estate keeps and hash to the digest. Anything else answers 404 ENGINEERING_SQL_SOURCE_NOT_FOUND; a digest that is not 64 lower-case hex answers 422 ENGINEERING_SQL_SOURCE_INVALID.",
+  "telemetry": "engineering.sql.source",
+  "segments": {
+    "0": "",
+    "1": "sfx",
+    "2": "v1",
+    "3": "engineering",
+    "4": "sql-sources",
+    "5": {
+      "param": "digest"
+    }
+  }
+}

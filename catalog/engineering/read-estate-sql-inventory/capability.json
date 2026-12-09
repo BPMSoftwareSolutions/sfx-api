@@ -1,0 +1,404 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "read-estate-sql-inventory",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "read-estate-sql-inventory",
+ "graphSource": {
+  "capabilityId": "read-estate-sql-inventory",
+  "rootScenarioId": "read-estate-sql-inventory",
+  "scenarios": [
+   {
+    "scenarioId": "read-estate-sql-inventory",
+    "input": {
+     "inputId": "read-estate-sql-inventory-request",
+     "contract": {
+      "contractId": "read-estate-sql-inventory-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "read-estate-sql-inventory-requested",
+     "executionAuthorityId": "read-estate-sql-inventory.v1"
+    },
+    "outcome": {
+     "outcomeId": "read-estate-sql-inventory-outcome",
+     "contract": {
+      "contractId": "estate-sql-inventory.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "read-estate-sql-inventory",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [],
+  "executionAuthorities": [
+   {
+    "id": "read-estate-sql-inventory.v1",
+    "owningScenarioId": "read-estate-sql-inventory",
+    "operations": [
+     {
+      "operationId": "read-estate-sql-inventory.prepare",
+      "kind": "invoke-port",
+      "portId": "read-estate-sql-inventory-prepare"
+     },
+     {
+      "operationId": "read-estate-sql-inventory.read",
+      "kind": "invoke-port",
+      "portId": "read-estate-sql-inventory-read"
+     },
+     {
+      "operationId": "read-estate-sql-inventory.answer",
+      "kind": "invoke-port",
+      "portId": "read-estate-sql-inventory-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "read-estate-sql-inventory-cli",
+     "kind": "cli",
+     "rootScenarioId": "read-estate-sql-inventory",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "read-estate-sql-inventory-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "read-estate-sql-inventory-prepare",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "executionTarget": {
+         "op": "literal",
+         "value": "sql-database-reader"
+        },
+        "executionNamespace": {
+         "op": "literal",
+         "value": "sidefx:capabilities"
+        },
+        "executionScenario": {
+         "op": "literal",
+         "value": "sql-database-reader"
+        },
+        "inputType": {
+         "op": "literal",
+         "value": "json"
+        },
+        "dispatchRequest": {
+         "op": "object",
+         "fields": {
+          "dataSource": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "path",
+             "path": "database"
+            },
+            "right": {
+             "op": "literal",
+             "value": "identity"
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": "sfx-identity-database"
+           },
+           "else": {
+            "op": "literal",
+            "value": "sfx-estate-database"
+           }
+          },
+          "statement": {
+           "op": "if",
+           "when": {
+            "op": "includes",
+            "in": {
+             "op": "literal",
+             "value": [
+              "estate",
+              "identity"
+             ]
+            },
+            "value": {
+             "op": "path",
+             "path": "database"
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": "SET NOCOUNT ON;\nSELECT (SELECT DB_NAME() AS name,\n    CONVERT(varchar(27), SYSUTCDATETIME(), 126) + 'Z' AS readAt,\n    JSON_QUERY(COALESCE((\n        SELECT s.name AS [schema], o.name, RTRIM(o.type) AS type, LEN(m.definition) AS length,\n            LOWER(CONVERT(varchar(64), HASHBYTES('SHA2_256', CAST(m.definition COLLATE Latin1_General_100_CI_AS_SC_UTF8 AS varchar(max))), 2)) AS digest,\n            CONVERT(varchar(23), o.modify_date, 126) + 'Z' AS modified,\n            (SELECT COUNT(DISTINCT d.referenced_id) FROM sys.sql_expression_dependencies d WHERE d.referencing_id = o.object_id AND d.referenced_id IS NOT NULL) AS uses,\n            (SELECT COUNT(DISTINCT d.referencing_id) FROM sys.sql_expression_dependencies d WHERE d.referenced_id = o.object_id) AS usedBy,\n            CASE WHEN o.type = 'U' THEN (SELECT COUNT(*) FROM sys.columns c WHERE c.object_id = o.object_id) END AS columns\n        FROM sys.objects o\n        JOIN sys.schemas s ON s.schema_id = o.schema_id\n        LEFT JOIN sys.sql_modules m ON m.object_id = o.object_id\n        WHERE o.is_ms_shipped = 0 AND o.type IN ('P','FN','IF','TF','V','TR','U')\n        ORDER BY s.name, o.type, o.name\n        FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]')) AS objects\n    FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES) AS value;"
+           },
+           "else": {
+            "op": "literal",
+            "value": "SET NOCOUNT ON;\nSELECT N'{\"status\":\"INVALID\"}' AS value;"
+           }
+          },
+          "resultColumn": {
+           "op": "literal",
+           "value": "value"
+          },
+          "input": {
+           "op": "object",
+           "fields": {}
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "read-estate-sql-inventory-read",
+     "platformCapabilityId": "generic-capability-invocation.v1",
+     "configuration": {
+      "providerId": "generic-capability-invocation",
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution"
+     }
+    },
+    {
+     "portId": "read-estate-sql-inventory-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "page": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "type",
+           "value": {
+            "op": "path",
+            "path": "result.value"
+           }
+          },
+          "right": {
+           "op": "literal",
+           "value": "string"
+          }
+         },
+         "then": {
+          "op": "lookup",
+          "value": {
+           "op": "try-parse-json",
+           "value": {
+            "op": "path",
+            "path": "result.value"
+           },
+           "stripBom": true
+          },
+          "path": {
+           "op": "literal",
+           "value": "value"
+          }
+         },
+         "else": {
+          "op": "path",
+          "path": "result.value"
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "path",
+          "path": "status",
+          "from": "page"
+         },
+         "right": {
+          "op": "literal",
+          "value": "INVALID"
+         }
+        },
+        "then": {
+         "op": "object",
+         "fields": {
+          "code": {
+           "op": "literal",
+           "value": "ENGINEERING_SQL_DATABASE_INVALID"
+          },
+          "message": {
+           "op": "literal",
+           "value": "ENGINEERING_SQL_DATABASE_INVALID"
+          }
+         }
+        },
+        "else": {
+         "op": "if",
+         "when": {
+          "op": "if",
+          "when": {
+           "op": "structural-equals",
+           "left": {
+            "op": "type",
+            "value": {
+             "op": "path",
+             "path": "",
+             "from": "page"
+            }
+           },
+           "right": {
+            "op": "literal",
+            "value": "object"
+           }
+          },
+          "then": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "type",
+             "value": {
+              "op": "path",
+              "path": "objects",
+              "from": "page"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": "array"
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": true
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": false
+          }
+         },
+         "then": {
+          "op": "object",
+          "fields": {
+           "contractId": {
+            "op": "literal",
+            "value": "estate-sql-inventory.v1"
+           },
+           "database": {
+            "op": "path",
+            "path": "database",
+            "from": "root"
+           },
+           "name": {
+            "op": "path",
+            "path": "name",
+            "from": "page"
+           },
+           "readAt": {
+            "op": "path",
+            "path": "readAt",
+            "from": "page"
+           },
+           "objects": {
+            "op": "path",
+            "path": "objects",
+            "from": "page"
+           }
+          }
+         },
+         "else": {
+          "op": "object",
+          "fields": {
+           "code": {
+            "op": "literal",
+            "value": "ENGINEERING_SQL_UNAVAILABLE"
+           },
+           "message": {
+            "op": "literal",
+            "value": "ENGINEERING_SQL_UNAVAILABLE"
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "read-estate-sql-inventory-request.v1": {
+     "schemaRef": "read-estate-sql-inventory-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "estate-sql-inventory.v1": {
+     "schemaRef": "estate-sql-inventory.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "read-estate-sql-inventory-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "read-estate-sql-inventory",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "read-estate-sql-inventory",
+   "input_id": "read-estate-sql-inventory-request",
+   "event_id": "read-estate-sql-inventory-requested",
+   "responsibility": "List every procedure, function, view, trigger and table the estate's or the identity database holds, as installed.",
+   "outcome_id": "read-estate-sql-inventory-outcome",
+   "scenario_definition_digest": "BavQjwJE8VLMuXQOlIXquheNqkET0XSIBzpe+geudh4="
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+  "operationId": "read-engineering-change-record",
+  "method": "GET",
+  "path": "/engineering/sql/estate/changes",
+  "callers": [
+    "user"
+  ],
+  "resolves": {
+    "kind": "capability",
+    "capabilityId": "read-engineering-change-record",
+    "outputContractId": "engineering-change-record.v1",
+    "timeoutMilliseconds": 90000
+  },
+  "input": {
+    "after": "$query.after"
+  },
+  "meaning": "The estate's record of engineering changes (model.engineering_change), oldest first, 1,000 changes a page: each change, when, its kind, mode, disposition and evidence, and every object it changed with the SHA-256 of the definition before and after. next is the cursor of the page after, sent back as ?after=<next>, or null on the last. A cursor that is not one answers 422 ENGINEERING_CHANGE_CURSOR_INVALID.",
+  "telemetry": "engineering.sql.changes",
+  "segments": {
+    "0": "",
+    "1": "sfx",
+    "2": "v1",
+    "3": "engineering",
+    "4": "sql",
+    "5": "estate",
+    "6": "changes"
+  }
+}

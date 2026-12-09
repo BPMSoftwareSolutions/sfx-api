@@ -1,0 +1,444 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "read-retained-sql-source",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "read-retained-sql-source",
+ "graphSource": {
+  "capabilityId": "read-retained-sql-source",
+  "rootScenarioId": "read-retained-sql-source",
+  "scenarios": [
+   {
+    "scenarioId": "read-retained-sql-source",
+    "input": {
+     "inputId": "read-retained-sql-source-request",
+     "contract": {
+      "contractId": "read-retained-sql-source-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "read-retained-sql-source-requested",
+     "executionAuthorityId": "read-retained-sql-source.v1"
+    },
+    "outcome": {
+     "outcomeId": "read-retained-sql-source-outcome",
+     "contract": {
+      "contractId": "retained-sql-source.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "read-retained-sql-source",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [],
+  "executionAuthorities": [
+   {
+    "id": "read-retained-sql-source.v1",
+    "owningScenarioId": "read-retained-sql-source",
+    "operations": [
+     {
+      "operationId": "read-retained-sql-source.prepare",
+      "kind": "invoke-port",
+      "portId": "read-retained-sql-source-prepare"
+     },
+     {
+      "operationId": "read-retained-sql-source.read",
+      "kind": "invoke-port",
+      "portId": "read-retained-sql-source-read"
+     },
+     {
+      "operationId": "read-retained-sql-source.answer",
+      "kind": "invoke-port",
+      "portId": "read-retained-sql-source-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "read-retained-sql-source-cli",
+     "kind": "cli",
+     "rootScenarioId": "read-retained-sql-source",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "read-retained-sql-source-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "read-retained-sql-source-prepare",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "executionTarget": {
+         "op": "literal",
+         "value": "sql-database-reader"
+        },
+        "executionNamespace": {
+         "op": "literal",
+         "value": "sidefx:capabilities"
+        },
+        "executionScenario": {
+         "op": "literal",
+         "value": "sql-database-reader"
+        },
+        "inputType": {
+         "op": "literal",
+         "value": "json"
+        },
+        "dispatchRequest": {
+         "op": "object",
+         "fields": {
+          "dataSource": {
+           "op": "literal",
+           "value": "sfx-estate-database"
+          },
+          "statement": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "type",
+              "value": {
+               "op": "path",
+               "path": "digest"
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": "string"
+             }
+            },
+            "then": {
+             "op": "if",
+             "when": {
+              "op": "matches",
+              "value": {
+               "op": "path",
+               "path": "digest"
+              },
+              "pattern": "^[0-9a-f]{64}$"
+             },
+             "then": {
+              "op": "literal",
+              "value": true
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": "SET NOCOUNT ON;\nDECLARE @digest varchar(64) = LOWER(JSON_VALUE(@input, '$.digest'));\nDECLARE @key binary(32) = CASE WHEN LEN(@digest) = 64 AND @digest NOT LIKE '%[^0-9a-f]%' THEN CONVERT(binary(32), @digest, 2) END;\nIF @key IS NULL\n   OR NOT EXISTS (SELECT 1 FROM model.engineering_change WHERE object_type IN ('PROCEDURE', 'FUNCTION', 'VIEW', 'TABLE', 'TRIGGER')\n                  AND (source_digest = @key OR before_digest = @key OR after_digest = @key))\n   OR NOT EXISTS (SELECT 1 FROM source.content_object WHERE content_digest = @key AND HASHBYTES('SHA2_256', content_bytes) = @key)\nBEGIN\n    SELECT (SELECT N'NOT_FOUND' AS status FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS value;\n    RETURN;\nEND;\nSELECT (SELECT TOP (1) @digest AS digest,\n        CONVERT(nvarchar(max), CONVERT(varchar(max), co.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8) AS source\n    FROM source.content_object co WHERE co.content_digest = @key\n    FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS value;"
+           },
+           "else": {
+            "op": "literal",
+            "value": "SET NOCOUNT ON;\nSELECT N'{\"status\":\"INVALID\"}' AS value;"
+           }
+          },
+          "resultColumn": {
+           "op": "literal",
+           "value": "value"
+          },
+          "input": {
+           "op": "object",
+           "fields": {
+            "digest": {
+             "op": "path",
+             "path": "digest"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "read-retained-sql-source-read",
+     "platformCapabilityId": "generic-capability-invocation.v1",
+     "configuration": {
+      "providerId": "generic-capability-invocation",
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution"
+     }
+    },
+    {
+     "portId": "read-retained-sql-source-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "page": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "type",
+           "value": {
+            "op": "path",
+            "path": "result.value"
+           }
+          },
+          "right": {
+           "op": "literal",
+           "value": "string"
+          }
+         },
+         "then": {
+          "op": "lookup",
+          "value": {
+           "op": "try-parse-json",
+           "value": {
+            "op": "path",
+            "path": "result.value"
+           },
+           "stripBom": true
+          },
+          "path": {
+           "op": "literal",
+           "value": "value"
+          }
+         },
+         "else": {
+          "op": "path",
+          "path": "result.value"
+         }
+        }
+       },
+       "value": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "path",
+          "path": "status",
+          "from": "page"
+         },
+         "right": {
+          "op": "literal",
+          "value": "INVALID"
+         }
+        },
+        "then": {
+         "op": "object",
+         "fields": {
+          "code": {
+           "op": "literal",
+           "value": "ENGINEERING_SQL_SOURCE_INVALID"
+          },
+          "message": {
+           "op": "literal",
+           "value": "ENGINEERING_SQL_SOURCE_INVALID"
+          }
+         }
+        },
+        "else": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "path",
+           "path": "status",
+           "from": "page"
+          },
+          "right": {
+           "op": "literal",
+           "value": "NOT_FOUND"
+          }
+         },
+         "then": {
+          "op": "object",
+          "fields": {
+           "contractId": {
+            "op": "literal",
+            "value": "retained-sql-source.v1"
+           },
+           "status": {
+            "op": "literal",
+            "value": "NOT_FOUND"
+           },
+           "code": {
+            "op": "literal",
+            "value": "ENGINEERING_SQL_SOURCE_NOT_FOUND"
+           },
+           "digest": {
+            "op": "path",
+            "path": "digest",
+            "from": "root"
+           }
+          }
+         },
+         "else": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "type",
+             "value": {
+              "op": "path",
+              "path": "",
+              "from": "page"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": "object"
+            }
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "type",
+              "value": {
+               "op": "path",
+               "path": "source",
+               "from": "page"
+              }
+             },
+             "right": {
+              "op": "literal",
+              "value": "string"
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": true
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "then": {
+           "op": "object",
+           "fields": {
+            "contractId": {
+             "op": "literal",
+             "value": "retained-sql-source.v1"
+            },
+            "digest": {
+             "op": "path",
+             "path": "digest",
+             "from": "page"
+            },
+            "source": {
+             "op": "path",
+             "path": "source",
+             "from": "page"
+            }
+           }
+          },
+          "else": {
+           "op": "object",
+           "fields": {
+            "code": {
+             "op": "literal",
+             "value": "ENGINEERING_SQL_UNAVAILABLE"
+            },
+            "message": {
+             "op": "literal",
+             "value": "ENGINEERING_SQL_UNAVAILABLE"
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "read-retained-sql-source-request.v1": {
+     "schemaRef": "read-retained-sql-source-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "retained-sql-source.v1": {
+     "schemaRef": "retained-sql-source.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "read-retained-sql-source-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "read-retained-sql-source",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "read-retained-sql-source",
+   "input_id": "read-retained-sql-source-request",
+   "event_id": "read-retained-sql-source-requested",
+   "responsibility": "Read a SQL source the estate's record retained, by its SHA-256.",
+   "outcome_id": "read-retained-sql-source-outcome",
+   "scenario_definition_digest": "30qInhg6H7hDgkNATrixwlFbORENJwTDwZwy1wtmN/I="
+  }
+ ]
+}

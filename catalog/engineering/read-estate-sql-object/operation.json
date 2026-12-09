@@ -1,0 +1,34 @@
+{
+  "operationId": "read-estate-sql-object",
+  "method": "GET",
+  "path": "/engineering/sql/{database}/objects/{object}",
+  "callers": [
+    "user"
+  ],
+  "resolves": {
+    "kind": "capability",
+    "capabilityId": "read-estate-sql-object",
+    "outputContractId": "estate-sql-object.v1",
+    "timeoutMilliseconds": 90000
+  },
+  "input": {
+    "database": "$path.database",
+    "object": "$path.object"
+  },
+  "meaning": "One SQL object whole, named schema.name: its installed definition and the SHA-256 of its UTF-8 text, a table's columns, the objects it uses and is used by, and the capability steps whose port binding runs it (the estate's only). An object the database does not hold answers 404 ENGINEERING_SQL_OBJECT_NOT_FOUND; a database other than estate or identity, or a name not schema.name, answers 422 ENGINEERING_SQL_OBJECT_INVALID.",
+  "telemetry": "engineering.sql.object",
+  "segments": {
+    "0": "",
+    "1": "sfx",
+    "2": "v1",
+    "3": "engineering",
+    "4": "sql",
+    "5": {
+      "param": "database"
+    },
+    "6": "objects",
+    "7": {
+      "param": "object"
+    }
+  }
+}

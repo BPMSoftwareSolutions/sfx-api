@@ -1,0 +1,30 @@
+{
+  "operationId": "read-estate-sql-inventory",
+  "method": "GET",
+  "path": "/engineering/sql/{database}/objects",
+  "callers": [
+    "user"
+  ],
+  "resolves": {
+    "kind": "capability",
+    "capabilityId": "read-estate-sql-inventory",
+    "outputContractId": "estate-sql-inventory.v1",
+    "timeoutMilliseconds": 90000
+  },
+  "input": {
+    "database": "$path.database"
+  },
+  "meaning": "Every procedure, function, view, trigger and table one database holds, as installed: its schema, name, type, length, the SHA-256 of its installed definition (the digest the estate's record keeps), when it last changed, how many objects it uses and is used by, and a table's column count. {database} is estate or identity; any other answers 422 ENGINEERING_SQL_DATABASE_INVALID.",
+  "telemetry": "engineering.sql.inventory",
+  "segments": {
+    "0": "",
+    "1": "sfx",
+    "2": "v1",
+    "3": "engineering",
+    "4": "sql",
+    "5": {
+      "param": "database"
+    },
+    "6": "objects"
+  }
+}
