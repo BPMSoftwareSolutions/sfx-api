@@ -11,10 +11,10 @@
 -- single JSON column. Instants are UTC with seven fractional digits and Z.
 
 -- read: list-agent-conversations
--- The caller's conversations, most recently changed first: each conversation an occurrence of send-agent-message
--- named, with its title (the newest arrangement's, else the first message's opening words), project, pin and archive
--- (the newest arrangement that set each), whether its work goes on, and when it last changed. @limit conversations
--- (default 200, 1 to 500).
+-- The caller's conversations, most recently changed first: each conversation a turn (an occurrence of
+-- send-agent-message or read-code-into-circuit) named, with its title (the newest arrangement's, else the first
+-- message's opening words), project, pin and archive (the newest arrangement that set each), whether its work goes
+-- on, and when it last changed. @limit conversations (default 200, 1 to 500).
 SET NOCOUNT ON;
 DECLARE @principal uniqueidentifier = TRY_CONVERT(uniqueidentifier, JSON_VALUE(@input, '$.principalId'));
 DECLARE @limit int = COALESCE(TRY_CONVERT(int, JSON_VALUE(@input, '$.limit')), 200);
@@ -41,7 +41,7 @@ CROSS APPLY OPENJSON(c.output_json) WITH (
     status nvarchar(32) '$.status',
     conversation_id nvarchar(80) '$.conversationId') AS o
 WHERE r.principal_id = @principal
-  AND r.capability_id IN (N'send-agent-message', N'arrange-agent-conversation')
+  AND r.capability_id IN (N'send-agent-message', N'read-code-into-circuit', N'arrange-agent-conversation')
   AND o.contract_id = N'agent-occurrence.v1' AND o.status = N'KEPT' AND o.conversation_id IS NOT NULL;
 DECLARE @conversation TABLE(
     conversation_id nvarchar(80) NOT NULL PRIMARY KEY,
@@ -50,7 +50,7 @@ INSERT @conversation(conversation_id, updated_at)
 SELECT TOP (@limit) k.conversation_id, MAX(k.completed_at)
 FROM @kept AS k
 WHERE EXISTS (SELECT 1 FROM @kept AS s WHERE s.conversation_id = k.conversation_id
-                                          AND s.capability_id = N'send-agent-message')
+                                          AND s.capability_id IN (N'send-agent-message', N'read-code-into-circuit'))
 GROUP BY k.conversation_id
 ORDER BY MAX(k.completed_at) DESC;
 SELECT (
@@ -66,7 +66,7 @@ SELECT (
                OUTER APPLY (SELECT TOP (1) CASE WHEN LEN(t.text) > 80 THEN LEFT(t.text, 79) + N'…' ELSE t.text END AS title
                             FROM @kept AS k
                             CROSS APPLY OPENJSON(k.output_json) WITH (text nvarchar(max) '$.text') AS t
-                            WHERE k.conversation_id = v.conversation_id AND k.capability_id = N'send-agent-message'
+                            WHERE k.conversation_id = v.conversation_id AND k.capability_id IN (N'send-agent-message', N'read-code-into-circuit')
                             ORDER BY k.admitted_at, k.run_id) AS opened
                OUTER APPLY (SELECT TOP (1) JSON_VALUE(k.output_json, '$.changes.title') AS title
                             FROM @kept AS k
@@ -96,7 +96,8 @@ SELECT (
 -- read: read-agent-conversation
 -- One of the caller's conversations: its title, as the list answers it, and every occurrence of it in the order its
 -- runs were admitted, each with its run, when the run was admitted and completed, how many seconds it worked, and the
--- occurrence the run kept. A conversation the caller has no message in answers no occurrences.
+-- occurrence the run kept; a code reading's program stays in its run, which the page reads it from. A conversation
+-- the caller has no message in answers no occurrences.
 SET NOCOUNT ON;
 DECLARE @principal uniqueidentifier = TRY_CONVERT(uniqueidentifier, JSON_VALUE(@input, '$.principalId'));
 DECLARE @conversation nvarchar(4000) = JSON_VALUE(@input, '$.conversationId');
@@ -124,10 +125,10 @@ CROSS APPLY OPENJSON(c.output_json) WITH (
     status nvarchar(32) '$.status',
     conversation_id nvarchar(80) '$.conversationId') AS o
 WHERE r.principal_id = @principal
-  AND r.capability_id IN (N'send-agent-message', N'arrange-agent-conversation', N'withdraw-agent-message',
-                          N'stop-agent-turn', N'resume-agent-turn')
+  AND r.capability_id IN (N'send-agent-message', N'read-code-into-circuit', N'arrange-agent-conversation',
+                          N'withdraw-agent-message', N'stop-agent-turn', N'resume-agent-turn')
   AND o.contract_id = N'agent-occurrence.v1' AND o.status = N'KEPT' AND o.conversation_id = @conversation;
-IF NOT EXISTS (SELECT 1 FROM @kept WHERE capability_id = N'send-agent-message')
+IF NOT EXISTS (SELECT 1 FROM @kept WHERE capability_id IN (N'send-agent-message', N'read-code-into-circuit'))
     DELETE @kept;
 SELECT (
     SELECT @conversation AS conversationId,
@@ -140,7 +141,7 @@ SELECT (
                (SELECT TOP (1) CASE WHEN LEN(t.text) > 80 THEN LEFT(t.text, 79) + N'…' ELSE t.text END
                 FROM @kept AS k
                 CROSS APPLY OPENJSON(k.output_json) WITH (text nvarchar(max) '$.text') AS t
-                WHERE k.capability_id = N'send-agent-message'
+                WHERE k.capability_id IN (N'send-agent-message', N'read-code-into-circuit')
                 ORDER BY k.n)) AS title,
            JSON_QUERY(COALESCE((
                SELECT k.run_id AS runId, k.capability_id AS capabilityId,
@@ -149,7 +150,9 @@ SELECT (
                       CAST(CASE WHEN k.completed_at > k.admitted_at
                                 THEN DATEDIFF_BIG(millisecond, k.admitted_at, k.completed_at) / 1000.0
                                 ELSE 0 END AS decimal(19, 3)) AS seconds,
-                      JSON_QUERY(k.output_json) AS occurrence
+                      JSON_QUERY(CASE WHEN k.capability_id = N'read-code-into-circuit'
+                                      THEN JSON_MODIFY(k.output_json, '$.program', NULL)
+                                      ELSE k.output_json END) AS occurrence
                FROM @kept AS k
                ORDER BY k.n
                FOR JSON PATH, INCLUDE_NULL_VALUES), N'[]')) AS occurrences

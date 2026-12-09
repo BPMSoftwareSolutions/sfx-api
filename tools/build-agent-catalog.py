@@ -22,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from catalog_declarations import (  # noqa: E402
     INVOKE, NAMESPACE, Graph, arr, both, each, either, entries, eq, first, fmt, gt, includes, is_kind, items, join,
     keep, length, let, lit, lookup, matches, merge, no, obj, ref, text, var, when)
+import agent_code  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'catalog' / 'agent'
@@ -34,12 +35,14 @@ SAID = 2000                       # the most of a provider's own words or result
 ATTACHMENT_BYTES = 524288         # the largest file kept, in bytes
 ATTACHMENT_TEXT = 699052          # its base64 length: 4 * ceil(524288 / 3)
 READS = ROOT / 'declarations' / '31-agent-conversations.identity-reads.sql'
+CODE_READS = ROOT / 'declarations' / '33-agent-code.estate-reads.sql'
+PROGRAM_KINDS = ['code', 'construct', 'call', 'sej', 'blueprint', 'built', 'parity', 'live']
 
 
-def statement(name):
-    """The identity read a `-- read: <name>` line opens, to the next one, without its full-line comments."""
+def statement(name, reads_file=READS):
+    """The read a `-- read: <name>` line opens, to the next one, without its full-line comments."""
     reads, current = {}, None
-    for line in READS.read_text(encoding='utf-8').splitlines():
+    for line in reads_file.read_text(encoding='utf-8').splitlines():
         if line.startswith('-- read: '):
             current = reads.setdefault(line[len('-- read: '):].strip(), [])
         elif current is not None and line.strip() and not line.lstrip().startswith('--'):
@@ -226,6 +229,16 @@ def turn_lines():
                      'value': var('group')}), report=p('invocationResult.result.report'))
 
 
+TURNS = ['send-agent-message', agent_code.CODE]
+
+
+def program_run(about, run):
+    """What a line is about, with the run whose output holds the program when it is a part of one: a code
+    reading keeps its program in its run, and the conversation carries only the run."""
+    return when(both(is_kind(about, 'object'), includes(lit(PROGRAM_KINDS), lookup(about, lit('kind')))),
+                merge(about, obj(program=run)), about)
+
+
 def read_conversation():
     """GET /conversations/{conversationId}: one of the caller's conversations whole, as the screen draws it."""
     c = 'read-agent-conversation'
@@ -233,14 +246,18 @@ def read_conversation():
               'read-agent-conversation-request.v1', 'agent-conversation.v1')
     page = answered()
     occurrences = items(ref('occurrences', 'page'))
-    sends = keep(occurrences, 'o', eq(ref('capabilityId', 'o'), lit('send-agent-message')))
+    sends = keep(occurrences, 'o', includes(lit(TURNS), ref('capabilityId', 'o')))
     s = lambda path: ref(path, 's')
     turn = obj(
         turnId=s('occurrence.turn.turnId'), messageId=s('occurrence.messageId'), text=s('occurrence.text'),
         attach=s('occurrence.attach'), startedAt=s('admittedAt'), state=s('occurrence.turn.state'),
         elapsed=s('seconds'), status=lit(None), stop=lit(None), steers=lit([]),
-        lines=each(items(s('occurrence.turn.lines')), 'line',
-                   merge(var('line'), obj(at=s('seconds'), run=s('runId')))))
+        lines=each(items(s('occurrence.turn.lines')), 'line', merge(
+            var('line'), obj(at=s('seconds'), run=s('runId'), object=program_run(ref('object', 'line'), s('runId'))),
+            when(is_kind(ref('members', 'line'), 'array'),
+                 obj(members=each(ref('members', 'line'), 'member', merge(
+                     var('member'), obj(object=program_run(ref('object', 'member'), s('runId')))))),
+                 lit({})))))
     g.scenario(c, 'read-agent-conversation-request.v1', 'agent-conversation.v1', [
         g.sej(c, 'prepare', sql(statement(c),
                                 obj(principalId=ref('principalId'), conversationId=ref('conversationId')))),
@@ -447,6 +464,12 @@ def some_key(key):
     return {'op': 'some', 'from': var('given'), 'as': 'entry', 'where': eq(ref('key', 'entry'), lit(key))}
 
 
+def read_code():
+    """read-code-into-circuit (tools/agent_code.py): a code file the person attached, read into a capability circuit
+    as a turn of their conversation. Its steps reach the estate database and a model, so it has no fixture."""
+    return finish(agent_code.read_code(statement('read-code-file', CODE_READS)), agent_code.CODE), []
+
+
 def build():
     documents = {}
     for name, built in (('list-agent-conversations', list_conversations()),
@@ -458,7 +481,8 @@ def build():
                                                          'checkpoint, as an occurrence of its conversation.')),
                         ('resume-agent-turn', turn_command('resume-agent-turn', 'Ask a stopped turn to carry on from '
                                                            'where it stopped, as an occurrence of its conversation.')),
-                        ('withdraw-agent-message', withdraw_message())):
+                        ('withdraw-agent-message', withdraw_message()),
+                        (agent_code.CODE, read_code())):
         documents[name] = built
     return documents
 
