@@ -15,7 +15,7 @@
     "principalId": "$caller.principalId",
     "conversationId": "$path.conversationId"
   },
-  "meaning": "One of the caller's coding agent conversations whole: every turn, each line with the object it names and the run it rests on, read from the caller's own retained runs of the agent's commands in the identity database (evidence.read_agent_conversation). A conversation the caller has no message in answers 404 AGENT_CONVERSATION_NOT_FOUND.",
+  "meaning": "One of the caller's coding agent conversations whole: every turn, each line with the object it names and the run it rests on, read from the caller's own retained runs of the agent's commands in the identity database. A conversation the caller has no message in answers 404 AGENT_CONVERSATION_NOT_FOUND.",
   "telemetry": "agent.conversation",
   "segments": {
     "0": "",

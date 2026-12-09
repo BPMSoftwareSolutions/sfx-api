@@ -14,7 +14,7 @@
   "input": {
     "principalId": "$caller.principalId"
   },
-  "meaning": "The caller's coding agent conversations, most recently changed first: each one's title, project, pin, archive, whether its work goes on and when it last changed, read from the caller's own retained runs of the agent's commands in the identity database (evidence.list_agent_conversations).",
+  "meaning": "The caller's coding agent conversations, most recently changed first: each one's title, project, pin, archive, whether its work goes on and when it last changed, read from the caller's own retained runs of the agent's commands in the identity database.",
   "telemetry": "agent.conversations",
   "segments": {
     "0": "",

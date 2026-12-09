@@ -1073,13 +1073,62 @@
                 }
                },
                "value": {
-                "op": "flat-map",
-                "from": {
-                 "op": "array",
-                 "items": [
-                  {
-                   "op": "map",
-                   "from": {
+                "op": "if",
+                "when": {
+                 "op": "if",
+                 "when": {
+                  "op": "if",
+                  "when": {
+                   "op": "structural-equals",
+                   "left": {
+                    "op": "type",
+                    "value": {
+                     "op": "path",
+                     "path": "code",
+                     "from": "pursuit"
+                    }
+                   },
+                   "right": {
+                    "op": "literal",
+                    "value": "string"
+                   }
+                  },
+                  "then": {
+                   "op": "if",
+                   "when": {
+                    "op": "greater-than",
+                    "left": {
+                     "op": "length",
+                     "value": {
+                      "op": "path",
+                      "path": "code",
+                      "from": "pursuit"
+                     }
+                    },
+                    "right": {
+                     "op": "literal",
+                     "value": 0
+                    }
+                   },
+                   "then": {
+                    "op": "literal",
+                    "value": true
+                   },
+                   "else": {
+                    "op": "literal",
+                    "value": false
+                   }
+                  },
+                  "else": {
+                   "op": "literal",
+                   "value": false
+                  }
+                 },
+                 "then": {
+                  "op": "if",
+                  "when": {
+                   "op": "if",
+                   "when": {
                     "op": "if",
                     "when": {
                      "op": "structural-equals",
@@ -1087,324 +1136,290 @@
                       "op": "type",
                       "value": {
                        "op": "path",
-                       "path": "turns",
+                       "path": "objectiveFulfillment",
                        "from": "pursuit"
                       }
                      },
                      "right": {
                       "op": "literal",
-                      "value": "array"
+                      "value": "string"
                      }
                     },
                     "then": {
-                     "op": "path",
-                     "path": "turns",
-                     "from": "pursuit"
+                     "op": "if",
+                     "when": {
+                      "op": "greater-than",
+                      "left": {
+                       "op": "length",
+                       "value": {
+                        "op": "path",
+                        "path": "objectiveFulfillment",
+                        "from": "pursuit"
+                       }
+                      },
+                      "right": {
+                       "op": "literal",
+                       "value": 0
+                      }
+                     },
+                     "then": {
+                      "op": "literal",
+                      "value": true
+                     },
+                     "else": {
+                      "op": "literal",
+                      "value": false
+                     }
                     },
                     "else": {
                      "op": "literal",
-                     "value": []
+                     "value": false
                     }
                    },
-                   "as": "call",
-                   "value": {
-                    "op": "object",
-                    "fields": {
-                     "lineId": {
-                      "op": "format",
-                      "template": "call-{n}",
-                      "values": {
-                       "n": {
+                   "then": {
+                    "op": "literal",
+                    "value": false
+                   },
+                   "else": {
+                    "op": "literal",
+                    "value": true
+                   }
+                  },
+                  "then": {
+                   "op": "literal",
+                   "value": true
+                  },
+                  "else": {
+                   "op": "literal",
+                   "value": false
+                  }
+                 },
+                 "else": {
+                  "op": "literal",
+                  "value": false
+                 }
+                },
+                "then": {
+                 "op": "array",
+                 "items": [
+                  {
+                   "op": "object",
+                   "fields": {
+                    "lineId": {
+                     "op": "literal",
+                     "value": "done"
+                    },
+                    "at": {
+                     "op": "literal",
+                     "value": 0
+                    },
+                    "kind": {
+                     "op": "literal",
+                     "value": "done"
+                    },
+                    "words": {
+                     "op": "let",
+                     "bindings": {
+                      "why": {
+                       "op": "if",
+                       "when": {
+                        "op": "if",
+                        "when": {
+                         "op": "structural-equals",
+                         "left": {
+                          "op": "type",
+                          "value": {
+                           "op": "path",
+                           "path": "message",
+                           "from": "pursuit"
+                          }
+                         },
+                         "right": {
+                          "op": "literal",
+                          "value": "string"
+                         }
+                        },
+                        "then": {
+                         "op": "if",
+                         "when": {
+                          "op": "greater-than",
+                          "left": {
+                           "op": "length",
+                           "value": {
+                            "op": "path",
+                            "path": "message",
+                            "from": "pursuit"
+                           }
+                          },
+                          "right": {
+                           "op": "literal",
+                           "value": 0
+                          }
+                         },
+                         "then": {
+                          "op": "if",
+                          "when": {
+                           "op": "if",
+                           "when": {
+                            "op": "greater-than",
+                            "left": {
+                             "op": "length",
+                             "value": {
+                              "op": "path",
+                              "path": "message",
+                              "from": "pursuit"
+                             }
+                            },
+                            "right": {
+                             "op": "literal",
+                             "value": 2000
+                            }
+                           },
+                           "then": {
+                            "op": "literal",
+                            "value": false
+                           },
+                           "else": {
+                            "op": "literal",
+                            "value": true
+                           }
+                          },
+                          "then": {
+                           "op": "literal",
+                           "value": true
+                          },
+                          "else": {
+                           "op": "literal",
+                           "value": false
+                          }
+                         },
+                         "else": {
+                          "op": "literal",
+                          "value": false
+                         }
+                        },
+                        "else": {
+                         "op": "literal",
+                         "value": false
+                        }
+                       },
+                       "then": {
                         "op": "path",
-                        "path": "",
-                        "from": "callIndex"
+                        "path": "message",
+                        "from": "pursuit"
+                       },
+                       "else": {
+                        "op": "path",
+                        "path": "code",
+                        "from": "pursuit"
                        }
                       }
                      },
-                     "at": {
-                      "op": "literal",
-                      "value": 0
-                     },
-                     "kind": {
-                      "op": "literal",
-                      "value": "did"
-                     },
-                     "words": {
+                     "value": {
                       "op": "if",
                       "when": {
-                       "op": "if",
-                       "when": {
-                        "op": "structural-equals",
-                        "left": {
-                         "op": "type",
-                         "value": {
-                          "op": "path",
-                          "path": "capability",
-                          "from": "call"
-                         }
-                        },
-                        "right": {
-                         "op": "literal",
-                         "value": "string"
-                        }
-                       },
-                       "then": {
+                       "op": "matches",
+                       "value": {
                         "op": "if",
                         "when": {
-                         "op": "greater-than",
+                         "op": "structural-equals",
                          "left": {
-                          "op": "length",
+                          "op": "type",
                           "value": {
                            "op": "path",
-                           "path": "capability",
-                           "from": "call"
+                           "path": "",
+                           "from": "why"
                           }
                          },
                          "right": {
                           "op": "literal",
-                          "value": 0
+                          "value": "string"
                          }
                         },
                         "then": {
-                         "op": "literal",
-                         "value": true
+                         "op": "path",
+                         "path": "",
+                         "from": "why"
                         },
                         "else": {
                          "op": "literal",
-                         "value": false
+                         "value": ""
                         }
                        },
-                       "else": {
-                        "op": "literal",
-                        "value": false
-                       }
+                       "pattern": "[\\s\\S]*[.!?]"
                       },
                       "then": {
                        "op": "format",
-                       "template": "Called {capability}: {status}",
+                       "template": "Not done: the objective pursuit failed: {why}",
                        "values": {
-                        "capability": {
+                        "why": {
                          "op": "path",
-                         "path": "capability",
-                         "from": "call"
-                        },
-                        "status": {
-                         "op": "if",
-                         "when": {
-                          "op": "if",
-                          "when": {
-                           "op": "structural-equals",
-                           "left": {
-                            "op": "type",
-                            "value": {
-                             "op": "path",
-                             "path": "status",
-                             "from": "call"
-                            }
-                           },
-                           "right": {
-                            "op": "literal",
-                            "value": "string"
-                           }
-                          },
-                          "then": {
-                           "op": "if",
-                           "when": {
-                            "op": "greater-than",
-                            "left": {
-                             "op": "length",
-                             "value": {
-                              "op": "path",
-                              "path": "status",
-                              "from": "call"
-                             }
-                            },
-                            "right": {
-                             "op": "literal",
-                             "value": 0
-                            }
-                           },
-                           "then": {
-                            "op": "literal",
-                            "value": true
-                           },
-                           "else": {
-                            "op": "literal",
-                            "value": false
-                           }
-                          },
-                          "else": {
-                           "op": "literal",
-                           "value": false
-                          }
-                         },
-                         "then": {
-                          "op": "path",
-                          "path": "status",
-                          "from": "call"
-                         },
-                         "else": {
-                          "op": "literal",
-                          "value": "no status"
-                         }
+                         "path": "",
+                         "from": "why"
                         }
                        }
                       },
                       "else": {
                        "op": "format",
-                       "template": "{action}",
+                       "template": "Not done: the objective pursuit failed: {why}.",
                        "values": {
-                        "action": {
-                         "op": "if",
-                         "when": {
-                          "op": "if",
-                          "when": {
-                           "op": "structural-equals",
-                           "left": {
-                            "op": "type",
-                            "value": {
-                             "op": "path",
-                             "path": "action",
-                             "from": "call"
-                            }
-                           },
-                           "right": {
-                            "op": "literal",
-                            "value": "string"
-                           }
-                          },
-                          "then": {
-                           "op": "if",
-                           "when": {
-                            "op": "greater-than",
-                            "left": {
-                             "op": "length",
-                             "value": {
-                              "op": "path",
-                              "path": "action",
-                              "from": "call"
-                             }
-                            },
-                            "right": {
-                             "op": "literal",
-                             "value": 0
-                            }
-                           },
-                           "then": {
-                            "op": "literal",
-                            "value": true
-                           },
-                           "else": {
-                            "op": "literal",
-                            "value": false
-                           }
-                          },
-                          "else": {
-                           "op": "literal",
-                           "value": false
-                          }
-                         },
-                         "then": {
-                          "op": "path",
-                          "path": "action",
-                          "from": "call"
-                         },
-                         "else": {
-                          "op": "literal",
-                          "value": "Worked"
-                         }
+                        "why": {
+                         "op": "path",
+                         "path": "",
+                         "from": "why"
                         }
                        }
                       }
-                     },
-                     "object": {
-                      "op": "if",
-                      "when": {
-                       "op": "if",
-                       "when": {
-                        "op": "structural-equals",
-                        "left": {
-                         "op": "type",
-                         "value": {
-                          "op": "path",
-                          "path": "capability",
-                          "from": "call"
-                         }
-                        },
-                        "right": {
-                         "op": "literal",
-                         "value": "string"
-                        }
-                       },
-                       "then": {
-                        "op": "if",
-                        "when": {
-                         "op": "greater-than",
-                         "left": {
-                          "op": "length",
-                          "value": {
-                           "op": "path",
-                           "path": "capability",
-                           "from": "call"
-                          }
-                         },
-                         "right": {
-                          "op": "literal",
-                          "value": 0
-                         }
-                        },
-                        "then": {
-                         "op": "literal",
-                         "value": true
-                        },
-                        "else": {
-                         "op": "literal",
-                         "value": false
-                        }
-                       },
-                       "else": {
-                        "op": "literal",
-                        "value": false
-                       }
-                      },
-                      "then": {
-                       "op": "object",
-                       "fields": {
-                        "kind": {
-                         "op": "literal",
-                         "value": "capability"
-                        },
-                        "id": {
-                         "op": "path",
-                         "path": "capability",
-                         "from": "call"
-                        },
-                        "revision": {
-                         "op": "literal",
-                         "value": null
-                        },
-                        "digest": {
-                         "op": "literal",
-                         "value": null
-                        }
-                       }
-                      },
-                      "else": {
+                     }
+                    },
+                    "object": {
+                     "op": "literal",
+                     "value": null
+                    },
+                    "run": {
+                     "op": "literal",
+                     "value": null
+                    },
+                    "finish": {
+                     "op": "object",
+                     "fields": {
+                      "changed": {
                        "op": "literal",
-                       "value": null
+                       "value": []
+                      },
+                      "checked": {
+                       "op": "literal",
+                       "value": []
+                      },
+                      "open": {
+                       "op": "array",
+                       "items": [
+                        {
+                         "op": "format",
+                         "template": "The objective pursuit failed: {code}",
+                         "values": {
+                          "code": {
+                           "op": "path",
+                           "path": "code",
+                           "from": "pursuit"
+                          }
+                         }
+                        }
+                       ]
                       }
-                     },
-                     "run": {
-                      "op": "literal",
-                      "value": null
                      }
                     }
                    }
-                  },
-                  {
-                   "op": "map",
-                   "from": {
-                    "op": "filter",
+                  }
+                 ]
+                },
+                "else": {
+                 "op": "flat-map",
+                 "from": {
+                  "op": "array",
+                  "items": [
+                   {
+                    "op": "map",
                     "from": {
                      "op": "if",
                      "when": {
@@ -1433,601 +1448,19 @@
                      }
                     },
                     "as": "call",
-                    "where": {
-                     "op": "if",
-                     "when": {
-                      "op": "if",
-                      "when": {
-                       "op": "structural-equals",
-                       "left": {
-                        "op": "type",
-                        "value": {
-                         "op": "path",
-                         "path": "reason",
-                         "from": "call"
-                        }
-                       },
-                       "right": {
-                        "op": "literal",
-                        "value": "string"
-                       }
-                      },
-                      "then": {
-                       "op": "if",
-                       "when": {
-                        "op": "greater-than",
-                        "left": {
-                         "op": "length",
-                         "value": {
-                          "op": "path",
-                          "path": "reason",
-                          "from": "call"
-                         }
-                        },
-                        "right": {
-                         "op": "literal",
-                         "value": 0
-                        }
-                       },
-                       "then": {
-                        "op": "literal",
-                        "value": true
-                       },
-                       "else": {
-                        "op": "literal",
-                        "value": false
-                       }
-                      },
-                      "else": {
-                       "op": "literal",
-                       "value": false
-                      }
-                     },
-                     "then": {
-                      "op": "if",
-                      "when": {
-                       "op": "if",
-                       "when": {
-                        "op": "greater-than",
-                        "left": {
-                         "op": "length",
-                         "value": {
-                          "op": "path",
-                          "path": "reason",
-                          "from": "call"
-                         }
-                        },
-                        "right": {
-                         "op": "literal",
-                         "value": 2000
-                        }
-                       },
-                       "then": {
-                        "op": "literal",
-                        "value": false
-                       },
-                       "else": {
-                        "op": "literal",
-                        "value": true
-                       }
-                      },
-                      "then": {
-                       "op": "literal",
-                       "value": true
-                      },
-                      "else": {
-                       "op": "literal",
-                       "value": false
-                      }
-                     },
-                     "else": {
-                      "op": "literal",
-                      "value": false
-                     }
-                    }
-                   },
-                   "as": "call",
-                   "value": {
-                    "op": "object",
-                    "fields": {
-                     "lineId": {
-                      "op": "format",
-                      "template": "why-{n}",
-                      "values": {
-                       "n": {
-                        "op": "path",
-                        "path": "",
-                        "from": "callIndex"
-                       }
-                      }
-                     },
-                     "at": {
-                      "op": "literal",
-                      "value": 0
-                     },
-                     "kind": {
-                      "op": "literal",
-                      "value": "say"
-                     },
-                     "words": {
-                      "op": "path",
-                      "path": "reason",
-                      "from": "call"
-                     },
-                     "object": {
-                      "op": "literal",
-                      "value": null
-                     },
-                     "run": {
-                      "op": "literal",
-                      "value": null
-                     }
-                    }
-                   }
-                  },
-                  {
-                   "op": "if",
-                   "when": {
-                    "op": "if",
-                    "when": {
-                     "op": "structural-equals",
-                     "left": {
-                      "op": "type",
-                      "value": {
-                       "op": "path",
-                       "path": "",
-                       "from": "report"
-                      }
-                     },
-                     "right": {
-                      "op": "literal",
-                      "value": "object"
-                     }
-                    },
-                    "then": {
-                     "op": "if",
-                     "when": {
-                      "op": "if",
-                      "when": {
-                       "op": "structural-equals",
-                       "left": {
-                        "op": "type",
-                        "value": {
-                         "op": "path",
-                         "path": "artifactId",
-                         "from": "report"
-                        }
-                       },
-                       "right": {
-                        "op": "literal",
-                        "value": "string"
-                       }
-                      },
-                      "then": {
-                       "op": "if",
-                       "when": {
-                        "op": "greater-than",
-                        "left": {
-                         "op": "length",
-                         "value": {
-                          "op": "path",
-                          "path": "artifactId",
-                          "from": "report"
-                         }
-                        },
-                        "right": {
-                         "op": "literal",
-                         "value": 0
-                        }
-                       },
-                       "then": {
-                        "op": "literal",
-                        "value": true
-                       },
-                       "else": {
-                        "op": "literal",
-                        "value": false
-                       }
-                      },
-                      "else": {
-                       "op": "literal",
-                       "value": false
-                      }
-                     },
-                     "then": {
-                      "op": "if",
-                      "when": {
-                       "op": "structural-equals",
-                       "left": {
-                        "op": "type",
-                        "value": {
-                         "op": "path",
-                         "path": "contentDigest",
-                         "from": "report"
-                        }
-                       },
-                       "right": {
-                        "op": "literal",
-                        "value": "string"
-                       }
-                      },
-                      "then": {
-                       "op": "if",
-                       "when": {
-                        "op": "matches",
-                        "value": {
-                         "op": "path",
-                         "path": "contentDigest",
-                         "from": "report"
-                        },
-                        "pattern": "^sha256:[0-9a-f]{64}$"
-                       },
-                       "then": {
-                        "op": "literal",
-                        "value": true
-                       },
-                       "else": {
-                        "op": "literal",
-                        "value": false
-                       }
-                      },
-                      "else": {
-                       "op": "literal",
-                       "value": false
-                      }
-                     },
-                     "else": {
-                      "op": "literal",
-                      "value": false
-                     }
-                    },
-                    "else": {
-                     "op": "literal",
-                     "value": false
-                    }
-                   },
-                   "then": {
-                    "op": "array",
-                    "items": [
-                     {
-                      "op": "object",
-                      "fields": {
-                       "lineId": {
-                        "op": "literal",
-                        "value": "report"
-                       },
-                       "at": {
-                        "op": "literal",
-                        "value": 0
-                       },
-                       "kind": {
-                        "op": "literal",
-                        "value": "show"
-                       },
-                       "words": {
-                        "op": "if",
-                        "when": {
-                         "op": "if",
-                         "when": {
-                          "op": "structural-equals",
-                          "left": {
-                           "op": "type",
-                           "value": {
-                            "op": "path",
-                            "path": "name",
-                            "from": "report"
-                           }
-                          },
-                          "right": {
-                           "op": "literal",
-                           "value": "string"
-                          }
-                         },
-                         "then": {
-                          "op": "if",
-                          "when": {
-                           "op": "greater-than",
-                           "left": {
-                            "op": "length",
-                            "value": {
-                             "op": "path",
-                             "path": "name",
-                             "from": "report"
-                            }
-                           },
-                           "right": {
-                            "op": "literal",
-                            "value": 0
-                           }
-                          },
-                          "then": {
-                           "op": "literal",
-                           "value": true
-                          },
-                          "else": {
-                           "op": "literal",
-                           "value": false
-                          }
-                         },
-                         "else": {
-                          "op": "literal",
-                          "value": false
-                         }
-                        },
-                        "then": {
-                         "op": "path",
-                         "path": "name",
-                         "from": "report"
-                        },
-                        "else": {
-                         "op": "literal",
-                         "value": "The report"
-                        }
-                       },
-                       "object": {
-                        "op": "object",
-                        "fields": {
-                         "kind": {
-                          "op": "literal",
-                          "value": "artifact"
-                         },
-                         "id": {
-                          "op": "path",
-                          "path": "artifactId",
-                          "from": "report"
-                         },
-                         "revision": {
-                          "op": "literal",
-                          "value": null
-                         },
-                         "digest": {
-                          "op": "path",
-                          "path": "contentDigest",
-                          "from": "report"
-                         }
-                        }
-                       },
-                       "run": {
-                        "op": "literal",
-                        "value": null
-                       }
-                      }
-                     }
-                    ]
-                   },
-                   "else": {
-                    "op": "literal",
-                    "value": []
-                   }
-                  },
-                  {
-                   "op": "let",
-                   "bindings": {
-                    "written": {
-                     "op": "join",
-                     "value": {
-                      "op": "map",
-                      "from": {
-                       "op": "object-entries",
-                       "value": {
-                        "op": "if",
-                        "when": {
-                         "op": "structural-equals",
-                         "left": {
-                          "op": "type",
-                          "value": {
-                           "op": "path",
-                           "path": "invocationResult.result.payload",
-                           "from": "pursuit"
-                          }
-                         },
-                         "right": {
-                          "op": "literal",
-                          "value": "object"
-                         }
-                        },
-                        "then": {
-                         "op": "path",
-                         "path": "invocationResult.result.payload",
-                         "from": "pursuit"
-                        },
-                        "else": {
-                         "op": "literal",
-                         "value": {}
-                        }
-                       }
-                      },
-                      "as": "entry",
-                      "value": {
-                       "op": "format",
-                       "template": "{key} {value}",
-                       "values": {
-                        "key": {
-                         "op": "path",
-                         "path": "key",
-                         "from": "entry"
-                        },
-                        "value": {
-                         "op": "if",
-                         "when": {
-                          "op": "structural-equals",
-                          "left": {
-                           "op": "type",
-                           "value": {
-                            "op": "path",
-                            "path": "value",
-                            "from": "entry"
-                           }
-                          },
-                          "right": {
-                           "op": "literal",
-                           "value": "string"
-                          }
-                         },
-                         "then": {
-                          "op": "path",
-                          "path": "value",
-                          "from": "entry"
-                         },
-                         "else": {
-                          "op": "json-stringify",
-                          "value": {
-                           "op": "path",
-                           "path": "value",
-                           "from": "entry"
-                          }
-                         }
-                        }
-                       }
-                      }
-                     },
-                     "separator": " · "
-                    }
-                   },
-                   "value": {
-                    "op": "if",
-                    "when": {
-                     "op": "if",
-                     "when": {
-                      "op": "structural-equals",
-                      "left": {
-                       "op": "type",
-                       "value": {
-                        "op": "path",
-                        "path": "invocationResult.result.payload",
-                        "from": "pursuit"
-                       }
-                      },
-                      "right": {
-                       "op": "literal",
-                       "value": "object"
-                      }
-                     },
-                     "then": {
-                      "op": "if",
-                      "when": {
-                       "op": "if",
-                       "when": {
-                        "op": "structural-equals",
-                        "left": {
-                         "op": "type",
-                         "value": {
-                          "op": "path",
-                          "path": "",
-                          "from": "report"
-                         }
-                        },
-                        "right": {
-                         "op": "literal",
-                         "value": "object"
-                        }
-                       },
-                       "then": {
-                        "op": "literal",
-                        "value": false
-                       },
-                       "else": {
-                        "op": "literal",
-                        "value": true
-                       }
-                      },
-                      "then": {
-                       "op": "if",
-                       "when": {
-                        "op": "if",
-                        "when": {
-                         "op": "greater-than",
-                         "left": {
-                          "op": "length",
-                          "value": {
-                           "op": "path",
-                           "path": "",
-                           "from": "written"
-                          }
-                         },
-                         "right": {
-                          "op": "literal",
-                          "value": 2000
-                         }
-                        },
-                        "then": {
-                         "op": "literal",
-                         "value": false
-                        },
-                        "else": {
-                         "op": "literal",
-                         "value": true
-                        }
-                       },
-                       "then": {
-                        "op": "literal",
-                        "value": true
-                       },
-                       "else": {
-                        "op": "literal",
-                        "value": false
-                       }
-                      },
-                      "else": {
-                       "op": "literal",
-                       "value": false
-                      }
-                     },
-                     "else": {
-                      "op": "literal",
-                      "value": false
-                     }
-                    },
-                    "then": {
-                     "op": "array",
-                     "items": [
-                      {
-                       "op": "object",
-                       "fields": {
-                        "lineId": {
-                         "op": "literal",
-                         "value": "result"
-                        },
-                        "at": {
-                         "op": "literal",
-                         "value": 0
-                        },
-                        "kind": {
-                         "op": "literal",
-                         "value": "say"
-                        },
-                        "words": {
-                         "op": "path",
-                         "path": "",
-                         "from": "written"
-                        },
-                        "object": {
-                         "op": "literal",
-                         "value": null
-                        },
-                        "run": {
-                         "op": "literal",
-                         "value": null
-                        }
-                       }
-                      }
-                     ]
-                    },
-                    "else": {
-                     "op": "literal",
-                     "value": []
-                    }
-                   }
-                  },
-                  {
-                   "op": "array",
-                   "items": [
-                    {
+                    "value": {
                      "op": "object",
                      "fields": {
                       "lineId": {
-                       "op": "literal",
-                       "value": "done"
+                       "op": "format",
+                       "template": "call-{n}",
+                       "values": {
+                        "n": {
+                         "op": "path",
+                         "path": "",
+                         "from": "callIndex"
+                        }
+                       }
                       },
                       "at": {
                        "op": "literal",
@@ -2035,397 +1468,68 @@
                       },
                       "kind": {
                        "op": "literal",
-                       "value": "done"
+                       "value": "did"
                       },
                       "words": {
                        "op": "if",
                        "when": {
-                        "op": "structural-equals",
-                        "left": {
-                         "op": "path",
-                         "path": "objectiveFulfillment",
-                         "from": "pursuit"
+                        "op": "if",
+                        "when": {
+                         "op": "structural-equals",
+                         "left": {
+                          "op": "type",
+                          "value": {
+                           "op": "path",
+                           "path": "capability",
+                           "from": "call"
+                          }
+                         },
+                         "right": {
+                          "op": "literal",
+                          "value": "string"
+                         }
                         },
-                        "right": {
+                        "then": {
+                         "op": "if",
+                         "when": {
+                          "op": "greater-than",
+                          "left": {
+                           "op": "length",
+                           "value": {
+                            "op": "path",
+                            "path": "capability",
+                            "from": "call"
+                           }
+                          },
+                          "right": {
+                           "op": "literal",
+                           "value": 0
+                          }
+                         },
+                         "then": {
+                          "op": "literal",
+                          "value": true
+                         },
+                         "else": {
+                          "op": "literal",
+                          "value": false
+                         }
+                        },
+                        "else": {
                          "op": "literal",
-                         "value": "FULFILLED"
+                         "value": false
                         }
                        },
                        "then": {
                         "op": "format",
-                        "template": "Done: {answer}.",
+                        "template": "Called {capability}: {status}",
                         "values": {
-                         "answer": {
-                          "op": "format",
-                          "template": "{capability} answered {status}",
-                          "values": {
-                           "capability": {
-                            "op": "if",
-                            "when": {
-                             "op": "if",
-                             "when": {
-                              "op": "structural-equals",
-                              "left": {
-                               "op": "type",
-                               "value": {
-                                "op": "path",
-                                "path": "capabilityId",
-                                "from": "pursuit"
-                               }
-                              },
-                              "right": {
-                               "op": "literal",
-                               "value": "string"
-                              }
-                             },
-                             "then": {
-                              "op": "if",
-                              "when": {
-                               "op": "greater-than",
-                               "left": {
-                                "op": "length",
-                                "value": {
-                                 "op": "path",
-                                 "path": "capabilityId",
-                                 "from": "pursuit"
-                                }
-                               },
-                               "right": {
-                                "op": "literal",
-                                "value": 0
-                               }
-                              },
-                              "then": {
-                               "op": "literal",
-                               "value": true
-                              },
-                              "else": {
-                               "op": "literal",
-                               "value": false
-                              }
-                             },
-                             "else": {
-                              "op": "literal",
-                              "value": false
-                             }
-                            },
-                            "then": {
-                             "op": "path",
-                             "path": "capabilityId",
-                             "from": "pursuit"
-                            },
-                            "else": {
-                             "op": "literal",
-                             "value": "No capability"
-                            }
-                           },
-                           "status": {
-                            "op": "if",
-                            "when": {
-                             "op": "if",
-                             "when": {
-                              "op": "structural-equals",
-                              "left": {
-                               "op": "type",
-                               "value": {
-                                "op": "path",
-                                "path": "childStatus",
-                                "from": "pursuit"
-                               }
-                              },
-                              "right": {
-                               "op": "literal",
-                               "value": "string"
-                              }
-                             },
-                             "then": {
-                              "op": "if",
-                              "when": {
-                               "op": "greater-than",
-                               "left": {
-                                "op": "length",
-                                "value": {
-                                 "op": "path",
-                                 "path": "childStatus",
-                                 "from": "pursuit"
-                                }
-                               },
-                               "right": {
-                                "op": "literal",
-                                "value": 0
-                               }
-                              },
-                              "then": {
-                               "op": "literal",
-                               "value": true
-                              },
-                              "else": {
-                               "op": "literal",
-                               "value": false
-                              }
-                             },
-                             "else": {
-                              "op": "literal",
-                              "value": false
-                             }
-                            },
-                            "then": {
-                             "op": "path",
-                             "path": "childStatus",
-                             "from": "pursuit"
-                            },
-                            "else": {
-                             "op": "if",
-                             "when": {
-                              "op": "if",
-                              "when": {
-                               "op": "structural-equals",
-                               "left": {
-                                "op": "type",
-                                "value": {
-                                 "op": "path",
-                                 "path": "status",
-                                 "from": "pursuit"
-                                }
-                               },
-                               "right": {
-                                "op": "literal",
-                                "value": "string"
-                               }
-                              },
-                              "then": {
-                               "op": "if",
-                               "when": {
-                                "op": "greater-than",
-                                "left": {
-                                 "op": "length",
-                                 "value": {
-                                  "op": "path",
-                                  "path": "status",
-                                  "from": "pursuit"
-                                 }
-                                },
-                                "right": {
-                                 "op": "literal",
-                                 "value": 0
-                                }
-                               },
-                               "then": {
-                                "op": "literal",
-                                "value": true
-                               },
-                               "else": {
-                                "op": "literal",
-                                "value": false
-                               }
-                              },
-                              "else": {
-                               "op": "literal",
-                               "value": false
-                              }
-                             },
-                             "then": {
-                              "op": "path",
-                              "path": "status",
-                              "from": "pursuit"
-                             },
-                             "else": {
-                              "op": "literal",
-                              "value": "nothing"
-                             }
-                            }
-                           }
-                          }
-                         }
-                        }
-                       },
-                       "else": {
-                        "op": "format",
-                        "template": "Not done ({fulfillment}): {answer}.",
-                        "values": {
-                         "answer": {
-                          "op": "format",
-                          "template": "{capability} answered {status}",
-                          "values": {
-                           "capability": {
-                            "op": "if",
-                            "when": {
-                             "op": "if",
-                             "when": {
-                              "op": "structural-equals",
-                              "left": {
-                               "op": "type",
-                               "value": {
-                                "op": "path",
-                                "path": "capabilityId",
-                                "from": "pursuit"
-                               }
-                              },
-                              "right": {
-                               "op": "literal",
-                               "value": "string"
-                              }
-                             },
-                             "then": {
-                              "op": "if",
-                              "when": {
-                               "op": "greater-than",
-                               "left": {
-                                "op": "length",
-                                "value": {
-                                 "op": "path",
-                                 "path": "capabilityId",
-                                 "from": "pursuit"
-                                }
-                               },
-                               "right": {
-                                "op": "literal",
-                                "value": 0
-                               }
-                              },
-                              "then": {
-                               "op": "literal",
-                               "value": true
-                              },
-                              "else": {
-                               "op": "literal",
-                               "value": false
-                              }
-                             },
-                             "else": {
-                              "op": "literal",
-                              "value": false
-                             }
-                            },
-                            "then": {
-                             "op": "path",
-                             "path": "capabilityId",
-                             "from": "pursuit"
-                            },
-                            "else": {
-                             "op": "literal",
-                             "value": "No capability"
-                            }
-                           },
-                           "status": {
-                            "op": "if",
-                            "when": {
-                             "op": "if",
-                             "when": {
-                              "op": "structural-equals",
-                              "left": {
-                               "op": "type",
-                               "value": {
-                                "op": "path",
-                                "path": "childStatus",
-                                "from": "pursuit"
-                               }
-                              },
-                              "right": {
-                               "op": "literal",
-                               "value": "string"
-                              }
-                             },
-                             "then": {
-                              "op": "if",
-                              "when": {
-                               "op": "greater-than",
-                               "left": {
-                                "op": "length",
-                                "value": {
-                                 "op": "path",
-                                 "path": "childStatus",
-                                 "from": "pursuit"
-                                }
-                               },
-                               "right": {
-                                "op": "literal",
-                                "value": 0
-                               }
-                              },
-                              "then": {
-                               "op": "literal",
-                               "value": true
-                              },
-                              "else": {
-                               "op": "literal",
-                               "value": false
-                              }
-                             },
-                             "else": {
-                              "op": "literal",
-                              "value": false
-                             }
-                            },
-                            "then": {
-                             "op": "path",
-                             "path": "childStatus",
-                             "from": "pursuit"
-                            },
-                            "else": {
-                             "op": "if",
-                             "when": {
-                              "op": "if",
-                              "when": {
-                               "op": "structural-equals",
-                               "left": {
-                                "op": "type",
-                                "value": {
-                                 "op": "path",
-                                 "path": "status",
-                                 "from": "pursuit"
-                                }
-                               },
-                               "right": {
-                                "op": "literal",
-                                "value": "string"
-                               }
-                              },
-                              "then": {
-                               "op": "if",
-                               "when": {
-                                "op": "greater-than",
-                                "left": {
-                                 "op": "length",
-                                 "value": {
-                                  "op": "path",
-                                  "path": "status",
-                                  "from": "pursuit"
-                                 }
-                                },
-                                "right": {
-                                 "op": "literal",
-                                 "value": 0
-                                }
-                               },
-                               "then": {
-                                "op": "literal",
-                                "value": true
-                               },
-                               "else": {
-                                "op": "literal",
-                                "value": false
-                               }
-                              },
-                              "else": {
-                               "op": "literal",
-                               "value": false
-                              }
-                             },
-                             "then": {
-                              "op": "path",
-                              "path": "status",
-                              "from": "pursuit"
-                             },
-                             "else": {
-                              "op": "literal",
-                              "value": "nothing"
-                             }
-                            }
-                           }
-                          }
+                         "capability": {
+                          "op": "path",
+                          "path": "capability",
+                          "from": "call"
                          },
-                         "fulfillment": {
+                         "status": {
                           "op": "if",
                           "when": {
                            "op": "if",
@@ -2435,8 +1539,8 @@
                              "op": "type",
                              "value": {
                               "op": "path",
-                              "path": "objectiveFulfillment",
-                              "from": "pursuit"
+                              "path": "status",
+                              "from": "call"
                              }
                             },
                             "right": {
@@ -2452,8 +1556,8 @@
                               "op": "length",
                               "value": {
                                "op": "path",
-                               "path": "objectiveFulfillment",
-                               "from": "pursuit"
+                               "path": "status",
+                               "from": "call"
                               }
                              },
                              "right": {
@@ -2477,12 +1581,78 @@
                           },
                           "then": {
                            "op": "path",
-                           "path": "objectiveFulfillment",
-                           "from": "pursuit"
+                           "path": "status",
+                           "from": "call"
                           },
                           "else": {
                            "op": "literal",
-                           "value": "not verified"
+                           "value": "no status"
+                          }
+                         }
+                        }
+                       },
+                       "else": {
+                        "op": "format",
+                        "template": "{action}",
+                        "values": {
+                         "action": {
+                          "op": "if",
+                          "when": {
+                           "op": "if",
+                           "when": {
+                            "op": "structural-equals",
+                            "left": {
+                             "op": "type",
+                             "value": {
+                              "op": "path",
+                              "path": "action",
+                              "from": "call"
+                             }
+                            },
+                            "right": {
+                             "op": "literal",
+                             "value": "string"
+                            }
+                           },
+                           "then": {
+                            "op": "if",
+                            "when": {
+                             "op": "greater-than",
+                             "left": {
+                              "op": "length",
+                              "value": {
+                               "op": "path",
+                               "path": "action",
+                               "from": "call"
+                              }
+                             },
+                             "right": {
+                              "op": "literal",
+                              "value": 0
+                             }
+                            },
+                            "then": {
+                             "op": "literal",
+                             "value": true
+                            },
+                            "else": {
+                             "op": "literal",
+                             "value": false
+                            }
+                           },
+                           "else": {
+                            "op": "literal",
+                            "value": false
+                           }
+                          },
+                          "then": {
+                           "op": "path",
+                           "path": "action",
+                           "from": "call"
+                          },
+                          "else": {
+                           "op": "literal",
+                           "value": "Worked"
                           }
                          }
                         }
@@ -2498,8 +1668,8 @@
                           "op": "type",
                           "value": {
                            "op": "path",
-                           "path": "capabilityId",
-                           "from": "pursuit"
+                           "path": "capability",
+                           "from": "call"
                           }
                          },
                          "right": {
@@ -2515,8 +1685,8 @@
                            "op": "length",
                            "value": {
                             "op": "path",
-                            "path": "capabilityId",
-                            "from": "pursuit"
+                            "path": "capability",
+                            "from": "call"
                            }
                           },
                           "right": {
@@ -2547,8 +1717,8 @@
                          },
                          "id": {
                           "op": "path",
-                          "path": "capabilityId",
-                          "from": "pursuit"
+                          "path": "capability",
+                          "from": "call"
                          },
                          "revision": {
                           "op": "literal",
@@ -2568,134 +1738,314 @@
                       "run": {
                        "op": "literal",
                        "value": null
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "op": "map",
+                    "from": {
+                     "op": "filter",
+                     "from": {
+                      "op": "if",
+                      "when": {
+                       "op": "structural-equals",
+                       "left": {
+                        "op": "type",
+                        "value": {
+                         "op": "path",
+                         "path": "turns",
+                         "from": "pursuit"
+                        }
+                       },
+                       "right": {
+                        "op": "literal",
+                        "value": "array"
+                       }
                       },
-                      "finish": {
-                       "op": "object",
-                       "fields": {
-                        "changed": {
-                         "op": "if",
-                         "when": {
-                          "op": "if",
-                          "when": {
-                           "op": "structural-equals",
-                           "left": {
-                            "op": "type",
-                            "value": {
-                             "op": "path",
-                             "path": "",
-                             "from": "report"
-                            }
-                           },
-                           "right": {
-                            "op": "literal",
-                            "value": "object"
-                           }
-                          },
-                          "then": {
-                           "op": "if",
-                           "when": {
-                            "op": "structural-equals",
-                            "left": {
-                             "op": "path",
-                             "path": "action",
-                             "from": "report"
-                            },
-                            "right": {
-                             "op": "literal",
-                             "value": "MINTED"
-                            }
-                           },
-                           "then": {
-                            "op": "if",
-                            "when": {
-                             "op": "if",
-                             "when": {
-                              "op": "structural-equals",
-                              "left": {
-                               "op": "type",
-                               "value": {
-                                "op": "path",
-                                "path": "name",
-                                "from": "report"
-                               }
-                              },
-                              "right": {
-                               "op": "literal",
-                               "value": "string"
-                              }
-                             },
-                             "then": {
-                              "op": "if",
-                              "when": {
-                               "op": "greater-than",
-                               "left": {
-                                "op": "length",
-                                "value": {
-                                 "op": "path",
-                                 "path": "name",
-                                 "from": "report"
-                                }
-                               },
-                               "right": {
-                                "op": "literal",
-                                "value": 0
-                               }
-                              },
-                              "then": {
-                               "op": "literal",
-                               "value": true
-                              },
-                              "else": {
-                               "op": "literal",
-                               "value": false
-                              }
-                             },
-                             "else": {
-                              "op": "literal",
-                              "value": false
-                             }
-                            },
-                            "then": {
-                             "op": "literal",
-                             "value": true
-                            },
-                            "else": {
-                             "op": "literal",
-                             "value": false
-                            }
-                           },
-                           "else": {
-                            "op": "literal",
-                            "value": false
-                           }
-                          },
-                          "else": {
-                           "op": "literal",
-                           "value": false
-                          }
-                         },
-                         "then": {
-                          "op": "array",
-                          "items": [
-                           {
-                            "op": "format",
-                            "template": "Kept {name}",
-                            "values": {
-                             "name": {
-                              "op": "path",
-                              "path": "name",
-                              "from": "report"
-                             }
-                            }
-                           }
-                          ]
-                         },
-                         "else": {
-                          "op": "literal",
-                          "value": []
+                      "then": {
+                       "op": "path",
+                       "path": "turns",
+                       "from": "pursuit"
+                      },
+                      "else": {
+                       "op": "literal",
+                       "value": []
+                      }
+                     },
+                     "as": "call",
+                     "where": {
+                      "op": "if",
+                      "when": {
+                       "op": "if",
+                       "when": {
+                        "op": "structural-equals",
+                        "left": {
+                         "op": "type",
+                         "value": {
+                          "op": "path",
+                          "path": "reason",
+                          "from": "call"
                          }
                         },
-                        "checked": {
+                        "right": {
+                         "op": "literal",
+                         "value": "string"
+                        }
+                       },
+                       "then": {
+                        "op": "if",
+                        "when": {
+                         "op": "greater-than",
+                         "left": {
+                          "op": "length",
+                          "value": {
+                           "op": "path",
+                           "path": "reason",
+                           "from": "call"
+                          }
+                         },
+                         "right": {
+                          "op": "literal",
+                          "value": 0
+                         }
+                        },
+                        "then": {
+                         "op": "literal",
+                         "value": true
+                        },
+                        "else": {
+                         "op": "literal",
+                         "value": false
+                        }
+                       },
+                       "else": {
+                        "op": "literal",
+                        "value": false
+                       }
+                      },
+                      "then": {
+                       "op": "if",
+                       "when": {
+                        "op": "if",
+                        "when": {
+                         "op": "greater-than",
+                         "left": {
+                          "op": "length",
+                          "value": {
+                           "op": "path",
+                           "path": "reason",
+                           "from": "call"
+                          }
+                         },
+                         "right": {
+                          "op": "literal",
+                          "value": 2000
+                         }
+                        },
+                        "then": {
+                         "op": "literal",
+                         "value": false
+                        },
+                        "else": {
+                         "op": "literal",
+                         "value": true
+                        }
+                       },
+                       "then": {
+                        "op": "literal",
+                        "value": true
+                       },
+                       "else": {
+                        "op": "literal",
+                        "value": false
+                       }
+                      },
+                      "else": {
+                       "op": "literal",
+                       "value": false
+                      }
+                     }
+                    },
+                    "as": "call",
+                    "value": {
+                     "op": "object",
+                     "fields": {
+                      "lineId": {
+                       "op": "format",
+                       "template": "why-{n}",
+                       "values": {
+                        "n": {
+                         "op": "path",
+                         "path": "",
+                         "from": "callIndex"
+                        }
+                       }
+                      },
+                      "at": {
+                       "op": "literal",
+                       "value": 0
+                      },
+                      "kind": {
+                       "op": "literal",
+                       "value": "say"
+                      },
+                      "words": {
+                       "op": "path",
+                       "path": "reason",
+                       "from": "call"
+                      },
+                      "object": {
+                       "op": "literal",
+                       "value": null
+                      },
+                      "run": {
+                       "op": "literal",
+                       "value": null
+                      }
+                     }
+                    }
+                   },
+                   {
+                    "op": "if",
+                    "when": {
+                     "op": "if",
+                     "when": {
+                      "op": "structural-equals",
+                      "left": {
+                       "op": "type",
+                       "value": {
+                        "op": "path",
+                        "path": "",
+                        "from": "report"
+                       }
+                      },
+                      "right": {
+                       "op": "literal",
+                       "value": "object"
+                      }
+                     },
+                     "then": {
+                      "op": "if",
+                      "when": {
+                       "op": "if",
+                       "when": {
+                        "op": "structural-equals",
+                        "left": {
+                         "op": "type",
+                         "value": {
+                          "op": "path",
+                          "path": "artifactId",
+                          "from": "report"
+                         }
+                        },
+                        "right": {
+                         "op": "literal",
+                         "value": "string"
+                        }
+                       },
+                       "then": {
+                        "op": "if",
+                        "when": {
+                         "op": "greater-than",
+                         "left": {
+                          "op": "length",
+                          "value": {
+                           "op": "path",
+                           "path": "artifactId",
+                           "from": "report"
+                          }
+                         },
+                         "right": {
+                          "op": "literal",
+                          "value": 0
+                         }
+                        },
+                        "then": {
+                         "op": "literal",
+                         "value": true
+                        },
+                        "else": {
+                         "op": "literal",
+                         "value": false
+                        }
+                       },
+                       "else": {
+                        "op": "literal",
+                        "value": false
+                       }
+                      },
+                      "then": {
+                       "op": "if",
+                       "when": {
+                        "op": "structural-equals",
+                        "left": {
+                         "op": "type",
+                         "value": {
+                          "op": "path",
+                          "path": "contentDigest",
+                          "from": "report"
+                         }
+                        },
+                        "right": {
+                         "op": "literal",
+                         "value": "string"
+                        }
+                       },
+                       "then": {
+                        "op": "if",
+                        "when": {
+                         "op": "matches",
+                         "value": {
+                          "op": "path",
+                          "path": "contentDigest",
+                          "from": "report"
+                         },
+                         "pattern": "^sha256:[0-9a-f]{64}$"
+                        },
+                        "then": {
+                         "op": "literal",
+                         "value": true
+                        },
+                        "else": {
+                         "op": "literal",
+                         "value": false
+                        }
+                       },
+                       "else": {
+                        "op": "literal",
+                        "value": false
+                       }
+                      },
+                      "else": {
+                       "op": "literal",
+                       "value": false
+                      }
+                     },
+                     "else": {
+                      "op": "literal",
+                      "value": false
+                     }
+                    },
+                    "then": {
+                     "op": "array",
+                     "items": [
+                      {
+                       "op": "object",
+                       "fields": {
+                        "lineId": {
+                         "op": "literal",
+                         "value": "report"
+                        },
+                        "at": {
+                         "op": "literal",
+                         "value": 0
+                        },
+                        "kind": {
+                         "op": "literal",
+                         "value": "show"
+                        },
+                        "words": {
                          "op": "if",
                          "when": {
                           "op": "if",
@@ -2705,8 +2055,8 @@
                             "op": "type",
                             "value": {
                              "op": "path",
-                             "path": "verification.status",
-                             "from": "pursuit"
+                             "path": "name",
+                             "from": "report"
                             }
                            },
                            "right": {
@@ -2722,8 +2072,8 @@
                              "op": "length",
                              "value": {
                               "op": "path",
-                              "path": "verification.status",
-                              "from": "pursuit"
+                              "path": "name",
+                              "from": "report"
                              }
                             },
                             "right": {
@@ -2746,18 +2096,366 @@
                           }
                          },
                          "then": {
-                          "op": "array",
-                          "items": [
-                           {
+                          "op": "path",
+                          "path": "name",
+                          "from": "report"
+                         },
+                         "else": {
+                          "op": "literal",
+                          "value": "The report"
+                         }
+                        },
+                        "object": {
+                         "op": "object",
+                         "fields": {
+                          "kind": {
+                           "op": "literal",
+                           "value": "artifact"
+                          },
+                          "id": {
+                           "op": "path",
+                           "path": "artifactId",
+                           "from": "report"
+                          },
+                          "revision": {
+                           "op": "literal",
+                           "value": null
+                          },
+                          "digest": {
+                           "op": "path",
+                           "path": "contentDigest",
+                           "from": "report"
+                          }
+                         }
+                        },
+                        "run": {
+                         "op": "literal",
+                         "value": null
+                        }
+                       }
+                      }
+                     ]
+                    },
+                    "else": {
+                     "op": "literal",
+                     "value": []
+                    }
+                   },
+                   {
+                    "op": "let",
+                    "bindings": {
+                     "written": {
+                      "op": "join",
+                      "value": {
+                       "op": "map",
+                       "from": {
+                        "op": "object-entries",
+                        "value": {
+                         "op": "if",
+                         "when": {
+                          "op": "structural-equals",
+                          "left": {
+                           "op": "type",
+                           "value": {
+                            "op": "path",
+                            "path": "invocationResult.result.payload",
+                            "from": "pursuit"
+                           }
+                          },
+                          "right": {
+                           "op": "literal",
+                           "value": "object"
+                          }
+                         },
+                         "then": {
+                          "op": "path",
+                          "path": "invocationResult.result.payload",
+                          "from": "pursuit"
+                         },
+                         "else": {
+                          "op": "literal",
+                          "value": {}
+                         }
+                        }
+                       },
+                       "as": "entry",
+                       "value": {
+                        "op": "format",
+                        "template": "{key} {value}",
+                        "values": {
+                         "key": {
+                          "op": "path",
+                          "path": "key",
+                          "from": "entry"
+                         },
+                         "value": {
+                          "op": "if",
+                          "when": {
+                           "op": "structural-equals",
+                           "left": {
+                            "op": "type",
+                            "value": {
+                             "op": "path",
+                             "path": "value",
+                             "from": "entry"
+                            }
+                           },
+                           "right": {
+                            "op": "literal",
+                            "value": "string"
+                           }
+                          },
+                          "then": {
+                           "op": "path",
+                           "path": "value",
+                           "from": "entry"
+                          },
+                          "else": {
+                           "op": "json-stringify",
+                           "value": {
+                            "op": "path",
+                            "path": "value",
+                            "from": "entry"
+                           }
+                          }
+                         }
+                        }
+                       }
+                      },
+                      "separator": " · "
+                     }
+                    },
+                    "value": {
+                     "op": "if",
+                     "when": {
+                      "op": "if",
+                      "when": {
+                       "op": "structural-equals",
+                       "left": {
+                        "op": "type",
+                        "value": {
+                         "op": "path",
+                         "path": "invocationResult.result.payload",
+                         "from": "pursuit"
+                        }
+                       },
+                       "right": {
+                        "op": "literal",
+                        "value": "object"
+                       }
+                      },
+                      "then": {
+                       "op": "if",
+                       "when": {
+                        "op": "if",
+                        "when": {
+                         "op": "structural-equals",
+                         "left": {
+                          "op": "type",
+                          "value": {
+                           "op": "path",
+                           "path": "",
+                           "from": "report"
+                          }
+                         },
+                         "right": {
+                          "op": "literal",
+                          "value": "object"
+                         }
+                        },
+                        "then": {
+                         "op": "literal",
+                         "value": false
+                        },
+                        "else": {
+                         "op": "literal",
+                         "value": true
+                        }
+                       },
+                       "then": {
+                        "op": "if",
+                        "when": {
+                         "op": "if",
+                         "when": {
+                          "op": "greater-than",
+                          "left": {
+                           "op": "length",
+                           "value": {
+                            "op": "path",
+                            "path": "",
+                            "from": "written"
+                           }
+                          },
+                          "right": {
+                           "op": "literal",
+                           "value": 2000
+                          }
+                         },
+                         "then": {
+                          "op": "literal",
+                          "value": false
+                         },
+                         "else": {
+                          "op": "literal",
+                          "value": true
+                         }
+                        },
+                        "then": {
+                         "op": "literal",
+                         "value": true
+                        },
+                        "else": {
+                         "op": "literal",
+                         "value": false
+                        }
+                       },
+                       "else": {
+                        "op": "literal",
+                        "value": false
+                       }
+                      },
+                      "else": {
+                       "op": "literal",
+                       "value": false
+                      }
+                     },
+                     "then": {
+                      "op": "array",
+                      "items": [
+                       {
+                        "op": "object",
+                        "fields": {
+                         "lineId": {
+                          "op": "literal",
+                          "value": "result"
+                         },
+                         "at": {
+                          "op": "literal",
+                          "value": 0
+                         },
+                         "kind": {
+                          "op": "literal",
+                          "value": "say"
+                         },
+                         "words": {
+                          "op": "path",
+                          "path": "",
+                          "from": "written"
+                         },
+                         "object": {
+                          "op": "literal",
+                          "value": null
+                         },
+                         "run": {
+                          "op": "literal",
+                          "value": null
+                         }
+                        }
+                       }
+                      ]
+                     },
+                     "else": {
+                      "op": "literal",
+                      "value": []
+                     }
+                    }
+                   },
+                   {
+                    "op": "array",
+                    "items": [
+                     {
+                      "op": "object",
+                      "fields": {
+                       "lineId": {
+                        "op": "literal",
+                        "value": "done"
+                       },
+                       "at": {
+                        "op": "literal",
+                        "value": 0
+                       },
+                       "kind": {
+                        "op": "literal",
+                        "value": "done"
+                       },
+                       "words": {
+                        "op": "if",
+                        "when": {
+                         "op": "structural-equals",
+                         "left": {
+                          "op": "path",
+                          "path": "objectiveFulfillment",
+                          "from": "pursuit"
+                         },
+                         "right": {
+                          "op": "literal",
+                          "value": "FULFILLED"
+                         }
+                        },
+                        "then": {
+                         "op": "format",
+                         "template": "Done: {answer}.",
+                         "values": {
+                          "answer": {
+                           "op": "if",
+                           "when": {
+                            "op": "if",
+                            "when": {
+                             "op": "structural-equals",
+                             "left": {
+                              "op": "type",
+                              "value": {
+                               "op": "path",
+                               "path": "capabilityId",
+                               "from": "pursuit"
+                              }
+                             },
+                             "right": {
+                              "op": "literal",
+                              "value": "string"
+                             }
+                            },
+                            "then": {
+                             "op": "if",
+                             "when": {
+                              "op": "greater-than",
+                              "left": {
+                               "op": "length",
+                               "value": {
+                                "op": "path",
+                                "path": "capabilityId",
+                                "from": "pursuit"
+                               }
+                              },
+                              "right": {
+                               "op": "literal",
+                               "value": 0
+                              }
+                             },
+                             "then": {
+                              "op": "literal",
+                              "value": true
+                             },
+                             "else": {
+                              "op": "literal",
+                              "value": false
+                             }
+                            },
+                            "else": {
+                             "op": "literal",
+                             "value": false
+                            }
+                           },
+                           "then": {
                             "op": "format",
-                            "template": "The objective is {status}, by {authority}",
+                            "template": "{capability} answered {status}",
                             "values": {
-                             "status": {
+                             "capability": {
                               "op": "path",
-                              "path": "verification.status",
+                              "path": "capabilityId",
                               "from": "pursuit"
                              },
-                             "authority": {
+                             "status": {
                               "op": "if",
                               "when": {
                                "op": "if",
@@ -2767,7 +2465,7 @@
                                  "op": "type",
                                  "value": {
                                   "op": "path",
-                                  "path": "verification.successAuthority",
+                                  "path": "childStatus",
                                   "from": "pursuit"
                                  }
                                 },
@@ -2782,6 +2480,756 @@
                                  "op": "greater-than",
                                  "left": {
                                   "op": "length",
+                                  "value": {
+                                   "op": "path",
+                                   "path": "childStatus",
+                                   "from": "pursuit"
+                                  }
+                                 },
+                                 "right": {
+                                  "op": "literal",
+                                  "value": 0
+                                 }
+                                },
+                                "then": {
+                                 "op": "literal",
+                                 "value": true
+                                },
+                                "else": {
+                                 "op": "literal",
+                                 "value": false
+                                }
+                               },
+                               "else": {
+                                "op": "literal",
+                                "value": false
+                               }
+                              },
+                              "then": {
+                               "op": "path",
+                               "path": "childStatus",
+                               "from": "pursuit"
+                              },
+                              "else": {
+                               "op": "if",
+                               "when": {
+                                "op": "if",
+                                "when": {
+                                 "op": "structural-equals",
+                                 "left": {
+                                  "op": "type",
+                                  "value": {
+                                   "op": "path",
+                                   "path": "status",
+                                   "from": "pursuit"
+                                  }
+                                 },
+                                 "right": {
+                                  "op": "literal",
+                                  "value": "string"
+                                 }
+                                },
+                                "then": {
+                                 "op": "if",
+                                 "when": {
+                                  "op": "greater-than",
+                                  "left": {
+                                   "op": "length",
+                                   "value": {
+                                    "op": "path",
+                                    "path": "status",
+                                    "from": "pursuit"
+                                   }
+                                  },
+                                  "right": {
+                                   "op": "literal",
+                                   "value": 0
+                                  }
+                                 },
+                                 "then": {
+                                  "op": "literal",
+                                  "value": true
+                                 },
+                                 "else": {
+                                  "op": "literal",
+                                  "value": false
+                                 }
+                                },
+                                "else": {
+                                 "op": "literal",
+                                 "value": false
+                                }
+                               },
+                               "then": {
+                                "op": "path",
+                                "path": "status",
+                                "from": "pursuit"
+                               },
+                               "else": {
+                                "op": "literal",
+                                "value": "no status"
+                               }
+                              }
+                             }
+                            }
+                           },
+                           "else": {
+                            "op": "if",
+                            "when": {
+                             "op": "if",
+                             "when": {
+                              "op": "structural-equals",
+                              "left": {
+                               "op": "type",
+                               "value": {
+                                "op": "path",
+                                "path": "status",
+                                "from": "pursuit"
+                               }
+                              },
+                              "right": {
+                               "op": "literal",
+                               "value": "string"
+                              }
+                             },
+                             "then": {
+                              "op": "if",
+                              "when": {
+                               "op": "greater-than",
+                               "left": {
+                                "op": "length",
+                                "value": {
+                                 "op": "path",
+                                 "path": "status",
+                                 "from": "pursuit"
+                                }
+                               },
+                               "right": {
+                                "op": "literal",
+                                "value": 0
+                               }
+                              },
+                              "then": {
+                               "op": "literal",
+                               "value": true
+                              },
+                              "else": {
+                               "op": "literal",
+                               "value": false
+                              }
+                             },
+                             "else": {
+                              "op": "literal",
+                              "value": false
+                             }
+                            },
+                            "then": {
+                             "op": "format",
+                             "template": "no capability was called; the pursuit {status}",
+                             "values": {
+                              "status": {
+                               "op": "path",
+                               "path": "status",
+                               "from": "pursuit"
+                              }
+                             }
+                            },
+                            "else": {
+                             "op": "literal",
+                             "value": "no capability was called"
+                            }
+                           }
+                          }
+                         }
+                        },
+                        "else": {
+                         "op": "format",
+                         "template": "Not done ({fulfillment}): {answer}.",
+                         "values": {
+                          "answer": {
+                           "op": "if",
+                           "when": {
+                            "op": "if",
+                            "when": {
+                             "op": "structural-equals",
+                             "left": {
+                              "op": "type",
+                              "value": {
+                               "op": "path",
+                               "path": "capabilityId",
+                               "from": "pursuit"
+                              }
+                             },
+                             "right": {
+                              "op": "literal",
+                              "value": "string"
+                             }
+                            },
+                            "then": {
+                             "op": "if",
+                             "when": {
+                              "op": "greater-than",
+                              "left": {
+                               "op": "length",
+                               "value": {
+                                "op": "path",
+                                "path": "capabilityId",
+                                "from": "pursuit"
+                               }
+                              },
+                              "right": {
+                               "op": "literal",
+                               "value": 0
+                              }
+                             },
+                             "then": {
+                              "op": "literal",
+                              "value": true
+                             },
+                             "else": {
+                              "op": "literal",
+                              "value": false
+                             }
+                            },
+                            "else": {
+                             "op": "literal",
+                             "value": false
+                            }
+                           },
+                           "then": {
+                            "op": "format",
+                            "template": "{capability} answered {status}",
+                            "values": {
+                             "capability": {
+                              "op": "path",
+                              "path": "capabilityId",
+                              "from": "pursuit"
+                             },
+                             "status": {
+                              "op": "if",
+                              "when": {
+                               "op": "if",
+                               "when": {
+                                "op": "structural-equals",
+                                "left": {
+                                 "op": "type",
+                                 "value": {
+                                  "op": "path",
+                                  "path": "childStatus",
+                                  "from": "pursuit"
+                                 }
+                                },
+                                "right": {
+                                 "op": "literal",
+                                 "value": "string"
+                                }
+                               },
+                               "then": {
+                                "op": "if",
+                                "when": {
+                                 "op": "greater-than",
+                                 "left": {
+                                  "op": "length",
+                                  "value": {
+                                   "op": "path",
+                                   "path": "childStatus",
+                                   "from": "pursuit"
+                                  }
+                                 },
+                                 "right": {
+                                  "op": "literal",
+                                  "value": 0
+                                 }
+                                },
+                                "then": {
+                                 "op": "literal",
+                                 "value": true
+                                },
+                                "else": {
+                                 "op": "literal",
+                                 "value": false
+                                }
+                               },
+                               "else": {
+                                "op": "literal",
+                                "value": false
+                               }
+                              },
+                              "then": {
+                               "op": "path",
+                               "path": "childStatus",
+                               "from": "pursuit"
+                              },
+                              "else": {
+                               "op": "if",
+                               "when": {
+                                "op": "if",
+                                "when": {
+                                 "op": "structural-equals",
+                                 "left": {
+                                  "op": "type",
+                                  "value": {
+                                   "op": "path",
+                                   "path": "status",
+                                   "from": "pursuit"
+                                  }
+                                 },
+                                 "right": {
+                                  "op": "literal",
+                                  "value": "string"
+                                 }
+                                },
+                                "then": {
+                                 "op": "if",
+                                 "when": {
+                                  "op": "greater-than",
+                                  "left": {
+                                   "op": "length",
+                                   "value": {
+                                    "op": "path",
+                                    "path": "status",
+                                    "from": "pursuit"
+                                   }
+                                  },
+                                  "right": {
+                                   "op": "literal",
+                                   "value": 0
+                                  }
+                                 },
+                                 "then": {
+                                  "op": "literal",
+                                  "value": true
+                                 },
+                                 "else": {
+                                  "op": "literal",
+                                  "value": false
+                                 }
+                                },
+                                "else": {
+                                 "op": "literal",
+                                 "value": false
+                                }
+                               },
+                               "then": {
+                                "op": "path",
+                                "path": "status",
+                                "from": "pursuit"
+                               },
+                               "else": {
+                                "op": "literal",
+                                "value": "no status"
+                               }
+                              }
+                             }
+                            }
+                           },
+                           "else": {
+                            "op": "if",
+                            "when": {
+                             "op": "if",
+                             "when": {
+                              "op": "structural-equals",
+                              "left": {
+                               "op": "type",
+                               "value": {
+                                "op": "path",
+                                "path": "status",
+                                "from": "pursuit"
+                               }
+                              },
+                              "right": {
+                               "op": "literal",
+                               "value": "string"
+                              }
+                             },
+                             "then": {
+                              "op": "if",
+                              "when": {
+                               "op": "greater-than",
+                               "left": {
+                                "op": "length",
+                                "value": {
+                                 "op": "path",
+                                 "path": "status",
+                                 "from": "pursuit"
+                                }
+                               },
+                               "right": {
+                                "op": "literal",
+                                "value": 0
+                               }
+                              },
+                              "then": {
+                               "op": "literal",
+                               "value": true
+                              },
+                              "else": {
+                               "op": "literal",
+                               "value": false
+                              }
+                             },
+                             "else": {
+                              "op": "literal",
+                              "value": false
+                             }
+                            },
+                            "then": {
+                             "op": "format",
+                             "template": "no capability was called; the pursuit {status}",
+                             "values": {
+                              "status": {
+                               "op": "path",
+                               "path": "status",
+                               "from": "pursuit"
+                              }
+                             }
+                            },
+                            "else": {
+                             "op": "literal",
+                             "value": "no capability was called"
+                            }
+                           }
+                          },
+                          "fulfillment": {
+                           "op": "if",
+                           "when": {
+                            "op": "if",
+                            "when": {
+                             "op": "structural-equals",
+                             "left": {
+                              "op": "type",
+                              "value": {
+                               "op": "path",
+                               "path": "objectiveFulfillment",
+                               "from": "pursuit"
+                              }
+                             },
+                             "right": {
+                              "op": "literal",
+                              "value": "string"
+                             }
+                            },
+                            "then": {
+                             "op": "if",
+                             "when": {
+                              "op": "greater-than",
+                              "left": {
+                               "op": "length",
+                               "value": {
+                                "op": "path",
+                                "path": "objectiveFulfillment",
+                                "from": "pursuit"
+                               }
+                              },
+                              "right": {
+                               "op": "literal",
+                               "value": 0
+                              }
+                             },
+                             "then": {
+                              "op": "literal",
+                              "value": true
+                             },
+                             "else": {
+                              "op": "literal",
+                              "value": false
+                             }
+                            },
+                            "else": {
+                             "op": "literal",
+                             "value": false
+                            }
+                           },
+                           "then": {
+                            "op": "path",
+                            "path": "objectiveFulfillment",
+                            "from": "pursuit"
+                           },
+                           "else": {
+                            "op": "literal",
+                            "value": "not verified"
+                           }
+                          }
+                         }
+                        }
+                       },
+                       "object": {
+                        "op": "if",
+                        "when": {
+                         "op": "if",
+                         "when": {
+                          "op": "structural-equals",
+                          "left": {
+                           "op": "type",
+                           "value": {
+                            "op": "path",
+                            "path": "capabilityId",
+                            "from": "pursuit"
+                           }
+                          },
+                          "right": {
+                           "op": "literal",
+                           "value": "string"
+                          }
+                         },
+                         "then": {
+                          "op": "if",
+                          "when": {
+                           "op": "greater-than",
+                           "left": {
+                            "op": "length",
+                            "value": {
+                             "op": "path",
+                             "path": "capabilityId",
+                             "from": "pursuit"
+                            }
+                           },
+                           "right": {
+                            "op": "literal",
+                            "value": 0
+                           }
+                          },
+                          "then": {
+                           "op": "literal",
+                           "value": true
+                          },
+                          "else": {
+                           "op": "literal",
+                           "value": false
+                          }
+                         },
+                         "else": {
+                          "op": "literal",
+                          "value": false
+                         }
+                        },
+                        "then": {
+                         "op": "object",
+                         "fields": {
+                          "kind": {
+                           "op": "literal",
+                           "value": "capability"
+                          },
+                          "id": {
+                           "op": "path",
+                           "path": "capabilityId",
+                           "from": "pursuit"
+                          },
+                          "revision": {
+                           "op": "literal",
+                           "value": null
+                          },
+                          "digest": {
+                           "op": "literal",
+                           "value": null
+                          }
+                         }
+                        },
+                        "else": {
+                         "op": "literal",
+                         "value": null
+                        }
+                       },
+                       "run": {
+                        "op": "literal",
+                        "value": null
+                       },
+                       "finish": {
+                        "op": "object",
+                        "fields": {
+                         "changed": {
+                          "op": "if",
+                          "when": {
+                           "op": "if",
+                           "when": {
+                            "op": "structural-equals",
+                            "left": {
+                             "op": "type",
+                             "value": {
+                              "op": "path",
+                              "path": "",
+                              "from": "report"
+                             }
+                            },
+                            "right": {
+                             "op": "literal",
+                             "value": "object"
+                            }
+                           },
+                           "then": {
+                            "op": "if",
+                            "when": {
+                             "op": "structural-equals",
+                             "left": {
+                              "op": "path",
+                              "path": "action",
+                              "from": "report"
+                             },
+                             "right": {
+                              "op": "literal",
+                              "value": "MINTED"
+                             }
+                            },
+                            "then": {
+                             "op": "if",
+                             "when": {
+                              "op": "if",
+                              "when": {
+                               "op": "structural-equals",
+                               "left": {
+                                "op": "type",
+                                "value": {
+                                 "op": "path",
+                                 "path": "name",
+                                 "from": "report"
+                                }
+                               },
+                               "right": {
+                                "op": "literal",
+                                "value": "string"
+                               }
+                              },
+                              "then": {
+                               "op": "if",
+                               "when": {
+                                "op": "greater-than",
+                                "left": {
+                                 "op": "length",
+                                 "value": {
+                                  "op": "path",
+                                  "path": "name",
+                                  "from": "report"
+                                 }
+                                },
+                                "right": {
+                                 "op": "literal",
+                                 "value": 0
+                                }
+                               },
+                               "then": {
+                                "op": "literal",
+                                "value": true
+                               },
+                               "else": {
+                                "op": "literal",
+                                "value": false
+                               }
+                              },
+                              "else": {
+                               "op": "literal",
+                               "value": false
+                              }
+                             },
+                             "then": {
+                              "op": "literal",
+                              "value": true
+                             },
+                             "else": {
+                              "op": "literal",
+                              "value": false
+                             }
+                            },
+                            "else": {
+                             "op": "literal",
+                             "value": false
+                            }
+                           },
+                           "else": {
+                            "op": "literal",
+                            "value": false
+                           }
+                          },
+                          "then": {
+                           "op": "array",
+                           "items": [
+                            {
+                             "op": "format",
+                             "template": "Kept {name}",
+                             "values": {
+                              "name": {
+                               "op": "path",
+                               "path": "name",
+                               "from": "report"
+                              }
+                             }
+                            }
+                           ]
+                          },
+                          "else": {
+                           "op": "literal",
+                           "value": []
+                          }
+                         },
+                         "checked": {
+                          "op": "if",
+                          "when": {
+                           "op": "if",
+                           "when": {
+                            "op": "structural-equals",
+                            "left": {
+                             "op": "type",
+                             "value": {
+                              "op": "path",
+                              "path": "verification.status",
+                              "from": "pursuit"
+                             }
+                            },
+                            "right": {
+                             "op": "literal",
+                             "value": "string"
+                            }
+                           },
+                           "then": {
+                            "op": "if",
+                            "when": {
+                             "op": "greater-than",
+                             "left": {
+                              "op": "length",
+                              "value": {
+                               "op": "path",
+                               "path": "verification.status",
+                               "from": "pursuit"
+                              }
+                             },
+                             "right": {
+                              "op": "literal",
+                              "value": 0
+                             }
+                            },
+                            "then": {
+                             "op": "literal",
+                             "value": true
+                            },
+                            "else": {
+                             "op": "literal",
+                             "value": false
+                            }
+                           },
+                           "else": {
+                            "op": "literal",
+                            "value": false
+                           }
+                          },
+                          "then": {
+                           "op": "array",
+                           "items": [
+                            {
+                             "op": "format",
+                             "template": "The objective is {status}, by {authority}",
+                             "values": {
+                              "status": {
+                               "op": "path",
+                               "path": "verification.status",
+                               "from": "pursuit"
+                              },
+                              "authority": {
+                               "op": "if",
+                               "when": {
+                                "op": "if",
+                                "when": {
+                                 "op": "structural-equals",
+                                 "left": {
+                                  "op": "type",
                                   "value": {
                                    "op": "path",
                                    "path": "verification.successAuthority",
@@ -2790,92 +3238,92 @@
                                  },
                                  "right": {
                                   "op": "literal",
-                                  "value": 0
+                                  "value": "string"
                                  }
                                 },
                                 "then": {
-                                 "op": "literal",
-                                 "value": true
+                                 "op": "if",
+                                 "when": {
+                                  "op": "greater-than",
+                                  "left": {
+                                   "op": "length",
+                                   "value": {
+                                    "op": "path",
+                                    "path": "verification.successAuthority",
+                                    "from": "pursuit"
+                                   }
+                                  },
+                                  "right": {
+                                   "op": "literal",
+                                   "value": 0
+                                  }
+                                 },
+                                 "then": {
+                                  "op": "literal",
+                                  "value": true
+                                 },
+                                 "else": {
+                                  "op": "literal",
+                                  "value": false
+                                 }
                                 },
                                 "else": {
                                  "op": "literal",
                                  "value": false
                                 }
                                },
+                               "then": {
+                                "op": "path",
+                                "path": "verification.successAuthority",
+                                "from": "pursuit"
+                               },
                                "else": {
                                 "op": "literal",
-                                "value": false
+                                "value": "its verification"
                                }
-                              },
-                              "then": {
-                               "op": "path",
-                               "path": "verification.successAuthority",
-                               "from": "pursuit"
-                              },
-                              "else": {
-                               "op": "literal",
-                               "value": "its verification"
                               }
                              }
                             }
-                           }
-                          ]
-                         },
-                         "else": {
-                          "op": "literal",
-                          "value": []
-                         }
-                        },
-                        "open": {
-                         "op": "if",
-                         "when": {
-                          "op": "structural-equals",
-                          "left": {
-                           "op": "path",
-                           "path": "objectiveFulfillment",
-                           "from": "pursuit"
+                           ]
                           },
-                          "right": {
+                          "else": {
                            "op": "literal",
-                           "value": "FULFILLED"
+                           "value": []
                           }
                          },
-                         "then": {
-                          "op": "literal",
-                          "value": []
-                         },
-                         "else": {
-                          "op": "array",
-                          "items": [
-                           {
-                            "op": "format",
-                            "template": "The objective is {fulfillment}: {disposition}",
-                            "values": {
-                             "fulfillment": {
-                              "op": "if",
-                              "when": {
+                         "open": {
+                          "op": "if",
+                          "when": {
+                           "op": "structural-equals",
+                           "left": {
+                            "op": "path",
+                            "path": "objectiveFulfillment",
+                            "from": "pursuit"
+                           },
+                           "right": {
+                            "op": "literal",
+                            "value": "FULFILLED"
+                           }
+                          },
+                          "then": {
+                           "op": "literal",
+                           "value": []
+                          },
+                          "else": {
+                           "op": "array",
+                           "items": [
+                            {
+                             "op": "format",
+                             "template": "The objective is {fulfillment}: {disposition}",
+                             "values": {
+                              "fulfillment": {
                                "op": "if",
                                "when": {
-                                "op": "structural-equals",
-                                "left": {
-                                 "op": "type",
-                                 "value": {
-                                  "op": "path",
-                                  "path": "objectiveFulfillment",
-                                  "from": "pursuit"
-                                 }
-                                },
-                                "right": {
-                                 "op": "literal",
-                                 "value": "string"
-                                }
-                               },
-                               "then": {
                                 "op": "if",
                                 "when": {
-                                 "op": "greater-than",
+                                 "op": "structural-equals",
                                  "left": {
-                                  "op": "length",
+                                  "op": "type",
                                   "value": {
                                    "op": "path",
                                    "path": "objectiveFulfillment",
@@ -2884,58 +3332,58 @@
                                  },
                                  "right": {
                                   "op": "literal",
-                                  "value": 0
+                                  "value": "string"
                                  }
                                 },
                                 "then": {
-                                 "op": "literal",
-                                 "value": true
+                                 "op": "if",
+                                 "when": {
+                                  "op": "greater-than",
+                                  "left": {
+                                   "op": "length",
+                                   "value": {
+                                    "op": "path",
+                                    "path": "objectiveFulfillment",
+                                    "from": "pursuit"
+                                   }
+                                  },
+                                  "right": {
+                                   "op": "literal",
+                                   "value": 0
+                                  }
+                                 },
+                                 "then": {
+                                  "op": "literal",
+                                  "value": true
+                                 },
+                                 "else": {
+                                  "op": "literal",
+                                  "value": false
+                                 }
                                 },
                                 "else": {
                                  "op": "literal",
                                  "value": false
                                 }
                                },
+                               "then": {
+                                "op": "path",
+                                "path": "objectiveFulfillment",
+                                "from": "pursuit"
+                               },
                                "else": {
                                 "op": "literal",
-                                "value": false
+                                "value": "not verified"
                                }
                               },
-                              "then": {
-                               "op": "path",
-                               "path": "objectiveFulfillment",
-                               "from": "pursuit"
-                              },
-                              "else": {
-                               "op": "literal",
-                               "value": "not verified"
-                              }
-                             },
-                             "disposition": {
-                              "op": "if",
-                              "when": {
+                              "disposition": {
                                "op": "if",
                                "when": {
-                                "op": "structural-equals",
-                                "left": {
-                                 "op": "type",
-                                 "value": {
-                                  "op": "path",
-                                  "path": "pursuitDisposition",
-                                  "from": "pursuit"
-                                 }
-                                },
-                                "right": {
-                                 "op": "literal",
-                                 "value": "string"
-                                }
-                               },
-                               "then": {
                                 "op": "if",
                                 "when": {
-                                 "op": "greater-than",
+                                 "op": "structural-equals",
                                  "left": {
-                                  "op": "length",
+                                  "op": "type",
                                   "value": {
                                    "op": "path",
                                    "path": "pursuitDisposition",
@@ -2944,51 +3392,69 @@
                                  },
                                  "right": {
                                   "op": "literal",
-                                  "value": 0
+                                  "value": "string"
                                  }
                                 },
                                 "then": {
-                                 "op": "literal",
-                                 "value": true
+                                 "op": "if",
+                                 "when": {
+                                  "op": "greater-than",
+                                  "left": {
+                                   "op": "length",
+                                   "value": {
+                                    "op": "path",
+                                    "path": "pursuitDisposition",
+                                    "from": "pursuit"
+                                   }
+                                  },
+                                  "right": {
+                                   "op": "literal",
+                                   "value": 0
+                                  }
+                                 },
+                                 "then": {
+                                  "op": "literal",
+                                  "value": true
+                                 },
+                                 "else": {
+                                  "op": "literal",
+                                  "value": false
+                                 }
                                 },
                                 "else": {
                                  "op": "literal",
                                  "value": false
                                 }
                                },
+                               "then": {
+                                "op": "path",
+                                "path": "pursuitDisposition",
+                                "from": "pursuit"
+                               },
                                "else": {
                                 "op": "literal",
-                                "value": false
+                                "value": "no disposition"
                                }
-                              },
-                              "then": {
-                               "op": "path",
-                               "path": "pursuitDisposition",
-                               "from": "pursuit"
-                              },
-                              "else": {
-                               "op": "literal",
-                               "value": "no disposition"
                               }
                              }
                             }
-                           }
-                          ]
+                           ]
+                          }
                          }
                         }
                        }
                       }
                      }
-                    }
-                   ]
-                  }
-                 ]
-                },
-                "as": "group",
-                "value": {
-                 "op": "path",
-                 "path": "",
-                 "from": "group"
+                    ]
+                   }
+                  ]
+                 },
+                 "as": "group",
+                 "value": {
+                  "op": "path",
+                  "path": "",
+                  "from": "group"
+                 }
                 }
                }
               }
@@ -3116,7 +3582,7 @@
    "event_id": "send-agent-message-requested",
    "responsibility": "Keep the person's message in its conversation and work the turn it starts to its finish through the objective pursuit, answering the turn as an occurrence of the conversation.",
    "outcome_id": "send-agent-message-outcome",
-   "scenario_definition_digest": "RdhDqrUCKOH7YVHuNSoCwMixu+19MbBfXlwnqFBlbPQ="
+   "scenario_definition_digest": "cfS1ImvttOOzWhNEyoDmmh9YZCLJyPjHuHYn3q03BP0="
   }
  ]
 }

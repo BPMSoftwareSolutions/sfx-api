@@ -49,12 +49,34 @@ def sej(capability, operation_id, value, root):
     return evaluate(port(capability, operation_id), {'input': value, 'root': root})
 
 
+def declared(name):
+    """The statement a `-- read: <name>` line opens in the declaration, as the reader is sent it."""
+    lines, reading = [], False
+    for line in (REPO / 'declarations/31-agent-conversations.identity-reads.sql').read_text(encoding='utf-8').splitlines():
+        if line.startswith('-- read: '):
+            reading = line == '-- read: ' + name
+        elif reading and line.strip() and not line.lstrip().startswith('--'):
+            lines.append(line)
+    return '\n'.join(lines)
+
+
 def read(capability, request, answer):
     """A read: prepare, the nested invocation answering `answer` at result, then the answer step."""
     prepared = sej(capability, capability + '.prepare', request, request)
     assert prepared['executionTarget'] == 'sql-database-reader'
     assert prepared['dispatchRequest']['dataSource'] == 'sfx-identity-database'
+    assert prepared['dispatchRequest']['statement'] == declared(capability)
     return prepared, sej(capability, capability + '.answer', {**prepared, 'result': answer}, request)
+
+
+@pytest.mark.parametrize('name', ['list-agent-conversations', 'read-agent-conversation', 'digest-agent-attachment'])
+def test_each_identity_read_is_a_statement_that_needs_nothing_installed(name):
+    statement = declared(name)
+    assert statement.startswith('SET NOCOUNT ON;') and '@input' in statement
+    words = statement.upper()
+    for installs in ('CREATE ', 'ALTER ', 'GRANT ', 'DROP ', 'EXEC ', 'INSERT INTO EVIDENCE', 'UPDATE ', 'MERGE '):
+        assert installs not in words, installs
+    assert statement.rstrip().endswith('AS value;')
 
 
 def run(capability, request, outcome):
@@ -155,13 +177,39 @@ def test_a_pursuit_that_answers_nothing_is_refused_with_its_message():
     assert occurrence['status'] == 'REFUSED' and occurrence['code'] == 'AGENT_TURN_UNANSWERED'
 
 
+def test_a_pursuit_that_fails_keeps_the_message_and_ends_the_turn_saying_why():
+    # Staging, run a432d65c-fb30-e332-8597-c4d4cb7802ae: the nested pursuit terminated with this result.
+    failed = {'code': 'CELL_EXECUTION_FAILED', 'message': 'Lock request time out period exceeded.'}
+    _, occurrence = run('send-agent-message', message(), lambda element: failed)
+    assert occurrence['status'] == 'KEPT'
+    [done] = occurrence['turn']['lines']
+    assert done['kind'] == 'done' and done['object'] is None
+    assert done['words'] == 'Not done: the objective pursuit failed: Lock request time out period exceeded.'
+    assert done['finish'] == {'changed': [], 'checked': [], 'open': ['The objective pursuit failed: CELL_EXECUTION_FAILED']}
+    assert occurrence['pursuit'] == {'status': None, 'disposition': None, 'fulfillment': None, 'capabilityId': None}
+
+
+def test_a_pursuit_that_fails_without_words_says_its_code():
+    _, occurrence = run('send-agent-message', message(), lambda element: {'code': 'CELL_EXECUTION_FAILED'})
+    assert occurrence['turn']['lines'][-1]['words'] == 'Not done: the objective pursuit failed: CELL_EXECUTION_FAILED.'
+
+
+def test_a_pursuit_that_calls_no_capability_says_so():
+    unmet = {'contractId': 'objective-pursuit.v1', 'objective': 'Hello', 'status': 'RETURNED',
+             'pursuitDisposition': 'NO_CAPABILITY', 'objectiveFulfillment': 'NOT_FULFILLED', 'turns': []}
+    _, occurrence = run('send-agent-message', message(text='Hello'), lambda element: unmet)
+    [done] = occurrence['turn']['lines']
+    assert done['words'] == 'Not done (NOT_FULFILLED): no capability was called; the pursuit RETURNED.'
+    assert done['finish']['open'] == ['The objective is NOT_FULFILLED: NO_CAPABILITY']
+
+
 def kept_file(content=b'hello agent\n', **more):
     return {'name': 'notes.txt', 'digest': 'sha256:' + hashlib.sha256(content).hexdigest(), 'size': len(content),
             'mediaType': 'text/plain', 'content': base64.b64encode(content).decode(), **more}
 
 
 def measured(element):
-    """evidence.digest_agent_attachment, as the identity database answers it."""
+    """The digest-agent-attachment read, as the identity database answers it."""
     content = json.loads(json.dumps(element['dispatchRequest']['input']))['content']
     data = base64.b64decode(content)
     return {'value': json.dumps({'digest': 'sha256:' + hashlib.sha256(data).hexdigest(), 'size': len(data)})}
@@ -169,7 +217,7 @@ def measured(element):
 
 def test_a_file_is_kept_once_its_bytes_are_measured_to_be_the_file_it_names():
     state, occurrence = run('keep-agent-attachment', kept_file(), measured)
-    assert state['work'][0]['dispatchRequest']['statement'].endswith('EXEC evidence.digest_agent_attachment @input = @input;')
+    assert state['work'][0]['dispatchRequest']['statement'] == declared('digest-agent-attachment')
     assert occurrence['status'] == 'KEPT' and occurrence['conversationId'] is None
     assert occurrence['digest'] == kept_file()['digest'] and occurrence['content'] == kept_file()['content']
 

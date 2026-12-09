@@ -4,7 +4,8 @@ sfx-platform's coding agent (`/circuit/agent`, docs/request-coding-agent-backend
 commands the sfx-website design coding-agent names. A conversation lives in the identity database as the caller's own
 retained runs of these commands: each run command answers one occurrence, agent-occurrence.v1, which the host stores
 with the run's completion (evidence.run_completion.output_json) under the principal who admitted it. The reads fold a
-caller's occurrences back through declarations/31-agent-conversations.identity.sql, so a caller reads only their own.
+caller's occurrences back with the statements in declarations/31-agent-conversations.identity-reads.sql, sent through
+the declared sql-database-reader, so a caller reads only their own. Nothing is installed in the database.
 
     python tools/build-agent-catalog.py
 
@@ -32,6 +33,20 @@ WORDS = 8000
 SAID = 2000                       # the most of a provider's own words or result a line carries; more stays in the run
 ATTACHMENT_BYTES = 524288         # the largest file kept, in bytes
 ATTACHMENT_TEXT = 699052          # its base64 length: 4 * ceil(524288 / 3)
+READS = ROOT / 'declarations' / '31-agent-conversations.identity-reads.sql'
+
+
+def statement(name):
+    """The identity read a `-- read: <name>` line opens, to the next one, without its full-line comments."""
+    reads, current = {}, None
+    for line in READS.read_text(encoding='utf-8').splitlines():
+        if line.startswith('-- read: '):
+            current = reads.setdefault(line[len('-- read: '):].strip(), [])
+        elif current is not None and line.strip() and not line.lstrip().startswith('--'):
+            current.append(line)
+    if not reads.get(name):
+        raise ValueError('AGENT_IDENTITY_READ_MISSING: ' + name)
+    return '\n'.join(reads[name])
 
 
 def parse_json(value):
@@ -105,8 +120,7 @@ def list_conversations():
               'list-agent-conversations-request.v1', 'agent-conversation-list.v1')
     page = answered()
     g.scenario(c, 'list-agent-conversations-request.v1', 'agent-conversation-list.v1', [
-        g.sej(c, 'prepare', sql('SET NOCOUNT ON; EXEC evidence.list_agent_conversations @input = @input;',
-                                obj(principalId=ref('principalId'), limit=lit(200)))),
+        g.sej(c, 'prepare', sql(statement(c), obj(principalId=ref('principalId'), limit=lit(200)))),
         g.port(c, 'read', 'generic-capability-invocation.v1', INVOKE),
         g.sej(c, 'answer', let(
             when(is_kind(ref('conversations', 'page'), 'array'),
@@ -118,7 +132,7 @@ def list_conversations():
         c, '/conversations', ['conversations'], 'agent-conversation-list.v1',
         "The caller's coding agent conversations, most recently changed first: each one's title, project, pin, "
         "archive, whether its work goes on and when it last changed, read from the caller's own retained runs of "
-        "the agent's commands in the identity database (evidence.list_agent_conversations).",
+        "the agent's commands in the identity database.",
         'agent.conversations', {})
 
 
@@ -166,10 +180,23 @@ def turn_lines():
                    value=when(is_kind(ref('value', 'entry'), 'string'), ref('value', 'entry'),
                               stringify(ref('value', 'entry'))))), ' · '))
     fulfilled = eq(p('objectiveFulfillment'), lit('FULFILLED'))
-    answer = fmt('{capability} answered {status}', capability=when(text(p('capabilityId')), p('capabilityId'),
-                                                                  lit('No capability')),
-                 status=when(text(p('childStatus')), p('childStatus'), when(text(p('status')), p('status'),
-                                                                            lit('nothing'))))
+    # A pursuit that failed answers {code, message} in place of objective-pursuit.v1.
+    failed = both(text(p('code')), no(text(p('objectiveFulfillment'))))
+    answer = when(text(p('capabilityId')),
+                  fmt('{capability} answered {status}', capability=p('capabilityId'),
+                      status=when(text(p('childStatus')), p('childStatus'),
+                                  when(text(p('status')), p('status'), lit('no status')))),
+                  when(text(p('status')), fmt('no capability was called; the pursuit {status}', status=p('status')),
+                       lit('no capability was called')))
+    failure = obj(
+        lineId=lit('done'), at=lit(0), kind=lit('done'),
+        words=let(when(matches(when(is_kind(var('why'), 'string'), var('why'), lit('')), r'[\s\S]*[.!?]'),
+                       fmt('Not done: the objective pursuit failed: {why}', why=var('why')),
+                       fmt('Not done: the objective pursuit failed: {why}.', why=var('why'))),
+                  why=bounded(p('message'), p('code'))),
+        object=lit(None), run=lit(None),
+        finish=obj(changed=lit([]), checked=lit([]),
+                   open=arr(fmt('The objective pursuit failed: {code}', code=p('code')))))
     done = obj(
         lineId=lit('done'), at=lit(0), kind=lit('done'),
         words=when(fulfilled, fmt('Done: {answer}.', answer=answer),
@@ -194,8 +221,9 @@ def turn_lines():
                                                lit('not verified')),
                               disposition=when(text(p('pursuitDisposition')), p('pursuitDisposition'),
                                                lit('no disposition')))))))
-    return let({'op': 'flat-map', 'from': arr(calls, reasons, shown, said, arr(done)), 'as': 'group',
-                'value': var('group')}, report=p('invocationResult.result.report'))
+    return let(when(failed, arr(failure),
+                    {'op': 'flat-map', 'from': arr(calls, reasons, shown, said, arr(done)), 'as': 'group',
+                     'value': var('group')}), report=p('invocationResult.result.report'))
 
 
 def read_conversation():
@@ -214,7 +242,7 @@ def read_conversation():
         lines=each(items(s('occurrence.turn.lines')), 'line',
                    merge(var('line'), obj(at=s('seconds'), run=s('runId')))))
     g.scenario(c, 'read-agent-conversation-request.v1', 'agent-conversation.v1', [
-        g.sej(c, 'prepare', sql('SET NOCOUNT ON; EXEC evidence.read_agent_conversation @input = @input;',
+        g.sej(c, 'prepare', sql(statement(c),
                                 obj(principalId=ref('principalId'), conversationId=ref('conversationId')))),
         g.port(c, 'read', 'generic-capability-invocation.v1', INVOKE),
         g.sej(c, 'answer', let(
@@ -233,7 +261,7 @@ def read_conversation():
         'agent-conversation.v1',
         "One of the caller's coding agent conversations whole: every turn, each line with the object it names and "
         "the run it rests on, read from the caller's own retained runs of the agent's commands in the identity "
-        "database (evidence.read_agent_conversation). A conversation the caller has no message in answers 404 "
+        "database. A conversation the caller has no message in answers 404 "
         "AGENT_CONVERSATION_NOT_FOUND.",
         'agent.conversation', {'conversationId': '$path.conversationId'})
 
@@ -314,7 +342,7 @@ def keep_attachment():
                   lit('AGENT_ATTACHMENT_MEDIA_TYPE_INVALID'),
              when(no(both(is_kind(q('content'), 'string'), longest(q('content'), ATTACHMENT_TEXT))),
                   lit('AGENT_ATTACHMENT_CONTENT_INVALID'), lit(None))))))
-    work = sql('SET NOCOUNT ON; EXEC evidence.digest_agent_attachment @input = @input;', obj(content=q('content')))
+    work = sql(statement('digest-agent-attachment'), obj(content=q('content')))
     digest = let(var('parsed'), parsed=when(is_kind(ref('result.value', 'done'), 'string'),
                                             lookup(parse_json(ref('result.value', 'done')), lit('value')),
                                             ref('result.value', 'done')))

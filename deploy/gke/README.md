@@ -19,9 +19,9 @@ and its bootstrap pin is
 record is `docs/sla/ledger/2026-12-06-release-integrity-072aceb0.json`.
 Staging was down for at most 109 s while the Recreate strategy swapped the
 Pod. Attempt `d6683054-6e5b-48a1-a1b1-834fa891a3fa` is `ACCEPTED`, with T1
-through T9 `PASSED`. The active catalog is
+through T9 `PASSED`. The active catalog was then
 `sha256:329cf3c858cd52e2f96b3aed0b79a0264b6815465214aafdefc4caa593465931`,
-generation 19's capabilities and `submit-ontology-change-set`. The operator's
+generation 20: generation 19's capabilities and `submit-ontology-change-set`. The operator's
 submission `ebf1ac9b-2f04-1524-de34-cdd9d8153e81` ran on the governed queue
 and answered `SUBMITTED`, its writer's receipt `COMMITTED`
 (`docs/gke-staging-2026-12-06/submit-ontology-change-set-runs.json`).
@@ -33,6 +33,28 @@ back to generation 19 two minutes later and the preview withdrawn. The role
 stays `platform`, because no declared writer restores it
 (`features/governed-estate-change.feature`, finding
 `nested-declared-change-commits`).
+
+On 2026-12-08 and 09 the platform session published the coding agent's
+commands (`features/coding-agent-conversations.feature`,
+`tools/build-agent-catalog.py`) to the catalog, on this revision, with no image
+change. Each generation is the previous one's complete catalog with the agent's
+documents as the tool wrote them; every activation's fixtures held:
+
+| Generation | Catalog | Publish run | Activation run | What changed |
+|---|---|---|---|---|
+| 21 | `sha256:b48c6b12…` | `7aa226f7-64f7-9f38-5540-58a73f425cd3` | `453ee188-6bd3-f0d9-b1dc-cb4c83821947` | the eight agent capabilities and their two read operations |
+| 22 | `sha256:7a3fde74…` | `af1aa411-8a5c-4d85-d1f9-4b62b0b2c3a9` | `abdaba90-353a-dbaf-bd84-870740efd51d` | a turn says its pursuit's result as its members |
+| 23 | `sha256:7aed7fc6…` | `7690f346-2f3a-1f2f-63be-863312213d87` | `225f702f-0976-54b3-c3ca-fa4fecf22b47` | the reads send their statements instead of `EXEC` of procedures the identity database does not hold |
+| 24 | `sha256:8c0f8a1cd3118615eddc8064dfc78ea9ab76ad1fd93ce5f804e97a42100dad03` | `3b97aa3a-b47c-c4c8-5928-9d434424e8af` | `2b9263fc-38f8-4d58-6724-da188e44d634` | a pursuit that fails ends its turn saying why |
+
+Generation 24 is active. Around 2026-12-09T00:58Z, while generation 22 was
+active, five catalog operations in a row (`/conversations`, `/ontology/reviews`,
+`/content/sites`, `/estate-execution/scopes` and one conversation) answered 404
+`OPERATION_NOT_DECLARED`. Two minutes later the same routes answered from the
+catalog again. The pointer had not moved, and `catalog_snapshot.py`, run in the Pod
+under its own identity, read generation 22 whole. The readers fall back to
+bootstrap when a refresh finds the catalog invalid, or when no refresh has
+succeeded for `staleSeconds`. Which happened was not established.
 
 Deployment revision 11 used image
 `sha256:be27e6d0e62b0aaba6ffbc0b27f80eb3ae83127c47a475b60830a89a531b0144`,

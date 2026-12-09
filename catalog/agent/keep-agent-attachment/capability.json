@@ -700,7 +700,7 @@
                 },
                 "statement": {
                  "op": "literal",
-                 "value": "SET NOCOUNT ON; EXEC evidence.digest_agent_attachment @input = @input;"
+                 "value": "SET NOCOUNT ON;\nDECLARE @content varchar(max) = (SELECT content FROM OPENJSON(@input) WITH (content varchar(max) '$.content'));\nDECLARE @bytes varbinary(max) = NULL;\nBEGIN TRY\n    IF @content IS NOT NULL AND LEN(@content) > 0 AND @content NOT LIKE '%[^A-Za-z0-9+/=]%'\n        SET @bytes = CAST(N'' AS xml).value('xs:base64Binary(sql:variable(\"@content\"))', 'varbinary(max)');\nEND TRY\nBEGIN CATCH\n    SET @bytes = NULL;\nEND CATCH;\nSELECT (\n    SELECT CASE WHEN @bytes IS NULL THEN NULL\n                ELSE N'sha256:' + LOWER(CONVERT(nvarchar(64), HASHBYTES('SHA2_256', @bytes), 2)) END AS digest,\n           CASE WHEN @bytes IS NULL THEN NULL ELSE DATALENGTH(@bytes) END AS size\n    FOR JSON PATH, WITHOUT_ARRAY_WRAPPER, INCLUDE_NULL_VALUES\n) AS value;"
                 },
                 "resultColumn": {
                  "op": "literal",
@@ -1144,7 +1144,7 @@
    "event_id": "keep-agent-attachment-requested",
    "responsibility": "Keep a file once as the person's, named by the SHA-256 of its bytes, once its bytes are measured to be the file it names.",
    "outcome_id": "keep-agent-attachment-outcome",
-   "scenario_definition_digest": "CPRPhOo/WV69Pfrn1iBV1WMDhQiCsJH043jBRRqL+E4="
+   "scenario_definition_digest": "z4EF6SE4xNGLW269jd7Srqb4fs9J8AvwZXdl7cDcPHo="
   }
  ]
 }
