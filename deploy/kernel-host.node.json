@@ -11,5 +11,8 @@
     "module": "languages/typescript/runtimes/node/linux-secret-service-credential-store-provider.mjs",
     "export": "createLinuxSecretServiceCredentialStoreRealization"
   },
-  "providerAuthorityPath": "../../providers/host-provider-authority.node.json"
+  "providerAuthorityPath": "../../providers/host-provider-authority.node.json",
+  "resident": {
+    "maximumEnvelopeLineBytes": null
+  }
 }

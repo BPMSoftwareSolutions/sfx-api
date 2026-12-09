@@ -239,15 +239,43 @@ Feature: The host is a facade
       # host/serve.py:731-735 answers every do_<method> with the same handler.
 
     @status:not-built
-    @finding:misaligned
     @provider:serve-http-request
-    Scenario: A body is read up to the declared byte cap
-      When a request's body is longer than the interface's requestByteCap, or is sent chunked
-      Then the facade reads no more of it
-      And the client receives the ingress's declared refusal
-      # sidefx-api-interface.v1 declares limits.requestByteCap 16777216. host/serve.py:738-739 reads as many bytes as
-      # Content-Length says, with no bound, and takes a chunked body's bytes as the next request on the connection.
-      # 3584e29 refused a body over bodyByteCap with 413; b12a7e5 removed the bound.
+    Scenario: A request is answered whatever its length and its characters
+      When a client sends a request whose envelope line holds characters of more than one UTF-8 byte
+      Then its kernel reads the line to its end, at any length, and the client receives what the ingress answers
+      # The owner, 2026-12-09: "We don't want these limits on our requests. We will be handling large requests."
+      # On revision 12 a C# kernel never answered such a line when its length modulo 65536 fell between D+1 and 4095
+      # bytes, D being its multi-byte characters' extra bytes. SDA ResidentDelivery.cs (c919dab7) read Console.In 65536
+      # characters at a time. Under it, the StreamReader decoded past the caller's buffer, kept the rest with its LF and
+      # read standard input again, and the host writes nothing more until the kernel answers. The kernel's own 195 s
+      # timer never started. At 198 s the host logged KERNEL_TIMEOUT and the client received 502 KERNEL_DELIVERY_FAILED.
+      # On 2026-12-09 a 406,100-byte publish-host-capabilities submission of generation 26's documents hung at 15:39:57
+      # and 15:44:31 UTC, signed in and not; one of 400,100 bytes was answered. The kernel holding it had read 461,382
+      # bytes and used no CPU afterwards (/proc/<pid>/io and stat). It was not a size limit: a band of about 4 KB recurs
+      # every 64 KiB, so a short request can fall in one, and every C# kernel (request kernels, workers, bridges and the
+      # publisher) read its input this way. Java's, Python's and Node's readers return what the input holds, so they do not hang.
+      # SDA 87fb0734 (resident delivery R8) reads the kernel's own standard input as bytes and splits on LF. Its
+      # conformance replays lines in the band against a pipe that fails any read past the written line.
+
+    @status:not-built
+    @provider:serve-http-request
+    Scenario: The transport bounds no request; the capability catalogue's declarations do
+      Given every kernel's boot configuration declares resident.maximumEnvelopeLineBytes null
+      When a request's envelope line is longer than 8 MiB
+      Then its kernel reads it whole, and the client receives what the ingress answers
+      And a request is refused for its size only where a capability declares a bound in the catalogue, which a
+        publication changes without a redeploy
+      # The owner, 2026-12-09: "We need the capability catalogue declarations to determine limits so that limits are
+      # configurable without redeploy." deploy/kernel-host*.json. Under SDA R8, a kernel whose host declares no bound keeps
+      # 8 MiB, and null bounds no line. Before SDA 87fb0734, every kernel refused a line over 8 MiB with INPUT_TOO_LARGE,
+      # a bound written in its code. A catalogue bound: keep-agent-attachment refuses a file over 524288 bytes with
+      # AGENT_ATTACHMENT_TOO_LARGE (tools/build-agent-catalog.py ATTACHMENT_BYTES).
+      # This replaces the not-built "A body is read up to the declared byte cap", which took serve-api-request's
+      # limits.requestByteCap 16777216. That cap is in the image's bootstrap bundle, not the catalogue, so only a
+      # redeploy changes it. Nothing reads it.
+      # The facade still reads the whole body into memory before a kernel sees it (host/serve.py), so the Pod's 8 GiB
+      # holds the largest request that no declaration bounds. A chunked body is still taken as the next request on the
+      # connection.
 
     @status:not-built
     @finding:fallback
@@ -459,6 +487,8 @@ Feature: The host is a facade
       # evidence) saw the escaped line refused INPUT_TOO_LARGE with exit 2 and the UTF-8 line answered. T4 through the
       # deployed run API is the check. A lone surrogate has no UTF-8 form, so an envelope holding one is written escaped,
       # as every envelope was before.
+      # Once the kernels declare no line bound ("The transport bounds no request"), no kernel refuses such a line. The
+      # facade's LINE remains the size of the run.events calls in the next scenario.
 
     @status:installed
     @provider:project-api-run-events

@@ -9,5 +9,8 @@
   "credentialStoreRealization": {
     "providerProfileId": "linux-secret-service-credential-store-provider"
   },
-  "providerAuthorityPath": "../../providers/host-provider-authority.python.json"
+  "providerAuthorityPath": "../../providers/host-provider-authority.python.json",
+  "resident": {
+    "maximumEnvelopeLineBytes": null
+  }
 }

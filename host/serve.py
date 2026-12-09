@@ -64,8 +64,8 @@ CONTRACT = 'sfx-api-host-directive.v1'
 SETTINGS = 'read-api-host-configuration'
 OBSERVATION = 'SFX_OBSERVATION '
 FRAMES = ('observation-stream-opened.v1', 'observation-stream-closed.v1')
-# The UTF-8 bytes of one envelope line a kernel reads before its newline; it refuses a longer line INPUT_TOO_LARGE and
-# exits (SDA ResidentDelivery.MaximumEnvelopeLineBytes, and each other language's resident line).
+# The UTF-8 bytes of the envelope line of one run.events call (fitting). The kernels declare no line bound of their own
+# (deploy/kernel-host*.json resident.maximumEnvelopeLineBytes null, SDA resident delivery R8).
 LINE = 8 * 1024 * 1024
 settings = None
 
