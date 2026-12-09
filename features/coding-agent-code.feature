@@ -17,7 +17,7 @@
 #
 # Status tags:
 #   @status:proven         ran on staging through the API, and the run is cited
-#   @status:installed      the active catalog holds it (generation 28), and tools/tests/test_agent_code.py evaluates
+#   @status:installed      the active catalog holds it (generation 29), and tools/tests/test_agent_code.py evaluates
 #                          each step's SEJ on the answers staging's capabilities gave
 #                          (tools/tests/evidence/read-code-into-circuit); no run on staging has taken that path yet
 #   @status:not-built      the owner's direction requires it; nothing implements it yet
@@ -50,6 +50,11 @@ Feature: A code file the person attaches is read into a capability circuit, as a
   read-code-into-circuit declared with Declare the steps, and read-agent-conversation and list-agent-conversations
   revised with Revise its steps. Each document is byte for byte as tools/build-agent-catalog.py writes it. The
   publication was 467,507 characters, answered once staging revision 13 read each envelope line to its LF.
+
+  The retry was published from the installed desktop app (0.2.3, built from platform 6db7010) as catalog generation
+  29@1c555ccb (publish run 755f8651-96a1-df8b-a8b8-a7184c629310, activate run 31f57cd9-ca69-be32-611d-3a99f616935a,
+  2026-12-09): read-code-into-circuit's steps revised with Revise its steps, byte for byte as built, and the other 43
+  documents and 32 routes as in 28. The publication was 492,402 characters.
 
   Rule: The file is measured before anything is asked of it
 
@@ -148,34 +153,54 @@ Feature: A code file the person attaches is read into a capability circuit, as a
 
   Rule: The model is asked once more when its answer holds no reading
 
-    @status:installed
+    Published as generation 29 (above). Generation 28's run 422ebce1-9928-a396-892b-7cf0bf8bcfbf is why: ask-model's
+    provider exchange completed in 82 s, then its ask-model.normalize step failed, and the run answered no disposition:
+    REFUSED, AGENT_CODE_UNREAD, detail MODEL_RESPONSE_UNREAD, in 139 s. The owner asked for the retry the same day.
+
+    @status:proven
     @capability:read-code-into-circuit
     Scenario: A reading the model gave is kept without asking the model again
       When ask-model answers MODEL_RESPONSE_OBTAINED with a reading
       Then the model is asked once, and the file is not read again
       And what the answer reads of the model's answer is carried on through the estate database's echo
+      # Generation 29, sent from the installed desktop app (0.2.3, built from platform 6db7010) with
+      # earnings_quality.py, 2026-12-09: run 6e48fd54-18bb-5ac1-9470-1f0b645217de. Its nested invocations were
+      # measure (sql-database-reader), read (ask-model, exchange 30.8 s), then remeasure and reread through the echo,
+      # 0.27 s apart, with no second ask-model. KEPT as conversation b12599bb-38ac-469f-9dc9-ba962ae1eae3: 17 lines,
+      # 68 lines read, 24 constructs, the file coloured as Python and its circuit drawn, nothing faded.
 
-    @status:installed
+    @status:proven
     @capability:read-code-into-circuit
     Scenario: A model whose answer holds no reading is asked once more
       When ask-model answers no reading: no disposition, a disposition other than MODEL_RESPONSE_OBTAINED, or no
         reading object with a capability and an entry
       Then the file goes to the estate database again as it went the first time
       And the model is asked again as it was asked the first time, under request id read-code-<message id>-again
-      And a reading it gives then is kept as the first would have been
-      # Why: generation 28, sidefx-web-staging, 2026-12-09, run 422ebce1-9928-a396-892b-7cf0bf8bcfbf. ask-model's
-      # provider exchange completed in 82 s, and then its ask-model.normalize step failed. The run answered no
-      # disposition and completed REFUSED, AGENT_CODE_UNREAD, detail MODEL_RESPONSE_UNREAD, in 139 s; the page gave
-      # the message and the file back. The run's events keep no reason for the failure. The same request sent twice
-      # later that day was read both times. The owner asked for the retry the same day.
+      # Generation 29, sidefx-web-staging, 2026-12-09: run a059cb59-97f0-ec1e-5b2d-2e0ec837af5e. read asked ask-model,
+      # whose exchange completed in 75.4 s and whose normalize step failed. remeasure then sent the file to the estate
+      # database, which answered READ, and reread asked ask-model again (exchange 74.6 s). The events keep the
+      # invocations, not the request id.
 
     @status:installed
+    @capability:read-code-into-circuit
+    Scenario: A reading the model gives when asked again is kept as the first would have been
+      When ask-model answers no reading, and a reading when asked again
+      Then the run completes KEPT with the occurrence a first reading would have given
+
+    @status:proven
     @capability:read-code-into-circuit
     Scenario: A model that gives no reading twice is refused, saying why the second time
       When ask-model answers no reading when asked, and none when asked again
       Then the model is not asked a third time
       And the run completes REFUSED with code AGENT_CODE_UNREAD and the second disposition as its detail, or
         MODEL_RESPONSE_UNREAD when it answered none
+      # Run a059cb59 (above): normalize failed on both asks, no third ask-model was invoked, and the run completed
+      # REFUSED, AGENT_CODE_UNREAD, detail MODEL_RESPONSE_UNREAD, in 176 s. The web page gave the message and the file
+      # back. The events keep no reason for either failure.
+      # Every code reading on staging so far, by its ask-model exchange: the exchanges that completed in 28-31 s were
+      # normalized (2a764770 28.3 s, 63b79616 29.2 s, 6e48fd54 30.8 s), and those that took 75-82 s failed in normalize
+      # (422ebce1 81.7 s; a059cb59 75.4 s and 74.6 s). The long answers fail; ask-model and its normalize statement are
+      # the estate's.
 
     @status:installed
     @capability:read-code-into-circuit
