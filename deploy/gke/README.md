@@ -6,7 +6,38 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 
 ## Host catalog
 
-Deployment revision 13 (Kubernetes revision 15) uses image
+Deployment revision 14 (Kubernetes revision 16) uses image
+`sha256:c29d07683e88a042c120da50cdf2e809f267a6b343231838e09876ef6b1dce5d`,
+built from `721e72b`, whose image files are `5c6a122`'s. It is revision 13's
+host with four kernels installed from SDA `5ce17387` (branch
+`fix/resident-line-reader-release`, on `87fb0734`). Only the Python kernel's
+code changed (`70073d23`). Its resident session kept an estate connection the
+network had dropped while it idled, so every later run on the Python worker
+and bridge failed with `08S01` until the processes were replaced. A connection
+the driver reports lost, or one that cannot roll back, is now closed and never
+served again. An envelope whose idle connection was dropped begins on a fresh
+one (SDA `docs/request-resident-kernel-delivery.md`, "Lost connection"). The
+other three kernels were reinstalled from the same commit because staging takes
+one SDA revision for all four. Java and Node keep their artifact digests, and
+C#'s (`18703c67`) changes only by the commit its build embeds. Its deployed
+host files digest is
+`sha256:2a765e678b04731a266e81858217c29b40bc6fb22ef17cba38ac5188054e3a74`,
+its bootstrap pin is
+`sha256-base64:BrYeRYNH6CRzwflCwNIT8oShedtqLE/Qfa7FBbftEN0=` and its hosted
+profile is
+`sha256:e12efb777a9b171e6c9e632af8acc07c2dc5566a77dc4c2f8f86d0f7f59bdc21`.
+Its release record is
+`docs/sla/ledger/2026-12-09-release-integrity-c29d0768.json`. Staging was
+down for about 2 min while the Recreate strategy swapped the Pod (applied
+23:53:28 UTC, Pod ready by 23:55:22). Attempt
+`e32ae784-cad0-4b1f-803c-2914a3933b03` is `ACCEPTED`, with T1 through T9
+`PASSED` and its delivery proof `FULFILLED` (`docs/gke-staging-2026-12-09`).
+An earlier attempt, `8e8fe921-043f-44d5-8839-1a4cd3dedfe1`, started 66 s
+after the Pod was ready. It answered `ACCEPTANCE_CLIENT_FAILED` 503 and reads
+back `FAILED`. The fix's live proof is the first Python run after an idle gap,
+which has not happened yet.
+
+Deployment revision 13 (Kubernetes revision 15) used image
 `sha256:56f3b033070c251828237b683f905e036568d74491401d6ea19204d4cac4127c`,
 built from `5c6a122`. It is revision 12's host with four kernels built from
 SDA `87fb0734` (branch `fix/resident-line-reader-release`, on `c919dab7`),

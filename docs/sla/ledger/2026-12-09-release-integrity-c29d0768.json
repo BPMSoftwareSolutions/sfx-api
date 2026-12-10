@@ -1,0 +1,61 @@
+{
+ "schema": "sfx-api.sli-observation.v1",
+ "observationId": "baseline:2026-12-09-release-integrity-c29d0768",
+ "eventId": "release:sha256:c29d07683e88a042c120da50cdf2e809f267a6b343231838e09876ef6b1dce5d",
+ "catalogueVersion": "1.0",
+ "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+ "environment": {
+  "name": "staging",
+  "apiOrigin": "https://api-staging.sidefx.io"
+ },
+ "hostBuild": {
+  "sourceCommit": "721e72b",
+  "imageDigest": "sha256:c29d07683e88a042c120da50cdf2e809f267a6b343231838e09876ef6b1dce5d",
+  "bundlePin": "BrYeRYNH6CRzwflCwNIT8oShedtqLE/Qfa7FBbftEN0=",
+  "kernelDigest": {
+   "csharp": "sha256:18703c672293af55c5e4d4f1c964fb52a76b428738b3a44cd215c1d9ffdafbd8",
+   "node": "sha256:de2e229605032e7e92897d2d0babdfff4c9e31b225f73e4c9bd27a0464f69d59",
+   "python": "sha256:70073d238c2861774350c662060132a74a7a7749718abd104c208eae83805d95",
+   "java": "sha256:94f860660a30ee14757109ba84dfa0eac975befe03d4f09e33a998383e81910c"
+  },
+  "hostFilesDigest": "sha256:2a765e678b04731a266e81858217c29b40bc6fb22ef17cba38ac5188054e3a74"
+ },
+ "slo": "release-integrity",
+ "source": "release-record",
+ "subject": "GKE staging Deployment revision 14 (Kubernetes revision 16): the Python kernel's resident session never serves a lost estate connection again (SDA 5ce17387)",
+ "observedAt": "2026-12-09T23:53:28Z",
+ "recordedAt": "2026-12-10T00:06:00Z",
+ "good": 1,
+ "bad": 0,
+ "excluded": 0,
+ "evidence": [
+  "deploy/gke/README.md",
+  "docs/gke-staging-2026-12-09/acceptance-e32ae784-receipt.json",
+  "docs/gke-staging-2026-12-09/acceptance-e32ae784-readback.json",
+  "docs/gke-staging-2026-12-09/acceptance-e32ae784-delivery-proof.json",
+  "docs/gke-staging-2026-12-09/acceptance-8e8fe921-readback.json",
+  "scenario-driven-architecture@5ce17387:docs/request-resident-kernel-delivery.md"
+ ],
+ "qualification": {
+  "status": "unverified",
+  "reason": "Routes this release did not change were not probed again. The release changes only the Python kernel's resident session; acceptance runs the Python lane (its language probe and the crossing). The fixed path, a Python envelope whose connection was dropped while it idled, is proven by SDA's session tests and not yet observed on staging. Its live proof is the first Python run after an idle gap of about an hour, which on revision 13 answered 08S01 (runs 704d04aa, 38e6712d and 0804594e). api-availability's measurement is not built (docs/sla/slo-catalogue.json), and no availability samples were taken during the swap. deploy/gke/staging.yaml's image reference was changed after the build and is committed with this record.",
+  "evidence": [
+   "docs/sla/slo-catalogue.json"
+  ]
+ },
+ "detail": {
+  "build": "Four kernels installed from SDA 5ce17387 (fix/resident-line-reader-release, on 87fb0734), because tools/stage-hosted-kernels.py refuses installs from different SDA revisions: C# cs14 (18703c67, cs13's source; its build embeds the commit), Python py14l (70073d23, linux-site on PYTHONPATH; only resident_session.py differs from d92cf5de), Java java14 and Node in WSL (94f86066 and de2e2296, revision 13's artifact digests); each manifest sourceState clean, with revision 13's vault roster. Base build context image17 prepared from 721e72b by tools/prepare-hosted-image.ps1; its image files are 5c6a122's (only deploy/gke, tools/agent_code.py and catalog/agent changed since, none of them in the image). deploy/gke layer; tag sfx-api:r14-lost-connection. Before it was applied, the vault release program's imports and the fixed resident session passed in the image's Python root, the Python kernel read sfx-kernel-host.json with maximum_envelope_line_bytes None, and tools/test-hosted-languages.sh (csharp, node, python, java, the crossing and the language refusal) passed with the checks published as tests15. SDA Python suite on 5ce17387 before the build: 862 passed, including four session tests written first (three failed on 87fb0734).",
+  "timeline": [
+   "23:52 in-flight check: list-retained-runs answered no runs; the facade's log had no line in the last 60 minutes; sfx-platform-26, the session running on staging, was told and held its runs",
+   "23:53:28 kubectl apply: image and SFX_API_IMAGE_DIGEST set together; the Recreate strategy stops revision 13's Pod",
+   "23:54:05 Pod sfx-api-59b7f7f77-vnpb6 created",
+   "23:55:22 Pod ready, no restarts; both python kernels run 70073d23",
+   "23:56:28 acceptance attempt 8e8fe921 dispatched, 66 s after ready; at 23:59:26 it answered 503 ACCEPTANCE_CLIENT_FAILED (stage execution) and reads back FAILED with no receipt; the facade logged no kernel timeout or exit",
+   "00:01:12 acceptance attempt e32ae784 executed"
+  ],
+  "outage": "about 114 s, 23:53:28 to 23:55:22 (Pod ready), from the Recreate strategy; not sampled.",
+  "cause": "none",
+  "acceptance": "Attempt e32ae784-cad0-4b1f-803c-2914a3933b03 ACCEPTED, executed at 00:01:12 on 2026-12-10, T1 to T9 PASSED, delivery proof FULFILLED (run b227e2e0-bf8e-b6a8-ef6d-a6deb85a4e8d); its receipt names this image, bundle pin, host files and the four kernels. Attempt 8e8fe921-043f-44d5-8839-1a4cd3dedfe1 is FAILED: ACCEPTANCE_CLIENT_FAILED is the acceptance client's code for a collection that did not complete, and it answered 178 s after it was dispatched to a Pod 66 s old, past the acceptance's 150 s budget (budgetMs in accept-hosted-execution-profile). It was not diagnosed further; the README records the same answer on revision 5, followed by an accepted attempt.",
+  "rollback": "sha256:56f3b033070c251828237b683f905e036568d74491401d6ea19204d4cac4127c, not used"
+ }
+}
