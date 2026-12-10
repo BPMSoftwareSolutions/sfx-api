@@ -79,14 +79,43 @@ def test_each_identity_read_is_a_statement_that_needs_nothing_installed(name):
     assert statement.rstrip().endswith('AS value;')
 
 
-def run(capability, request, outcome):
+def turn_read(name):
+    """The statement a `-- read: <name>` line opens in the turn's estate reads, as the reader is sent it."""
+    lines, reading = [], False
+    for line in (REPO / 'declarations/34-agent-turn.estate-reads.sql').read_text(encoding='utf-8').splitlines():
+        if line.startswith('-- read: '):
+            reading = line == '-- read: ' + name
+        elif reading and line.strip() and not line.lstrip().startswith('--'):
+            lines.append(line)
+    return '\n'.join(lines)
+
+
+# The estate as the pin read finds it: each capability it declares at the revision its current model selects.
+PINS = {'resolve-equity-market-price-evidence-v2': {'revision': 3, 'digest': 'sha256:' + '5b' * 32},
+        'generate-executive-financial-report': {'revision': 7, 'digest': 'sha256:' + '7e' * 32}}
+
+
+def pinned(request):
+    """What sql-database-reader answers the pin read: a pin for each ID the estate declares, and the carry as given."""
+    return {'value': {'pins': [{'id': i, **PINS[i]} for i in sorted(set(request['ids'])) if i in PINS],
+                      'carry': request['carry']}}
+
+
+def run(capability, request, outcome, pins=pinned):
     """A two-step run command: the check, the fold of its zero or one invocations, each answered by outcome(element),
-    and the answer."""
+    where the command pins what its work names the estate's read of the pins, and the answer."""
     state = sej(capability, capability + '.check', request, request)
     fold = port(capability, capability + '-work.work')
     assert fold['kind'] == 'for-each' and fold['maximumIterations'] == 1 and fold['collectionValuePath'] == '/work'
     results = [{**element, 'result': outcome(element)} for element in state['work']]
-    return state, sej(capability, capability + '-work.answer', results, state)
+    graph = document(capability)['graphSource']
+    if not any(o['operationId'] == capability + '-work.pin' for a in graph['executionAuthorities'] for o in a['operations']):
+        return state, sej(capability, capability + '-work.answer', results, state)
+    pin = sej(capability, capability + '-work.pin', results, state)
+    assert pin['executionTarget'] == 'sql-database-reader'
+    assert pin['dispatchRequest']['dataSource'] == 'sfx-estate-database'
+    assert pin['dispatchRequest']['statement'] == turn_read('pin-turn-objects')
+    return state, sej(capability, capability + '-work.answer', {**pin, 'result': pins(pin['dispatchRequest']['input'])}, state)
 
 
 PURSUIT = {
@@ -129,12 +158,43 @@ def test_a_message_starts_a_conversation_named_by_its_message_and_works_its_turn
     assert kinds == [('call-0', 'did'), ('why-0', 'say'), ('result', 'say'), ('done', 'done')]
     assert turn['lines'][0]['words'] == 'Called resolve-equity-market-price-evidence-v2: EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED'
     assert turn['lines'][0]['object'] == {'kind': 'capability', 'id': 'resolve-equity-market-price-evidence-v2',
-                                          'revision': None, 'digest': None}
+                                          'revision': 3, 'digest': 'sha256:' + '5b' * 32}
+    assert turn['lines'][-1]['object'] == turn['lines'][0]['object'], 'the answer names the same revision'
     assert turn['lines'][2]['words'] == 'currency USD · marketState CLOSED · observedPrice 450 · symbol MSFT'
     done = turn['lines'][-1]
     assert done['finish'] == {'changed': [], 'checked': ['The objective is FULFILLED, by OUTCOME_CONTRACT'], 'open': []}
     assert occurrence['pursuit'] == {'status': 'RETURNED', 'disposition': 'ANSWERED', 'fulfillment': 'FULFILLED',
                                      'capabilityId': 'resolve-equity-market-price-evidence-v2'}
+
+
+def test_each_capability_a_turn_names_is_pinned_at_the_revision_the_estate_selects_and_one_it_does_not_declare_is_not():
+    asked = []
+    def pins(request):
+        asked.append(request)
+        return pinned(request)
+    pursuit = {**PURSUIT, 'turns': [*PURSUIT['turns'], {'turn': 2, 'action': 'CALL', 'capability': 'not-declared-here',
+                                                        'status': 'DONE'}]}
+    _, occurrence = run('send-agent-message', message(), lambda element: pursuit, pins)
+    assert asked[0]['ids'] == ['resolve-equity-market-price-evidence-v2', 'not-declared-here',
+                               'resolve-equity-market-price-evidence-v2']
+    objects = {line['lineId']: line['object'] for line in occurrence['turn']['lines'] if line['object']}
+    assert objects['call-1'] == {'kind': 'capability', 'id': 'not-declared-here', 'revision': None, 'digest': None}
+    assert objects['call-0']['revision'] == 3
+
+
+def test_a_turn_whose_pins_cannot_be_read_keeps_its_lines_unpinned():
+    _, occurrence = run('send-agent-message', message(), lambda element: PURSUIT,
+                        lambda request: {'value': {'pins': None, 'carry': request['carry']}})
+    assert occurrence['status'] == 'KEPT'
+    assert occurrence['turn']['lines'][0]['object']['digest'] is None
+
+
+def test_the_pin_read_is_a_statement_that_needs_nothing_installed():
+    statement = turn_read('pin-turn-objects')
+    assert statement.startswith('SET NOCOUNT ON;') and '@input' in statement and statement.rstrip().endswith('AS value;')
+    words = statement.upper()
+    for installs in ('CREATE ', 'ALTER ', 'GRANT ', 'DROP ', 'EXEC ', 'UPDATE ', 'MERGE ', 'DELETE '):
+        assert installs not in words, installs
 
 
 def test_a_report_is_shown_by_its_artifact_and_words_longer_than_a_line_stay_in_the_run():

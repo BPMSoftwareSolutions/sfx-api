@@ -20,7 +20,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from catalog_declarations import (  # noqa: E402
-    INVOKE, NAMESPACE, Graph, arr, both, each, either, entries, eq, first, fmt, gt, includes, is_kind, items, join,
+    INVOKE, NAMESPACE, Graph, arr, both, each, either, entries, eq, first, flat, fmt, gt, includes, is_kind, items, join,
     keep, length, let, lit, lookup, matches, merge, no, obj, ref, text, var, when)
 import agent_code  # noqa: E402
 
@@ -35,6 +35,7 @@ SAID = 2000                       # the most of a provider's own words or result
 ATTACHMENT_BYTES = 524288         # the largest file kept, in bytes
 ATTACHMENT_TEXT = 699052          # its base64 length: 4 * ceil(524288 / 3)
 READS = ROOT / 'declarations' / '31-agent-conversations.identity-reads.sql'
+TURN_READS = ROOT / 'declarations' / '34-agent-turn.estate-reads.sql'
 CODE_READS = ROOT / 'declarations' / '33-agent-code.estate-reads.sql'
 PROGRAM_KINDS = ['code', 'construct', 'call', 'sej', 'blueprint', 'built', 'parity', 'live']
 
@@ -72,11 +73,12 @@ def nullable(value, test):
     return either(is_kind(value, 'null'), test)
 
 
-def sql(statement, request):
-    """A read of the identity database through the declared sql-database-reader, its one JSON column answered."""
+def sql(statement, request, data_source='sfx-identity-database'):
+    """A read of the identity database (or the one named) through the declared sql-database-reader, its one JSON
+    column answered."""
     return obj(executionTarget=lit('sql-database-reader'), executionNamespace=lit(NAMESPACE),
                executionScenario=lit('sql-database-reader'), inputType=lit('json'),
-               dispatchRequest=obj(dataSource=lit('sfx-identity-database'), statement=lit(statement),
+               dispatchRequest=obj(dataSource=lit(data_source), statement=lit(statement),
                                    resultColumn=lit('value'), input=request))
 
 
@@ -140,7 +142,15 @@ def list_conversations():
 
 
 def capability_object(capability):
-    return obj(kind=lit('capability'), id=capability, revision=lit(None), digest=lit(None))
+    """A capability a line names, pinned at the revision and digest the turn read for it (bound as `pins`, the
+    pin-turn-objects read), so the line still opens onto what it named after later edits; unpinned when the estate
+    does not declare it."""
+    pin = var('pin')
+    return let(let(obj(kind=lit('capability'), id=var('named'),
+                       revision=when(is_kind(pin, 'object'), ref('revision', 'pin'), lit(None)),
+                       digest=when(is_kind(pin, 'object'), ref('digest', 'pin'), lit(None))),
+                   pin=first(items(var('pins')), 'held', eq(ref('id', 'held'), var('named')))),
+               named=capability)
 
 
 def bounded(value, otherwise):
@@ -304,6 +314,33 @@ def two_step(c, responsibility, request_contract, checks, work, answer):
     return g
 
 
+def pinned_step(c, responsibility, request_contract, checks, work, answer, named):
+    """A two-step run command whose work names capabilities: after the work, one read of the estate pins each one it
+    names (`named`, over the work's first invocation bound as `done`) at the revision the current model selects, and the
+    answer has the pins bound as `pins`. The work is carried through that read, as each step sees only the one before."""
+    g = Graph(c, responsibility, request_contract, OCCURRENCE)
+    state = g.contract(c + '-state.v1')
+    worked = c + '-work'
+    g.scenario(c, request_contract, state, [
+        g.sej(c, 'check', let(obj(request=ref(''), code=var('code'),
+                                  work=when(is_kind(var('code'), 'null'), arr(work), lit([]))),
+                              code=checks)),
+    ], False)
+    held = answered()
+    g.scenario(worked, state, OCCURRENCE, [
+        g.fold(worked, 'work', '/work', 'generic-capability-invocation.v1', 1, c + '-invocation.v1',
+               c + '-invocations.v1', INVOKE),
+        g.sej(worked, 'pin', let(sql(statement('pin-turn-objects', TURN_READS),
+                                     obj(ids=keep(named, 'named', text(var('named'))), carry=var('done')),
+                                     'sfx-estate-database'),
+                                 done=first(items(ref('')), 'element', lit(True)))),
+        g.port(worked, 'pins', 'generic-capability-invocation.v1', INVOKE),
+        g.sej(worked, 'answer', let(let(answer, done=ref('carry', 'held'), pins=items(ref('pins', 'held'))), held=held)),
+    ], True)
+    g.transition(c, worked, state)
+    return g
+
+
 def send_message():
     """send-agent-message: the message, and the turn it starts worked to its finish by the objective pursuit."""
     c = 'send-agent-message'
@@ -339,9 +376,15 @@ def send_message():
                   refused(c, 'AGENT_MESSAGE_INVALID', detail=ref('code', 'root'), messageId=lit(None)),
                   when(no(is_kind(pursuit, 'object')),
                        refused(c, 'AGENT_TURN_UNANSWERED', messageId=r('messageId')), kept))
-    g = two_step(c, 'Keep the person\'s message in its conversation and work the turn it starts to its finish through '
-                    'the objective pursuit, answering the turn as an occurrence of the conversation.',
-                 'send-agent-message-request.v1', checks, work, answer)
+    # Each capability the pursuit called, and the one it answered with, pinned at the revision the estate selects as
+    # the turn ends (pinned-lines): its lines then open onto those revisions by digest, whatever is edited later.
+    named = flat(arr(
+        each(items(ref('result.turns', 'done')), 'call', ref('capability', 'call')),
+        arr(ref('result.capabilityId', 'done'))), 'group', var('group'))
+    g = pinned_step(c, 'Keep the person\'s message in its conversation and work the turn it starts to its finish '
+                       'through the objective pursuit, each capability its lines name pinned at the revision the '
+                       'estate selects, answering the turn as an occurrence of the conversation.',
+                    'send-agent-message-request.v1', checks, work, answer, named)
     return finish(g, c), []
 
 
