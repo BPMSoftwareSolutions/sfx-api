@@ -65,7 +65,8 @@ Feature: A code file the person attaches is read into a capability circuit by it
   - 37@a0a55a99 (3db4ad1b-0314-f181-00cf-74a36b030994, 9b954efb-96b9-abe4-132f-3dcd73e24bb5): function nodes found by
     key before their text is joined. In a database at staging's collations this took the read from 91 s, idle on a
     memory grant, to 1.4 s;
-  - 38: a call on the function's own receiver bound as receiver.
+  - 38@4612cda8 (98aa3b28-cac4-2123-4169-c9af281167b6, 641706ee-5db0-e6d6-2816-2731ddde85a3): a call on the function's
+    own receiver bound as receiver.
 
   Before generation 34 (generations 28 to 33) the command sent the whole file to ask-model and took the model's
   reading as the program: constructs, bindings, steps and blueprint. That was AUT-DEBT-CODE-READING-001. Its record is
@@ -224,6 +225,11 @@ Feature: A code file the person attaches is read into a capability circuit by it
       # Run 1775cdaf (generation 36), circuit-runtime.js: KEPT in 84 s, 39 lines; derived by typescript@5.9.3 and
       # node-syntax-mappings.v1 1.0.0, inferred by source-reading-questions.v1 on deepseek/deepseek-v4-pro. The
       # platform's contract check found 0 problems, and maintenance's engine drew 175 groups.
+      # Generation 38, circuit-runtime.js sent from sfx-platform's coding agent page with "Read this into a circuit",
+      # 2026-12-10: sidefx-web-staging at platform 9aa6327, run 7b508616-8342-6f33-bbfd-e87afba4293a, and the desktop
+      # app from the same commit, run 469030b0-f4ef-3018-0181-51fda1d1b363. Each turn told 39 lines, coloured the file
+      # as JavaScript, drew the circuit (1 field, 66 steps, 2 outcomes) with nothing faded, and left open the 16
+      # dependencies to declare.
 
     @status:installed
     @capability:read-code-into-circuit
