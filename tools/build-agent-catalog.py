@@ -377,13 +377,13 @@ def send_message():
                   when(no(is_kind(pursuit, 'object')),
                        refused(c, 'AGENT_TURN_UNANSWERED', messageId=r('messageId')), kept))
     # Each capability the pursuit called, and the one it answered with, pinned at the revision the estate selects as
-    # the turn ends (pinned-lines): its lines then open onto those revisions by digest, whatever is edited later.
+    # the turn ends (pinned-lines): its lines then open onto those revisions by digest, whatever is edited later. The
+    # responsibility stays as published: the page's Revise its steps replaces only the steps.
     named = flat(arr(
         each(items(ref('result.turns', 'done')), 'call', ref('capability', 'call')),
         arr(ref('result.capabilityId', 'done'))), 'group', var('group'))
     g = pinned_step(c, 'Keep the person\'s message in its conversation and work the turn it starts to its finish '
-                       'through the objective pursuit, each capability its lines name pinned at the revision the '
-                       'estate selects, answering the turn as an occurrence of the conversation.',
+                       'through the objective pursuit, answering the turn as an occurrence of the conversation.',
                     'send-agent-message-request.v1', checks, work, answer, named)
     return finish(g, c), []
 

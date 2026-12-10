@@ -4058,7 +4058,7 @@
    "owning_capability_id": "send-agent-message",
    "input_id": "send-agent-message-request",
    "event_id": "send-agent-message-requested",
-   "responsibility": "Keep the person's message in its conversation and work the turn it starts to its finish through the objective pursuit, each capability its lines name pinned at the revision the estate selects, answering the turn as an occurrence of the conversation.",
+   "responsibility": "Keep the person's message in its conversation and work the turn it starts to its finish through the objective pursuit, answering the turn as an occurrence of the conversation.",
    "outcome_id": "send-agent-message-outcome",
    "scenario_definition_digest": "YnlBO6CRMtJ+xE8s1W5uaGatA9zL93ctxI2y6mMyR00="
   }
