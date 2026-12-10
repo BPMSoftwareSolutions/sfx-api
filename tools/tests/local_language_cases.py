@@ -1,6 +1,7 @@
 """Send authenticated loopback HTTP admissions through the packaged host and SDA runtimes.
 
-Arguments inside the image: SDA conformance runner fixture, published Tests executable and SDA observation-filter corpus.
+Arguments inside the image: SDA conformance runner fixture, published Tests executable, SDA observation-filter corpus
+and SDA's graph-execution-null-entering-input vector.
 The fixture supplies session lookup, SQL registration rowsets and in-memory evidence storage.
 
 The Java worker runs SDA's own entry on the host's Java authority. A Java kernel has no session to substitute, so the
@@ -30,6 +31,7 @@ bundle = base / 'authorities/host-bundle/capabilities'
 here = Path(__file__).resolve().parent
 prefix = 'probe-hosted-execution-'
 ESTATE_READ = 'sfx-sqlserver-read-provider.v1'
+NULL_ENTERING = 'null-entering-input'
 # The command vocabulary the Java carrier reads for the facade's invoke and observe envelopes.
 VOCABULARY = {'operations': {'invoke': {'object': 'capability', 'verb': 'invoke', 'subject': True, 'execution': 'invocation',
               'subjectField': 'capabilityId', 'input': 'optional', 'inputType': True},
@@ -87,6 +89,27 @@ def database_fixture(token):
     return doc
 
 
+def null_entering_fixture(vector):
+    """SDA's look-up (conformance/execution-graph/fixtures/graph-execution-null-entering-input.sources.json) as a
+    capability every worker resolves: the probe template with the vector's two transformation steps in its order, so
+    the answer step is entered on the null the read step answers for an absent note."""
+    template = json.loads((bundle / (prefix + 'python.json')).read_bytes())
+    doc = json.loads(json.dumps(template).replace(prefix + 'python', NULL_ENTERING))
+    sources = vector['sources']
+    expressions = {binding['portId']: binding['configuration']['expression']
+                   for binding in sources['interfaceAuthority']['portBindings']}
+    steps = [(operation['operationId'].rsplit('.', 1)[1], expressions[operation['portId']])
+             for operation in sources['executionAuthorities'][0]['operations']]
+    graph = doc['graphSource']
+    graph['executionAuthorities'][0]['operations'] = [
+        {'operationId': NULL_ENTERING + '.' + name, 'kind': 'invoke-port', 'portId': NULL_ENTERING + '-' + name}
+        for name, _ in steps]
+    bindings = graph['interfaceAuthority']['portBindings']
+    bindings[-1:] = [{'portId': NULL_ENTERING + '-' + name, 'platformCapabilityId': 'sda-authority-transformation-port.v1',
+                      'configuration': {'expression': expression}} for name, expression in steps]
+    return doc
+
+
 def canonical_telemetry(path):
     corpus = json.loads(Path(path).read_bytes())
     # SDA renamed the observation-filter corpus member after the first hosted installs.
@@ -94,7 +117,7 @@ def canonical_telemetry(path):
     return configurations['canonical']
 
 
-def prepare_rows(fixture, token, telemetry_authority):
+def prepare_rows(fixture, token, telemetry_authority, vector):
     runner = fixture['runDeclaredGraph']
     overlay = runner['interfaceAuthority']['portBindings'][1]['configuration']['overlayBindings']
     overlay.append({'mechanicId': 'generic-capability-invocation.v1',
@@ -109,7 +132,7 @@ def prepare_rows(fixture, token, telemetry_authority):
     telemetry['graphSource']['interfaceAuthority']['portBindings'][-1]['configuration']['expression'] = {
         'op': 'literal', 'value': telemetry_authority}
     documents = [{'capabilityId': 'run-declared-graph', 'rootScenarioId': 'run-declared-graph',
-                  'closure': [], 'graphSource': runner}, sql, projection, telemetry]
+                  'closure': [], 'graphSource': runner}, sql, projection, telemetry, null_entering_fixture(vector)]
     def result(*sets):
         return {'recordsets': list(sets), 'snapshotId': 'local-language-test',
                 'projectionDigest': 'sha256:' + '0' * 64, 'viewDefinitionDigest': 'sha256:' + '1' * 64}
@@ -186,7 +209,7 @@ def outcome(answer):
     return answer['outcome']['result']['outcome']
 
 
-def check_cases(rows, executable, token):
+def check_cases(rows, executable, token, vector):
     kernels = []
     serve.host = config
 
@@ -258,6 +281,21 @@ def check_cases(rows, executable, token):
         settings = [serve.invoke(worker, serve.SETTINGS, {}) for worker in workers.values()]
         assert all(serve.carried(item) and item == settings[0] for item in settings), 'per-language bundle admission'
         serve.settings = settings[0]
+        # A step entered on null computes from null on every worker, before any run thread shares it: the look-up's
+        # answer step is re-entered, once its decomposition returns, on the null its read step answered.
+        wrong = []
+        for language, worker in workers.items():
+            for execution in vector['executions']:
+                delivery = worker.deliver(serve.command(NULL_ENTERING, execution['input']))
+                result = (delivery.get('outcome') or {}).get('result') or {}
+                if (result.get('disposition'), result.get('outcome')) != ('completed', execution['expectedOutcome']):
+                    wrong.append((language, execution['label'], result.get('disposition'), result.get('outcome'),
+                                  delivery.get('error')))
+            if not any(item[0] == language for item in wrong):
+                print('PASS a step entered on null computes from null', language, worker.kind['installDigest'], flush=True)
+        for item in wrong:
+            print('FAIL a step entered on null computes from null', *item, flush=True)
+        assert not wrong, 'a step entered on null computes from null'
         for worker in workers.values():
             threading.Thread(target=serve.runs.work, args=(worker,), daemon=True).start()
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -321,5 +359,7 @@ if __name__ == '__main__':
         rows = Path(directory) / 'rows.json'
         token = os.urandom(32)
         telemetry = canonical_telemetry(sys.argv[3])
-        rows.write_text(json.dumps(prepare_rows(json.loads(Path(sys.argv[1]).read_bytes()), token, telemetry)), encoding='utf-8')
-        check_cases(rows, sys.argv[2], token)
+        vector = json.loads(Path(sys.argv[4]).read_bytes())
+        rows.write_text(json.dumps(prepare_rows(json.loads(Path(sys.argv[1]).read_bytes()), token, telemetry, vector)),
+                        encoding='utf-8')
+        check_cases(rows, sys.argv[2], token, vector)
