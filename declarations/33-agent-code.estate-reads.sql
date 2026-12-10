@@ -820,6 +820,297 @@ DECLARE @returns nvarchar(max) = (
     CROSS APPLY (SELECT CASE WHEN @objKey IS NULL THEN mb.x ELSE (SELECT TOP (1) c.x FROM #n c WHERE c.p = mb.i AND c.f = @objKey ORDER BY c.o) END AS x) kx
     WHERE rt.i IN (SELECT node FROM #k WHERE kind = 'return') AND kx.x LIKE N'[A-Za-z]%' AND kx.x NOT LIKE N'%[^A-Za-z0-9_]%'
     FOR JSON PATH);
+-- 12. The program the entry is (SRC-04): its body in the grammar the runtime kernel resolves (an instruction binds the
+--     value its invocation answers; its arguments are positional and each a literal, a path into its scope, or an
+--     array of those), by the authority's program mapping. Each statement in order, each expression after its parts.
+--     What the mapping does not cover is named with its node and line, and the program is then not derived: nothing
+--     is guessed. A name is the entry's parameter, an import, a name an earlier statement bound or the runtime's
+--     value name; the language's own mechanics are bound under names its code cannot write.
+DECLARE @pm nvarchar(max) = JSON_QUERY(@auth, N'$.program');
+DECLARE @pBody nvarchar(100) = JSON_VALUE(@pm, N'$.body'), @pExport nvarchar(100) = JSON_VALUE(@pm, N'$.import.export'),
+        @pRuntime nvarchar(100) = JSON_VALUE(@pm, N'$.runtime'), @pMark nvarchar(4) = ISNULL(JSON_VALUE(@pm, N'$.mark'), N'$'),
+        @callee nvarchar(100) = (SELECT TOP (1) callee FROM @rc), @argsField nvarchar(100) = (SELECT TOP (1) arguments FROM @rc),
+        @kwField nvarchar(100) = (SELECT TOP (1) keywords FROM @rc), @kwValue nvarchar(100) = (SELECT TOP (1) keywordValue FROM @rc);
+DECLARE @mRuntime nvarchar(120) = @pMark + @pRuntime, @mCall nvarchar(120) = @pMark + N'call';
+-- A value held under a name (a receiver that is no name, a target given what is no call), how a value is itself called,
+-- and the keyword call's mapping, evaluation and the names its expression gives the callee, arguments and keywords.
+DECLARE @holdModule nvarchar(100) = JSON_VALUE(@pm, N'$.hold.module'), @callSelf nvarchar(100) = JSON_VALUE(@pm, N'$.call'),
+        @kwF nvarchar(40) = JSON_VALUE(@pm, N'$.keywordCall.names.callee'), @kwA nvarchar(40) = JSON_VALUE(@pm, N'$.keywordCall.names.arguments'),
+        @kwK nvarchar(40) = JSON_VALUE(@pm, N'$.keywordCall.names.keywords');
+DECLARE @hold nvarchar(200) = CONCAT(@pMark, @holdModule, N'.', JSON_VALUE(@pm, N'$.hold.function')),
+        @kwMake nvarchar(200) = CONCAT(@mRuntime, N'.', JSON_VALUE(@pm, N'$.keywordCall.make')),
+        @kwEval nvarchar(200) = CONCAT(@mRuntime, N'.', JSON_VALUE(@pm, N'$.keywordCall.evaluate'));
+CREATE TABLE #ps (o int NOT NULL PRIMARY KEY, i int NOT NULL, t nvarchar(100) COLLATE DATABASE_DEFAULT NOT NULL, role varchar(10) NULL,
+                  v int NULL, targets int NULL, target nvarchar(400) COLLATE Latin1_General_100_BIN2 NULL, tt nvarchar(100) COLLATE DATABASE_DEFAULT NULL,
+                  sl int NULL);
+CREATE TABLE #pe (i int NOT NULL PRIMARY KEY, so int NOT NULL, p int NULL, f nvarchar(100) COLLATE DATABASE_DEFAULT NULL, o int NOT NULL,
+                  d int NOT NULL, t nvarchar(100) COLLATE DATABASE_DEFAULT NOT NULL, x nvarchar(max) COLLATE Latin1_General_100_BIN2 NULL,
+                  j nvarchar(max) NULL, e int NULL, sl int NULL, role varchar(12) NULL, [rule] nvarchar(max) NULL, operand nvarchar(max) NULL,
+                  bound nvarchar(400) COLLATE Latin1_General_100_BIN2 NULL, rk int NULL);
+CREATE TABLE #pi (k int IDENTITY(1, 1) PRIMARY KEY, so int NOT NULL, rk int NOT NULL, sub int NOT NULL, j nvarchar(max) NOT NULL);
+CREATE TABLE #pf (k int IDENTITY(1, 1) PRIMARY KEY, code varchar(40) NOT NULL, node int NULL, type nvarchar(100) NULL, line int NULL, [text] nvarchar(200) NULL);
+CREATE TABLE #pn (name nvarchar(400) COLLATE Latin1_General_100_BIN2 NOT NULL, so int NOT NULL, path nvarchar(800) COLLATE Latin1_General_100_BIN2 NOT NULL,
+                  kind varchar(10) NOT NULL, im int NULL);
+CREATE TABLE #pm (name nvarchar(120) COLLATE DATABASE_DEFAULT NOT NULL PRIMARY KEY, module nvarchar(200) COLLATE DATABASE_DEFAULT NOT NULL);
+-- The statements of the entry's body, by their rule: a bind names one target, a return answers, an evaluation is made for
+-- what it does; an evaluation of a literal alone (a docstring) is skipped.
+INSERT #ps (o, i, t, role, v, targets, target, tt, sl)
+SELECT ROW_NUMBER() OVER (ORDER BY s.o, s.i), s.i, s.t, r.role, v.i, tg.n, tg.x, tg.t, s.sl
+FROM #n s
+OUTER APPLY (SELECT TOP (1) JSON_VALUE(sr.value, N'$.role') AS role, JSON_VALUE(sr.value, N'$.value') AS vf, JSON_VALUE(sr.value, N'$.target') AS tf
+             FROM OPENJSON(@pm, N'$.statements') sr WHERE JSON_VALUE(sr.value, N'$.type') = s.t) r
+OUTER APPLY (SELECT TOP (1) c.i, c.t FROM #n c WHERE c.p = s.i AND c.f = r.vf ORDER BY c.o) v
+OUTER APPLY (SELECT TOP (1) c.x, c.t, COUNT(*) OVER () AS n FROM #n c WHERE c.p = s.i AND c.f = r.tf ORDER BY c.o) tg
+WHERE @pm IS NOT NULL AND @entry IS NOT NULL AND s.p = @entry AND s.f = @pBody;
+UPDATE s SET role = 'skip' FROM #ps s JOIN #n v ON v.i = s.v WHERE s.role = 'evaluate' AND v.t IN (SELECT t FROM @lt);
+INSERT #pf (code, node, type, line, [text])
+SELECT CASE WHEN s.role IS NULL THEN 'STATEMENT_NOT_DERIVED' WHEN s.role = 'bind' THEN 'TARGET_NOT_DERIVED' ELSE 'RETURN_NOT_LAST' END,
+       s.i, s.t, s.sl, LEFT(LTRIM(REPLACE((SELECT line FROM #l WHERE n = s.sl), NCHAR(13), N'')), 200)
+FROM #ps s
+WHERE s.role IS NULL
+   OR (s.role = 'bind' AND (s.v IS NULL OR ISNULL(s.targets, 0) <> 1 OR ISNULL(s.tt, N'') NOT IN (SELECT t FROM @it)))
+   OR (s.role = 'return' AND s.o <> (SELECT MAX(o) FROM #ps WHERE role <> 'skip'));
+-- Every expression of each statement, its depth below the statement's value.
+WITH sub AS (
+    SELECT n.i, s.o AS so, 0 AS d FROM #ps s JOIN #n n ON n.i = s.v WHERE s.role IN ('bind', 'return', 'evaluate')
+    UNION ALL
+    SELECT c.i, sub.so, sub.d + 1 FROM sub JOIN #n c ON c.p = sub.i
+)
+INSERT #pe (i, so, p, f, o, d, t, x, j, e, sl)
+SELECT n.i, sub.so, n.p, n.f, n.o, sub.d, n.t, n.x, n.j, n.e, n.sl FROM sub JOIN #n n ON n.i = sub.i
+OPTION (MAXRECURSION 500);
+-- Each expression's role: a name, a literal, a call, a keyword of a call, or the role the mapping gives its type; an
+-- operator node is its operation's.
+UPDATE e SET role = CASE WHEN e.t IN (SELECT t FROM @it) THEN 'identifier'
+                         WHEN e.t IN (SELECT t FROM @lt) THEN 'literal'
+                         WHEN EXISTS (SELECT 1 FROM @rc r WHERE r.type = e.t) THEN 'call'
+                         ELSE JSON_VALUE(x.r, N'$.role') END,
+             [rule] = x.r
+FROM #pe e OUTER APPLY (SELECT TOP (1) er.value AS r FROM OPENJSON(@pm, N'$.expressions') er WHERE JSON_VALUE(er.value, N'$.type') = e.t) x;
+UPDATE e SET role = 'keyword' FROM #pe e JOIN #pe c ON c.i = e.p WHERE c.role = 'call' AND e.f = @kwField;
+UPDATE e SET role = 'operator' FROM #pe e JOIN #pe c ON c.i = e.p
+WHERE c.role = 'operation' AND e.f = JSON_VALUE(c.[rule], N'$.operator') AND JSON_VALUE(@pm, N'$.operators."' + e.t + N'"') IS NOT NULL;
+INSERT #pf (code, node, type, line, [text])
+SELECT TOP (20) 'EXPRESSION_NOT_DERIVED', e.i, e.t, e.sl, LEFT(LTRIM(REPLACE((SELECT line FROM #l WHERE n = e.sl), NCHAR(13), N'')), 200)
+FROM #pe e WHERE e.role IS NULL ORDER BY e.so, e.e, e.i;
+-- The names in scope: each given parameter; each import the file makes (a module's own name, or the member a from-import
+-- names of its module, bound under the module's mark); each target a statement binds, from the next statement on; and
+-- the runtime's value names, under the runtime's mark. A local module is another file, never in scope here.
+INSERT #pn (name, so, path, kind) SELECT p.name, 0, p.name, 'given' FROM #pa p WHERE p.fn = @entry AND p.given = 1;
+INSERT #pn (name, so, path, kind, im)
+SELECT m.local, 0,
+       CASE WHEN m.imported IN (N'*', N'default') THEN m.local ELSE CONCAT(@pMark, REPLACE(m.module, N'.', N'/'), N'.', m.imported) END, 'import', m.i
+FROM #im m
+WHERE NOT EXISTS (SELECT 1 FROM @localPrefix l WHERE LEFT(m.module COLLATE DATABASE_DEFAULT, LEN(l.p)) = l.p);
+INSERT #pn (name, so, path, kind) SELECT s.target, s.o + 1, s.target, 'bind' FROM #ps s WHERE s.role = 'bind' AND s.target IS NOT NULL;
+INSERT #pn (name, so, path, kind) SELECT g.name, -1, CONCAT(@mRuntime, N'.', g.name), 'runtime' FROM #gl g WHERE g.kind = N'value';
+-- Names and literals answer at once; every other expression after all its parts, deepest first.
+UPDATE e SET operand = (SELECT N'path' AS op, N'scope' AS [from], nm.path AS path FOR JSON PATH, WITHOUT_ARRAY_WRAPPER), bound = nm.path
+FROM #pe e CROSS APPLY (SELECT TOP (1) n.path FROM #pn n WHERE n.name = e.x AND n.so <= e.so ORDER BY n.so DESC) nm
+WHERE e.role = 'identifier';
+INSERT #pf (code, node, type, line, [text])
+SELECT TOP (20) 'NAME_NOT_DERIVED', e.i, e.t, e.sl, LEFT(e.x, 200) FROM #pe e WHERE e.role = 'identifier' AND e.operand IS NULL ORDER BY e.so, e.e;
+UPDATE e SET operand = CASE WHEN lv.v IS NULL THEN JSON_MODIFY(N'{"op":"literal","value":0}', N'strict $.value', NULL)
+                             ELSE N'{"op":"literal","value":' + lv.v + N'}' END
+FROM #pe e
+CROSS APPLY (SELECT TOP (1) CASE v.type WHEN 0 THEN NULL WHEN 1 THEN N'"' + STRING_ESCAPE(v.value, 'json') + N'"' ELSE v.value END AS v
+             FROM OPENJSON(e.j, @fp) v WHERE v.[key] COLLATE DATABASE_DEFAULT = JSON_VALUE(@auth, N'$.form.leaf."' + e.t + N'"')) lv
+WHERE e.role = 'literal';
+-- Post-order within each statement: a node after every node that ends before it, and after its own parts.
+WITH r AS (SELECT i, ROW_NUMBER() OVER (PARTITION BY so ORDER BY e, d DESC, i) AS rk FROM #pe) UPDATE e SET rk = r.rk FROM #pe e JOIN r ON r.i = e.i;
+DECLARE @depth int = (SELECT MAX(d) FROM #pe);
+WHILE @depth >= 0
+BEGIN
+    -- A member read: its receiver's path and the member's name; a receiver that is no path is bound first.
+    INSERT #pi (so, rk, sub, j)
+    SELECT e.so, c.rk, 1, CONCAT(N'{"bind":"', @pMark, c.i, N'","invocation":"', @hold, N'","arguments":[{"op":"array","items":[', c.operand, N']},{"op":"literal","value":0}]}')
+    FROM #pe e JOIN #pe c ON c.p = e.i AND c.f = JSON_VALUE(e.[rule], N'$.value')
+    WHERE e.d = @depth AND e.role = 'member' AND c.operand IS NOT NULL AND c.bound IS NULL;
+    IF @@ROWCOUNT > 0 INSERT #pm (name, module) SELECT @pMark + @holdModule, @holdModule WHERE NOT EXISTS (SELECT 1 FROM #pm WHERE name = @pMark + @holdModule);
+    UPDATE e SET bound = CONCAT(ISNULL(c.bound, CONCAT(@pMark, c.i)), N'.', e.x),
+                 operand = (SELECT N'path' AS op, N'scope' AS [from], CONCAT(ISNULL(c.bound, CONCAT(@pMark, c.i)), N'.', e.x) AS path FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)
+    FROM #pe e JOIN #pe c ON c.p = e.i AND c.f = JSON_VALUE(e.[rule], N'$.value')
+    WHERE e.d = @depth AND e.role = 'member' AND c.operand IS NOT NULL;
+    -- A sequence: an array of its items.
+    UPDATE e SET operand = CONCAT(N'{"op":"array","items":[', it.items, N']}')
+    FROM #pe e CROSS APPLY (SELECT STRING_AGG(CONVERT(nvarchar(max), c.operand), N',') WITHIN GROUP (ORDER BY c.o) AS items, COUNT(*) AS n, COUNT(c.operand) AS ok
+                            FROM #pe c WHERE c.p = e.i AND c.f = JSON_VALUE(e.[rule], N'$.items')) it
+    WHERE e.d = @depth AND e.role = 'sequence' AND it.n = it.ok;
+    UPDATE e SET operand = N'{"op":"array","items":[]}' FROM #pe e
+    WHERE e.d = @depth AND e.role = 'sequence' AND e.operand IS NULL AND NOT EXISTS (SELECT 1 FROM #pe c WHERE c.p = e.i);
+    -- A mapping: the runtime's mapping made from its pairs; an index and an operation: the operator module's function.
+    INSERT #pi (so, rk, sub, j)
+    SELECT e.so, e.rk, 1, CONCAT(N'{"bind":"', @pMark, e.i, N'","invocation":"', @mRuntime, N'.', JSON_VALUE(e.[rule], N'$.make'),
+                                N'","arguments":[{"op":"array","items":[', pr.items, N']}]}')
+    FROM #pe e CROSS APPLY (SELECT STRING_AGG(CONVERT(nvarchar(max), CONCAT(N'{"op":"array","items":[', k.operand, N',', v.operand, N']}')), N',') WITHIN GROUP (ORDER BY v.o) AS items,
+                                   COUNT(*) AS n, COUNT(k.operand) AS kn, COUNT(v.operand) AS vn
+                            FROM #pe v LEFT JOIN #pe k ON k.p = e.i AND k.f = JSON_VALUE(e.[rule], N'$.keys') AND k.o = v.o
+                            WHERE v.p = e.i AND v.f = JSON_VALUE(e.[rule], N'$.values')) pr
+    WHERE e.d = @depth AND e.role = 'mapping' AND pr.n = pr.kn AND pr.n = pr.vn
+      AND pr.n = (SELECT COUNT(*) FROM #pe k WHERE k.p = e.i AND k.f = JSON_VALUE(e.[rule], N'$.keys'));
+    INSERT #pi (so, rk, sub, j)
+    SELECT e.so, e.rk, 1, CONCAT(N'{"bind":"', @pMark, e.i, N'","invocation":"', @pMark, JSON_VALUE(e.[rule], N'$.module'), N'.',
+                                COALESCE(JSON_VALUE(e.[rule], N'$.make'), JSON_VALUE(@pm, N'$.operators."' + op.t + N'"')),
+                                N'","arguments":[', ag.items, N']}')
+    FROM #pe e
+    OUTER APPLY (SELECT TOP (1) c.t, COUNT(*) OVER () AS n FROM #pe c WHERE c.p = e.i AND c.role = 'operator' ORDER BY c.o) op
+    CROSS APPLY (SELECT STRING_AGG(CONVERT(nvarchar(max), c.operand), N',') WITHIN GROUP (ORDER BY c.first, c.o) AS items,
+                        COUNT(*) AS n, COUNT(c.operand) AS ok
+                 FROM (SELECT c0.operand, c0.o, CASE WHEN c0.f IN (JSON_VALUE(e.[rule], N'$.value'), JSON_VALUE(e.[rule], N'$.left')) THEN 0 ELSE 1 END AS first
+                       FROM #pe c0 WHERE c0.p = e.i AND c0.f IN (JSON_VALUE(e.[rule], N'$.value'), JSON_VALUE(e.[rule], N'$.index'),
+                                                                 JSON_VALUE(e.[rule], N'$.left'), JSON_VALUE(e.[rule], N'$.right'))) c) ag
+    WHERE e.d = @depth AND e.role IN ('index', 'operation') AND ag.n = ag.ok AND ag.n > 0
+      AND (e.role = 'index' OR (op.n = 1 AND JSON_VALUE(@pm, N'$.operators."' + op.t + N'"') IS NOT NULL))
+      AND (e.role = 'index' OR JSON_VALUE(e.[rule], N'$.right') IS NULL OR ag.n = 2);
+    INSERT #pm (name, module)
+    SELECT DISTINCT @pMark + JSON_VALUE(e.[rule], N'$.module'), JSON_VALUE(e.[rule], N'$.module') FROM #pe e
+    WHERE e.d = @depth AND e.role IN ('index', 'operation') AND EXISTS (SELECT 1 FROM #pi i WHERE i.so = e.so AND i.rk = e.rk)
+      AND NOT EXISTS (SELECT 1 FROM #pm m WHERE m.name = @pMark + JSON_VALUE(e.[rule], N'$.module'));
+    -- A call: what its callee names, called with its arguments in order; with keywords, through the language's own
+    -- keyword call (f(*a, **k), compiled once and evaluated over the callee, its arguments and its keywords).
+    INSERT #pi (so, rk, sub, j)
+    SELECT e.so, e.rk, w.sub, w.j
+    FROM #pe e
+    JOIN #pe ce ON ce.p = e.i AND ce.f = @callee
+    CROSS APPLY (SELECT STRING_AGG(CONVERT(nvarchar(max), c.operand), N',') WITHIN GROUP (ORDER BY c.o) AS items, COUNT(*) AS n, COUNT(c.operand) AS ok
+                 FROM #pe c WHERE c.p = e.i AND c.f = @argsField) ag
+    CROSS APPLY (SELECT STRING_AGG(CONVERT(nvarchar(max), CONCAT(N'{"op":"array","items":[{"op":"literal","value":"', STRING_ESCAPE(k.x COLLATE DATABASE_DEFAULT, 'json'), N'"},', v.operand, N']}')), N',')
+                        WITHIN GROUP (ORDER BY k.o) AS items, COUNT(*) AS n, COUNT(v.operand) AS ok, COUNT(k.x) AS named
+                 FROM #pe k LEFT JOIN #pe v ON v.p = k.i AND v.f = @kwValue WHERE k.p = e.i AND k.f = @kwField) kw
+    CROSS APPLY (SELECT CASE WHEN CHARINDEX(N'.', ce.bound) > 0 THEN ce.bound ELSE ce.bound + N'.' + @callSelf END AS invocation) iv
+    CROSS APPLY (
+        SELECT 1 AS sub, CONCAT(N'{"bind":"', @pMark, e.i, N'","invocation":"', STRING_ESCAPE(iv.invocation, 'json'), N'","arguments":[', ag.items, N']}') AS j WHERE kw.n = 0
+        UNION ALL SELECT 1, CONCAT(N'{"bind":"', @pMark, e.i, N'k","invocation":"', @kwMake, N'","arguments":[{"op":"array","items":[', kw.items, N']}]}') WHERE kw.n > 0
+        UNION ALL SELECT 2, CONCAT(N'{"bind":"', @pMark, e.i, N'c","invocation":"', @kwMake, N'","arguments":[{"op":"array","items":[',
+                                   N'{"op":"array","items":[{"op":"literal","value":"', @kwF, N'"},{"op":"path","from":"scope","path":"', STRING_ESCAPE(ce.bound, 'json'), N'"}]},',
+                                   N'{"op":"array","items":[{"op":"literal","value":"', @kwA, N'"},{"op":"array","items":[', ag.items, N']}]},',
+                                   N'{"op":"array","items":[{"op":"literal","value":"', @kwK, N'"},{"op":"path","from":"scope","path":"', @pMark, e.i, N'k"}]}]}]}') WHERE kw.n > 0
+        UNION ALL SELECT 3, CONCAT(N'{"bind":"', @pMark, e.i, N'","invocation":"', @kwEval, N'","arguments":[{"op":"path","from":"scope","path":"', @mCall,
+                                   N'"},{"op":"path","from":"scope","path":"', @pMark, e.i, N'c"}]}') WHERE kw.n > 0) w
+    WHERE e.d = @depth AND e.role = 'call' AND ce.bound IS NOT NULL AND ag.n = ag.ok AND kw.n = kw.ok AND kw.n = kw.named;
+    -- What each bound expression answers is a path to its own name.
+    UPDATE e SET operand = (SELECT N'path' AS op, N'scope' AS [from], CONCAT(@pMark, e.i) AS path FOR JSON PATH, WITHOUT_ARRAY_WRAPPER), bound = CONCAT(@pMark, e.i)
+    FROM #pe e WHERE e.d = @depth AND e.role IN ('call', 'mapping', 'index', 'operation') AND EXISTS (SELECT 1 FROM #pi i WHERE i.so = e.so AND i.rk = e.rk);
+    SET @depth -= 1;
+END;
+INSERT #pf (code, node, type, line, [text])
+SELECT TOP (20) 'EXPRESSION_NOT_DERIVED', e.i, e.t, e.sl, LEFT(LTRIM(REPLACE((SELECT line FROM #l WHERE n = e.sl), NCHAR(13), N'')), 200)
+FROM #pe e
+WHERE e.operand IS NULL AND e.role IN ('member', 'sequence', 'mapping', 'index', 'operation', 'call')
+  AND NOT EXISTS (SELECT 1 FROM #pf f WHERE f.node = e.i)
+  -- only where its parts are derived: a part not derived is named already
+  AND NOT EXISTS (SELECT 1 FROM #pe c WHERE c.p = e.i AND c.operand IS NULL AND c.role NOT IN ('keyword', 'operator'))
+ORDER BY e.so, e.e;
+-- Each statement's own: a bind names its value with its target, a return makes its value JSON (anything JSON cannot
+-- carry is asked for the member the mapping names, an array library's own list), an evaluation keeps what it did.
+UPDATE i SET j = REPLACE(i.j, CONCAT(N'{"bind":"', @pMark, v.i, N'",'), CONCAT(N'{"bind":"', STRING_ESCAPE(s.target COLLATE DATABASE_DEFAULT, 'json'), N'",'))
+FROM #pi i JOIN #ps s ON s.o = i.so JOIN #pe v ON v.i = s.v AND v.rk = i.rk
+WHERE s.role = 'bind' AND i.j LIKE CONCAT(N'{"bind":"', @pMark, v.i, N'",%');
+UPDATE e SET bound = s.target FROM #pe e JOIN #ps s ON s.v = e.i WHERE s.role = 'bind' AND EXISTS (SELECT 1 FROM #pi i WHERE i.so = s.o AND i.rk = e.rk);
+INSERT #pi (so, rk, sub, j)
+SELECT s.o, v.rk, 9, CONCAT(N'{"bind":"', STRING_ESCAPE(s.target, 'json'), N'","invocation":"', @hold, N'","arguments":[{"op":"array","items":[', v.operand,
+                            N']},{"op":"literal","value":0}]}')
+FROM #ps s JOIN #pe v ON v.i = s.v
+WHERE s.role = 'bind' AND v.operand IS NOT NULL AND NOT EXISTS (SELECT 1 FROM #pi i WHERE i.so = s.o AND i.rk = v.rk);
+IF @@ROWCOUNT > 0 INSERT #pm (name, module) SELECT @pMark + @holdModule, @holdModule WHERE NOT EXISTS (SELECT 1 FROM #pm WHERE name = @pMark + @holdModule);
+DECLARE @jm nvarchar(100) = JSON_VALUE(@pm, N'$.value.module'), @jFallback nvarchar(100) = JSON_VALUE(@pm, N'$.value.fallback.module');
+INSERT #pi (so, rk, sub, j)
+SELECT s.o, 2147483647, w.sub, w.j
+FROM #ps s JOIN #pe v ON v.i = s.v
+CROSS APPLY (
+    SELECT 1 AS sub, CONCAT(N'{"bind":"', @pMark, N'fallback","invocation":"', @pMark, @jFallback, N'.', JSON_VALUE(@pm, N'$.value.fallback.make'),
+                            N'","arguments":[{"op":"literal","value":"', JSON_VALUE(@pm, N'$.value.fallback.member'), N'"}]}') AS j
+    UNION ALL SELECT 2, CONCAT(N'{"bind":"', @pMark, N'valuek","invocation":"', @kwMake, N'","arguments":[{"op":"array","items":[{"op":"array","items":[{"op":"literal","value":"',
+                               JSON_VALUE(@pm, N'$.value.otherwise'), N'"},{"op":"path","from":"scope","path":"', @pMark, N'fallback"}]}]}]}')
+    UNION ALL SELECT 3, CONCAT(N'{"bind":"', @pMark, N'valuec","invocation":"', @kwMake, N'","arguments":[{"op":"array","items":[',
+                               N'{"op":"array","items":[{"op":"literal","value":"', @kwF, N'"},{"op":"path","from":"scope","path":"', @pMark, @jm, N'.', JSON_VALUE(@pm, N'$.value.write'), N'"}]},',
+                               N'{"op":"array","items":[{"op":"literal","value":"', @kwA, N'"},{"op":"array","items":[', v.operand, N']}]},',
+                               N'{"op":"array","items":[{"op":"literal","value":"', @kwK, N'"},{"op":"path","from":"scope","path":"', @pMark, N'valuek"}]}]}]}')
+    UNION ALL SELECT 4, CONCAT(N'{"bind":"', @pMark, N'text","invocation":"', @kwEval, N'","arguments":[{"op":"path","from":"scope","path":"', @mCall,
+                               N'"},{"op":"path","from":"scope","path":"', @pMark, N'valuec"}]}')
+    UNION ALL SELECT 5, CONCAT(N'{"bind":"value","invocation":"', @pMark, @jm, N'.', JSON_VALUE(@pm, N'$.value.read'), N'","arguments":[{"op":"path","from":"scope","path":"', @pMark, N'text"}]}')) w
+WHERE s.role = 'return' AND v.operand IS NOT NULL;
+IF @@ROWCOUNT > 0
+    INSERT #pm (name, module) SELECT m.name, m.module FROM (VALUES (@pMark + @jm, @jm), (@pMark + @jFallback, @jFallback)) m (name, module)
+    WHERE NOT EXISTS (SELECT 1 FROM #pm p WHERE p.name = m.name);
+-- The language's own mechanics the program uses, bound first: the runtime, the keyword call compiled once, and each
+-- module a mechanic calls; then each import the program names, as the file makes it.
+DECLARE @usesRuntime bit = CASE WHEN EXISTS (SELECT 1 FROM #pi WHERE j LIKE N'%"' + @mRuntime + N'.%' OR j LIKE N'%"path":"' + @mRuntime + N'.%') THEN 1 ELSE 0 END,
+        @usesCall bit = CASE WHEN EXISTS (SELECT 1 FROM #pi WHERE j LIKE N'%"path":"' + @mCall + N'"%') THEN 1 ELSE 0 END;
+CREATE TABLE #pp (k int IDENTITY(1, 1) PRIMARY KEY, j nvarchar(max) NOT NULL);
+INSERT #pp (j) SELECT CONCAT(N'{"bind":"', @mRuntime, N'","invocation":"', @pExport, N'","arguments":[{"op":"literal","value":"', @pRuntime, N'"}]}')
+WHERE @usesRuntime = 1 OR @usesCall = 1;
+INSERT #pp (j) SELECT CONCAT(N'{"bind":"', @mCall, N'","invocation":"', @mRuntime, N'.', JSON_VALUE(@pm, N'$.keywordCall.compile'), N'","arguments":[',
+                             N'{"op":"literal","value":"', STRING_ESCAPE(JSON_VALUE(@pm, N'$.keywordCall.expression'), 'json'), N'"},',
+                             N'{"op":"literal","value":"', STRING_ESCAPE(JSON_VALUE(@pm, N'$.keywordCall.file'), 'json'), N'"},',
+                             N'{"op":"literal","value":"', JSON_VALUE(@pm, N'$.keywordCall.mode'), N'"}]}')
+WHERE @usesCall = 1;
+INSERT #pp (j) SELECT CONCAT(N'{"bind":"', m.name, N'","invocation":"', @pExport, N'","arguments":[{"op":"literal","value":"', m.module, N'"}]}') FROM #pm m ORDER BY m.name;
+-- The imports named: each module once, in the order the file imports them (import a.b first loads a.b, then binds a).
+CREATE TABLE #pu (im int NOT NULL PRIMARY KEY);
+INSERT #pu SELECT DISTINCT n.im FROM #pn n JOIN #pe e ON e.role = 'identifier' AND e.x = n.name AND e.bound = n.path WHERE n.kind = 'import';
+INSERT #pp (j)
+SELECT w.j FROM (
+    SELECT m.s, m.local, 1 AS sub, CONCAT(N'{"invocation":"', @pExport, N'","arguments":[{"op":"literal","value":"', STRING_ESCAPE(m.module, 'json'), N'"}]}') AS j
+    FROM #im m JOIN #pu u ON u.im = m.i WHERE m.imported IN (N'*', N'default') AND m.module LIKE m.local + N'.%'
+    UNION ALL
+    SELECT m.s, m.local, 2, CONCAT(N'{"bind":"', STRING_ESCAPE(m.local, 'json'), N'","invocation":"', @pExport, N'","arguments":[{"op":"literal","value":"',
+                                   STRING_ESCAPE(CASE WHEN m.module LIKE m.local + N'.%' THEN m.local ELSE m.module END, 'json'), N'"}]}')
+    FROM #im m JOIN #pu u ON u.im = m.i WHERE m.imported IN (N'*', N'default')
+    UNION ALL
+    SELECT MIN(m.s), MIN(m.local), 3, CONCAT(N'{"bind":"', @pMark, STRING_ESCAPE(REPLACE(m.module, N'.', N'/'), 'json'), N'","invocation":"', @pExport,
+                                             N'","arguments":[{"op":"literal","value":"', STRING_ESCAPE(m.module, 'json'), N'"}]}')
+    FROM #im m JOIN #pu u ON u.im = m.i WHERE m.imported NOT IN (N'*', N'default') GROUP BY m.module) w
+ORDER BY w.s, w.local, w.sub;
+DECLARE @programJson nvarchar(max) = N'[' + ISNULL((SELECT STRING_AGG(CONVERT(nvarchar(max), j), N',') WITHIN GROUP (ORDER BY k) FROM #pp), N'')
+    + CASE WHEN EXISTS (SELECT 1 FROM #pp) AND EXISTS (SELECT 1 FROM #pi) THEN N',' ELSE N'' END
+    + ISNULL((SELECT STRING_AGG(CONVERT(nvarchar(max), j), N',') WITHIN GROUP (ORDER BY so, rk, sub) FROM #pi), N'') + N']';
+-- The modules the program imports, each the DEPENDENCY the authority names it by; and where the estate keeps a module's
+-- wheels (a DEPENDENCY of this language that names the module and declares its wheels), what realizes them.
+CREATE TABLE #pd (module nvarchar(800) COLLATE Latin1_General_100_BIN2 NOT NULL PRIMARY KEY, dependency varchar(120) COLLATE Latin1_General_100_BIN2 NULL,
+                  status varchar(10) NULL, kept nvarchar(200) NULL, keptJson nvarchar(max) NULL);
+INSERT #pd (module) SELECT DISTINCT m.module FROM #im m JOIN #pu u ON u.im = m.i;
+UPDATE d SET dependency = LOWER(TRANSLATE(REPLACE(@packageId, N'{name}', d.module), N'._', N'--')) FROM #pd d;
+UPDATE d SET status = CASE WHEN EXISTS (
+        SELECT 1 FROM model.semantic_object o JOIN model.identity_namespace ns ON ns.namespace_pk = o.namespace_pk
+        WHERE o.object_kind = 'DEPENDENCY' AND ns.namespace_id = N'sidefx:dependencies' AND o.declared_id = d.dependency) THEN 'REUSE' ELSE 'DECLARE' END
+FROM #pd d;
+DECLARE @kd TABLE (k int IDENTITY(1, 1) PRIMARY KEY, id nvarchar(200), pk bigint, v varchar(max) COLLATE Latin1_General_100_BIN2_UTF8);
+INSERT @kd (id, pk, v)
+SELECT o.declared_id, d.semantic_object_definition_pk, co.content_bytes
+FROM model.semantic_object o
+JOIN model.identity_namespace ns ON ns.namespace_pk = o.namespace_pk
+JOIN model.semantic_object_definition d ON d.semantic_object_pk = o.semantic_object_pk
+JOIN model.estate_definition ed ON ed.semantic_object_definition_pk = d.semantic_object_definition_pk AND ed.estate_model_pk = @e
+JOIN source.content_object co ON co.content_object_pk = d.canonical_content_pk
+WHERE o.object_kind = 'DEPENDENCY' AND ns.namespace_id = N'sidefx:dependencies' AND EXISTS (SELECT 1 FROM #pd)
+  AND CHARINDEX(CONVERT(varbinary(20), '"wheels"'), co.content_bytes) > 0;
+UPDATE d SET kept = w.id, keptJson = w.j
+FROM #pd d
+CROSS APPLY (SELECT TOP (1) k.id, (SELECT k.id AS dependency, JSON_QUERY(r.rt, N'$.wheelTags') AS wheelTags, JSON_QUERY(r.rt, N'$.realizedBy') AS realizedBy,
+                                          JSON_QUERY(r.sem, N'$.source.wheels') AS wheels FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS j
+             FROM @kd k
+             CROSS APPLY (SELECT JSON_QUERY(CONVERT(nvarchar(max), k.v), N'$.semantics') AS sem) s0
+             CROSS APPLY (SELECT s0.sem AS sem, JSON_QUERY(s0.sem, N'$.runtimes."' + @language + N'"') AS rt) r
+             WHERE JSON_QUERY(r.sem, N'$.source.wheels') IS NOT NULL AND JSON_QUERY(r.rt, N'$.realizedBy') IS NOT NULL
+               AND EXISTS (SELECT 1 FROM OPENJSON(r.rt, N'$.modules') mm WHERE mm.[value] COLLATE Latin1_General_100_BIN2 = d.module)
+             ORDER BY k.pk DESC) w;
+DECLARE @programStatus varchar(20) = CASE WHEN @pm IS NULL THEN 'NOT_MAPPED' WHEN @entry IS NULL THEN 'NO_ENTRY'
+                                          WHEN EXISTS (SELECT 1 FROM #pf) THEN 'NOT_DERIVED' ELSE 'DERIVED' END;
+DECLARE @codeId varchar(120) = LOWER(REPLACE(ISNULL(JSON_VALUE(@auth, N'$.dependencies.code.id'), N'{capability}'), N'{capability}', @capId));
+DECLARE @program nvarchar(max) = (
+    SELECT @programStatus AS status, @codeId AS dependency,
+           CASE WHEN EXISTS (SELECT 1 FROM model.semantic_object o JOIN model.identity_namespace ns ON ns.namespace_pk = o.namespace_pk
+                             WHERE o.object_kind = 'DEPENDENCY' AND ns.namespace_id = N'sidefx:dependencies' AND o.declared_id = @codeId) THEN 'REUSE' ELSE 'DECLARE' END AS binding,
+           @entryName AS operationId,
+           JSON_QUERY(ISNULL((SELECT p.name, N'input' AS source, p.name AS path FROM #pa p WHERE p.fn = @entry AND p.given = 1 ORDER BY p.ord FOR JSON PATH), N'[]')) AS parameters,
+           JSON_QUERY(N'{"from":"value"}') AS result,
+           JSON_QUERY(CASE WHEN @programStatus = 'DERIVED' THEN @programJson ELSE N'[]' END) AS program,
+           JSON_QUERY((SELECT JSON_VALUE(@pm, N'$.import.package') AS module, @pExport AS export FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)) AS runtime,
+           JSON_QUERY(ISNULL((SELECT d.module, d.dependency AS id, d.status, JSON_QUERY(d.keptJson) AS kept FROM #pd d ORDER BY d.module FOR JSON PATH), N'[]')) AS dependencies,
+           JSON_QUERY(ISNULL((SELECT f.code, f.node, f.type, f.line, f.[text] FROM #pf f ORDER BY f.k FOR JSON PATH), N'[]')) AS faults,
+           JSON_QUERY((SELECT N'derived' AS how, @entry AS node, JSON_QUERY(@derivedBy) AS [by] FOR JSON PATH, WITHOUT_ARRAY_WRAPPER)) AS provenance
+    FOR JSON PATH, WITHOUT_ARRAY_WRAPPER);
 SELECT (
     SELECT N'OBSERVED' AS status, @language AS language, @name AS [file.name], @digest AS [file.digest], @text AS [text],
            @lineCount AS lineCount, @numbered AS numbered, JSON_QUERY(@questions) AS questions,
@@ -888,6 +1179,7 @@ SELECT (
            JSON_QUERY(ISNULL((SELECT N'{' + STRING_AGG(N'"' + c.code + N'":"' + c.code + N'"', N',') + N'}'
                               FROM (SELECT DISTINCT SUBSTRING(part, 9, 80) AS code FROM #k WHERE kind = 'raise' AND part <> N'variant:FAILED') c), N'{}')) AS [reading.parity.raises],
            JSON_QUERY(ISNULL(@outcomes, N'[]')) AS [reading.outcomes],
+           JSON_QUERY(@program) AS [reading.program],
            JSON_QUERY(N'[]') AS [reading.examples],
            JSON_QUERY(ISNULL((SELECT N'[' + STRING_AGG(N'"' + dependency + N'"', N',') + N']' FROM (SELECT DISTINCT dependency FROM #st) d), N'[]')) AS [reading.bound]
     FOR JSON PATH, WITHOUT_ARRAY_WRAPPER

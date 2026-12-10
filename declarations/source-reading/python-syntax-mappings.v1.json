@@ -1,7 +1,7 @@
 {
  "authorityType": "source-syntax-mappings.v1",
  "authorityId": "python-syntax-mappings.v1",
- "authorityVersion": "1.0.0",
+ "authorityVersion": "1.1.0",
  "language": "python",
  "meaning": "How a Python syntax tree from CPython's ast module is read into a source observation (source-observation.v1): its node form, the node types and child fields of each observed construct, the names the runtime provides, and how an import is named as a DEPENDENCY.",
  "parser": {
@@ -49,7 +49,8 @@
   ],
   "keep": [
    "alias",
-   "ImportFrom"
+   "ImportFrom",
+   "Constant"
   ]
  },
  "observe": {
@@ -500,6 +501,157 @@
   },
   "global": {
    "id": "python-{kind}-v1"
+  },
+  "code": {
+   "id": "cpython-code-{capability}-v1"
+  }
+ },
+ "program": {
+  "body": "body",
+  "import": {
+   "package": "importlib",
+   "export": "import_module"
+  },
+  "runtime": "builtins",
+  "mark": "$",
+  "statements": [
+   {
+    "type": "Assign",
+    "role": "bind",
+    "target": "targets",
+    "value": "value"
+   },
+   {
+    "type": "AnnAssign",
+    "role": "bind",
+    "target": "target",
+    "value": "value"
+   },
+   {
+    "type": "Return",
+    "role": "return",
+    "value": "value"
+   },
+   {
+    "type": "Expr",
+    "role": "evaluate",
+    "value": "value"
+   },
+   {
+    "type": "Pass",
+    "role": "skip"
+   }
+  ],
+  "expressions": [
+   {
+    "type": "Attribute",
+    "role": "member",
+    "value": "value"
+   },
+   {
+    "type": "List",
+    "role": "sequence",
+    "items": "elts"
+   },
+   {
+    "type": "Tuple",
+    "role": "sequence",
+    "items": "elts"
+   },
+   {
+    "type": "Dict",
+    "role": "mapping",
+    "keys": "keys",
+    "values": "values",
+    "make": "dict"
+   },
+   {
+    "type": "Subscript",
+    "role": "index",
+    "value": "value",
+    "index": "slice",
+    "module": "operator",
+    "make": "getitem"
+   },
+   {
+    "type": "BinOp",
+    "role": "operation",
+    "left": "left",
+    "right": "right",
+    "operator": "op",
+    "module": "operator"
+   },
+   {
+    "type": "UnaryOp",
+    "role": "operation",
+    "left": "operand",
+    "operator": "op",
+    "module": "operator"
+   },
+   {
+    "type": "Compare",
+    "role": "operation",
+    "left": "left",
+    "right": "comparators",
+    "operator": "ops",
+    "module": "operator"
+   }
+  ],
+  "operators": {
+   "Add": "add",
+   "Sub": "sub",
+   "Mult": "mul",
+   "Div": "truediv",
+   "FloorDiv": "floordiv",
+   "Mod": "mod",
+   "Pow": "pow",
+   "MatMult": "matmul",
+   "BitAnd": "and_",
+   "BitOr": "or_",
+   "BitXor": "xor",
+   "LShift": "lshift",
+   "RShift": "rshift",
+   "USub": "neg",
+   "UAdd": "pos",
+   "Not": "not_",
+   "Invert": "invert",
+   "Eq": "eq",
+   "NotEq": "ne",
+   "Lt": "lt",
+   "LtE": "le",
+   "Gt": "gt",
+   "GtE": "ge",
+   "Is": "is_",
+   "IsNot": "is_not"
+  },
+  "hold": {
+   "module": "operator",
+   "function": "getitem"
+  },
+  "call": "__call__",
+  "keywordCall": {
+   "expression": "f(*a, **k)",
+   "file": "<keyword call>",
+   "mode": "eval",
+   "compile": "compile",
+   "evaluate": "eval",
+   "make": "dict",
+   "names": {
+    "callee": "f",
+    "arguments": "a",
+    "keywords": "k"
+   }
+  },
+  "value": {
+   "module": "json",
+   "write": "dumps",
+   "read": "loads",
+   "otherwise": "default",
+   "fallback": {
+    "module": "operator",
+    "make": "methodcaller",
+    "member": "tolist"
+   }
   }
  }
 }

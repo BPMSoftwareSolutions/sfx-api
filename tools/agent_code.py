@@ -370,8 +370,12 @@ def program():
     sej = object_of(each(var('steps'), 's', when(is_call, let(entry(key, c('request')), c=the_call),
                                                   entry(s('id'), s('sej')))))
     raises = d('parity.raises')
+    # What the reading declares (SRC-04): the entry as a DEPENDENCY whose operation is its body as a declared provider
+    # program, and the DEPENDENCY each module that program imports is; carried whole when the derivation answered it.
+    declares = when(both(is_kind(d('program'), 'object'), is_kind(d('program.status'), 'string')),
+                    obj(declares=d('program')), lit({}))
     return let(
-        shaped({'contractId': 'agent-program.v1', 'observed': None},
+        merge(shaped({'contractId': 'agent-program.v1', 'observed': None},
                programId=cap, title=var('title'), language=O('language'),
                file=obj(name=root('file.name'), digest=root('file.digest')), code=O('text'),
                entry=merge(obj(name=d('entry.name')), when(gt(length(entries(var('deps'))), lit(0)),
@@ -387,6 +391,7 @@ def program():
                               inferred=ref('inferred', 'N'), unanswered=ref('unanswered', 'N')),
                built=shaped({'layout': []}, cap=cap, request=request_schema, result=result_schema,
                             revisions=obj(**{'1': shaped({'roles': [], 'runs': {}}, circuit=circuit)}))),
+              declares),
         W=an_object(ref('words', 'N')),
         Wc=an_object(ref('capability', 'W')), Wg=an_object(ref('given', 'W')), Ws=an_object(ref('steps', 'W')),
         Wo=an_object(ref('outcomes', 'W')), Wk=an_object(ref('constructs', 'W')),
@@ -537,7 +542,7 @@ def read_code(read_sql, observe_sql):
                    echo(said(ref('found', 'e'), lit('UNREAD'))),
                    sql(packed(observe_sql), obj(language=language_of(root('file.name')), name=root('file.name'),
                                                 digest=root('file.digest'), content=root('file.content'),
-                                                syntax=ref('result'))))
+                                                syntax=ref('result.tree'))))
     observe = let(observe, e=parsed(ref('result.value')))
     name = let(
         when(both(eq(O('status'), lit('OBSERVED')), is_text(O('entry.name'), ENTRY)),

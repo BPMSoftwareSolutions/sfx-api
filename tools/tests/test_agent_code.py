@@ -204,8 +204,10 @@ def test_the_tree_goes_with_the_file_to_the_one_derivation_every_language_shares
     sent = trail(request())['observe']
     d = sent['dispatchRequest']
     assert sent['executionTarget'] == 'sql-database-reader' and d['dataSource'] == 'sfx-estate-database'
+    # The parser answers source-syntax.v1; only its tree goes on.
+    assert TREE['contractId'] == 'source-syntax.v1'
     assert d['input'] == {'language': 'python', 'name': 'earnings_quality.py', 'digest': DIGEST,
-                          'content': base64.b64encode(FILE).decode(), 'syntax': TREE}
+                          'content': base64.b64encode(FILE).decode(), 'syntax': TREE['tree']}
     sql = unpacked(d['statement'])
     assert sql == code.minified(built.statement('observe-source', built.CODE_READS))
     read_only(sql)
@@ -297,6 +299,12 @@ def test_every_structural_element_of_the_program_is_the_derivation_s_with_its_pr
     assert [v['id'] for v in circuit['then']['variants']] == [o['id'] for o in D['outcomes']]
     assert P['provenance']['derived'] == {'parser': FOUND['parser']['revision'], 'mappings': FOUND['mappings']['id'],
                                           'version': FOUND['mappings']['version'], 'digest': FOUND['mappings']['digest']}
+
+
+def test_a_reading_that_derives_no_program_declares_nothing():
+    # Read before the derivation wrote a program (authoring SLA SRC-04): the program carries no declaration at all.
+    assert 'program' not in FOUND['reading']
+    assert 'declares' not in kept()['program']
 
 
 def test_the_model_s_words_replace_only_the_derived_words_under_the_ids_it_answers_about():

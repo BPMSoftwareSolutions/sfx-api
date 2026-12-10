@@ -134,7 +134,7 @@ export function nodeAuthority(ts) {
 export const pythonAuthority = () => ({
   authorityType: 'source-syntax-mappings.v1',
   authorityId: 'python-syntax-mappings.v1',
-  authorityVersion: '1.0.0',
+  authorityVersion: '1.1.0',
   language: 'python',
   meaning: 'How a Python syntax tree from CPython\'s ast module is read into a source observation ' +
     '(source-observation.v1): its node form, the node types and child fields of each observed construct, the ' +
@@ -147,7 +147,7 @@ export const pythonAuthority = () => ({
     leaf: { Name: 'id', Attribute: 'attr', arg: 'arg', alias: 'name', keyword: 'arg', FunctionDef: 'name',
       AsyncFunctionDef: 'name', ClassDef: 'name', Constant: 'value', ImportFrom: 'module' },
     identifier: ['Name'],
-    keep: ['alias', 'ImportFrom'],
+    keep: ['alias', 'ImportFrom', 'Constant'],
   },
   observe: {
     function: [
@@ -200,6 +200,51 @@ export const pythonAuthority = () => ({
     local: { prefixes: ['.'], separator: '.', id: '{stem}' },
     package: { id: 'cpython-{name}-v1' },
     global: { id: 'python-{kind}-v1' },
+    // The DEPENDENCY the file's own entry is declared as, its operation the program below (SRC-04).
+    code: { id: 'cpython-code-{capability}-v1' },
+  },
+  // The entry's body as the declared provider program the runtime kernel resolves (SRC-04): an instruction binds what
+  // its invocation answers, its arguments positional; a module is imported by importlib.import_module, the provider's
+  // export; the language's own mechanics are bound under the mark, which no Python name can start with. A construct
+  // not named here (a branch, a loop, a comprehension, a starred argument) is not derived and is named so.
+  program: {
+    body: 'body',
+    import: { package: 'importlib', export: 'import_module' },
+    runtime: 'builtins',
+    mark: '$',
+    statements: [
+      { type: 'Assign', role: 'bind', target: 'targets', value: 'value' },
+      { type: 'AnnAssign', role: 'bind', target: 'target', value: 'value' },
+      { type: 'Return', role: 'return', value: 'value' },
+      { type: 'Expr', role: 'evaluate', value: 'value' },
+      { type: 'Pass', role: 'skip' },
+    ],
+    expressions: [
+      { type: 'Attribute', role: 'member', value: 'value' },
+      { type: 'List', role: 'sequence', items: 'elts' },
+      { type: 'Tuple', role: 'sequence', items: 'elts' },
+      { type: 'Dict', role: 'mapping', keys: 'keys', values: 'values', make: 'dict' },
+      { type: 'Subscript', role: 'index', value: 'value', index: 'slice', module: 'operator', make: 'getitem' },
+      { type: 'BinOp', role: 'operation', left: 'left', right: 'right', operator: 'op', module: 'operator' },
+      { type: 'UnaryOp', role: 'operation', left: 'operand', operator: 'op', module: 'operator' },
+      { type: 'Compare', role: 'operation', left: 'left', right: 'comparators', operator: 'ops', module: 'operator' },
+    ],
+    operators: { Add: 'add', Sub: 'sub', Mult: 'mul', Div: 'truediv', FloorDiv: 'floordiv', Mod: 'mod', Pow: 'pow',
+      MatMult: 'matmul', BitAnd: 'and_', BitOr: 'or_', BitXor: 'xor', LShift: 'lshift', RShift: 'rshift',
+      USub: 'neg', UAdd: 'pos', Not: 'not_', Invert: 'invert',
+      Eq: 'eq', NotEq: 'ne', Lt: 'lt', LtE: 'le', Gt: 'gt', GtE: 'ge', Is: 'is_', IsNot: 'is_not' },
+    // A value held under a name (a receiver that is no name, a target given what is no call): getitem([value], 0).
+    hold: { module: 'operator', function: 'getitem' },
+    // How a value that is itself callable is called.
+    call: '__call__',
+    // A call with keywords: one fixed expression, compiled once, evaluated over a mapping of the callee, its arguments
+    // and its keywords under the names the expression gives them.
+    keywordCall: { expression: 'f(*a, **k)', file: '<keyword call>', mode: 'eval', compile: 'compile', evaluate: 'eval',
+      make: 'dict', names: { callee: 'f', arguments: 'a', keywords: 'k' } },
+    // What the entry returns, made JSON: json.dumps, asking anything JSON cannot carry for its tolist() (an array
+    // library's arrays and scalars), then json.loads.
+    value: { module: 'json', write: 'dumps', read: 'loads', otherwise: 'default',
+      fallback: { module: 'operator', make: 'methodcaller', member: 'tolist' } },
   },
 });
 
