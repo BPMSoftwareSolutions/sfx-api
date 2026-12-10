@@ -95,7 +95,7 @@
       "capabilityId": "project-api-run-events",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/project-api-run-events.json",
-      "sha256Base64": "F2vu7qnaW7tE3trxf09lw19X77E1aGKH+EzoX0doqHE="
+      "sha256Base64": "LTFFTlWZTS/Nb6d9yMVISHqp1lOy/0+xLqKdHxUewxk="
     },
     {
       "capabilityId": "publish-api-content",

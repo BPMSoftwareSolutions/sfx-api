@@ -77,6 +77,25 @@ Feature: A run's events are shaped by a declared projection
       And its lifecycle events are still kept
       # host/serve.py:233-235, 535; the bound is runs.maxEvents (50000) in host data.
 
+  Rule: A failed run says why it failed
+
+    @approved:2026-12-09
+    @status:not-built
+    @capability:project-api-run-events
+    Scenario: A run whose graph failed carries its failed cell's code and message
+      Given a run's delivery terminated with a result whose disposition is failed
+      And the result's outcome is the failed cell's code and message
+      When the facade hands project-api-run-events the run's end
+      Then run.exited carries that code and message as the run's failure
+      And a delivery that names an error, a result failure or an outcome error keeps that failure, as before
+      And a failed run whose outcome names no code still fails RUN_FAILED with its disposition
+      # The owner's go, 2026-12-09. The projection tried error, outcome.result.failure and outcome.error, then fell back
+      # to {RUN_FAILED, message: the disposition}, and never read outcome.result.outcome. An SDA graph's failed result is
+      # {disposition: failed, outcome: {code: CELL_EXECUTION_FAILED, message}} (SDA
+      # conformance/execution-graph/fixtures/configuration-source.plan.v3.json), so a provider's exception or a
+      # declared refuse (SDA 41205b51) reached the run only as RUN_FAILED "failed": staging runs d4fe08b4 (a statistics
+      # provider's StatisticsError) and 5e7ee030 (a nested sql-database-reader refused for its language), 2026-12-09.
+
   Rule: A run ends at its closing frame
 
     @approved:2026-11-01

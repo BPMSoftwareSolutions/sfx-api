@@ -271,7 +271,7 @@ not served.
 | [read-run-output](read-run-output.feature) | read-run-output | 5 | | | 1 | | 2 | 2 | |
 | [read-run-graphs](read-run-graphs.feature) | read-run-graphs | 5 | | | | | 3 | 2 | |
 | [admit-api-run-live](admit-api-run-live.feature) | admit-api-run-live | 12 | 1 | | | | 5 | 7 | |
-| [project-api-run-events](project-api-run-events.feature) | proposed capability | 12 | 4 | | | | 4 | 7 | 1 |
+| [project-api-run-events](project-api-run-events.feature) | proposed capability | 13 | 5 | | | | 4 | 8 | 1 |
 | [open-api-run-stream](open-api-run-stream.feature) | open-api-run-stream | 7 | | | | 1 | 1 | 5 | |
 | [check-api-session](check-api-session.feature) | check-api-session | 4 | | | | 1 | 2 | 1 | |
 | [complete-api-run](complete-api-run.feature) | complete-api-run | 7 | 2 | | | | 2 | 5 | |
@@ -283,7 +283,7 @@ not served.
 | [read-estate-drawing-changes](read-estate-drawing-changes.feature) | read-estate-drawing-changes | 14 | | | | | 7 | 2 | 5 |
 | [capture-estate-live-observation](capture-estate-live-observation.feature) | capture-estate-live-observation | 13 | 2 | | | | 1 | 3 | 9 |
 | [durable-credential-vault](durable-credential-vault.feature) | the container's vault | 10 | 9 | | | | 2 | 6 | 2 |
-| **Total** | | **489** | **57** | **5** | **44** | **33** | **153** | **228** | **26** |
+| **Total** | | **490** | **58** | **5** | **44** | **33** | **153** | **229** | **26** |
 
 Findings: 26 hidden authority, 15 fallbacks and 32 misaligned.
 

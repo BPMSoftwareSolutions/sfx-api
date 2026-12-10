@@ -300,6 +300,16 @@ def check_cases(rows, executable, token):
             else:
                 assert not crossing and run.plan['envelope']['request']['crossings'] == []
             print('PASS', case, ref, worker.kind['installDigest'], result, flush=True)
+        # A run whose graph failed carries its failed cell's code and message (project-api-run-events.feature).
+        failed = {'disposition': 'terminated', 'outcome': {'result': {'disposition': 'failed', 'outcomeVariant': 'FAILURE',
+                  'outcome': {'code': 'CELL_EXECUTION_FAILED', 'message': 'TWO_OR_MORE_NUMBERS_REQUIRED'}}}}
+        answer = serve.invoke(event_kernel, 'project-api-run-events', {
+            'run': {'runId': str(uuid.uuid4()), 'admittedAt': serve.now(), 'capability': prefix + 'python'},
+            'bounds': serve.settings['runs']['events'], 'held': 0,
+            'observed': [{'kind': 'ended', 'at': serve.now(), 'delivery': failed, 'closing': None, 'dropped': 0}]})
+        exited, = [each['event'] for each in answer['answers'] if each['event']['kind'] == 'run.exited']
+        assert exited['payload']['failure'] == failed['outcome']['result']['outcome'], exited
+        print('PASS a failed run carries its failed cell\'s code and message', exited['payload']['failure'], flush=True)
     finally:
         server.server_close()
         for kernel in kernels:

@@ -788,32 +788,84 @@
                                                               "from": "d"
                                                             },
                                                             "else": {
-                                                              "op": "object",
-                                                              "fields": {
-                                                                "code": {
-                                                                  "op": "literal",
-                                                                  "value": "RUN_FAILED"
+                                                              "op": "if",
+                                                              "when": {
+                                                                "op": "if",
+                                                                "when": {
+                                                                  "op": "structural-equals",
+                                                                  "left": {
+                                                                    "op": "path",
+                                                                    "path": "outcome.result.disposition",
+                                                                    "from": "d"
+                                                                  },
+                                                                  "right": {
+                                                                    "op": "literal",
+                                                                    "value": "failed"
+                                                                  }
                                                                 },
-                                                                "message": {
-                                                                  "op": "format",
-                                                                  "template": "{d}",
-                                                                  "values": {
-                                                                    "d": {
-                                                                      "op": "if",
-                                                                      "when": {
-                                                                        "op": "path",
-                                                                        "path": "outcome.result.disposition",
-                                                                        "from": "d"
-                                                                      },
-                                                                      "then": {
-                                                                        "op": "path",
-                                                                        "path": "outcome.result.disposition",
-                                                                        "from": "d"
-                                                                      },
-                                                                      "else": {
-                                                                        "op": "path",
-                                                                        "path": "disposition",
-                                                                        "from": "d"
+                                                                "then": {
+                                                                  "op": "structural-equals",
+                                                                  "left": {
+                                                                    "op": "type",
+                                                                    "value": {
+                                                                      "op": "path",
+                                                                      "path": "outcome.result.outcome.code",
+                                                                      "from": "d"
+                                                                    }
+                                                                  },
+                                                                  "right": {
+                                                                    "op": "literal",
+                                                                    "value": "string"
+                                                                  }
+                                                                },
+                                                                "else": {
+                                                                  "op": "literal",
+                                                                  "value": false
+                                                                }
+                                                              },
+                                                              "then": {
+                                                                "op": "object",
+                                                                "fields": {
+                                                                  "code": {
+                                                                    "op": "path",
+                                                                    "path": "outcome.result.outcome.code",
+                                                                    "from": "d"
+                                                                  },
+                                                                  "message": {
+                                                                    "op": "path",
+                                                                    "path": "outcome.result.outcome.message",
+                                                                    "from": "d"
+                                                                  }
+                                                                }
+                                                              },
+                                                              "else": {
+                                                                "op": "object",
+                                                                "fields": {
+                                                                  "code": {
+                                                                    "op": "literal",
+                                                                    "value": "RUN_FAILED"
+                                                                  },
+                                                                  "message": {
+                                                                    "op": "format",
+                                                                    "template": "{d}",
+                                                                    "values": {
+                                                                      "d": {
+                                                                        "op": "if",
+                                                                        "when": {
+                                                                          "op": "path",
+                                                                          "path": "outcome.result.disposition",
+                                                                          "from": "d"
+                                                                        },
+                                                                        "then": {
+                                                                          "op": "path",
+                                                                          "path": "outcome.result.disposition",
+                                                                          "from": "d"
+                                                                        },
+                                                                        "else": {
+                                                                          "op": "path",
+                                                                          "path": "disposition",
+                                                                          "from": "d"
+                                                                        }
                                                                       }
                                                                     }
                                                                   }
@@ -1203,7 +1255,7 @@
       "event_id": "project-api-run-events-requested",
       "responsibility": "each observed item is shaped into the run's next event and its run stream frame, or dropped",
       "outcome_id": "project-api-run-events-outcome",
-      "scenario_definition_digest": "F2uzxzxawygfSmaPTlIHh7snTTZE2QJdQsAinQjLxfg="
+      "scenario_definition_digest": "ZEDfRhh+urZeECueF9+oYBHqulyCmIKAJWnPRr0oX6U="
     }
   ]
 }
