@@ -1,0 +1,559 @@
+{
+  "contractId": "hosted-execution-delivery-proof.v2",
+  "status": "FULFILLED",
+  "attemptId": "7d4ae633-98b7-480e-a84b-7616ca5be8b6",
+  "observedAt": "2026-12-10T00:37:51.482Z",
+  "client": {
+    "product": "sfx-api",
+    "version": "hosted-v6-5f18d259a28493ad",
+    "artifactDigest": "sha256:5f18d259a28493ad91154b9cc08d0c1a3425fcc0c9774944313c1447dd63501c",
+    "surface": "capability observe",
+    "capabilityId": "accept-hosted-execution-profile",
+    "input": {},
+    "authentication": "existing-operator-session"
+  },
+  "exchange": {
+    "method": "POST",
+    "url": "https://api-staging.sidefx.io/sfx/v1/hosted-execution/acceptance",
+    "httpStatus": 200,
+    "redirected": false,
+    "dispatch": "declared-request-route",
+    "coordinatorWorkerSlots": 0,
+    "attemptId": "7d4ae633-98b7-480e-a84b-7616ca5be8b6"
+  },
+  "receiptArtifact": {
+    "reference": "https://api-staging.sidefx.io/sfx/v1/hosted-execution/acceptance/7d4ae633-98b7-480e-a84b-7616ca5be8b6",
+    "sha256": "sha256:be86f36a0642ef26bd983c62ab328a06906020d6a30ed643b64b550f3d547225",
+    "byteLength": 15202,
+    "readbackVerified": true
+  },
+  "receipt": {
+    "contractId": "hosted-execution-acceptance.v2",
+    "profileId": "sfx-api-hosted",
+    "profileVersion": 6,
+    "profileDigest": "sha256:ff5f455b010420b55c1539888eb71a69121646cc651041fc2d71d2d58f1f2a1f",
+    "deployment": {
+      "host": "sfx-api-staging",
+      "imageDigest": "sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9",
+      "bundleDigest": "sha256-base64:+lnLD4vCbINpT89aDZCe+1A9H1EuqSOincp87dHHcFc=",
+      "hostFilesDigest": "sha256:844926d45d54fc9cb23547018a198e81aedd9f9994d0d4e19a67acc4e49f0601",
+      "kernelArtifactDigests": {
+        "csharp": "sha256:64607c1e8109834e08947c9714fffc6561d9f32ef6e95e13685e7a3d438df3d4",
+        "node": "sha256:43ab513dc93b544a8a9045c7dd69c4110be2157965ad29aa91f4b1ed9de5be10",
+        "python": "sha256:ded76685df2f7cfffdb1d63d1f009200a023b634716d4fc7a3981569ad2165ac",
+        "java": "sha256:b8d958f2cb5b5a1cee648bf6c6466d965e322da434bd9d925551ef51bddcd9ca"
+      }
+    },
+    "executedAt": "2026-12-10T00:35:09.682Z",
+    "evaluator": {
+      "capabilityId": "accept-hosted-execution-profile",
+      "executionPath": "request",
+      "executionId": "1299216d-ad8a-460a-a17d-05cb9ada0ac4"
+    },
+    "checks": {
+      "T1": {
+        "kind": "OBSERVED",
+        "status": "PASSED",
+        "runIds": [
+          "ff815878-8c0d-258d-ba49-6835ca0d9b4a"
+        ],
+        "observed": {
+          "runtimeLanguage": "csharp",
+          "user": "sjones",
+          "uid": 1000,
+          "environmentKeys": [
+            "LC_CTYPE"
+          ],
+          "python": {
+            "path": "/usr/local/bin/python3",
+            "implementation": "cpython",
+            "version": "3.12.16",
+            "soabi": "cpython-312-x86_64-linux-gnu",
+            "machine": "x86_64",
+            "glibcVersion": "2.36",
+            "loadableTags": [
+              "py3-none-any",
+              "cp312-cp312-manylinux_2_17_x86_64",
+              "cp32-abi3-manylinux_2_17_x86_64",
+              "cp33-abi3-manylinux_2_17_x86_64",
+              "cp34-abi3-manylinux_2_17_x86_64",
+              "cp35-abi3-manylinux_2_17_x86_64",
+              "cp36-abi3-manylinux_2_17_x86_64",
+              "cp37-abi3-manylinux_2_17_x86_64",
+              "cp38-abi3-manylinux_2_17_x86_64",
+              "cp39-abi3-manylinux_2_17_x86_64",
+              "cp310-abi3-manylinux_2_17_x86_64",
+              "cp311-abi3-manylinux_2_17_x86_64",
+              "cp312-abi3-manylinux_2_17_x86_64",
+              "cp312-cp312-manylinux_2_18_x86_64",
+              "cp32-abi3-manylinux_2_18_x86_64",
+              "cp33-abi3-manylinux_2_18_x86_64",
+              "cp34-abi3-manylinux_2_18_x86_64",
+              "cp35-abi3-manylinux_2_18_x86_64",
+              "cp36-abi3-manylinux_2_18_x86_64",
+              "cp37-abi3-manylinux_2_18_x86_64",
+              "cp38-abi3-manylinux_2_18_x86_64",
+              "cp39-abi3-manylinux_2_18_x86_64",
+              "cp310-abi3-manylinux_2_18_x86_64",
+              "cp311-abi3-manylinux_2_18_x86_64",
+              "cp312-abi3-manylinux_2_18_x86_64",
+              "cp312-cp312-manylinux_2_19_x86_64",
+              "cp32-abi3-manylinux_2_19_x86_64",
+              "cp33-abi3-manylinux_2_19_x86_64",
+              "cp34-abi3-manylinux_2_19_x86_64",
+              "cp35-abi3-manylinux_2_19_x86_64",
+              "cp36-abi3-manylinux_2_19_x86_64",
+              "cp37-abi3-manylinux_2_19_x86_64",
+              "cp38-abi3-manylinux_2_19_x86_64",
+              "cp39-abi3-manylinux_2_19_x86_64",
+              "cp310-abi3-manylinux_2_19_x86_64",
+              "cp311-abi3-manylinux_2_19_x86_64",
+              "cp312-abi3-manylinux_2_19_x86_64",
+              "cp312-cp312-manylinux_2_20_x86_64",
+              "cp32-abi3-manylinux_2_20_x86_64",
+              "cp33-abi3-manylinux_2_20_x86_64",
+              "cp34-abi3-manylinux_2_20_x86_64",
+              "cp35-abi3-manylinux_2_20_x86_64",
+              "cp36-abi3-manylinux_2_20_x86_64",
+              "cp37-abi3-manylinux_2_20_x86_64",
+              "cp38-abi3-manylinux_2_20_x86_64",
+              "cp39-abi3-manylinux_2_20_x86_64",
+              "cp310-abi3-manylinux_2_20_x86_64",
+              "cp311-abi3-manylinux_2_20_x86_64",
+              "cp312-abi3-manylinux_2_20_x86_64",
+              "cp312-cp312-manylinux_2_21_x86_64",
+              "cp32-abi3-manylinux_2_21_x86_64",
+              "cp33-abi3-manylinux_2_21_x86_64",
+              "cp34-abi3-manylinux_2_21_x86_64",
+              "cp35-abi3-manylinux_2_21_x86_64",
+              "cp36-abi3-manylinux_2_21_x86_64",
+              "cp37-abi3-manylinux_2_21_x86_64",
+              "cp38-abi3-manylinux_2_21_x86_64",
+              "cp39-abi3-manylinux_2_21_x86_64",
+              "cp310-abi3-manylinux_2_21_x86_64",
+              "cp311-abi3-manylinux_2_21_x86_64",
+              "cp312-abi3-manylinux_2_21_x86_64",
+              "cp312-cp312-manylinux_2_22_x86_64",
+              "cp32-abi3-manylinux_2_22_x86_64",
+              "cp33-abi3-manylinux_2_22_x86_64",
+              "cp34-abi3-manylinux_2_22_x86_64",
+              "cp35-abi3-manylinux_2_22_x86_64",
+              "cp36-abi3-manylinux_2_22_x86_64",
+              "cp37-abi3-manylinux_2_22_x86_64",
+              "cp38-abi3-manylinux_2_22_x86_64",
+              "cp39-abi3-manylinux_2_22_x86_64",
+              "cp310-abi3-manylinux_2_22_x86_64",
+              "cp311-abi3-manylinux_2_22_x86_64",
+              "cp312-abi3-manylinux_2_22_x86_64",
+              "cp312-cp312-manylinux_2_23_x86_64",
+              "cp32-abi3-manylinux_2_23_x86_64",
+              "cp33-abi3-manylinux_2_23_x86_64",
+              "cp34-abi3-manylinux_2_23_x86_64",
+              "cp35-abi3-manylinux_2_23_x86_64",
+              "cp36-abi3-manylinux_2_23_x86_64",
+              "cp37-abi3-manylinux_2_23_x86_64",
+              "cp38-abi3-manylinux_2_23_x86_64",
+              "cp39-abi3-manylinux_2_23_x86_64",
+              "cp310-abi3-manylinux_2_23_x86_64",
+              "cp311-abi3-manylinux_2_23_x86_64",
+              "cp312-abi3-manylinux_2_23_x86_64",
+              "cp312-cp312-manylinux_2_24_x86_64",
+              "cp32-abi3-manylinux_2_24_x86_64",
+              "cp33-abi3-manylinux_2_24_x86_64",
+              "cp34-abi3-manylinux_2_24_x86_64",
+              "cp35-abi3-manylinux_2_24_x86_64",
+              "cp36-abi3-manylinux_2_24_x86_64",
+              "cp37-abi3-manylinux_2_24_x86_64",
+              "cp38-abi3-manylinux_2_24_x86_64",
+              "cp39-abi3-manylinux_2_24_x86_64",
+              "cp310-abi3-manylinux_2_24_x86_64",
+              "cp311-abi3-manylinux_2_24_x86_64",
+              "cp312-abi3-manylinux_2_24_x86_64",
+              "cp312-cp312-manylinux_2_25_x86_64",
+              "cp32-abi3-manylinux_2_25_x86_64",
+              "cp33-abi3-manylinux_2_25_x86_64",
+              "cp34-abi3-manylinux_2_25_x86_64",
+              "cp35-abi3-manylinux_2_25_x86_64",
+              "cp36-abi3-manylinux_2_25_x86_64",
+              "cp37-abi3-manylinux_2_25_x86_64",
+              "cp38-abi3-manylinux_2_25_x86_64",
+              "cp39-abi3-manylinux_2_25_x86_64",
+              "cp310-abi3-manylinux_2_25_x86_64",
+              "cp311-abi3-manylinux_2_25_x86_64",
+              "cp312-abi3-manylinux_2_25_x86_64",
+              "cp312-cp312-manylinux_2_26_x86_64",
+              "cp32-abi3-manylinux_2_26_x86_64",
+              "cp33-abi3-manylinux_2_26_x86_64",
+              "cp34-abi3-manylinux_2_26_x86_64",
+              "cp35-abi3-manylinux_2_26_x86_64",
+              "cp36-abi3-manylinux_2_26_x86_64",
+              "cp37-abi3-manylinux_2_26_x86_64",
+              "cp38-abi3-manylinux_2_26_x86_64",
+              "cp39-abi3-manylinux_2_26_x86_64",
+              "cp310-abi3-manylinux_2_26_x86_64",
+              "cp311-abi3-manylinux_2_26_x86_64",
+              "cp312-abi3-manylinux_2_26_x86_64",
+              "cp312-cp312-manylinux_2_27_x86_64",
+              "cp32-abi3-manylinux_2_27_x86_64",
+              "cp33-abi3-manylinux_2_27_x86_64",
+              "cp34-abi3-manylinux_2_27_x86_64",
+              "cp35-abi3-manylinux_2_27_x86_64",
+              "cp36-abi3-manylinux_2_27_x86_64",
+              "cp37-abi3-manylinux_2_27_x86_64",
+              "cp38-abi3-manylinux_2_27_x86_64",
+              "cp39-abi3-manylinux_2_27_x86_64",
+              "cp310-abi3-manylinux_2_27_x86_64",
+              "cp311-abi3-manylinux_2_27_x86_64",
+              "cp312-abi3-manylinux_2_27_x86_64",
+              "cp312-cp312-manylinux_2_28_x86_64",
+              "cp32-abi3-manylinux_2_28_x86_64",
+              "cp33-abi3-manylinux_2_28_x86_64",
+              "cp34-abi3-manylinux_2_28_x86_64",
+              "cp35-abi3-manylinux_2_28_x86_64",
+              "cp36-abi3-manylinux_2_28_x86_64",
+              "cp37-abi3-manylinux_2_28_x86_64",
+              "cp38-abi3-manylinux_2_28_x86_64",
+              "cp39-abi3-manylinux_2_28_x86_64",
+              "cp310-abi3-manylinux_2_28_x86_64",
+              "cp311-abi3-manylinux_2_28_x86_64",
+              "cp312-abi3-manylinux_2_28_x86_64",
+              "cp312-cp312-manylinux_2_29_x86_64",
+              "cp32-abi3-manylinux_2_29_x86_64",
+              "cp33-abi3-manylinux_2_29_x86_64",
+              "cp34-abi3-manylinux_2_29_x86_64",
+              "cp35-abi3-manylinux_2_29_x86_64",
+              "cp36-abi3-manylinux_2_29_x86_64",
+              "cp37-abi3-manylinux_2_29_x86_64",
+              "cp38-abi3-manylinux_2_29_x86_64",
+              "cp39-abi3-manylinux_2_29_x86_64",
+              "cp310-abi3-manylinux_2_29_x86_64",
+              "cp311-abi3-manylinux_2_29_x86_64",
+              "cp312-abi3-manylinux_2_29_x86_64",
+              "cp312-cp312-manylinux_2_30_x86_64",
+              "cp32-abi3-manylinux_2_30_x86_64",
+              "cp33-abi3-manylinux_2_30_x86_64",
+              "cp34-abi3-manylinux_2_30_x86_64",
+              "cp35-abi3-manylinux_2_30_x86_64",
+              "cp36-abi3-manylinux_2_30_x86_64",
+              "cp37-abi3-manylinux_2_30_x86_64",
+              "cp38-abi3-manylinux_2_30_x86_64",
+              "cp39-abi3-manylinux_2_30_x86_64",
+              "cp310-abi3-manylinux_2_30_x86_64",
+              "cp311-abi3-manylinux_2_30_x86_64",
+              "cp312-abi3-manylinux_2_30_x86_64",
+              "cp312-cp312-manylinux_2_31_x86_64",
+              "cp32-abi3-manylinux_2_31_x86_64",
+              "cp33-abi3-manylinux_2_31_x86_64",
+              "cp34-abi3-manylinux_2_31_x86_64",
+              "cp35-abi3-manylinux_2_31_x86_64",
+              "cp36-abi3-manylinux_2_31_x86_64",
+              "cp37-abi3-manylinux_2_31_x86_64",
+              "cp38-abi3-manylinux_2_31_x86_64",
+              "cp39-abi3-manylinux_2_31_x86_64",
+              "cp310-abi3-manylinux_2_31_x86_64",
+              "cp311-abi3-manylinux_2_31_x86_64",
+              "cp312-abi3-manylinux_2_31_x86_64",
+              "cp312-cp312-manylinux_2_32_x86_64",
+              "cp32-abi3-manylinux_2_32_x86_64",
+              "cp33-abi3-manylinux_2_32_x86_64",
+              "cp34-abi3-manylinux_2_32_x86_64",
+              "cp35-abi3-manylinux_2_32_x86_64",
+              "cp36-abi3-manylinux_2_32_x86_64",
+              "cp37-abi3-manylinux_2_32_x86_64",
+              "cp38-abi3-manylinux_2_32_x86_64",
+              "cp39-abi3-manylinux_2_32_x86_64",
+              "cp310-abi3-manylinux_2_32_x86_64",
+              "cp311-abi3-manylinux_2_32_x86_64",
+              "cp312-abi3-manylinux_2_32_x86_64",
+              "cp312-cp312-manylinux_2_33_x86_64",
+              "cp32-abi3-manylinux_2_33_x86_64",
+              "cp33-abi3-manylinux_2_33_x86_64",
+              "cp34-abi3-manylinux_2_33_x86_64",
+              "cp35-abi3-manylinux_2_33_x86_64",
+              "cp36-abi3-manylinux_2_33_x86_64",
+              "cp37-abi3-manylinux_2_33_x86_64",
+              "cp38-abi3-manylinux_2_33_x86_64",
+              "cp39-abi3-manylinux_2_33_x86_64",
+              "cp310-abi3-manylinux_2_33_x86_64",
+              "cp311-abi3-manylinux_2_33_x86_64",
+              "cp312-abi3-manylinux_2_33_x86_64",
+              "cp312-cp312-manylinux_2_34_x86_64",
+              "cp32-abi3-manylinux_2_34_x86_64",
+              "cp33-abi3-manylinux_2_34_x86_64",
+              "cp34-abi3-manylinux_2_34_x86_64",
+              "cp35-abi3-manylinux_2_34_x86_64",
+              "cp36-abi3-manylinux_2_34_x86_64",
+              "cp37-abi3-manylinux_2_34_x86_64",
+              "cp38-abi3-manylinux_2_34_x86_64",
+              "cp39-abi3-manylinux_2_34_x86_64",
+              "cp310-abi3-manylinux_2_34_x86_64",
+              "cp311-abi3-manylinux_2_34_x86_64",
+              "cp312-abi3-manylinux_2_34_x86_64",
+              "cp312-cp312-manylinux_2_35_x86_64",
+              "cp32-abi3-manylinux_2_35_x86_64",
+              "cp33-abi3-manylinux_2_35_x86_64",
+              "cp34-abi3-manylinux_2_35_x86_64",
+              "cp35-abi3-manylinux_2_35_x86_64",
+              "cp36-abi3-manylinux_2_35_x86_64",
+              "cp37-abi3-manylinux_2_35_x86_64",
+              "cp38-abi3-manylinux_2_35_x86_64",
+              "cp39-abi3-manylinux_2_35_x86_64",
+              "cp310-abi3-manylinux_2_35_x86_64",
+              "cp311-abi3-manylinux_2_35_x86_64",
+              "cp312-abi3-manylinux_2_35_x86_64",
+              "cp312-cp312-manylinux_2_36_x86_64",
+              "cp32-abi3-manylinux_2_36_x86_64",
+              "cp33-abi3-manylinux_2_36_x86_64",
+              "cp34-abi3-manylinux_2_36_x86_64",
+              "cp35-abi3-manylinux_2_36_x86_64",
+              "cp36-abi3-manylinux_2_36_x86_64",
+              "cp37-abi3-manylinux_2_36_x86_64",
+              "cp38-abi3-manylinux_2_36_x86_64",
+              "cp39-abi3-manylinux_2_36_x86_64",
+              "cp310-abi3-manylinux_2_36_x86_64",
+              "cp311-abi3-manylinux_2_36_x86_64",
+              "cp312-abi3-manylinux_2_36_x86_64"
+            ]
+          },
+          "temporaryStorage": {
+            "path": "/tmp",
+            "created": true,
+            "written": true,
+            "readBack": true,
+            "deleted": true,
+            "freeBytes": 85344104448
+          }
+        }
+      },
+      "T2": {
+        "kind": "OBSERVED",
+        "status": "PASSED",
+        "runIds": [
+          "4094b33f-a751-5cae-7e44-7a1eb2d5f7f2"
+        ],
+        "observed": {
+          "timeoutSeconds": 2,
+          "killAfterSeconds": 2,
+          "ignoredTermination": true,
+          "exitCode": 137,
+          "elapsedMs": 4002,
+          "childPid": 2506,
+          "childRemaining": false
+        }
+      },
+      "T3": {
+        "kind": "OBSERVED",
+        "runIds": [],
+        "observed": {
+          "admissionExecutionId": "519594bf-6f4b-4c97-b5a6-c926b8f8f111",
+          "errorCode": "PROVIDER_LANGUAGE_UNAVAILABLE",
+          "capabilityId": "probe-hosted-execution-language-refusal",
+          "registeredRun": false,
+          "providers": [
+            {
+              "providerProfileId": "sfx-api-acceptance-node-only",
+              "declaredLanguages": [
+                "node"
+              ]
+            },
+            {
+              "providerProfileId": "sfx-api-acceptance-python-only",
+              "declaredLanguages": [
+                "python"
+              ]
+            }
+          ]
+        },
+        "status": "PASSED"
+      },
+      "T4": {
+        "kind": "OBSERVED",
+        "status": "PASSED",
+        "runIds": [
+          "9e4218f0-3586-b419-291e-fa8d5d366be6"
+        ],
+        "observed": {
+          "transport": "https",
+          "method": "GET",
+          "url": "https://api-staging.sidefx.io/sfx/v1/runs/9e4218f0-3586-b419-291e-fa8d5d366be6/output",
+          "statusCode": 200,
+          "redirected": false,
+          "payloadPointer": "/output/payload",
+          "expectedBytes": 6291456,
+          "receivedBytes": 6291456,
+          "expectedSha256": "sha256:9afa6a901fd5ea4d49cb734d1f88e73a9c73c7449773e0f98b6f90159d1cdadc",
+          "receivedSha256": "sha256:9afa6a901fd5ea4d49cb734d1f88e73a9c73c7449773e0f98b6f90159d1cdadc"
+        }
+      },
+      "T5": {
+        "kind": "OBSERVED",
+        "status": "PASSED",
+        "runIds": [
+          "8ae1b8a8-4d2c-e058-70d5-3b44a38c4324"
+        ],
+        "observed": {
+          "timeoutSeconds": 2,
+          "versionLine": "timeout (GNU coreutils) 9.1",
+          "exitCode": 124,
+          "elapsedMs": 2002,
+          "childPid": 2539,
+          "childRemaining": false
+        }
+      },
+      "T6": {
+        "kind": "OBSERVED",
+        "runIds": [
+          "7e4cd60a-c987-5124-a046-7bec2db8f37d"
+        ],
+        "observed": {
+          "configurationDigest": "sha256:5b3e6bb8274c257a6564d378de31d265e2a279d6c24a17c8c1a46019694fbadf",
+          "settingsDigest": "sha256:0d66b501b5d796451210799cff8615cf964a5876e491ee9d904662ca7b59daaf",
+          "request": {
+            "kernels": 4,
+            "waitForKernelMs": 30000,
+            "deliveryBoundMs": 195000,
+            "answerBoundMs": 198000
+          },
+          "worker": {
+            "deliveryBoundMs": 3600000,
+            "answerBoundMs": 3605000,
+            "languages": {
+              "csharp": {
+                "concurrentRuns": 2,
+                "waitingRuns": 64
+              },
+              "node": {
+                "concurrentRuns": 1,
+                "waitingRuns": 64
+              },
+              "python": {
+                "concurrentRuns": 1,
+                "waitingRuns": 64
+              },
+              "java": {
+                "concurrentRuns": 1,
+                "waitingRuns": 64
+              }
+            }
+          }
+        },
+        "status": "PASSED"
+      },
+      "T7": {
+        "kind": "OBSERVED",
+        "status": "PASSED",
+        "runIds": [
+          "8002e358-e881-3081-eb08-f4a2a0268a8b",
+          "fb79d077-226f-2834-c08b-a1759b1c85ba",
+          "440811d9-d6b2-fbd0-316b-8bd9a46adee7"
+        ],
+        "observed": {
+          "coordinatorExecutionPath": "request",
+          "coordinatorWorkerSlots": 0,
+          "runs": [
+            {
+              "runId": "8002e358-e881-3081-eb08-f4a2a0268a8b",
+              "startedAt": "2026-12-10T00:37:13.762Z",
+              "endedAt": "2026-12-10T00:37:20.510Z"
+            },
+            {
+              "runId": "fb79d077-226f-2834-c08b-a1759b1c85ba",
+              "startedAt": "2026-12-10T00:37:16.610Z",
+              "endedAt": "2026-12-10T00:37:25.844Z"
+            },
+            {
+              "runId": "440811d9-d6b2-fbd0-316b-8bd9a46adee7",
+              "startedAt": "2026-12-10T00:37:22.016Z",
+              "endedAt": "2026-12-10T00:37:30.568Z"
+            }
+          ],
+          "admitted": 3,
+          "maxConcurrent": 2,
+          "thirdStartedAfterAnEnd": true
+        }
+      },
+      "T8": {
+        "kind": "OBSERVED",
+        "runIds": [
+          "59251372-fe27-b49b-4aed-7eab08d1506a",
+          "db74e6c9-7f87-5025-4f0d-3475e76a676a",
+          "d9336336-b0e2-fa66-974d-c29f27e2cd09",
+          "faa6343c-c0b5-d2dd-18b6-3a47c90278e2"
+        ],
+        "observed": {
+          "csharp": {
+            "runId": "59251372-fe27-b49b-4aed-7eab08d1506a",
+            "capabilityId": "probe-hosted-execution-csharp",
+            "runStatus": "COMPLETED",
+            "kernelLanguage": "csharp",
+            "kernelArtifactDigest": "sha256:64607c1e8109834e08947c9714fffc6561d9f32ef6e95e13685e7a3d438df3d4",
+            "providerProfileId": "sfx-api-acceptance-csharp-only",
+            "providerLanguage": "csharp"
+          },
+          "node": {
+            "runId": "db74e6c9-7f87-5025-4f0d-3475e76a676a",
+            "capabilityId": "probe-hosted-execution-node",
+            "runStatus": "COMPLETED",
+            "kernelLanguage": "node",
+            "kernelArtifactDigest": "sha256:43ab513dc93b544a8a9045c7dd69c4110be2157965ad29aa91f4b1ed9de5be10",
+            "providerProfileId": "sfx-api-acceptance-node-only",
+            "providerLanguage": "node"
+          },
+          "python": {
+            "runId": "d9336336-b0e2-fa66-974d-c29f27e2cd09",
+            "capabilityId": "probe-hosted-execution-python",
+            "runStatus": "COMPLETED",
+            "kernelLanguage": "python",
+            "kernelArtifactDigest": "sha256:ded76685df2f7cfffdb1d63d1f009200a023b634716d4fc7a3981569ad2165ac",
+            "providerProfileId": "sfx-api-acceptance-python-only",
+            "providerLanguage": "python"
+          },
+          "java": {
+            "runId": "faa6343c-c0b5-d2dd-18b6-3a47c90278e2",
+            "capabilityId": "probe-hosted-execution-java",
+            "runStatus": "COMPLETED",
+            "kernelLanguage": "java",
+            "kernelArtifactDigest": "sha256:b8d958f2cb5b5a1cee648bf6c6466d965e322da434bd9d925551ef51bddcd9ca",
+            "providerProfileId": "sfx-api-acceptance-java-only",
+            "providerLanguage": "java"
+          }
+        },
+        "status": "PASSED"
+      },
+      "T9": {
+        "kind": "OBSERVED",
+        "runIds": [
+          "46f39d66-3627-9a79-6b7a-941201019bd8"
+        ],
+        "observed": {
+          "bridge": "deployed",
+          "capabilityId": "probe-hosted-execution-crossing",
+          "outcome": "COMPLETED",
+          "runId": "46f39d66-3627-9a79-6b7a-941201019bd8",
+          "kernelLanguage": "node",
+          "crossedTo": "python",
+          "bridgeKernelArtifactDigest": "sha256:ded76685df2f7cfffdb1d63d1f009200a023b634716d4fc7a3981569ad2165ac",
+          "nestedProviderProfileId": "sfx-api-acceptance-python-only"
+        },
+        "status": "PASSED"
+      }
+    },
+    "status": "ACCEPTED",
+    "invocation": {
+      "attemptId": "7d4ae633-98b7-480e-a84b-7616ca5be8b6",
+      "requestExecutionId": "1299216d-ad8a-460a-a17d-05cb9ada0ac4",
+      "executionPath": "request",
+      "method": "POST",
+      "path": "/sfx/v1/hosted-execution/acceptance",
+      "initiator": {
+        "kind": "user",
+        "principalRef": "host-acceptance-operator",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "match": "resolved-principal-id"
+      },
+      "probePrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "expectedProfileDigest": "sha256:ff5f455b010420b55c1539888eb71a69121646cc651041fc2d71d2d58f1f2a1f",
+      "authoritySource": "authenticated-caller-and-pinned-host-bindings"
+    }
+  }
+}

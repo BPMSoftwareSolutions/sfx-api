@@ -6,7 +6,39 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 
 ## Host catalog
 
-Deployment revision 14 (Kubernetes revision 16) uses image
+Deployment revision 15 (Kubernetes revision 17) uses image
+`sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9`,
+built from `137fc3a`. It is revision 14 with four kernels from SDA `41205b51`, and a run's failure
+now says why. A declared `refuse` that a port's whole expression reaches now
+fails that port's cell, with the refusal's code as its message. Every kernel
+used to answer the cell's input instead, so a check step passed a request it
+refused, and the run failed later for another reason. A mechanic cell of the
+expression's decomposition still answers its input. That cell evaluates one
+node apart from its enclosing bindings and branches, and a host read graph's
+own else-refuse is reached that way (SDA
+`conformance/execution-graph/value-graph-cell-outcomes.v1.json`).
+`project-api-run-events` now carries a failed graph's code and message to
+`run.exited`. Before, a failed run read only `RUN_FAILED` "failed"
+(`features/project-api-run-events.feature`, "A run whose graph failed
+carries its failed cell's code and message"). Kernels: C# `64607c1e`,
+Python `ded76685`, Java `b8d958f2`, Node `43ab513d`. Its deployed host
+files digest is
+`sha256:844926d45d54fc9cb23547018a198e81aedd9f9994d0d4e19a67acc4e49f0601`,
+its bootstrap pin is
+`sha256-base64:+lnLD4vCbINpT89aDZCe+1A9H1EuqSOincp87dHHcFc=` and its hosted
+profile is
+`sha256:ff5f455b010420b55c1539888eb71a69121646cc651041fc2d71d2d58f1f2a1f`.
+Its release record is
+`docs/sla/ledger/2026-12-10-release-integrity-dab71d7e.json`. Staging was
+down for about 2 min (applied 00:30:39 UTC on 2026-12-10, Pod ready by
+00:32:34). Attempt `7d4ae633-98b7-480e-a84b-7616ca5be8b6` is `ACCEPTED`,
+with T1 through T9 `PASSED` and its delivery proof `FULFILLED`.
+`describe-numbers` with `[3]`, run `f1bf336f-a543-26df-71ba-28aa47a708a4`,
+failed with `CELL_EXECUTION_FAILED` / `TWO_OR_MORE_NUMBERS_REQUIRED`, and
+its `describe` step never ran. With eight numbers, run
+`df636a9a-9f32-2c19-4652-223450b6072b` completed.
+
+Deployment revision 14 (Kubernetes revision 16) used image
 `sha256:c29d07683e88a042c120da50cdf2e809f267a6b343231838e09876ef6b1dce5d`,
 built from `721e72b`, whose image files are `5c6a122`'s. It is revision 13's
 host with four kernels installed from SDA `5ce17387` (branch

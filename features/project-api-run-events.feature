@@ -80,7 +80,7 @@ Feature: A run's events are shaped by a declared projection
   Rule: A failed run says why it failed
 
     @approved:2026-12-09
-    @status:not-built
+    @status:proven
     @capability:project-api-run-events
     Scenario: A run whose graph failed carries its failed cell's code and message
       Given a run's delivery terminated with a result whose disposition is failed
@@ -95,6 +95,13 @@ Feature: A run's events are shaped by a declared projection
       # conformance/execution-graph/fixtures/configuration-source.plan.v3.json), so a provider's exception or a
       # declared refuse (SDA 41205b51) reached the run only as RUN_FAILED "failed": staging runs d4fe08b4 (a statistics
       # provider's StatisticsError) and 5e7ee030 (a nested sql-database-reader refused for its language), 2026-12-09.
+      # Proven on revision 15 (2026-12-10): describe-numbers with [3], run f1bf336f-a543-26df-71ba-28aa47a708a4, ended
+      # failed with {code: CELL_EXECUTION_FAILED, message: TWO_OR_MORE_NUMBERS_REQUIRED} on run.exited and in the stored
+      # run (docs/gke-staging-2026-12-09/run-f1bf336f-refused-check.json); with [2,4,4,4,5,5,7,9], run
+      # df636a9a-9f32-2c19-4652-223450b6072b completed. tools/tests/local_language_cases.py holds the case in the image's
+      # language check: it failed on revision 14's image and passes on revision 15's.
+      # sfx-platform-26's runs 65f76fb7-daf2-1a25-737e-8c6c9d554bcc ([1,"2"]) and d5bdaf56-1875-6b23-3134-7a8db47ce9b4 ([])
+      # ended the same way, and on its side df636a9a's check, describe and answer were SUCCESS.
 
   Rule: A run ends at its closing frame
 

@@ -1,0 +1,63 @@
+{
+ "schema": "sfx-api.sli-observation.v1",
+ "observationId": "baseline:2026-12-10-release-integrity-dab71d7e",
+ "eventId": "release:sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9",
+ "catalogueVersion": "1.0",
+ "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+ "environment": {
+  "name": "staging",
+  "apiOrigin": "https://api-staging.sidefx.io"
+ },
+ "hostBuild": {
+  "sourceCommit": "137fc3a",
+  "imageDigest": "sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9",
+  "bundlePin": "+lnLD4vCbINpT89aDZCe+1A9H1EuqSOincp87dHHcFc=",
+  "kernelDigest": {
+   "csharp": "sha256:64607c1e8109834e08947c9714fffc6561d9f32ef6e95e13685e7a3d438df3d4",
+   "node": "sha256:43ab513dc93b544a8a9045c7dd69c4110be2157965ad29aa91f4b1ed9de5be10",
+   "python": "sha256:ded76685df2f7cfffdb1d63d1f009200a023b634716d4fc7a3981569ad2165ac",
+   "java": "sha256:b8d958f2cb5b5a1cee648bf6c6466d965e322da434bd9d925551ef51bddcd9ca"
+  },
+  "hostFilesDigest": "sha256:844926d45d54fc9cb23547018a198e81aedd9f9994d0d4e19a67acc4e49f0601"
+ },
+ "slo": "release-integrity",
+ "source": "release-record",
+ "subject": "GKE staging Deployment revision 15 (Kubernetes revision 17): a declared refuse fails its port's cell (SDA 41205b51), and a failed run carries its failed cell's code and message (project-api-run-events)",
+ "observedAt": "2026-12-10T00:30:39Z",
+ "recordedAt": "2026-12-10T00:50:00Z",
+ "good": 1,
+ "bad": 0,
+ "excluded": 0,
+ "evidence": [
+  "deploy/gke/README.md",
+  "features/project-api-run-events.feature",
+  "docs/gke-staging-2026-12-09/acceptance-7d4ae633-receipt.json",
+  "docs/gke-staging-2026-12-09/acceptance-7d4ae633-readback.json",
+  "docs/gke-staging-2026-12-09/acceptance-7d4ae633-delivery-proof.json",
+  "docs/gke-staging-2026-12-09/run-f1bf336f-refused-check.json",
+  "scenario-driven-architecture@41205b51:conformance/execution-graph/value-graph-cell-outcomes.v1.json"
+ ],
+ "qualification": {
+  "status": "unverified",
+  "reason": "Routes this release did not change were not probed again. The release changes what a graph does with a declared refuse and what a failed run's run.exited carries; the proof runs f1bf336f (refused, its failure carried) and df636a9a (admitted, completed) and the acceptance attempt exercise both. The image's two other host refuses were checked, not run: project-api-run-events' RUN_OBSERVATION_KIND_UNKNOWN answers a kind the facade never sends, and capture-estate-live-observation-facts' four checks leave a failed capture logged and its run completed (serve.py Facts). Revision 14's live proof (a Python run after an idle gap) is still owed and carries into this image. api-availability's measurement is not built (docs/sla/slo-catalogue.json), and no availability samples were taken during the swap. deploy/gke/staging.yaml's image reference was changed after the build and is committed with this record.",
+  "evidence": [
+   "docs/sla/slo-catalogue.json"
+  ]
+ },
+ "detail": {
+  "build": "Four kernels installed from SDA 41205b51 (fix/resident-line-reader-release, on 5ce17387): C# cs15 (64607c1e), Python py15l (ded76685, linux-site on PYTHONPATH), Java java15 (b8d958f2), Node in WSL (43ab513d); each manifest sourceState clean, with revision 13's vault roster. Base build context image18 prepared by tools/prepare-hosted-image.ps1 from the sfx-api tree committed as 137fc3a; prepare re-pinned the host bundle manifest and the four provider authorities. deploy/gke layer; tag sfx-api:r15-refuse-reason. Before it was applied, the vault release program's imports passed in the image's Python root, and tools/test-hosted-languages.sh passed with the checks published as tests16: csharp, node, python, java, the crossing, the language refusal, and a new case in which project-api-run-events on a C# kernel answers a failed delivery's run.exited with the failed cell's code and message. The same case fails on revision 14's image. SDA suites on 41205b51: C# 646, Java 818, Python 868, Node 390 of 392 (both failures also fail on 5ce17387, from line endings in a Windows checkout).",
+  "timeline": [
+   "00:30 in-flight check: the facade's log had no line in the last 30 minutes, list-retained-runs answered no runs, and every peer session was idle; sfx-platform-26 was told",
+   "00:30:39 kubectl apply: image and SFX_API_IMAGE_DIGEST set together; the Recreate strategy stops revision 14's Pod",
+   "00:31:18 Pod sfx-api-5685bbd86b-kflfp created",
+   "00:32:34 Pod ready, no restarts; the python, java and node kernels run ded76685, b8d958f2 and 43ab513d",
+   "00:33:06 describe-numbers with [3]: run f1bf336f failed CELL_EXECUTION_FAILED / TWO_OR_MORE_NUMBERS_REQUIRED at its check step",
+   "00:34:18 describe-numbers with [2,4,4,4,5,5,7,9]: run df636a9a completed",
+   "00:35:09 acceptance attempt 7d4ae633 executed"
+  ],
+  "outage": "about 115 s, 00:30:39 to 00:32:34 (Pod ready), from the Recreate strategy; not sampled.",
+  "cause": "none",
+  "acceptance": "Attempt 7d4ae633-98b7-480e-a84b-7616ca5be8b6 ACCEPTED, executed at 00:35:09, T1 to T9 PASSED, delivery proof FULFILLED (run 3dfa4ed2-7208-3cd5-abc6-b9d5477dcfe8); its receipt names this image, bundle pin, host files and the four kernels.",
+  "rollback": "sha256:c29d07683e88a042c120da50cdf2e809f267a6b343231838e09876ef6b1dce5d, not used"
+ }
+}
