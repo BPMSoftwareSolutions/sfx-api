@@ -1,0 +1,918 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "name-source-reading",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "name-source-reading",
+ "graphSource": {
+  "capabilityId": "name-source-reading",
+  "rootScenarioId": "name-source-reading",
+  "scenarios": [
+   {
+    "scenarioId": "name-source-reading",
+    "input": {
+     "inputId": "name-source-reading-request",
+     "contract": {
+      "contractId": "name-source-reading-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "name-source-reading-requested",
+     "executionAuthorityId": "name-source-reading.v1"
+    },
+    "outcome": {
+     "outcomeId": "name-source-reading-outcome",
+     "contract": {
+      "contractId": "source-reading-named.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "name-source-reading",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [],
+  "executionAuthorities": [
+   {
+    "id": "name-source-reading.v1",
+    "owningScenarioId": "name-source-reading",
+    "operations": [
+     {
+      "operationId": "name-source-reading.ask",
+      "kind": "invoke-port",
+      "portId": "name-source-reading-ask"
+     },
+     {
+      "operationId": "name-source-reading.asked",
+      "kind": "invoke-port",
+      "portId": "name-source-reading-asked"
+     },
+     {
+      "operationId": "name-source-reading.answer",
+      "kind": "invoke-port",
+      "portId": "name-source-reading-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "name-source-reading-cli",
+     "kind": "cli",
+     "rootScenarioId": "name-source-reading",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "name-source-reading-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "name-source-reading-ask",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {
+         "op": "structural-equals",
+         "left": {
+          "op": "type",
+          "value": {
+           "op": "path",
+           "path": "observation.questions",
+           "from": "root"
+          }
+         },
+         "right": {
+          "op": "literal",
+          "value": "object"
+         }
+        },
+        "then": {
+         "op": "if",
+         "when": {
+          "op": "matches",
+          "value": {
+           "op": "json-stringify",
+           "value": {
+            "op": "path",
+            "path": "observation.questions.rules",
+            "from": "root"
+           }
+          },
+          "pattern": "\"(?:[\\s\\S]+)\""
+         },
+         "then": {
+          "op": "if",
+          "when": {
+           "op": "structural-equals",
+           "left": {
+            "op": "type",
+            "value": {
+             "op": "path",
+             "path": "observation.questions.schema",
+             "from": "root"
+            }
+           },
+           "right": {
+            "op": "literal",
+            "value": "object"
+           }
+          },
+          "then": {
+           "op": "if",
+           "when": {
+            "op": "matches",
+            "value": {
+             "op": "json-stringify",
+             "value": {
+              "op": "path",
+              "path": "modelRole",
+              "from": "root"
+             }
+            },
+            "pattern": "\"(?:[a-z][a-z0-9-]{0,79})\""
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "matches",
+             "value": {
+              "op": "json-stringify",
+              "value": {
+               "op": "path",
+               "path": "requestId",
+               "from": "root"
+              }
+             },
+             "pattern": "\"(?:[A-Za-z0-9-]{1,80})\""
+            },
+            "then": {
+             "op": "literal",
+             "value": true
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": false
+          }
+         },
+         "else": {
+          "op": "literal",
+          "value": false
+         }
+        },
+        "else": {
+         "op": "literal",
+         "value": false
+        }
+       },
+       "then": {
+        "op": "merge",
+        "values": [
+         {
+          "op": "literal",
+          "value": {
+           "executionTarget": "ask-model",
+           "executionNamespace": "sidefx:capabilities",
+           "executionScenario": "ask-model",
+           "inputType": "json"
+          }
+         },
+         {
+          "op": "object",
+          "fields": {
+           "dispatchRequest": {
+            "op": "merge",
+            "values": [
+             {
+              "op": "literal",
+              "value": {
+               "modelProvider": "deepseek/deepseek-v4-pro"
+              }
+             },
+             {
+              "op": "object",
+              "fields": {
+               "modelRole": {
+                "op": "path",
+                "path": "modelRole",
+                "from": "root"
+               },
+               "requestId": {
+                "op": "path",
+                "path": "requestId",
+                "from": "root"
+               },
+               "requestLineage": {
+                "op": "object",
+                "fields": {
+                 "digest": {
+                  "op": "path",
+                  "path": "observation.file.digest",
+                  "from": "root"
+                 },
+                 "questions": {
+                  "op": "path",
+                  "path": "observation.questions.authorityId",
+                  "from": "root"
+                 }
+                }
+               },
+               "modelRequest": {
+                "op": "object",
+                "fields": {
+                 "interaction": {
+                  "op": "object",
+                  "fields": {
+                   "messages": {
+                    "op": "array",
+                    "items": [
+                     {
+                      "op": "merge",
+                      "values": [
+                       {
+                        "op": "literal",
+                        "value": {
+                         "role": "system"
+                        }
+                       },
+                       {
+                        "op": "object",
+                        "fields": {
+                         "content": {
+                          "op": "path",
+                          "path": "observation.questions.rules",
+                          "from": "root"
+                         }
+                        }
+                       }
+                      ]
+                     },
+                     {
+                      "op": "merge",
+                      "values": [
+                       {
+                        "op": "literal",
+                        "value": {
+                         "role": "user"
+                        }
+                       },
+                       {
+                        "op": "object",
+                        "fields": {
+                         "content": {
+                          "op": "format",
+                          "template": "The file {name} ({language}), {n} lines:\n\n{numbered}\n\nThe reading derived from its syntax, whose structure is fixed:\n{reading}\n\nWhat the person asked: {asked}",
+                          "values": {
+                           "name": {
+                            "op": "path",
+                            "path": "observation.file.name",
+                            "from": "root"
+                           },
+                           "language": {
+                            "op": "path",
+                            "path": "observation.language",
+                            "from": "root"
+                           },
+                           "n": {
+                            "op": "path",
+                            "path": "observation.lineCount",
+                            "from": "root"
+                           },
+                           "numbered": {
+                            "op": "path",
+                            "path": "observation.numbered",
+                            "from": "root"
+                           },
+                           "reading": {
+                            "op": "json-stringify",
+                            "value": {
+                             "op": "object",
+                             "fields": {
+                              "entry": {
+                               "op": "path",
+                               "path": "observation.reading.entry.name",
+                               "from": "root"
+                              },
+                              "given": {
+                               "op": "map",
+                               "from": {
+                                "op": "if",
+                                "when": {
+                                 "op": "structural-equals",
+                                 "left": {
+                                  "op": "type",
+                                  "value": {
+                                   "op": "path",
+                                   "path": "observation.reading.given",
+                                   "from": "root"
+                                  }
+                                 },
+                                 "right": {
+                                  "op": "literal",
+                                  "value": "array"
+                                 }
+                                },
+                                "then": {
+                                 "op": "path",
+                                 "path": "observation.reading.given",
+                                 "from": "root"
+                                },
+                                "else": {
+                                 "op": "literal",
+                                 "value": []
+                                }
+                               },
+                               "as": "k",
+                               "value": {
+                                "op": "object",
+                                "fields": {
+                                 "name": {
+                                  "op": "path",
+                                  "path": "name",
+                                  "from": "k"
+                                 },
+                                 "type": {
+                                  "op": "path",
+                                  "path": "type",
+                                  "from": "k"
+                                 },
+                                 "says": {
+                                  "op": "path",
+                                  "path": "schema.description",
+                                  "from": "k"
+                                 }
+                                }
+                               }
+                              },
+                              "steps": {
+                               "op": "map",
+                               "from": {
+                                "op": "if",
+                                "when": {
+                                 "op": "structural-equals",
+                                 "left": {
+                                  "op": "type",
+                                  "value": {
+                                   "op": "path",
+                                   "path": "observation.reading.steps",
+                                   "from": "root"
+                                  }
+                                 },
+                                 "right": {
+                                  "op": "literal",
+                                  "value": "array"
+                                 }
+                                },
+                                "then": {
+                                 "op": "path",
+                                 "path": "observation.reading.steps",
+                                 "from": "root"
+                                },
+                                "else": {
+                                 "op": "literal",
+                                 "value": []
+                                }
+                               },
+                               "as": "k",
+                               "value": {
+                                "op": "object",
+                                "fields": {
+                                 "id": {
+                                  "op": "path",
+                                  "path": "id",
+                                  "from": "k"
+                                 },
+                                 "says": {
+                                  "op": "path",
+                                  "path": "says",
+                                  "from": "k"
+                                 },
+                                 "lines": {
+                                  "op": "path",
+                                  "path": "lines",
+                                  "from": "k"
+                                 }
+                                }
+                               }
+                              },
+                              "outcomes": {
+                               "op": "map",
+                               "from": {
+                                "op": "if",
+                                "when": {
+                                 "op": "structural-equals",
+                                 "left": {
+                                  "op": "type",
+                                  "value": {
+                                   "op": "path",
+                                   "path": "observation.reading.outcomes",
+                                   "from": "root"
+                                  }
+                                 },
+                                 "right": {
+                                  "op": "literal",
+                                  "value": "array"
+                                 }
+                                },
+                                "then": {
+                                 "op": "path",
+                                 "path": "observation.reading.outcomes",
+                                 "from": "root"
+                                },
+                                "else": {
+                                 "op": "literal",
+                                 "value": []
+                                }
+                               },
+                               "as": "k",
+                               "value": {
+                                "op": "object",
+                                "fields": {
+                                 "id": {
+                                  "op": "path",
+                                  "path": "id",
+                                  "from": "k"
+                                 },
+                                 "classification": {
+                                  "op": "path",
+                                  "path": "classification",
+                                  "from": "k"
+                                 },
+                                 "says": {
+                                  "op": "path",
+                                  "path": "say",
+                                  "from": "k"
+                                 }
+                                }
+                               }
+                              },
+                              "constructs": {
+                               "op": "map",
+                               "from": {
+                                "op": "if",
+                                "when": {
+                                 "op": "structural-equals",
+                                 "left": {
+                                  "op": "type",
+                                  "value": {
+                                   "op": "path",
+                                   "path": "observation.reading.constructs",
+                                   "from": "root"
+                                  }
+                                 },
+                                 "right": {
+                                  "op": "literal",
+                                  "value": "array"
+                                 }
+                                },
+                                "then": {
+                                 "op": "path",
+                                 "path": "observation.reading.constructs",
+                                 "from": "root"
+                                },
+                                "else": {
+                                 "op": "literal",
+                                 "value": []
+                                }
+                               },
+                               "as": "k",
+                               "value": {
+                                "op": "object",
+                                "fields": {
+                                 "id": {
+                                  "op": "path",
+                                  "path": "id",
+                                  "from": "k"
+                                 },
+                                 "kind": {
+                                  "op": "path",
+                                  "path": "kind",
+                                  "from": "k"
+                                 },
+                                 "lines": {
+                                  "op": "path",
+                                  "path": "lines",
+                                  "from": "k"
+                                 },
+                                 "says": {
+                                  "op": "path",
+                                  "path": "says",
+                                  "from": "k"
+                                 }
+                                }
+                               }
+                              }
+                             }
+                            }
+                           },
+                           "asked": {
+                            "op": "if",
+                            "when": {
+                             "op": "matches",
+                             "value": {
+                              "op": "json-stringify",
+                              "value": {
+                               "op": "path",
+                               "path": "asked",
+                               "from": "root"
+                              }
+                             },
+                             "pattern": "\"(?:[\\s\\S]+)\""
+                            },
+                            "then": {
+                             "op": "path",
+                             "path": "asked",
+                             "from": "root"
+                            },
+                            "else": {
+                             "op": "literal",
+                             "value": ""
+                            }
+                           }
+                          }
+                         }
+                        }
+                       }
+                      ]
+                     }
+                    ]
+                   }
+                  }
+                 },
+                 "responsePolicy": {
+                  "op": "merge",
+                  "values": [
+                   {
+                    "op": "literal",
+                    "value": {
+                     "format": "json",
+                     "maximumOutputTokens": 8000,
+                     "temperature": 0
+                    }
+                   },
+                   {
+                    "op": "object",
+                    "fields": {
+                     "schema": {
+                      "op": "path",
+                      "path": "observation.questions.schema",
+                      "from": "root"
+                     }
+                    }
+                   }
+                  ]
+                 }
+                }
+               }
+              }
+             }
+            ]
+           }
+          }
+         }
+        ]
+       },
+       "else": {
+        "op": "object",
+        "fields": {
+         "executionTarget": {
+          "op": "literal",
+          "value": "sql-database-reader"
+         },
+         "executionNamespace": {
+          "op": "literal",
+          "value": "sidefx:capabilities"
+         },
+         "executionScenario": {
+          "op": "literal",
+          "value": "sql-database-reader"
+         },
+         "inputType": {
+          "op": "literal",
+          "value": "json"
+         },
+         "dispatchRequest": {
+          "op": "merge",
+          "values": [
+           {
+            "op": "literal",
+            "value": {
+             "dataSource": "sfx-estate-database",
+             "statement": "SELECT @input AS value;",
+             "resultColumn": "value"
+            }
+           },
+           {
+            "op": "object",
+            "fields": {
+             "input": {
+              "op": "literal",
+              "value": {
+               "unasked": true
+              }
+             }
+            }
+           }
+          ]
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "name-source-reading-asked",
+     "platformCapabilityId": "generic-capability-invocation.v1",
+     "configuration": {
+      "providerId": "generic-capability-invocation",
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution"
+     }
+    },
+    {
+     "portId": "name-source-reading-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "held": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "path",
+           "path": "executionTarget"
+          },
+          "right": {
+           "op": "literal",
+           "value": "ask-model"
+          }
+         },
+         "then": {
+          "op": "if",
+          "when": {
+           "op": "structural-equals",
+           "left": {
+            "op": "path",
+            "path": "result.disposition"
+           },
+           "right": {
+            "op": "literal",
+            "value": "MODEL_RESPONSE_OBTAINED"
+           }
+          },
+          "then": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "type",
+             "value": {
+              "op": "path",
+              "path": "result.normalizedResponse.structuredValue"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": "object"
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": true
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": false
+          }
+         },
+         "else": {
+          "op": "literal",
+          "value": false
+         }
+        }
+       },
+       "value": {
+        "op": "merge",
+        "values": [
+         {
+          "op": "literal",
+          "value": {
+           "contractId": "source-reading-named.v1",
+           "status": "NAMED"
+          }
+         },
+         {
+          "op": "object",
+          "fields": {
+           "observation": {
+            "op": "path",
+            "path": "observation",
+            "from": "root"
+           },
+           "words": {
+            "op": "if",
+            "when": {
+             "op": "path",
+             "path": "",
+             "from": "held"
+            },
+            "then": {
+             "op": "path",
+             "path": "result.normalizedResponse.structuredValue"
+            },
+            "else": {
+             "op": "literal",
+             "value": {}
+            }
+           },
+           "inferred": {
+            "op": "if",
+            "when": {
+             "op": "path",
+             "path": "",
+             "from": "held"
+            },
+            "then": {
+             "op": "object",
+             "fields": {
+              "questions": {
+               "op": "path",
+               "path": "observation.questions.authorityId",
+               "from": "root"
+              },
+              "version": {
+               "op": "path",
+               "path": "observation.questions.authorityVersion",
+               "from": "root"
+              },
+              "modelRole": {
+               "op": "path",
+               "path": "modelRole",
+               "from": "root"
+              },
+              "modelProvider": {
+               "op": "literal",
+               "value": "deepseek/deepseek-v4-pro"
+              },
+              "requestId": {
+               "op": "path",
+               "path": "requestId",
+               "from": "root"
+              }
+             }
+            },
+            "else": {
+             "op": "literal",
+             "value": null
+            }
+           },
+           "unanswered": {
+            "op": "if",
+            "when": {
+             "op": "path",
+             "path": "",
+             "from": "held"
+            },
+            "then": {
+             "op": "literal",
+             "value": null
+            },
+            "else": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "path",
+               "path": "executionTarget"
+              },
+              "right": {
+               "op": "literal",
+               "value": "ask-model"
+              }
+             },
+             "then": {
+              "op": "if",
+              "when": {
+               "op": "matches",
+               "value": {
+                "op": "json-stringify",
+                "value": {
+                 "op": "path",
+                 "path": "result.disposition"
+                }
+               },
+               "pattern": "\"(?:[\\s\\S]+)\""
+              },
+              "then": {
+               "op": "path",
+               "path": "result.disposition"
+              },
+              "else": {
+               "op": "literal",
+               "value": "MODEL_RESPONSE_UNREAD"
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": "QUESTIONS_NOT_DECLARED"
+             }
+            }
+           }
+          }
+         }
+        ]
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "name-source-reading-request.v1": {
+     "schemaRef": "name-source-reading-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "source-reading-named.v1": {
+     "schemaRef": "source-reading-named.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "name-source-reading-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "name-source-reading",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "name-source-reading",
+   "input_id": "name-source-reading-request",
+   "event_id": "name-source-reading-requested",
+   "responsibility": "Name what a reading of source its language's mechanics derived leaves to words: ask a model the declared typed questions about it, and answer the reading with the words given, keyed by the ids it holds, never its structure.",
+   "outcome_id": "name-source-reading-outcome",
+   "scenario_definition_digest": "kA0K0qqF+kvYkdSyUKnK3v458pzyRcykag2BlZeO2hg="
+  }
+ ]
+}

@@ -466,8 +466,16 @@ def some_key(key):
 
 def read_code():
     """read-code-into-circuit (tools/agent_code.py): a code file the person attached, read into a capability circuit
-    as a turn of their conversation. Its steps reach the estate database and a model, so it has no fixture."""
-    return finish(agent_code.read_code(statement('read-code-file', CODE_READS)), agent_code.CODE), []
+    as a turn of their conversation. Its steps reach the estate database, its language's parser and a model, so it
+    has no fixture."""
+    return finish(agent_code.read_code(statement('read-code-file', CODE_READS),
+                                       statement('observe-source', CODE_READS)), agent_code.CODE), []
+
+
+def name_reading():
+    """name-source-reading (tools/agent_code.py): the words a model gives a reading of source, by the typed questions
+    the estate declares. Its middle step reaches a model, so it has no fixture."""
+    return finish(agent_code.name_reading(), agent_code.NAMING), []
 
 
 def build():
@@ -482,6 +490,7 @@ def build():
                         ('resume-agent-turn', turn_command('resume-agent-turn', 'Ask a stopped turn to carry on from '
                                                            'where it stopped, as an occurrence of its conversation.')),
                         ('withdraw-agent-message', withdraw_message()),
+                        (agent_code.NAMING, name_reading()),
                         (agent_code.CODE, read_code())):
         documents[name] = built
     return documents
