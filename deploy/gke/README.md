@@ -6,7 +6,35 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 
 ## Host catalog
 
-Deployment revision 15 (Kubernetes revision 17) uses image
+Deployment revision 16 (Kubernetes revision 18) uses image
+`sha256:09e50a8f0d5f879bc6564e664cbec4485a6217211145559363718e9d2b8c036a`,
+built from `db0a39e`. It is revision 15's host with four kernels from SDA
+`ed44001e` (branch `fix/resident-line-reader-release`). A transformation
+step whose expression decomposes into mechanic cells is re-entered, once
+they return, on the input it entered with. When that input was null, the
+C#, Java and Node schedulers, and Python's graph-v2 coordinator,
+re-entered the step on its decomposition's result instead. So a step that
+tests for a null input, the shape of a not-found read, answered as if it
+had found something (SDA
+`conformance/execution-graph/fixtures/graph-execution-null-entering-input.sources.json`).
+The image's language check now runs that look-up on every worker.
+Revision 15's image answers an absent note `{found: true, ...}` on its C#,
+Node and Java kernels; this image answers `{found: false}` on all four.
+Of this repository's catalog documents and host bundle, only
+`serve-api-request` can hand a null to a later step (identify-lift to
+carry), and carry reads only members its own answer lacks, so its answer
+is the same either way. The estate's capabilities and the platform
+session's catalog additions were not read for this. Kernels, read from
+the running Pod's processes: C# `c1ea6494`, Python `0abfb4d9`, Java
+`ffca50cf`, Node `5424f22a`. Staging was down for about 2 min (applied
+11:33:43 UTC on 2026-12-10, Pod ready by 11:35:49; requests answered 502
+from 11:33:55 to 11:36:05). No run had started in the 6 hours before.
+Acceptance is owed: the operator's API client session had expired, and
+only the operator can sign in again. Its deployed host files digest,
+bootstrap pin and hosted profile come from that receipt, and its release
+record is written then.
+
+Deployment revision 15 (Kubernetes revision 17) used image
 `sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9`,
 built from `137fc3a`. It is revision 14 with four kernels from SDA `41205b51`, and a run's failure
 now says why. A declared `refuse` that a port's whole expression reaches now
