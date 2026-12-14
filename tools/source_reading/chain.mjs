@@ -14,6 +14,10 @@ const dependency = JSON.parse(readFileSync(`${built}/${id}.dependency.json`, 'ut
 const entry = JSON.parse(readFileSync(`${built}/${id}.entry.json`, 'utf8'));
 // The runner's entry, as the committed chains write it: each operation without its meaning.
 entry.operations = entry.operations.map(({ meaning, ...rest }) => rest);
+// The entry stands in run-declared-graph's binding, which every run on the estate reads whole. A program that size is held by the step that
+// runs it (its configuration), and the entry keeps its digest: see sfx-platform tools/frontend-kernel/parser/held.mjs.
+const LIMIT = 32 * 1024, weight = JSON.stringify(entry).length;
+if (weight > LIMIT) throw new Error(`${id}: its entry is ${Math.ceil(weight / 1024)} KB, and every run reads it. Hold its program in the step that runs it; ${LIMIT / 1024} KB at most.`);
 const language = entry.language;
 const PORT = `${id}-port.v1`;
 const operation = dependency.operations[0];
