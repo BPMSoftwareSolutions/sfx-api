@@ -17,9 +17,11 @@ internal static class LocalReadSession
         var boot = new KernelBootConfiguration(root, "DB_CONNECTION_STRING",
             new CredentialVaultConfiguration("", 8192, "linux-secret-service-credential-store-provider"),
             1000, 30000, ProviderAuthorityPath: providerAuthority);
+        var reads = new List<string>();
         Task<DataAccess> Open() => DataAccess.CreateAsync(new DataAccessQuery((statement, input, _) =>
         {
             var id = input?["capabilityId"]?.GetValue<string>() ?? "";
+            reads.Add(statement + ":" + id);
             var result = fixture["reads"]![statement]?[id] ?? fixture["reads"]![statement]?[""];
             return Task.FromResult<JsonNode?>(result?.DeepClone() ?? throw new InvalidDataException(statement + ":" + id));
         }), fixture["ground"]!.AsObject(), declaredRead: DeclaredReadPort.Resolve(boot));
@@ -33,7 +35,11 @@ internal static class LocalReadSession
             try
             {
                 var request = envelope["request"]!.AsObject();
+                // The revision resolves before a delivery has a declaration cache, so what it reads, every delivery reads.
+                reads.Clear();
                 await access.ResolveRevisionAsync((string?)request["authorityRevision"]);
+                if (reads.Count > 0)
+                    throw new InvalidOperationException("CATALOG_REVISION_READ_THE_ESTATE:" + string.Join(",", reads));
                 var answer = await InvocationBoot.InvokeDeclaredCapabilityInSessionAsync(request, session,
                     new ReadSessionEvidence(), access, root, new JsonObject(), observation.Observe, providerAuthorityPath: providerAuthority);
                 Console.WriteLine(answer.ToJsonString());

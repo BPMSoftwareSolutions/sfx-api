@@ -362,6 +362,24 @@ Feature: The host's own declarations are answered from its pinned bundle, by a d
       # reused and none read, and made 1 database query, the session's generation read, as the estate's does. Before D16
       # it made 6 queries, against 2 unbound (docs/request-sda-warm-envelope-round-trips.md). README.md, Verified.
 
+    @status:probed
+    @capability:answer-host-declared-read
+    @provider:sfx-api-host-catalog-read-port.v1
+    @slo:warm-definitions
+    Scenario: The catalog revision a delivery runs under is resolved with no read of the estate
+      Given the host's provider authority for each kernel language carries the host's own graph runner
+        (providers/host-graph-runner.json) at sda-kernel-declared-read-port.v1
+      When a kernel resolves the catalog revision at the start of a delivery, before the delivery has a declaration cache
+      Then answer-host-declared-read runs through the carried runner
+      And the kernel reads neither the estate's execution-delivery nor the estate's run-declared-graph to resolve it
+      # SDA D13 (amended), runnerGraphSource. The owner, 2026-12-14: "if the issue is observable, we just need to fix it".
+      # The lookup is read host-catalog-revision (SDA ed44001e, DatabaseResidentSession.cs BeginEnvelopeAsync; the Node and
+      # Python resident sessions do the same). Only the Java authority carried the runner, so on the other three kernels
+      # each lookup read execution-delivery and run-declared-graph's authority, closure and mechanics from the estate. On
+      # staging, 110 requests in a quiet 95 s made 69 reads of that graph (sfx-platform docs/run-circuit-performance/
+      # verification-2026-12-14.md). The image's language check (tools/test-hosted-languages.sh) refuses any envelope whose
+      # lookup reads the estate: revision 16's image fails it on C#, Node and Python, and this one passes on all four.
+
     @status:proven
     @capability:answer-host-declared-read
     @slo:frontdoor-warm-latency

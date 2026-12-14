@@ -170,14 +170,28 @@ class DeriveTest(unittest.TestCase):
             self.assertEqual(load(root, 'host-provider-authority.node.json')['declaredProviders'][0]['language'], 'node')
             self.assertEqual(load(root, 'host-provider-authority.json')['declaredProviders'][0]['language'], 'csharp')
 
-    def test_java_carries_the_runner_and_reads_the_estate_through_the_host_provider(self):
+    def test_every_authority_carries_the_host_runner_at_the_declared_read_port(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.fixture(root)
+            names = ['host-provider-authority' + suffix + '.json' for suffix in ('', '.node', '.python', '.java')]
+            derive(root)
+            for name in names:
+                self.assertEqual(load(root, name)['eventPorts'][0]['configuration']['runnerGraphSource'], RUNNER, name)
+            # A changed runner reaches every authority at the next derivation; none keeps the one it held.
+            changed = {**RUNNER, 'rootScenarioId': 'changed'}
+            (root / 'providers/host-graph-runner.json').write_text(json.dumps({'graphSource': changed}), encoding='utf-8')
+            derive(root)
+            for name in names:
+                self.assertEqual(load(root, name)['eventPorts'][0]['configuration']['runnerGraphSource'], changed, name)
+
+    def test_java_reads_the_estate_through_the_host_provider(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             self.fixture(root)
             derive(root)
             csharp, java = load(root, 'host-provider-authority.json'), load(root, 'host-provider-authority.java.json')
             configuration = java['eventPorts'][0]['configuration']
-            self.assertEqual(configuration['runnerGraphSource'], RUNNER)
             query, = java['schedulerHostFactories']
             self.assertEqual((query['member'], query['providerExport']), ('readQuery', 'graphQuery'))
             self.assertEqual(query['configuration'], ESTATE['configuration'])
@@ -192,7 +206,6 @@ class DeriveTest(unittest.TestCase):
             self.assertEqual(rule['providerProfileDigest'], module.tree_digest(root / 'providers/hosted/java/src'))
             self.assertTrue(entry['factory'])
             # Nothing of it reaches the authority the other kernels boot with.
-            self.assertNotIn('runnerGraphSource', csharp['eventPorts'][0]['configuration'])
             self.assertFalse(any(o['mechanicId'] == 'estate-read-port.v1' for o in csharp['overlayBindings']))
             self.assertEqual(java['eventPorts'][1:], [CHANNEL, RUNNER_PORT])
             self.assertEqual(len(csharp['eventPorts']), 1)

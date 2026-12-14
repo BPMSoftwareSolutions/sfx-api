@@ -24,12 +24,25 @@ class Session:
     authority = fixture['ground']
     declarations = None
 
+    def __init__(self):
+        self.reads = []
+
     def __call__(self, statement, options=None):
         rows = fixture['reads'][statement]
         key = ((options or {}).get('input') or {}).get('capabilityId', '')
+        self.reads.append(statement + ':' + key)
         return copy.deepcopy(rows[key] if key in rows else rows[''])
 
+    def resolve_revision(self, requested):
+        """As resident_session.py does, before the delivery has a declaration cache: what it reads, every delivery reads."""
+        self.reads.clear()
+        create_data_access(query=self, authority=self.authority, declared_read=declared_read).read(
+            declared_read.revision_read_id, {} if requested is None else {'authorityRevision': requested}, None)
+        if self.reads:
+            raise RuntimeError('CATALOG_REVISION_READ_THE_ESTATE:' + ','.join(self.reads))
+
     def run_envelope(self, envelope, *, execute):
+        self.resolve_revision(envelope['request'].get('authorityRevision'))
         return invoke_declared_capability_in_session(request=envelope['request'], read_query=self,
             data_access=create_data_access(query=self, authority=self.authority, declared_read=declared_read),
             session_evidence=ReadSessionEvidence(),

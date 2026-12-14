@@ -186,6 +186,7 @@ The performance strategies the targets keep:
 | --- | --- | --- | --- |
 | Resident kernels, started before the facade listens and serving one envelope per line | warm server time p50 from 4.74 s to 0.88 s, p95 from 7.00 s to 3.35 s | docs/azure-test-2026-10-31.md (image `dbe0814f`, a kernel per request, then `f32450fa`) | host-facade |
 | The declaration cache per declared generation (SDA `3296bc1`, the estate's `declaration_generation`) | a warm envelope resolves its 15 definitions with no read: 0.3 to 20 ms, where it took 2.8 to 3.0 s | README.md, Verified (WSL, kernel `39881693`) | serve-api-request, answer-host-declared-read |
+| The host's graph runner, carried in each kernel's provider authority (SDA D13) | a delivery's catalog revision lookup reads nothing of the estate, where it read `run-declared-graph` again on each delivery | answer-host-declared-read.feature (the image's language check) | answer-host-declared-read |
 | Run workers apart from the request kernel | a request is answered while a run executes | README.md, Verified (the facade against a stand-in kernel, 22 checks) | host-facade, admit-api-run-live |
 | Shared session rechecks | one recheck per interval serves every stream of a session: 3 rechecks, not 6 | README.md, Verified (stand-in) | check-api-session |
 | Bounded channel batches and retention | a publish carries at most 200 events or 1 MiB; replay holds at most 20000 frames or 32 MiB | declarations/25 (today's values in sfx-api.config.json) | publish-, subscribe-estate-live-observation |
@@ -227,7 +228,7 @@ not served.
 | --- | --- | --: | --: | --: | --: | --: | --: | --: | --: |
 | [host-facade](host-facade.feature) | the facade | 61 | 5 | | 2 | 2 | 33 | 19 | |
 | [read-api-host-configuration](read-api-host-configuration.feature) | proposed capability | 7 | 1 | | | | 1 | 6 | |
-| [answer-host-declared-read](answer-host-declared-read.feature) | proposed provider capability | 28 | | | 1 | 2 | 3 | 22 | |
+| [answer-host-declared-read](answer-host-declared-read.feature) | proposed provider capability | 29 | | | 1 | 3 | 3 | 22 | |
 | [sfx-api-host-catalog-read](sfx-api-host-catalog-read.feature) | proposed provider capability | 9 | | | | | | 9 | |
 | [sfx-api-host-catalog-write](sfx-api-host-catalog-write.feature) | proposed provider capability | 6 | | | | | | 6 | |
 | [publish-host-capabilities](publish-host-capabilities.feature) | proposed capability | 11 | | | | | | 11 | |
@@ -283,7 +284,7 @@ not served.
 | [read-estate-drawing-changes](read-estate-drawing-changes.feature) | read-estate-drawing-changes | 14 | | | | | 7 | 2 | 5 |
 | [capture-estate-live-observation](capture-estate-live-observation.feature) | capture-estate-live-observation | 13 | 2 | | | | 1 | 3 | 9 |
 | [durable-credential-vault](durable-credential-vault.feature) | the container's vault | 10 | 9 | | | | 2 | 6 | 2 |
-| **Total** | | **490** | **58** | **5** | **45** | **33** | **153** | **228** | **26** |
+| **Total** | | **491** | **58** | **5** | **45** | **34** | **153** | **228** | **26** |
 
 Findings: 26 hidden authority, 15 fallbacks and 32 misaligned.
 

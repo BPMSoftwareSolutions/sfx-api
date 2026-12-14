@@ -281,6 +281,14 @@ def check_cases(rows, executable, token, vector):
         settings = [serve.invoke(worker, serve.SETTINGS, {}) for worker in workers.values()]
         assert all(serve.carried(item) and item == settings[0] for item in settings), 'per-language bundle admission'
         serve.settings = settings[0]
+        # Each fixture session refuses an envelope whose catalog revision lookup reads the estate
+        # (answer-host-declared-read.feature). Java reads through its own provider, so its carried runner is the proof.
+        for language in config['languages']:
+            name = 'providers/host-provider-authority' + ('' if language == 'csharp' else '.' + language) + '.json'
+            port, = [port for port in json.loads((base / name).read_bytes())['eventPorts']
+                     if port['platformCapabilityId'] == 'sda-kernel-declared-read-port.v1']
+            assert 'runnerGraphSource' in port['configuration'], (language, 'the authority carries no runner')
+            print('PASS the catalog revision resolves with no estate read', language, flush=True)
         # A step entered on null computes from null on every worker, before any run thread shares it: the look-up's
         # answer step is re-entered, once its decomposition returns, on the null its read step answered.
         wrong = []

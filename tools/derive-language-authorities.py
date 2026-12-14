@@ -6,9 +6,12 @@ providers/host-provider-authority.python.json and providers/host-provider-author
 rules and graph sources, with each event port's provider module the one SDA's kernel of that language loads, and the
 declared providers below in that language.
 
+Every authority, the C# one included, carries the host's declared graph runner (providers/host-graph-runner.json) at the
+declared-read port as runnerGraphSource, so the configured form makes no read of its own (D13, amended at SDA
+2026-12-01). Without it, each delivery's catalog revision lookup, which every kernel makes before the delivery has a
+declaration cache, reads the estate's run-declared-graph again.
+
 The Java kernel has no built-in read (SDA D17). So the Java authority also:
-- carries the host's declared graph runner (providers/host-graph-runner.json) at the declared-read port as
-  runnerGraphSource, so the configured form makes no read of its own (D13, amended at SDA 2026-12-01);
 - binds the port graph's step on sda-kernel-built-in-read.v1 to the host's Java estate-read provider instead
   (providers/sfx-sqlserver-read-provider.json, module providers/hosted/java), and declares that provider;
 - binds the trusted channel (providers/host-trusted-channel.json), whose material C# reads from its own environment,
@@ -23,7 +26,8 @@ each authority declares each profile once:
 - any other profile keeps the C# authority's one entry, so a kernel of another language refuses it
   PROVIDER_LANGUAGE_UNAVAILABLE when a plan requires it (DeclaredProviderResolver.cs:28-47 and its equivalents).
 
-In the C# authority itself the tool only keeps each listed profile's entry true to its dependency file. It refuses a
+In the C# authority itself the tool keeps each listed profile's entry true to its dependency file, and the carried
+runner true to providers/host-graph-runner.json. It refuses a
 csharp entry that does not carry the dependency's csharp program, an event port it has no module for, and any authority
 that would declare a profile or bind a mechanic twice. A source digest is taken over the dependency file with LF line
 endings, so it does not depend on the checkout. Running it twice changes nothing. No deployment or credentials.
@@ -142,10 +146,17 @@ def tree_digest(directory):
     return 'sha256:' + digest.hexdigest()
 
 
-def without_built_in_read(authority, root, ports):
-    """The Java authority's reads: the host's runner carried at the declared-read port, and the port graph's built-in
-    read step bound to the host's estate-read provider, declared once."""
+def carry_runner(authority, root):
+    """The host's runner, carried at the declared-read port: the port's capability runs through it, and it is never read."""
     runner = read(root / 'providers/host-graph-runner.json')['graphSource']
+    for port in authority.get('eventPorts', []):
+        if port.get('platformCapabilityId') == 'sda-kernel-declared-read-port.v1':
+            port['configuration']['runnerGraphSource'] = copy.deepcopy(runner)
+
+
+def without_built_in_read(authority, root, ports):
+    """The Java authority's reads: the port graph's built-in read step bound to the host's estate-read provider,
+    declared once."""
     estate = read(root / 'providers/sfx-sqlserver-read-provider.json')
     profile = estate['declaredProvider']['providerProfileId']
     digest = tree_digest(root / estate['sources'])
@@ -153,7 +164,6 @@ def without_built_in_read(authority, root, ports):
     for port in authority.get('eventPorts', []):
         if port.get('platformCapabilityId') != 'sda-kernel-declared-read-port.v1':
             continue
-        port['configuration']['runnerGraphSource'] = copy.deepcopy(runner)
         for binding in port['configuration']['graphSource']['interfaceAuthority']['portBindings']:
             if binding.get('platformCapabilityId') == estate['replaces']:
                 binding['platformCapabilityId'] = estate['mechanicId']
@@ -206,6 +216,7 @@ def derive(root=ROOT, programs=None, ports=None):
     authority_path = root / 'providers/host-provider-authority.json'
     authority = read(authority_path)
     unique(authority, authority_path.name)
+    carry_runner(authority, root)
     dependencies = {}
     for (dependency_id, operation_id), profile_id in programs.items():
         path = root / 'providers' / (dependency_id + '.dependency.json')
