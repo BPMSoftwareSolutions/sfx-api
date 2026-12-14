@@ -1,0 +1,64 @@
+{
+ "schema": "sfx-api.sli-observation.v1",
+ "observationId": "baseline:2026-12-14-release-integrity-32e2b4a5",
+ "eventId": "release:sha256:32e2b4a52da24a905c1c88e53256c9affe84e470e75af194cea1573d55336122",
+ "catalogueVersion": "1.0",
+ "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+ "environment": {
+  "name": "staging",
+  "apiOrigin": "https://api-staging.sidefx.io"
+ },
+ "hostBuild": {
+  "sourceCommit": "6b50398",
+  "imageDigest": "sha256:32e2b4a52da24a905c1c88e53256c9affe84e470e75af194cea1573d55336122",
+  "bundlePin": "fAp6m/Zb8CVUQpHe7kMOv4Wudm6EOUrTs/dGztUWMXM=",
+  "kernelDigest": {
+   "csharp": "sha256:c1ea64940ed64a4682b86e633eaedb736335b0bddaa2f00325e6cdb82a7349a6",
+   "node": "sha256:5424f22a3c7a58f3bfb988fb80fb94145904ff8b919abca916f4712e3a201c5c",
+   "python": "sha256:0abfb4d948215d4bac1e4372c43b4f18655e2507f94e19afc62464bfdf6bb25a",
+   "java": "sha256:ffca50cf736ed0ef22f3632016f055bc5f1426e9303ae0cb6a0f1b85e42957f2"
+  },
+  "hostFilesDigest": "sha256:2e2b35d350ad1df812b767a5276e34794e8ac97548a856040ccdaafc369872ad"
+ },
+ "slo": "release-integrity",
+ "source": "release-record",
+ "subject": "GKE staging Deployment revision 17 (Kubernetes revision 19): every kernel's provider authority carries the host's graph runner, so a delivery's catalog revision lookup reads nothing of the estate",
+ "observedAt": "2026-12-14T11:29:33Z",
+ "recordedAt": "2026-12-14T11:45:00Z",
+ "good": 1,
+ "bad": 0,
+ "excluded": 0,
+ "evidence": [
+  "deploy/gke/README.md",
+  "features/answer-host-declared-read.feature",
+  "docs/gke-staging-2026-12-14/acceptance-b3512162-receipt.json",
+  "docs/gke-staging-2026-12-14/acceptance-b3512162-readback.json",
+  "docs/gke-staging-2026-12-14/acceptance-b3512162-delivery-proof.json",
+  "docs/gke-staging-2026-12-14/graph-reads-r16.json",
+  "docs/gke-staging-2026-12-14/graph-reads-r16b.json",
+  "docs/gke-staging-2026-12-14/graph-reads-r17.json",
+  "docs/gke-staging-2026-12-14/graph-reads-r17b.json"
+ ],
+ "qualification": {
+  "status": "unverified",
+  "reason": "Routes this release did not change were not probed again. The graph-read counts come from the estate's statement statistics, which count every caller of the shared database, so a count can include another caller's read. Request times are the client's, from the request sent on an open TLS connection to the first byte, from one machine; they are not a frontdoor-warm-latency observation. The Node and Python workers' lookups were checked in the image, not counted on staging. api-availability's measurement is not built (docs/sla/slo-catalogue.json), and no availability samples were taken during the swap.",
+  "evidence": [
+   "docs/sla/slo-catalogue.json"
+  ]
+ },
+ "detail": {
+  "build": "Revision 16's four kernels, byte for byte (cs16, py16l, java16, Node ed44001e-16). Base build context image20, prepared from the tree committed as 6b50398; it differs from revision 16's in the C#, Node and Python provider authorities and in Sfx.HostedProviders.dll, rebuilt from unchanged sources. deploy/gke layer; tag sfx-api:r17-carried-runner. In the image, tools/test-hosted-languages.sh passed with the checks published as tests18, and the vault release program's imports passed. The same checks fail on revision 16's image with CATALOG_REVISION_READ_THE_ESTATE on C#, Node and Python.",
+  "timeline": [
+   "11:29:26 in-flight check: list-retained-runs answered no open run; the two local peer sessions were told and held",
+   "11:29:33 kubectl apply: image and SFX_API_IMAGE_DIGEST set together; the Recreate strategy stops revision 16's Pod",
+   "11:31:20 Pod sfx-api-7fd4555544-9dg6c ready, no restarts",
+   "11:31:33 the origin answers GET /sfx/v1/session 401",
+   "11:32:17 to 11:33:40 graph reads and request times measured twice",
+   "11:33:51 acceptance attempt b3512162 executed"
+  ],
+  "outage": "about 120 s, 11:29:33 to 11:31:33, from the Recreate strategy; not sampled.",
+  "cause": "none",
+  "acceptance": "Attempt b3512162-f1a2-436c-b047-7659f25fc8f0 ACCEPTED, executed 2026-12-14T11:33:51Z, T1 to T9 PASSED, delivery proof FULFILLED (run 500e7d86-bf48-f571-0689-f27435c05b78); its receipt names this image, bundle pin, host files and the four kernels.",
+  "rollback": "sha256:09e50a8f0d5f879bc6564e664cbec4485a6217211145559363718e9d2b8c036a, not used"
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "schema": "sfx-api.sli-observation.v1",
+ "observationId": "baseline:2026-12-10-release-integrity-09e50a8f",
+ "eventId": "release:sha256:09e50a8f0d5f879bc6564e664cbec4485a6217211145559363718e9d2b8c036a",
+ "catalogueVersion": "1.0",
+ "catalogueDigest": "sha256:3b221693fdb82cfa4a40732b35eee94e51ee28125cc20cc0e83bdc159f91096b",
+ "environment": {
+  "name": "staging",
+  "apiOrigin": "https://api-staging.sidefx.io"
+ },
+ "hostBuild": {
+  "sourceCommit": "db0a39e",
+  "imageDigest": "sha256:09e50a8f0d5f879bc6564e664cbec4485a6217211145559363718e9d2b8c036a",
+  "bundlePin": "fAp6m/Zb8CVUQpHe7kMOv4Wudm6EOUrTs/dGztUWMXM=",
+  "kernelDigest": {
+   "csharp": "sha256:c1ea64940ed64a4682b86e633eaedb736335b0bddaa2f00325e6cdb82a7349a6",
+   "node": "sha256:5424f22a3c7a58f3bfb988fb80fb94145904ff8b919abca916f4712e3a201c5c",
+   "python": "sha256:0abfb4d948215d4bac1e4372c43b4f18655e2507f94e19afc62464bfdf6bb25a",
+   "java": "sha256:ffca50cf736ed0ef22f3632016f055bc5f1426e9303ae0cb6a0f1b85e42957f2"
+  },
+  "hostFilesDigest": "sha256:c1707faf02e6500051090c264dc30f3d230f35fc36c4f3c83c3ecaf1a20eeeb1"
+ },
+ "slo": "release-integrity",
+ "source": "release-record",
+ "subject": "GKE staging Deployment revision 16 (Kubernetes revision 18): a step entered on null computes from null on every kernel (SDA ed44001e)",
+ "observedAt": "2026-12-10T11:33:43Z",
+ "recordedAt": "2026-12-14T11:35:00Z",
+ "good": 1,
+ "bad": 0,
+ "excluded": 0,
+ "evidence": [
+  "deploy/gke/README.md",
+  "docs/gke-staging-2026-12-14/acceptance-6e45f57a-receipt.json",
+  "docs/gke-staging-2026-12-14/acceptance-6e45f57a-readback.json",
+  "docs/gke-staging-2026-12-14/acceptance-6e45f57a-delivery-proof.json",
+  "docs/gke-staging-2026-12-14/acceptance-db6c96f2-readback.json",
+  "scenario-driven-architecture@ed44001e:conformance/execution-graph/fixtures/graph-execution-null-entering-input.sources.json"
+ ],
+ "qualification": {
+  "status": "unverified",
+  "reason": "Recorded four days after the release: acceptance needs the operator's API session, which had expired on 2026-12-10. The image served staging from then until this record. Routes this release did not change were not probed again. The null-entering-input case ran in the image's language check on every kernel before the release, not on staging. api-availability's measurement is not built (docs/sla/slo-catalogue.json), and no availability samples were taken during the swap.",
+  "evidence": [
+   "docs/sla/slo-catalogue.json"
+  ]
+ },
+ "detail": {
+  "build": "Four kernels installed from SDA ed44001e (fix/resident-line-reader-release): C# cs16 (c1ea6494), Python py16l (0abfb4d9), Java java16 (ffca50cf), Node in WSL (5424f22a). Base build context image19, prepared from the sfx-api tree committed as db0a39e; deploy/gke layer; tag sfx-api:r16-null-reentry. tools/test-hosted-languages.sh passed in the image before it was applied.",
+  "timeline": [
+   "2026-12-10 11:33:43 kubectl apply",
+   "11:33:55 to 11:36:05 requests answered 502",
+   "11:35:49 Pod ready, no restarts; the running kernels are the four above",
+   "2026-12-14 11:19:13 acceptance attempt db6c96f2 executed",
+   "2026-12-14 11:22:05 acceptance attempt 6e45f57a executed"
+  ],
+  "outage": "about 130 s of 502 answers, 11:33:55 to 11:36:05, from the Recreate strategy; read from the load balancer log.",
+  "cause": "none",
+  "acceptance": "Attempt 6e45f57a-2d1b-4d97-8cf4-47cafb42f1b6 ACCEPTED, executed 2026-12-14T11:22:05Z, T1 to T9 PASSED, delivery proof FULFILLED (run 686c1bf3-6cce-6865-2fc8-fbe559a7a4ed). The attempt before it, db6c96f2-e6c9-46d5-8133-ce399130b574, was REJECTED: T3 passed and the other eight checks answered ACCEPTANCE_SESSION_ENDED or ACCEPTANCE_SESSION_REJECTED. The load balancer log has a sign-in at 11:20:00 and a logout at 11:20:04 on this origin while it ran, so the session it ran on was signed out under it.",
+  "rollback": "sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9, not used"
+ }
+}

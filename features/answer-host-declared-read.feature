@@ -379,6 +379,9 @@ Feature: The host's own declarations are answered from its pinned bundle, by a d
       # staging, 110 requests in a quiet 95 s made 69 reads of that graph (sfx-platform docs/run-circuit-performance/
       # verification-2026-12-14.md). The image's language check (tools/test-hosted-languages.sh) refuses any envelope whose
       # lookup reads the estate: revision 16's image fails it on C#, Node and Python, and this one passes on all four.
+      # On staging, revision 17 (image 32e2b4a5, 2026-12-14): 30 warm requests made 3 and then 0 graph reads against 82
+      # and 79 reuse checks, where revision 16 made 66 and 66 against 87 and 95 (docs/gke-staging-2026-12-14/
+      # graph-reads-*.json). These requests run on C# kernels; Node's and Python's lookups were checked in the image only.
 
     @status:proven
     @capability:answer-host-declared-read

@@ -6,7 +6,33 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 
 ## Host catalog
 
-Deployment revision 16 (Kubernetes revision 18) uses image
+Deployment revision 17 (Kubernetes revision 19) uses image
+`sha256:32e2b4a52da24a905c1c88e53256c9affe84e470e75af194cea1573d55336122`,
+built from `6b50398`. It is revision 16's host with the same four kernels.
+Only the provider authorities changed: the C#, Node and Python ones now carry
+the host's own graph runner at the declared-read port, as the Java one did
+(`runnerGraphSource`, SDA D13). A kernel resolves the catalog revision at the
+start of each delivery, before the delivery has a declaration cache. Without
+a carried runner, that lookup read the estate's `run-declared-graph` again
+every time (`features/answer-host-declared-read.feature`, "The catalog
+revision a delivery runs under is resolved with no read of the estate"). The
+owner approved this host image release on 2026-12-14. Each measurement takes
+30 warm requests alternating `/sfx/v1/nope` and `/sfx/v1/session`, plus one
+run that reads the estate's own statement counters. Revision 16 made 87 and
+95 reuse checks with 66 and 66 reads of a capability's graph, and answered
+at p50 1.21 s and p95 1.47 and 1.54 s. Revision 17 made 82 and 79 reuse
+checks with 3 and 0 graph reads, and answered at p50 0.83 and 0.76 s and p95
+0.93 and 0.84 s (`docs/gke-staging-2026-12-14/graph-reads-*.json`). Its
+deployed host files digest is
+`sha256:2e2b35d350ad1df812b767a5276e34794e8ac97548a856040ccdaafc369872ad`.
+Its bootstrap pin and hosted profile are revision 16's. Its release record is
+`docs/sla/ledger/2026-12-14-release-integrity-32e2b4a5.json`. Staging was
+down for about 2 min (applied 11:29:33 UTC on 2026-12-14, Pod ready at
+11:31:20, origin answering by 11:31:33). No run was open. Attempt
+`b3512162-f1a2-436c-b047-7659f25fc8f0` is `ACCEPTED`, with T1 through T9
+`PASSED` and its delivery proof `FULFILLED` (`docs/gke-staging-2026-12-14`).
+
+Deployment revision 16 (Kubernetes revision 18) used image
 `sha256:09e50a8f0d5f879bc6564e664cbec4485a6217211145559363718e9d2b8c036a`,
 built from `db0a39e`. It is revision 15's host with four kernels from SDA
 `ed44001e` (branch `fix/resident-line-reader-release`). A transformation
@@ -29,10 +55,19 @@ the running Pod's processes: C# `c1ea6494`, Python `0abfb4d9`, Java
 `ffca50cf`, Node `5424f22a`. Staging was down for about 2 min (applied
 11:33:43 UTC on 2026-12-10, Pod ready by 11:35:49; requests answered 502
 from 11:33:55 to 11:36:05). No run had started in the 6 hours before.
-Acceptance is owed: the operator's API client session had expired, and
-only the operator can sign in again. Its deployed host files digest,
-bootstrap pin and hosted profile come from that receipt, and its release
-record is written then.
+Acceptance waited for the operator's API session, and ran on 2026-12-14.
+Its deployed host files digest is
+`sha256:c1707faf02e6500051090c264dc30f3d230f35fc36c4f3c83c3ecaf1a20eeeb1`,
+its bootstrap pin is
+`sha256-base64:fAp6m/Zb8CVUQpHe7kMOv4Wudm6EOUrTs/dGztUWMXM=` and its hosted
+profile is
+`sha256:20bbedc0221cb9489fef260011feb1083ec8705df6fb2c8965e8971ed1cf09d0`.
+Its release record is
+`docs/sla/ledger/2026-12-10-release-integrity-09e50a8f.json`. Attempt
+`6e45f57a-2d1b-4d97-8cf4-47cafb42f1b6` is `ACCEPTED`, with T1 through T9
+`PASSED` and its delivery proof `FULFILLED` (`docs/gke-staging-2026-12-14`).
+The attempt before it, `db6c96f2-e6c9-46d5-8133-ce399130b574`, is `REJECTED`:
+its session was signed out while it ran.
 
 Deployment revision 15 (Kubernetes revision 17) used image
 `sha256:dab71d7eb73fb634c8eb097f32570fec94b25ab618c203c4beb5318c4a18def9`,
