@@ -284,6 +284,126 @@ def fixture_request(target, target_input):
 BOOTSTRAP_BINDINGS = ('bootstrapCapabilities', 'bootstrapOperations', 'publicOperations')
 
 
+CHANGE = 'host-catalog-change.v1'
+
+
+def change_plan():
+    """Validate one edit against the manifest read under the operator's expected digest.
+    Keep the plan small. Only compose materializes the complete child manifest."""
+    def keys(value):
+        return each(entries(value), 'member', ref('key', 'member'))
+
+    def has(key):
+        return includes(var('fields'), lit(key))
+
+    def distinct(values):
+        return eq(length(values), length(unique(values)))
+
+    def route_id(source):
+        return ref('operationId', source)
+
+    command = ref('command')
+    subject = ref('command.capabilityId')
+    adding = eq(ref('command.action'), lit('add'))
+    previous = ref('pointer.catalogDigest')
+    entry = ref('capabilities', 'candidateManifest')
+    operations = ref('operations', 'candidateManifest')
+    replaced = first(var('routes'), 'route', eq(route_id('route'), route_id('old')))
+    combined = concat(
+        each(operations, 'old', let(when(var('replacement'), var('replacement'), var('old')), replacement=replaced)),
+        keep(var('routes'), 'route', no(some(operations, 'old', eq(route_id('old'), route_id('route'))))))
+    allowed = ['contractId', 'operation', 'previousCatalogDigest', 'action', 'capabilityId',
+               'document', 'fixtures', 'edits', 'routes']
+    valid_parent = both(
+        text(previous), eq(ref('manifests.0.digest'), previous),
+        eq(ref('contractId', 'candidateManifest'), lit('host-catalog.v1')),
+        is_kind(ref('generation', 'candidateManifest'), 'number'), gt(ref('generation', 'candidateManifest'), lit(0)),
+        is_kind(entry, 'array'), is_kind(operations, 'array'))
+    valid_edit = both(
+        is_kind(var('edit'), 'object'),
+        every(keys(var('edit')), 'key', includes(lit(['ordinal', 'input', 'expected']), var('key'))),
+        some(ref('fixtures', 'prior'), 'case', eq(add(var('caseIndex'), lit(1)), ref('ordinal', 'edit'))),
+        either(is_kind(ref('input', 'edit'), 'object'), is_kind(ref('expected', 'edit'), 'object')),
+        every(lit(['input', 'expected']), 'field',
+              either(no(includes(keys(var('edit')), var('field'))), is_kind(lookup(var('edit'), var('field')), 'object'))))
+    shape = both(
+        every(var('fields'), 'field', includes(lit(allowed), var('field'))),
+        includes(lit(['add', 'revise']), ref('command.action')),
+        text(subject), matches(subject, r'[a-z][a-z0-9-]{0,119}'),
+        no(includes(var('bootstrapCapabilities'), subject)),
+        distinct(var('ids')), eq(adding, is_kind(var('prior'), 'null')),
+        when(adding, both(has('document'), has('fixtures')),
+             both(is_kind(ref('fixtures', 'prior'), 'array'), text(ref('documentDigest', 'prior')),
+                  eq(ref('namespaceId', 'prior'), lit(NAMESPACE)))),
+        either(has('document'), has('fixtures'), has('edits'), has('routes')),
+        when(has('document'), both(
+            eq(ref('command.document.contractId'), lit('sfx-api-host-capability.v1')),
+            eq(ref('command.document.namespaceId'), lit(NAMESPACE)),
+            eq(ref('command.document.capabilityId'), subject), eq(ref('command.document.graphSource.capabilityId'), subject),
+            text(ref('command.document.rootScenarioId')),
+            eq(ref('command.document.rootScenarioId'), ref('command.document.graphSource.rootScenarioId'))), lit(True)),
+        when(has('fixtures'), both(
+            no(has('edits')), is_kind(ref('command.fixtures'), 'array'),
+            every(ref('command.fixtures'), 'case', both(
+                is_kind(var('case'), 'object'), is_kind(ref('input', 'case'), 'object'),
+                is_kind(ref('expected', 'case'), 'object')))), lit(True)),
+        when(has('edits'), both(
+            no(adding), is_kind(ref('command.edits'), 'array'), gt(length(var('edits')), lit(0)),
+            every(var('edits'), 'edit', valid_edit),
+            distinct(each(var('edits'), 'edit', ref('ordinal', 'edit')))), lit(True)),
+        when(has('routes'), both(
+            is_kind(ref('command.routes'), 'array'), gt(length(var('routes')), lit(0)),
+            every(var('routes'), 'route', both(
+                text(route_id('route')), eq(ref('resolves.capabilityId', 'route'), subject),
+                no(some(operations, 'old', both(eq(route_id('old'), route_id('route')),
+                                                 no(eq(ref('resolves.capabilityId', 'old'), subject))))))),
+            distinct(each(var('routes'), 'route', route_id('route')))), lit(True)))
+    refused = obj(failures=arr(failure('HOST_CATALOG_INVALID')))
+    # The descriptor lets a consumer recover the exact input from the resulting
+    # active read without copying document or fixture bodies into the receipt.
+    descriptor = obj(
+        contractId=lit(CHANGE), capabilityId=subject, action=ref('command.action'),
+        document=has('document'), fixtures=has('fixtures'),
+        edits=each(var('edits'), 'edit', obj(ordinal=ref('ordinal', 'edit'),
+                                           input=is_kind(ref('input', 'edit'), 'object'),
+                                           expected=is_kind(ref('expected', 'edit'), 'object'))),
+        routes=each(var('routes'), 'route', route_id('route')), inputDigest=digest_of(command))
+    accepted = let(obj(
+        failures=when(has('routes'), route_failures(var('combined'), var('members'),
+                                                    var('bootstrapOperations'), var('publicOperations')), lit([])),
+        operations=var('combined'), change=descriptor),
+        combined=when(has('routes'), combined, operations),
+        members=when(adding, concat(var('ids'), arr(subject)), var('ids')))
+    return when(valid_parent, let(when(shape, accepted, refused),
+        fields=keys(command), ids=each(entry, 'member', ref('capabilityId', 'member')),
+        prior=first(entry, 'member', eq(ref('capabilityId', 'member'), subject)),
+        edits=items(ref('command.edits')), routes=items(ref('command.routes'))), refused)
+
+
+def changed_manifest():
+    """Append additions, replace revisions in place, and patch only named fixture fields."""
+    subject = ref('command.capabilityId')
+    parent = ref('manifests.0.document.capabilities')
+    patched = each(ref('fixtures', 'prior'), 'case', let(
+        merge(var('case'),
+              when(is_kind(ref('input', 'edit'), 'object'), obj(input=ref('input', 'edit')), lit({})),
+              when(is_kind(ref('expected', 'edit'), 'object'), obj(expected=ref('expected', 'edit')), lit({}))),
+        edit=first(ref('command.edits'), 'edit', eq(ref('ordinal', 'edit'), add(var('caseIndex'), lit(1))))))
+    updated = obj(
+        capabilityId=subject, namespaceId=lit(NAMESPACE),
+        documentDigest=when(ref('change.document'), ref('written.0.digest'), ref('documentDigest', 'prior')),
+        fixtures=when(ref('change.fixtures'), ref('command.fixtures'),
+                      when(is_kind(ref('command.edits'), 'array'), patched, ref('fixtures', 'prior'))))
+    return let(obj(
+        contractId=lit('host-catalog.v1'), generation=ref('generation'),
+        previousCatalogDigest=ref('pointer.catalogDigest'),
+        capabilities=when(eq(ref('command.action'), lit('add')), concat(parent, arr(var('updated'))),
+                          each(parent, 'member', when(eq(ref('capabilityId', 'member'), subject),
+                                                      var('updated'), var('member')))),
+        operations=ref('changeOperations')),
+        prior=first(parent, 'entry', eq(ref('capabilityId', 'entry'), subject)), updated=updated)
+
+
 def publisher(catalog):
     """The publisher (publish-host-capabilities.feature). catalog is read-api-host-configuration's hostCatalog."""
     g = Graph(PUBLISHER, 'Publish immutable host declarations and conditionally activate a verified catalog.',
@@ -302,7 +422,9 @@ def publisher(catalog):
         obj(runId=ref('runId', 'root'), principalId=ref('principalId', 'root'), operatorPrincipalId=var('operator'),
             command=var('command'), operation=ref('operation', 'command'), settings=ref('result.hostCatalog'),
             failures=when(var('authorized'),
-                          when(includes(lit(['read', 'publish', 'activate', 'rollback']), ref('operation', 'command')),
+                          when(when(eq(ref('contractId', 'command'), lit(CHANGE)),
+                                    eq(ref('operation', 'command'), lit('publish')),
+                                    includes(lit(['read', 'publish', 'activate', 'rollback']), ref('operation', 'command'))),
                                lit([]), arr(failure('HOST_CATALOG_OPERATION_INVALID'))),
                           arr(failure('HOST_CATALOG_OPERATOR_REQUIRED')))),
         command=parsed(ref('command', 'root')),
@@ -336,7 +458,11 @@ def publisher(catalog):
         when(both(text(ref('capabilityId', 'entry')), eq(ref('namespaceId', 'entry'), lit(NAMESPACE)),
                   is_kind(ref('documentDigest', 'entry'), 'string'), is_kind(ref('fixtures', 'entry'), 'array')),
              lit([]), arr(failure('HOST_CATALOG_INVALID', ref('capabilityId', 'entry'))))))
+    incremental = both(eq(op, lit('publish')), eq(ref('command.contractId'), lit(CHANGE)))
     publish_shape = both(
+        includes(lit([None, 'publish-host-capabilities-request.v1']), ref('command.contractId')),
+        no(some(entries(ref('command')), 'field', includes(
+            lit(['action', 'capabilityId', 'document', 'fixtures', 'edits', 'routes']), ref('key', 'field')))),
         is_kind(ref('command.capabilities'), 'array'), is_kind(ref('command.operations'), 'array'),
         every(ref('command.capabilities'), 'item', both(
             is_kind(ref('document', 'item'), 'object'), text(ref('document.capabilityId', 'item')),
@@ -345,6 +471,7 @@ def publisher(catalog):
     examine = let(
         merge(ref(), obj(
             failures=var('examined'),
+            change=ref('change', 'delta'), changeOperations=ref('operations', 'delta'),
             generation=when(no(eq(length(var('examined')), lit(0))), lit(None),
                             when(eq(op, lit('publish')),
                                  add(when(previous, ref('manifests.0.document.generation'), lit(0)), lit(1)),
@@ -354,7 +481,9 @@ def publisher(catalog):
                           fmt('{generation}@{digest}', generation=ref('generation', 'candidateManifest'),
                               digest=ref('command.candidateDigest')), lit(None)),
             writes=obj(documents=when(both(eq(op, lit('publish')), eq(length(var('examined')), lit(0))),
-                                      each(ref('command.capabilities'), 'item', ref('document', 'item')), lit([]))),
+                                      when(incremental,
+                                           when(ref('change.document', 'delta'), arr(ref('command.document')), lit([])),
+                                           each(ref('command.capabilities'), 'item', ref('document', 'item'))), lit([]))),
             documentReads=obj(
                 digests=when(both(verifying, eq(length(var('examined')), lit(0))),
                              each(ref('capabilities', 'candidateManifest'), 'entry', ref('documentDigest', 'entry')),
@@ -363,11 +492,13 @@ def publisher(catalog):
         bootstrapCapabilities=lit([]), bootstrapOperations=lit([]), publicOperations=lit([]),
         candidateManifest=candidate,
         read=keep(ref('manifests'), 'read', ref('failure', 'read')),
+        delta=when(both(ok, incremental, eq(length(var('read')), lit(0))), change_plan(), lit(None)),
         examined=when(no(ok), failures, when(
             gt(length(var('read')), lit(0)),
             each(var('read'), 'read', failure(ref('failure', 'read'))),
             when(eq(op, lit('publish')),
-                 when(publish_shape, lit([]), arr(failure('HOST_CATALOG_INVALID'))),
+                 when(incremental, ref('failures', 'delta'),
+                      when(publish_shape, lit([]), arr(failure('HOST_CATALOG_INVALID')))),
                  when(no(verifying), lit([]), when(
                      no(both(is_kind(var('candidateManifest'), 'object'),
                              eq(ref('contractId', 'candidateManifest'), lit('host-catalog.v1')),
@@ -393,20 +524,27 @@ def publisher(catalog):
                                                   var('bootstrapOperations'), var('publicOperations')))))))))))
 
     # 4. The candidate: its manifest from the documents just stored, under the next generation.
+    # On an incremental publish the complete manifest is needed by just one
+    # store call. Carry only receipt fields beyond it, including on refusal.
+    retained = obj(**{key: ref(key) for key in (
+        'runId', 'principalId', 'operation', 'pointer', 'generation', 'failures', 'change', 'written',
+        'documentReads', 'candidateDigest')})
     compose = let(
-        merge(ref(), obj(manifestWrite=obj(documents=when(var('composing'), arr(obj(
+        merge(when(incremental, retained, ref()), obj(manifestWrite=obj(documents=when(
+            var('composing'), arr(when(incremental, changed_manifest(), obj(
             contractId=lit('host-catalog.v1'), generation=ref('generation'), previousCatalogDigest=previous,
             capabilities=each(ref('command.capabilities'), 'item', let(
                 obj(capabilityId=ref('document.capabilityId', 'item'), namespaceId=ref('document.namespaceId', 'item'),
                     documentDigest=ref('digest', 'stored'), fixtures=ref('fixtures', 'item')),
                 stored=first(ref('written'), 'stored', eq(var('storedIndex'), var('itemIndex'))))),
-            operations=ref('command.operations'))), lit([]))))),
+            operations=ref('command.operations')))), lit([]))))),
         composing=both(eq(op, lit('publish')), ok))
 
     # 5. Every document the candidate names is stored under its digest and declares what the entry says; then each
     #    capability is selected a language under the candidate, on a kernel the host runs.
     select_prepare = let(
-        merge(ref(), obj(
+        merge(when(is_kind(ref('change'), 'object'),
+                   merge(retained, obj(manifestWritten=ref('manifestWritten'))), ref()), obj(
             failures=var('documented'),
             selections=when(both(verifying, eq(length(var('documented')), lit(0))),
                             each(ref('capabilities', 'candidateManifest'), 'entry', host_invocation(
@@ -492,6 +630,7 @@ def publisher(catalog):
     moved = is_kind(ref('activated.objectGeneration'), 'number')
     receipt = obj(
         contractId=lit('host-catalog-receipt.v1'), runId=ref('runId'), operatorPrincipalId=ref('principalId'),
+        publicationContracts=lit([CHANGE]), change=ref('change'),
         operation=op, previousCatalogDigest=previous,
         pointerGenerationBefore=ref('pointer.objectGeneration'),
         pointerGenerationAfter=when(moved, ref('activated.objectGeneration'), ref('pointer.objectGeneration')),

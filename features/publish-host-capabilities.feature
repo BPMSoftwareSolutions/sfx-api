@@ -62,6 +62,26 @@ Feature: The host's capabilities change by publication to its catalog store, nev
       # Direction 16. The documents are SEJ graph sources in the bundle's form (sfx-api-host-capability.v1), written in this
       # repo like every host declaration, and never declared into the estate.
 
+  Rule: The operator can publish one change against the current catalog
+
+    @capability:publish-host-capabilities
+    @provider:sfx-api-host-catalog-read-port.v1
+    @provider:sfx-api-host-catalog-write-port.v1
+    Scenario: Add or revise one capability against the exact active digest
+      Given a publisher receipt advertises host-catalog-change.v1
+      When the operator publishes one addition or revision against the active digest
+      Then the publisher inherits every omitted document, fixture and route in order
+      And it stores only the supplied document, if any, and the complete next manifest
+      And its receipt binds the input digest, changed fields, candidate and actual writes
+      And only a separate activation can verify and move the pointer
+
+    @capability:publish-host-capabilities
+    @provider:sfx-api-host-catalog-read-port.v1
+    Scenario: A change cannot stand for a replacement catalog or silently overwrite another command
+      When the change has a stale parent, conflicts with membership or routes, or has ambiguous fixture edits
+      Then the publisher refuses the change before writing any object
+      And it never interprets the change as a full list
+
   Rule: A candidate is verified whole before it can be activated
 
     @status:not-built
