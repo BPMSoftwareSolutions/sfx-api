@@ -113,7 +113,7 @@
       "capabilityId": "publish-host-capabilities",
       "namespaceId": "sidefx:capabilities",
       "document": "capabilities/publish-host-capabilities.json",
-      "sha256Base64": "xoNsuRuTg+6J8UEoxvl66MNGGBD9na48N1sHuVhMYKw="
+      "sha256Base64": "Fgx9HPpCRDeR88fOQAs0jgsz6Gle9lL2rv1Mw72PtaY="
     },
     {
       "capabilityId": "read-api-content-asset",

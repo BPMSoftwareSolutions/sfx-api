@@ -6,6 +6,54 @@ The staging API runs on GKE Autopilot in project `sidefx-514513`, region
 
 ## Host catalog
 
+### Staging publisher delivery, December 15, 2026
+
+Kubernetes revision 20 pins image
+`sha256:9889095106f2e77b78c31527f27f04f5a9c0e3b36109012458d90dbc4777dab0`.
+The owner approved a single staging delivery of the reviewed
+`publish-host-capabilities` declaration and its integrity pins. The image keeps
+the exact revision 17 base, configuration, binaries and kernels. The added layer
+`sha256:9c5ac8b07aa6322b2534776e838178b6313c4bd98f4b1044a23f32e52304e564`
+contains the declaration, the host bundle manifest and the four provider
+authorities with only the manifest pin replaced. Regeneration used revision 17's
+bootstrap capability and operation lists and its public operation list. Applying
+these lists to the old template reproduced the previous declaration before the
+new graph was substituted. The delivered publisher pin is
+`mSukiB9bZbdKa5kJcQGe7NJBA6vHuyHnw25m6YbEkIU=` and the bundle pin is
+`h+tA8nhvRb/fswwU7fDPJrGrtNX9iS2g12nkmeISmA0=`.
+
+The Deployment changed both image references and `SFX_API_IMAGE_DIGEST`
+together, conditional on the observed revision and previous values. To reverse
+the delivery, restore all three references to revision 19's digest together.
+The catalogue controls verification separately. A generation without the
+reviewed pair declaration uses individual deliveries. The operator check and
+conditional pointer write remain in the publisher.
+
+On December 15 the previous pod was evicted under memory pressure at 18:24:50 UTC
+after generation 78 finished. The original release recovered before this rollout.
+At 18:29:03 the newest 200 retained runs contained no live work. The two
+uncompleted parser registrations predated the 17:41 eviction. The parser queue
+was paused. The deployment started at 18:29:10. The new Pod
+`sfx-api-665898659-bdtdv` was ready by 18:31:05 with no restarts, and the
+origin returned the expected 401 and 404 by 18:31:30. Hosted acceptance
+`fa1de21b-0a0b-4852-abd5-154728e07573` returned `ACCEPTED` and
+`FULFILLED` with verified readback, the new image and all four unchanged
+kernel digests. The catalogue read `f7c50fdd-62c8-e699-5cc4-c7a3f7b7825c`
+advertised `host-catalog-change.v1` on generation 78 without a pointer write.
+
+Publication `5acd06a0-afee-19b7-6ea6-5384f68bc034` wrote only the helper
+and the new manifest. Activation `e8718364-bb5a-ad97-a88e-969ba726f46c`
+verified 77 selections and 86 fixtures and moved the pointer to
+`79@sha256:540ef185dd53e5079b68b1d1014084350063eb0cfbcf177dc60cc84ffdc8fdcb`.
+The original and replacement Pods on revision 20 were evicted under node
+memory pressure at 18:37:05 and 18:47:48 UTC during readbacks. The latter
+reported 9,513,604 KiB of API memory. Both writes had finished before their
+respective disruptions. The recovered active read matched the new pointer
+version `1797360302152675`, document and ordered observations. Resource
+settings were unchanged. This record does not establish availability under load.
+
+### Previous staging release
+
 Deployment revision 17 (Kubernetes revision 19) uses image
 `sha256:32e2b4a52da24a905c1c88e53256c9affe84e470e75af194cea1573d55336122`,
 built from `6b50398`. It is revision 16's host with the same four kernels.

@@ -84,6 +84,76 @@ Feature: The host's capabilities change by publication to its catalog store, nev
 
   Rule: A candidate is verified whole before it can be activated
 
+    @capability:publish-host-capabilities
+    @provider:sfx-api-host-catalog-read-port.v1
+    Scenario: The operator switches verification by publishing the complete concurrent graph
+      Given the active catalogue has the reviewed dependency read and no pair command
+      When I open a complete command file for this parent in New command
+      Then I can review its immutable digest, scenarios, operations, joins and fixtures before staging
+      And a changed digest, wrong parent, collision or broken graph cannot be staged
+      And after a reload Publish preserves the entire graph and leaves the pointer unchanged
+      When I activate that exact candidate through the catalogue
+      Then language and fixture deliveries use its reviewed pair command under the candidate revision
+      And the publisher remains the sole operator gate and pointer writer
+      And rolling back to a generation without the command uses individual checks
+
+    @capability:publish-host-capabilities
+    @provider:sfx-api-contained-host-invocation.v1
+    Scenario: A pinned candidate groups independent checks without reordering the evidence
+      Given the candidate contains the exact reviewed verify-host-catalog-pair declaration
+      When the operator activates the candidate or rolls back to it
+      Then adjacent language selections may overlap within a single candidate delivery
+      And every selection must succeed before any fixture starts
+      And only adjacent independent fixtures of proven effect-free revisions may overlap
+      And a dependent, unknown, large or cross-language fixture is an ordering barrier
+      And both branches settle before the next group starts
+      And the receipt contains the observed results in original ordinal order
+      And a missing, failed or incomplete result prevents the pointer write
+      And a generation without the exact declaration uses individual deliveries
+
+    @capability:read-host-fixture-dependencies
+    @provider:sda-authority-transformation-port.v1
+    Scenario: A fixture has an explicit dependency record at its command revision and ordinal
+      Given the conversion fixture writes the object its read fixture needs
+      When I read the dependencies for read-sej-conversion
+      Then its first case reads the conversion after keep-sej-conversion case one
+      And the default for any missing record is individual delivery
+
+    @capability:publish-host-capabilities
+    @provider:sfx-api-contained-host-invocation.v1
+    Scenario: Only explicitly independent cases can enter a fixture pair
+      Given the candidate has both reviewed declarations at their exact digests
+      When activation or rollback checks five arrangements, two turn checks and two local claim transformations
+      Then four arrangements and the four other checks can occupy four adjacent pairs
+      And each additional undeclared case stays individual
+      And a case that reads, writes or depends on another case stays individual
+      And a missing or reversed prerequisite prevents the pointer write
+
+    @capability:verify-host-catalog-pair
+    @provider:sfx-api-delivery-facts-port.v1
+    @provider:sfx-api-run-language-port.v1
+    @provider:generic-capability-invocation.v1
+    Scenario: Two candidate checks settle by slot
+      Given the delivery names the publisher's candidate revision
+      When the helper receives a pair of selections or a pair of approved fixtures
+      Then it uses the selector binding for both selections or invokes both fixture targets
+      And it returns each observed outcome in the slot that requested it
+      And an unavailable or truncated result cannot stand for a successful observation
+      And a different delivery revision, unknown target or mixed pair is refused
+
+    @capability:publish-host-capabilities
+    Scenario Outline: Verification retires intermediate data after its last use
+      Given a complete candidate with inherited and changed fixtures
+      When the operator asks for <operation>
+      Then every command is selected and every fixture request carries its input exactly once
+      And the pointer check receives the ordered observations without the manifest or fixture requests
+      And the receipt, including every outcome and failure, is unchanged
+
+      Examples:
+        | operation  |
+        | activation |
+        | rollback   |
+
     @status:not-built
     @capability:publish-host-capabilities
     @provider:sfx-api-host-catalog-read-port.v1

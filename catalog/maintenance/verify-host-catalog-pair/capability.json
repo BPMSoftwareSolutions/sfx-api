@@ -1,0 +1,2446 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "verify-host-catalog-pair",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "verify-host-catalog-pair",
+ "graphSource": {
+  "capabilityId": "verify-host-catalog-pair",
+  "rootScenarioId": "verify-host-catalog-pair",
+  "scenarios": [
+   {
+    "scenarioId": "verify-host-catalog-pair",
+    "input": {
+     "inputId": "verify-host-catalog-pair-request",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "verify-host-catalog-pair-requested",
+     "executionAuthorityId": "verify-host-catalog-pair.v1"
+    },
+    "outcome": {
+     "outcomeId": "verify-host-catalog-pair-outcome",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     },
+     "terminal": false
+    }
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-deny",
+    "input": {
+     "inputId": "verify-host-catalog-pair-deny-request",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "verify-host-catalog-pair-deny-requested",
+     "executionAuthorityId": "verify-host-catalog-pair-deny.v1"
+    },
+    "outcome": {
+     "outcomeId": "verify-host-catalog-pair-deny-outcome",
+     "contract": {
+      "contractId": "host-catalog-pair-result.v1"
+     },
+     "terminal": true
+    }
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-select",
+    "input": {
+     "inputId": "verify-host-catalog-pair-select-request",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "verify-host-catalog-pair-select-requested",
+     "executionAuthorityId": "verify-host-catalog-pair-select.v1"
+    },
+    "outcome": {
+     "outcomeId": "verify-host-catalog-pair-select-outcome",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     },
+     "terminal": false
+    }
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-select-left",
+    "input": {
+     "inputId": "verify-host-catalog-pair-select-left-request",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "verify-host-catalog-pair-select-left-requested",
+     "executionAuthorityId": "verify-host-catalog-pair-select-left.v1"
+    },
+    "outcome": {
+     "outcomeId": "verify-host-catalog-pair-select-left-outcome",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     },
+     "terminal": false
+    }
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-select-right",
+    "input": {
+     "inputId": "verify-host-catalog-pair-select-right-request",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "verify-host-catalog-pair-select-right-requested",
+     "executionAuthorityId": "verify-host-catalog-pair-select-right.v1"
+    },
+    "outcome": {
+     "outcomeId": "verify-host-catalog-pair-select-right-outcome",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     },
+     "terminal": false
+    }
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-select-join",
+    "input": {
+     "inputId": "verify-host-catalog-pair-select-join-request",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "verify-host-catalog-pair-select-join-requested",
+     "executionAuthorityId": "verify-host-catalog-pair-select-join.v1"
+    },
+    "outcome": {
+     "outcomeId": "verify-host-catalog-pair-select-join-outcome",
+     "contract": {
+      "contractId": "host-catalog-pair-result.v1"
+     },
+     "terminal": true
+    }
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-fixture",
+    "input": {
+     "inputId": "verify-host-catalog-pair-fixture-request",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "verify-host-catalog-pair-fixture-requested",
+     "executionAuthorityId": "verify-host-catalog-pair-fixture.v1"
+    },
+    "outcome": {
+     "outcomeId": "verify-host-catalog-pair-fixture-outcome",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     },
+     "terminal": false
+    }
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-fixture-left",
+    "input": {
+     "inputId": "verify-host-catalog-pair-fixture-left-request",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "verify-host-catalog-pair-fixture-left-requested",
+     "executionAuthorityId": "verify-host-catalog-pair-fixture-left.v1"
+    },
+    "outcome": {
+     "outcomeId": "verify-host-catalog-pair-fixture-left-outcome",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     },
+     "terminal": false
+    }
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-fixture-right",
+    "input": {
+     "inputId": "verify-host-catalog-pair-fixture-right-request",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "verify-host-catalog-pair-fixture-right-requested",
+     "executionAuthorityId": "verify-host-catalog-pair-fixture-right.v1"
+    },
+    "outcome": {
+     "outcomeId": "verify-host-catalog-pair-fixture-right-outcome",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     },
+     "terminal": false
+    }
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-fixture-join",
+    "input": {
+     "inputId": "verify-host-catalog-pair-fixture-join-request",
+     "contract": {
+      "contractId": "verify-host-catalog-pair-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "verify-host-catalog-pair-fixture-join-requested",
+     "executionAuthorityId": "verify-host-catalog-pair-fixture-join.v1"
+    },
+    "outcome": {
+     "outcomeId": "verify-host-catalog-pair-fixture-join-outcome",
+     "contract": {
+      "contractId": "host-catalog-pair-result.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "verify-host-catalog-pair",
+    "variants": [
+     {
+      "variantId": "SELECT",
+      "classification": "success"
+     },
+     {
+      "variantId": "FIXTURE",
+      "classification": "success"
+     },
+     {
+      "variantId": "DENY",
+      "classification": "success"
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-deny",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-select",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-select-left",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-select-right",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-select-join",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-fixture",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-fixture-left",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-fixture-right",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   },
+   {
+    "scenarioId": "verify-host-catalog-pair-fixture-join",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [
+   {
+    "transitionId": "verify-host-catalog-pair.verify-host-catalog-pair-select.selection",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair",
+     "outcomeId": "verify-host-catalog-pair-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-select",
+     "inputId": "verify-host-catalog-pair-select-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "selection",
+    "selectsVariant": "SELECT",
+    "edgeGroupId": "gate"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair.verify-host-catalog-pair-fixture.selection",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair",
+     "outcomeId": "verify-host-catalog-pair-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-fixture",
+     "inputId": "verify-host-catalog-pair-fixture-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "selection",
+    "selectsVariant": "FIXTURE",
+    "edgeGroupId": "gate"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair.verify-host-catalog-pair-deny.selection",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair",
+     "outcomeId": "verify-host-catalog-pair-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-deny",
+     "inputId": "verify-host-catalog-pair-deny-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "selection",
+    "selectsVariant": "DENY",
+    "edgeGroupId": "gate"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-select.verify-host-catalog-pair-select-left.broadcast",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-select",
+     "outcomeId": "verify-host-catalog-pair-select-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-select-left",
+     "inputId": "verify-host-catalog-pair-select-left-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "broadcast",
+    "edgeGroupId": "select"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-select-left.verify-host-catalog-pair-select-join.join",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-select-left",
+     "outcomeId": "verify-host-catalog-pair-select-left-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-select-join",
+     "inputId": "verify-host-catalog-pair-select-join-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "join",
+    "edgeGroupId": "select-collect",
+    "joinSlotId": "left"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-select-left.verify-host-catalog-pair-select-join.failure",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-select-left",
+     "outcomeId": "verify-host-catalog-pair-select-left-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-select-join",
+     "inputId": "verify-host-catalog-pair-select-join-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "failure",
+    "edgeGroupId": "select-collect",
+    "joinSlotId": "left"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-select-left.verify-host-catalog-pair-select-join.cancellation",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-select-left",
+     "outcomeId": "verify-host-catalog-pair-select-left-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-select-join",
+     "inputId": "verify-host-catalog-pair-select-join-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "cancellation",
+    "edgeGroupId": "select-collect",
+    "joinSlotId": "left"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-select.verify-host-catalog-pair-select-right.broadcast",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-select",
+     "outcomeId": "verify-host-catalog-pair-select-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-select-right",
+     "inputId": "verify-host-catalog-pair-select-right-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "broadcast",
+    "edgeGroupId": "select"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-select-right.verify-host-catalog-pair-select-join.join",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-select-right",
+     "outcomeId": "verify-host-catalog-pair-select-right-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-select-join",
+     "inputId": "verify-host-catalog-pair-select-join-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "join",
+    "edgeGroupId": "select-collect",
+    "joinSlotId": "right"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-select-right.verify-host-catalog-pair-select-join.failure",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-select-right",
+     "outcomeId": "verify-host-catalog-pair-select-right-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-select-join",
+     "inputId": "verify-host-catalog-pair-select-join-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "failure",
+    "edgeGroupId": "select-collect",
+    "joinSlotId": "right"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-select-right.verify-host-catalog-pair-select-join.cancellation",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-select-right",
+     "outcomeId": "verify-host-catalog-pair-select-right-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-select-join",
+     "inputId": "verify-host-catalog-pair-select-join-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "cancellation",
+    "edgeGroupId": "select-collect",
+    "joinSlotId": "right"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-fixture.verify-host-catalog-pair-fixture-left.broadcast",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-fixture",
+     "outcomeId": "verify-host-catalog-pair-fixture-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-fixture-left",
+     "inputId": "verify-host-catalog-pair-fixture-left-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "broadcast",
+    "edgeGroupId": "fixture"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-fixture-left.verify-host-catalog-pair-fixture-join.join",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-fixture-left",
+     "outcomeId": "verify-host-catalog-pair-fixture-left-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-fixture-join",
+     "inputId": "verify-host-catalog-pair-fixture-join-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "join",
+    "edgeGroupId": "fixture-collect",
+    "joinSlotId": "left"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-fixture-left.verify-host-catalog-pair-fixture-join.failure",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-fixture-left",
+     "outcomeId": "verify-host-catalog-pair-fixture-left-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-fixture-join",
+     "inputId": "verify-host-catalog-pair-fixture-join-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "failure",
+    "edgeGroupId": "fixture-collect",
+    "joinSlotId": "left"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-fixture-left.verify-host-catalog-pair-fixture-join.cancellation",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-fixture-left",
+     "outcomeId": "verify-host-catalog-pair-fixture-left-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-fixture-join",
+     "inputId": "verify-host-catalog-pair-fixture-join-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "cancellation",
+    "edgeGroupId": "fixture-collect",
+    "joinSlotId": "left"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-fixture.verify-host-catalog-pair-fixture-right.broadcast",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-fixture",
+     "outcomeId": "verify-host-catalog-pair-fixture-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-fixture-right",
+     "inputId": "verify-host-catalog-pair-fixture-right-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "broadcast",
+    "edgeGroupId": "fixture"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-fixture-right.verify-host-catalog-pair-fixture-join.join",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-fixture-right",
+     "outcomeId": "verify-host-catalog-pair-fixture-right-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-fixture-join",
+     "inputId": "verify-host-catalog-pair-fixture-join-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "join",
+    "edgeGroupId": "fixture-collect",
+    "joinSlotId": "right"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-fixture-right.verify-host-catalog-pair-fixture-join.failure",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-fixture-right",
+     "outcomeId": "verify-host-catalog-pair-fixture-right-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-fixture-join",
+     "inputId": "verify-host-catalog-pair-fixture-join-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "failure",
+    "edgeGroupId": "fixture-collect",
+    "joinSlotId": "right"
+   },
+   {
+    "transitionId": "verify-host-catalog-pair-fixture-right.verify-host-catalog-pair-fixture-join.cancellation",
+    "from": {
+     "scenarioId": "verify-host-catalog-pair-fixture-right",
+     "outcomeId": "verify-host-catalog-pair-fixture-right-outcome",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "to": {
+     "scenarioId": "verify-host-catalog-pair-fixture-join",
+     "inputId": "verify-host-catalog-pair-fixture-join-request",
+     "contractId": "verify-host-catalog-pair-request.v1"
+    },
+    "topologyKind": "cancellation",
+    "edgeGroupId": "fixture-collect",
+    "joinSlotId": "right"
+   }
+  ],
+  "executionAuthorities": [
+   {
+    "id": "verify-host-catalog-pair.v1",
+    "owningScenarioId": "verify-host-catalog-pair",
+    "operations": [
+     {
+      "operationId": "verify-host-catalog-pair.facts",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-facts"
+     },
+     {
+      "operationId": "verify-host-catalog-pair.check",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-check"
+     }
+    ]
+   },
+   {
+    "id": "verify-host-catalog-pair-deny.v1",
+    "owningScenarioId": "verify-host-catalog-pair-deny",
+    "operations": [
+     {
+      "operationId": "verify-host-catalog-pair-deny.answer",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-deny-answer"
+     }
+    ]
+   },
+   {
+    "id": "verify-host-catalog-pair-select.v1",
+    "owningScenarioId": "verify-host-catalog-pair-select",
+    "operations": [
+     {
+      "operationId": "verify-host-catalog-pair-select.send",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-select-send"
+     }
+    ]
+   },
+   {
+    "id": "verify-host-catalog-pair-select-left.v1",
+    "owningScenarioId": "verify-host-catalog-pair-select-left",
+    "operations": [
+     {
+      "operationId": "verify-host-catalog-pair-select-left.request",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-select-left-request"
+     },
+     {
+      "operationId": "verify-host-catalog-pair-select-left.call",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-select-left-call"
+     }
+    ]
+   },
+   {
+    "id": "verify-host-catalog-pair-select-right.v1",
+    "owningScenarioId": "verify-host-catalog-pair-select-right",
+    "operations": [
+     {
+      "operationId": "verify-host-catalog-pair-select-right.request",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-select-right-request"
+     },
+     {
+      "operationId": "verify-host-catalog-pair-select-right.call",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-select-right-call"
+     }
+    ]
+   },
+   {
+    "id": "verify-host-catalog-pair-select-join.v1",
+    "owningScenarioId": "verify-host-catalog-pair-select-join",
+    "operations": [
+     {
+      "operationId": "verify-host-catalog-pair-select-join.answer",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-select-join-answer"
+     }
+    ]
+   },
+   {
+    "id": "verify-host-catalog-pair-fixture.v1",
+    "owningScenarioId": "verify-host-catalog-pair-fixture",
+    "operations": [
+     {
+      "operationId": "verify-host-catalog-pair-fixture.send",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-fixture-send"
+     }
+    ]
+   },
+   {
+    "id": "verify-host-catalog-pair-fixture-left.v1",
+    "owningScenarioId": "verify-host-catalog-pair-fixture-left",
+    "operations": [
+     {
+      "operationId": "verify-host-catalog-pair-fixture-left.request",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-fixture-left-request"
+     },
+     {
+      "operationId": "verify-host-catalog-pair-fixture-left.call",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-fixture-left-call"
+     }
+    ]
+   },
+   {
+    "id": "verify-host-catalog-pair-fixture-right.v1",
+    "owningScenarioId": "verify-host-catalog-pair-fixture-right",
+    "operations": [
+     {
+      "operationId": "verify-host-catalog-pair-fixture-right.request",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-fixture-right-request"
+     },
+     {
+      "operationId": "verify-host-catalog-pair-fixture-right.call",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-fixture-right-call"
+     }
+    ]
+   },
+   {
+    "id": "verify-host-catalog-pair-fixture-join.v1",
+    "owningScenarioId": "verify-host-catalog-pair-fixture-join",
+    "operations": [
+     {
+      "operationId": "verify-host-catalog-pair-fixture-join.answer",
+      "kind": "invoke-port",
+      "portId": "verify-host-catalog-pair-fixture-join-answer"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "verify-host-catalog-pair-cli",
+     "kind": "cli",
+     "rootScenarioId": "verify-host-catalog-pair",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "verify-host-catalog-pair-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "verify-host-catalog-pair-facts",
+     "platformCapabilityId": "sfx-api-delivery-facts-port.v1",
+     "configuration": {
+      "resultPath": "facts"
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-check",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "if",
+       "when": {
+        "op": "if",
+        "when": {
+         "op": "if",
+         "when": {
+          "op": "structural-equals",
+          "left": {
+           "op": "type",
+           "value": {
+            "op": "path",
+            "path": "facts.authorityRevision"
+           }
+          },
+          "right": {
+           "op": "literal",
+           "value": "string"
+          }
+         },
+         "then": {
+          "op": "if",
+          "when": {
+           "op": "greater-than",
+           "left": {
+            "op": "length",
+            "value": {
+             "op": "path",
+             "path": "facts.authorityRevision"
+            }
+           },
+           "right": {
+            "op": "literal",
+            "value": 0
+           }
+          },
+          "then": {
+           "op": "literal",
+           "value": true
+          },
+          "else": {
+           "op": "literal",
+           "value": false
+          }
+         },
+         "else": {
+          "op": "literal",
+          "value": false
+         }
+        },
+        "then": {
+         "op": "if",
+         "when": {
+          "op": "if",
+          "when": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "path",
+             "path": "mode"
+            },
+            "right": {
+             "op": "literal",
+             "value": "select"
+            }
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "path",
+              "path": "facts.invocationChain"
+             },
+             "right": {
+              "op": "literal",
+              "value": [
+               "run-host-catalog-fixture",
+               "verify-host-catalog-pair"
+              ]
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": true
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "then": {
+           "op": "literal",
+           "value": true
+          },
+          "else": {
+           "op": "if",
+           "when": {
+            "op": "if",
+            "when": {
+             "op": "structural-equals",
+             "left": {
+              "op": "path",
+              "path": "facts.invocationChain"
+             },
+             "right": {
+              "op": "literal",
+              "value": [
+               "verify-host-catalog-pair"
+              ]
+             }
+            },
+            "then": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "path",
+               "path": "candidateRevision"
+              },
+              "right": {
+               "op": "path",
+               "path": "facts.authorityRevision"
+              }
+             },
+             "then": {
+              "op": "literal",
+              "value": true
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "then": {
+            "op": "literal",
+            "value": true
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          }
+         },
+         "then": {
+          "op": "if",
+          "when": {
+           "op": "structural-equals",
+           "left": {
+            "op": "type",
+            "value": {
+             "op": "path",
+             "path": "items"
+            }
+           },
+           "right": {
+            "op": "literal",
+            "value": "array"
+           }
+          },
+          "then": {
+           "op": "if",
+           "when": {
+            "op": "structural-equals",
+            "left": {
+             "op": "length",
+             "value": {
+              "op": "path",
+              "path": "items"
+             }
+            },
+            "right": {
+             "op": "literal",
+             "value": 2
+            }
+           },
+           "then": {
+            "op": "if",
+            "when": {
+             "op": "every",
+             "from": {
+              "op": "path",
+              "path": "items"
+             },
+             "as": "item",
+             "where": {
+              "op": "if",
+              "when": {
+               "op": "structural-equals",
+               "left": {
+                "op": "type",
+                "value": {
+                 "op": "path",
+                 "path": "dispatchRequest",
+                 "from": "item"
+                }
+               },
+               "right": {
+                "op": "literal",
+                "value": "object"
+               }
+              },
+              "then": {
+               "op": "if",
+               "when": {
+                "op": "if",
+                "when": {
+                 "op": "if",
+                 "when": {
+                  "op": "structural-equals",
+                  "left": {
+                   "op": "path",
+                   "path": "mode"
+                  },
+                  "right": {
+                   "op": "literal",
+                   "value": "select"
+                  }
+                 },
+                 "then": {
+                  "op": "if",
+                  "when": {
+                   "op": "structural-equals",
+                   "left": {
+                    "op": "path",
+                    "path": "executionTarget",
+                    "from": "item"
+                   },
+                   "right": {
+                    "op": "literal",
+                    "value": "select-api-run-language"
+                   }
+                  },
+                  "then": {
+                   "op": "if",
+                   "when": {
+                    "op": "if",
+                    "when": {
+                     "op": "structural-equals",
+                     "left": {
+                      "op": "type",
+                      "value": {
+                       "op": "path",
+                       "path": "dispatchRequest.capabilityId",
+                       "from": "item"
+                      }
+                     },
+                     "right": {
+                      "op": "literal",
+                      "value": "string"
+                     }
+                    },
+                    "then": {
+                     "op": "if",
+                     "when": {
+                      "op": "greater-than",
+                      "left": {
+                       "op": "length",
+                       "value": {
+                        "op": "path",
+                        "path": "dispatchRequest.capabilityId",
+                        "from": "item"
+                       }
+                      },
+                      "right": {
+                       "op": "literal",
+                       "value": 0
+                      }
+                     },
+                     "then": {
+                      "op": "literal",
+                      "value": true
+                     },
+                     "else": {
+                      "op": "literal",
+                      "value": false
+                     }
+                    },
+                    "else": {
+                     "op": "literal",
+                     "value": false
+                    }
+                   },
+                   "then": {
+                    "op": "literal",
+                    "value": true
+                   },
+                   "else": {
+                    "op": "literal",
+                    "value": false
+                   }
+                  },
+                  "else": {
+                   "op": "literal",
+                   "value": false
+                  }
+                 },
+                 "else": {
+                  "op": "literal",
+                  "value": false
+                 }
+                },
+                "then": {
+                 "op": "literal",
+                 "value": true
+                },
+                "else": {
+                 "op": "if",
+                 "when": {
+                  "op": "if",
+                  "when": {
+                   "op": "structural-equals",
+                   "left": {
+                    "op": "path",
+                    "path": "mode"
+                   },
+                   "right": {
+                    "op": "literal",
+                    "value": "fixture"
+                   }
+                  },
+                  "then": {
+                   "op": "if",
+                   "when": {
+                    "op": "includes",
+                    "in": {
+                     "op": "literal",
+                     "value": [
+                      "keep-ontology-review",
+                      "keep-ontology-change-set",
+                      "arrange-agent-conversation",
+                      "resume-agent-turn",
+                      "stop-agent-turn",
+                      "withdraw-agent-message",
+                      "keep-run-claim",
+                      "keep-run-claim-finding"
+                     ]
+                    },
+                    "value": {
+                     "op": "path",
+                     "path": "executionTarget",
+                     "from": "item"
+                    }
+                   },
+                   "then": {
+                    "op": "literal",
+                    "value": true
+                   },
+                   "else": {
+                    "op": "literal",
+                    "value": false
+                   }
+                  },
+                  "else": {
+                   "op": "literal",
+                   "value": false
+                  }
+                 },
+                 "then": {
+                  "op": "literal",
+                  "value": true
+                 },
+                 "else": {
+                  "op": "literal",
+                  "value": false
+                 }
+                }
+               },
+               "then": {
+                "op": "literal",
+                "value": true
+               },
+               "else": {
+                "op": "literal",
+                "value": false
+               }
+              },
+              "else": {
+               "op": "literal",
+               "value": false
+              }
+             }
+            },
+            "then": {
+             "op": "literal",
+             "value": true
+            },
+            "else": {
+             "op": "literal",
+             "value": false
+            }
+           },
+           "else": {
+            "op": "literal",
+            "value": false
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": false
+          }
+         },
+         "else": {
+          "op": "literal",
+          "value": false
+         }
+        },
+        "else": {
+         "op": "literal",
+         "value": false
+        }
+       },
+       "then": {
+        "op": "object",
+        "fields": {
+         "variant": {
+          "op": "if",
+          "when": {
+           "op": "structural-equals",
+           "left": {
+            "op": "path",
+            "path": "mode"
+           },
+           "right": {
+            "op": "literal",
+            "value": "select"
+           }
+          },
+          "then": {
+           "op": "literal",
+           "value": "SELECT"
+          },
+          "else": {
+           "op": "literal",
+           "value": "FIXTURE"
+          }
+         },
+         "items": {
+          "op": "path",
+          "path": "items"
+         }
+        }
+       },
+       "else": {
+        "op": "object",
+        "fields": {
+         "variant": {
+          "op": "literal",
+          "value": "DENY"
+         }
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-deny-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "code": {
+         "op": "literal",
+         "value": "HOST_CATALOG_PAIR_INVALID"
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-select-send",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "items": {
+         "op": "path",
+         "path": "items"
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-select-left-request",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "capabilityId": {
+         "op": "path",
+         "path": "items.0.dispatchRequest.capabilityId"
+        },
+        "namespaceId": {
+         "op": "literal",
+         "value": "sidefx:capabilities"
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-select-left-call",
+     "platformCapabilityId": "sfx-api-run-language-port.v1",
+     "configuration": {
+      "preference": [
+       "csharp",
+       "node",
+       "python",
+       "java"
+      ],
+      "providerLanguages": {
+       "sfx-api-host-bundle-read": [
+        "csharp",
+        "node",
+        "python",
+        "java"
+       ],
+       "sfx-api-ingress-compose.v2": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-run-trace-encode.v2": [
+        "csharp",
+        "java"
+       ],
+       "sfx-identity-login-open.v2": [
+        "csharp",
+        "java"
+       ],
+       "sfx-identity-login-derive.v2": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-host-child-process": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-content-selection": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-content-receipts": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-content-retained-reference": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-content-projection": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-content-package": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-publication-selection": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-publication-answer": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-host-http-request": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-host-acceptance-record": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-ingress-resolve.v2": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-acceptance-csharp-only": [
+        "csharp"
+       ],
+       "sfx-api-acceptance-node-only": [
+        "node"
+       ],
+       "sfx-api-acceptance-python-only": [
+        "python"
+       ],
+       "sfx-api-acceptance-java-only": [
+        "java"
+       ],
+       "sfx-api-run-language": [
+        "csharp"
+       ],
+       "sfx-api-host-catalog-read": [
+        "csharp"
+       ],
+       "sfx-api-host-catalog-write": [
+        "csharp"
+       ],
+       "sfx-api-catalog-interface": [
+        "csharp"
+       ],
+       "sfx-api-delivery-facts": [
+        "csharp"
+       ],
+       "sfx-api-run-trace-decode": [
+        "csharp"
+       ],
+       "sfx-api-contained-host-invocation": [
+        "csharp"
+       ]
+      }
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-select-right-request",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "capabilityId": {
+         "op": "path",
+         "path": "items.1.dispatchRequest.capabilityId"
+        },
+        "namespaceId": {
+         "op": "literal",
+         "value": "sidefx:capabilities"
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-select-right-call",
+     "platformCapabilityId": "sfx-api-run-language-port.v1",
+     "configuration": {
+      "preference": [
+       "csharp",
+       "node",
+       "python",
+       "java"
+      ],
+      "providerLanguages": {
+       "sfx-api-host-bundle-read": [
+        "csharp",
+        "node",
+        "python",
+        "java"
+       ],
+       "sfx-api-ingress-compose.v2": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-run-trace-encode.v2": [
+        "csharp",
+        "java"
+       ],
+       "sfx-identity-login-open.v2": [
+        "csharp",
+        "java"
+       ],
+       "sfx-identity-login-derive.v2": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-host-child-process": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-content-selection": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-content-receipts": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-content-retained-reference": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-content-projection": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-content-package": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-publication-selection": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-publication-answer": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-host-http-request": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-host-acceptance-record": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-ingress-resolve.v2": [
+        "csharp",
+        "java"
+       ],
+       "sfx-api-acceptance-csharp-only": [
+        "csharp"
+       ],
+       "sfx-api-acceptance-node-only": [
+        "node"
+       ],
+       "sfx-api-acceptance-python-only": [
+        "python"
+       ],
+       "sfx-api-acceptance-java-only": [
+        "java"
+       ],
+       "sfx-api-run-language": [
+        "csharp"
+       ],
+       "sfx-api-host-catalog-read": [
+        "csharp"
+       ],
+       "sfx-api-host-catalog-write": [
+        "csharp"
+       ],
+       "sfx-api-catalog-interface": [
+        "csharp"
+       ],
+       "sfx-api-delivery-facts": [
+        "csharp"
+       ],
+       "sfx-api-run-trace-decode": [
+        "csharp"
+       ],
+       "sfx-api-contained-host-invocation": [
+        "csharp"
+       ]
+      }
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-select-join-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "contractId": {
+         "op": "literal",
+         "value": "host-catalog-pair-result.v1"
+        },
+        "answers": {
+         "op": "array",
+         "items": [
+          {
+           "op": "let",
+           "bindings": {
+            "row": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "path": ""
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "array"
+              }
+             },
+             "then": {
+              "op": "find",
+              "from": {
+               "op": "path",
+               "path": ""
+              },
+              "as": "row",
+              "where": {
+               "op": "structural-equals",
+               "left": {
+                "op": "path",
+                "path": "slotId",
+                "from": "row"
+               },
+               "right": {
+                "op": "literal",
+                "value": "left"
+               }
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": null
+             }
+            },
+            "settled": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "path": ""
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "array"
+              }
+             },
+             "then": {
+              "op": "path",
+              "path": "settlement",
+              "from": "row"
+             },
+             "else": {
+              "op": "path",
+              "path": "left"
+             }
+            },
+            "payload": {
+             "op": "path",
+             "path": "outcomeEnvelope.payload",
+             "from": "settled"
+            }
+           },
+           "value": {
+            "op": "if",
+            "when": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "path",
+               "path": "disposition",
+               "from": "settled"
+              },
+              "right": {
+               "op": "literal",
+               "value": "completed"
+              }
+             },
+             "then": {
+              "op": "if",
+              "when": {
+               "op": "literal",
+               "value": true
+              },
+              "then": {
+               "op": "if",
+               "when": {
+                "op": "structural-equals",
+                "left": {
+                 "op": "type",
+                 "value": {
+                  "op": "path",
+                  "path": "",
+                  "from": "payload"
+                 }
+                },
+                "right": {
+                 "op": "literal",
+                 "value": "object"
+                }
+               },
+               "then": {
+                "op": "literal",
+                "value": true
+               },
+               "else": {
+                "op": "literal",
+                "value": false
+               }
+              },
+              "else": {
+               "op": "literal",
+               "value": false
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "then": {
+             "op": "object",
+             "fields": {
+              "outcome": {
+               "op": "path",
+               "path": "",
+               "from": "payload"
+              }
+             }
+            },
+            "else": {
+             "op": "object",
+             "fields": {
+              "failure": {
+               "op": "literal",
+               "value": "HOST_CATALOG_PAIR_INCOMPLETE"
+              }
+             }
+            }
+           }
+          },
+          {
+           "op": "let",
+           "bindings": {
+            "row": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "path": ""
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "array"
+              }
+             },
+             "then": {
+              "op": "find",
+              "from": {
+               "op": "path",
+               "path": ""
+              },
+              "as": "row",
+              "where": {
+               "op": "structural-equals",
+               "left": {
+                "op": "path",
+                "path": "slotId",
+                "from": "row"
+               },
+               "right": {
+                "op": "literal",
+                "value": "right"
+               }
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": null
+             }
+            },
+            "settled": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "path": ""
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "array"
+              }
+             },
+             "then": {
+              "op": "path",
+              "path": "settlement",
+              "from": "row"
+             },
+             "else": {
+              "op": "path",
+              "path": "right"
+             }
+            },
+            "payload": {
+             "op": "path",
+             "path": "outcomeEnvelope.payload",
+             "from": "settled"
+            }
+           },
+           "value": {
+            "op": "if",
+            "when": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "path",
+               "path": "disposition",
+               "from": "settled"
+              },
+              "right": {
+               "op": "literal",
+               "value": "completed"
+              }
+             },
+             "then": {
+              "op": "if",
+              "when": {
+               "op": "literal",
+               "value": true
+              },
+              "then": {
+               "op": "if",
+               "when": {
+                "op": "structural-equals",
+                "left": {
+                 "op": "type",
+                 "value": {
+                  "op": "path",
+                  "path": "",
+                  "from": "payload"
+                 }
+                },
+                "right": {
+                 "op": "literal",
+                 "value": "object"
+                }
+               },
+               "then": {
+                "op": "literal",
+                "value": true
+               },
+               "else": {
+                "op": "literal",
+                "value": false
+               }
+              },
+              "else": {
+               "op": "literal",
+               "value": false
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "then": {
+             "op": "object",
+             "fields": {
+              "outcome": {
+               "op": "path",
+               "path": "",
+               "from": "payload"
+              }
+             }
+            },
+            "else": {
+             "op": "object",
+             "fields": {
+              "failure": {
+               "op": "literal",
+               "value": "HOST_CATALOG_PAIR_INCOMPLETE"
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-fixture-send",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "items": {
+         "op": "path",
+         "path": "items"
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-fixture-left-request",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "executionTarget": {
+         "op": "path",
+         "path": "items.0.executionTarget"
+        },
+        "executionNamespace": {
+         "op": "literal",
+         "value": "sidefx:capabilities"
+        },
+        "inputType": {
+         "op": "literal",
+         "value": "json"
+        },
+        "dispatchRequest": {
+         "op": "path",
+         "path": "items.0.dispatchRequest"
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-fixture-left-call",
+     "platformCapabilityId": "generic-capability-invocation.v1",
+     "configuration": {
+      "providerId": "generic-capability-invocation",
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution"
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-fixture-right-request",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "executionTarget": {
+         "op": "path",
+         "path": "items.1.executionTarget"
+        },
+        "executionNamespace": {
+         "op": "literal",
+         "value": "sidefx:capabilities"
+        },
+        "inputType": {
+         "op": "literal",
+         "value": "json"
+        },
+        "dispatchRequest": {
+         "op": "path",
+         "path": "items.1.dispatchRequest"
+        }
+       }
+      }
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-fixture-right-call",
+     "platformCapabilityId": "generic-capability-invocation.v1",
+     "configuration": {
+      "providerId": "generic-capability-invocation",
+      "authoritySource": "DATABASE",
+      "capabilityIdPath": "executionTarget",
+      "namespacePath": "executionNamespace",
+      "scenarioPath": "executionScenario",
+      "requestPath": "dispatchRequest",
+      "resultPath": "result",
+      "lineageMode": "retain-nested-execution"
+     }
+    },
+    {
+     "portId": "verify-host-catalog-pair-fixture-join-answer",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "object",
+       "fields": {
+        "contractId": {
+         "op": "literal",
+         "value": "host-catalog-pair-result.v1"
+        },
+        "answers": {
+         "op": "array",
+         "items": [
+          {
+           "op": "let",
+           "bindings": {
+            "row": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "path": ""
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "array"
+              }
+             },
+             "then": {
+              "op": "find",
+              "from": {
+               "op": "path",
+               "path": ""
+              },
+              "as": "row",
+              "where": {
+               "op": "structural-equals",
+               "left": {
+                "op": "path",
+                "path": "slotId",
+                "from": "row"
+               },
+               "right": {
+                "op": "literal",
+                "value": "left"
+               }
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": null
+             }
+            },
+            "settled": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "path": ""
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "array"
+              }
+             },
+             "then": {
+              "op": "path",
+              "path": "settlement",
+              "from": "row"
+             },
+             "else": {
+              "op": "path",
+              "path": "left"
+             }
+            },
+            "payload": {
+             "op": "path",
+             "path": "outcomeEnvelope.payload",
+             "from": "settled"
+            }
+           },
+           "value": {
+            "op": "if",
+            "when": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "path",
+               "path": "disposition",
+               "from": "settled"
+              },
+              "right": {
+               "op": "literal",
+               "value": "completed"
+              }
+             },
+             "then": {
+              "op": "if",
+              "when": {
+               "op": "structural-equals",
+               "left": {
+                "op": "path",
+                "path": "disposition",
+                "from": "payload"
+               },
+               "right": {
+                "op": "literal",
+                "value": "terminated"
+               }
+              },
+              "then": {
+               "op": "if",
+               "when": {
+                "op": "structural-equals",
+                "left": {
+                 "op": "type",
+                 "value": {
+                  "op": "path",
+                  "path": "result",
+                  "from": "payload"
+                 }
+                },
+                "right": {
+                 "op": "literal",
+                 "value": "object"
+                }
+               },
+               "then": {
+                "op": "literal",
+                "value": true
+               },
+               "else": {
+                "op": "literal",
+                "value": false
+               }
+              },
+              "else": {
+               "op": "literal",
+               "value": false
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "then": {
+             "op": "object",
+             "fields": {
+              "outcome": {
+               "op": "path",
+               "path": "result",
+               "from": "payload"
+              }
+             }
+            },
+            "else": {
+             "op": "object",
+             "fields": {
+              "failure": {
+               "op": "literal",
+               "value": "HOST_CATALOG_PAIR_INCOMPLETE"
+              }
+             }
+            }
+           }
+          },
+          {
+           "op": "let",
+           "bindings": {
+            "row": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "path": ""
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "array"
+              }
+             },
+             "then": {
+              "op": "find",
+              "from": {
+               "op": "path",
+               "path": ""
+              },
+              "as": "row",
+              "where": {
+               "op": "structural-equals",
+               "left": {
+                "op": "path",
+                "path": "slotId",
+                "from": "row"
+               },
+               "right": {
+                "op": "literal",
+                "value": "right"
+               }
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": null
+             }
+            },
+            "settled": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "type",
+               "value": {
+                "op": "path",
+                "path": ""
+               }
+              },
+              "right": {
+               "op": "literal",
+               "value": "array"
+              }
+             },
+             "then": {
+              "op": "path",
+              "path": "settlement",
+              "from": "row"
+             },
+             "else": {
+              "op": "path",
+              "path": "right"
+             }
+            },
+            "payload": {
+             "op": "path",
+             "path": "outcomeEnvelope.payload",
+             "from": "settled"
+            }
+           },
+           "value": {
+            "op": "if",
+            "when": {
+             "op": "if",
+             "when": {
+              "op": "structural-equals",
+              "left": {
+               "op": "path",
+               "path": "disposition",
+               "from": "settled"
+              },
+              "right": {
+               "op": "literal",
+               "value": "completed"
+              }
+             },
+             "then": {
+              "op": "if",
+              "when": {
+               "op": "structural-equals",
+               "left": {
+                "op": "path",
+                "path": "disposition",
+                "from": "payload"
+               },
+               "right": {
+                "op": "literal",
+                "value": "terminated"
+               }
+              },
+              "then": {
+               "op": "if",
+               "when": {
+                "op": "structural-equals",
+                "left": {
+                 "op": "type",
+                 "value": {
+                  "op": "path",
+                  "path": "result",
+                  "from": "payload"
+                 }
+                },
+                "right": {
+                 "op": "literal",
+                 "value": "object"
+                }
+               },
+               "then": {
+                "op": "literal",
+                "value": true
+               },
+               "else": {
+                "op": "literal",
+                "value": false
+               }
+              },
+              "else": {
+               "op": "literal",
+               "value": false
+              }
+             },
+             "else": {
+              "op": "literal",
+              "value": false
+             }
+            },
+            "then": {
+             "op": "object",
+             "fields": {
+              "outcome": {
+               "op": "path",
+               "path": "result",
+               "from": "payload"
+              }
+             }
+            },
+            "else": {
+             "op": "object",
+             "fields": {
+              "failure": {
+               "op": "literal",
+               "value": "HOST_CATALOG_PAIR_INCOMPLETE"
+              }
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "verify-host-catalog-pair-request.v1": {
+     "schemaRef": "verify-host-catalog-pair-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "host-catalog-pair-result.v1": {
+     "schemaRef": "host-catalog-pair-result.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": [
+   {
+    "groupId": "gate",
+    "kind": "selection",
+    "policy": "exactly-one",
+    "exhaustive": true,
+    "exclusive": true,
+    "edgeIds": [
+     "edge:verify-host-catalog-pair.verify-host-catalog-pair-select.selection",
+     "edge:verify-host-catalog-pair.verify-host-catalog-pair-fixture.selection",
+     "edge:verify-host-catalog-pair.verify-host-catalog-pair-deny.selection"
+    ]
+   },
+   {
+    "groupId": "select",
+    "kind": "broadcast",
+    "policy": "all",
+    "edgeIds": [
+     "edge:verify-host-catalog-pair-select.verify-host-catalog-pair-select-left.broadcast",
+     "edge:verify-host-catalog-pair-select.verify-host-catalog-pair-select-right.broadcast"
+    ],
+    "dispatchAuthorityId": "checks.v1",
+    "completionJoinGroupId": "select-collect"
+   },
+   {
+    "groupId": "select-collect",
+    "kind": "join",
+    "policy": "all-required",
+    "edgeIds": [
+     "edge:verify-host-catalog-pair-select-left.verify-host-catalog-pair-select-join.join",
+     "edge:verify-host-catalog-pair-select-right.verify-host-catalog-pair-select-join.join"
+    ],
+    "joinCellId": "cell:scenario:verify-host-catalog-pair-select-join",
+    "requiredSlotIds": [
+     "left",
+     "right"
+    ]
+   },
+   {
+    "groupId": "fixture",
+    "kind": "broadcast",
+    "policy": "all",
+    "edgeIds": [
+     "edge:verify-host-catalog-pair-fixture.verify-host-catalog-pair-fixture-left.broadcast",
+     "edge:verify-host-catalog-pair-fixture.verify-host-catalog-pair-fixture-right.broadcast"
+    ],
+    "dispatchAuthorityId": "checks.v1",
+    "completionJoinGroupId": "fixture-collect"
+   },
+   {
+    "groupId": "fixture-collect",
+    "kind": "join",
+    "policy": "all-required",
+    "edgeIds": [
+     "edge:verify-host-catalog-pair-fixture-left.verify-host-catalog-pair-fixture-join.join",
+     "edge:verify-host-catalog-pair-fixture-right.verify-host-catalog-pair-fixture-join.join"
+    ],
+    "joinCellId": "cell:scenario:verify-host-catalog-pair-fixture-join",
+    "requiredSlotIds": [
+     "left",
+     "right"
+    ]
+   }
+  ],
+  "graphType": "sda-semantic-execution-graph.v2",
+  "requiredExecutionFeatures": [
+   "declared-concurrent-dispatch.v1"
+  ],
+  "readyArbitration": "causal-activation-order.v1",
+  "executionBudget": {
+   "maximumInFlightEffects": 2
+  },
+  "dispatchAuthorities": [
+   {
+    "dispatchAuthorityId": "checks.v1",
+    "mode": "concurrent",
+    "legCount": 2,
+    "maximumActiveBranches": 2,
+    "maximumInFlightEffects": 2,
+    "readyOrder": "declared-edge-order",
+    "branchFailure": "collect",
+    "ownership": "join-before-return"
+   }
+  ]
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "verify-host-catalog-pair-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "verify-host-catalog-pair",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "verify-host-catalog-pair",
+   "input_id": "verify-host-catalog-pair-request",
+   "event_id": "verify-host-catalog-pair-requested",
+   "responsibility": "Check two independent commands under one candidate revision.",
+   "outcome_id": "verify-host-catalog-pair-outcome",
+   "scenario_definition_digest": "5zkF5D9kNcmK5dK9dZVzapiJoRXWwC3oDgg2JEqh/Bk="
+  }
+ ]
+}

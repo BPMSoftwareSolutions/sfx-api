@@ -1,0 +1,339 @@
+{
+ "contractId": "sfx-api-host-capability.v1",
+ "capabilityId": "read-host-fixture-dependencies",
+ "namespaceId": "sidefx:capabilities",
+ "rootScenarioId": "read-host-fixture-dependencies",
+ "graphSource": {
+  "capabilityId": "read-host-fixture-dependencies",
+  "rootScenarioId": "read-host-fixture-dependencies",
+  "scenarios": [
+   {
+    "scenarioId": "read-host-fixture-dependencies",
+    "input": {
+     "inputId": "read-host-fixture-dependencies-request",
+     "contract": {
+      "contractId": "read-host-fixture-dependencies-request.v1"
+     }
+    },
+    "event": {
+     "eventId": "read-host-fixture-dependencies-requested",
+     "executionAuthorityId": "read-host-fixture-dependencies.v1"
+    },
+    "outcome": {
+     "outcomeId": "read-host-fixture-dependencies-outcome",
+     "contract": {
+      "contractId": "host-fixture-dependencies.v1"
+     },
+     "terminal": true
+    }
+   }
+  ],
+  "scenarioOutcomes": [
+   {
+    "scenarioId": "read-host-fixture-dependencies",
+    "variants": [
+     {
+      "variantId": "RETURNED",
+      "classification": "success"
+     }
+    ]
+   }
+  ],
+  "transitions": [],
+  "executionAuthorities": [
+   {
+    "id": "read-host-fixture-dependencies.v1",
+    "owningScenarioId": "read-host-fixture-dependencies",
+    "operations": [
+     {
+      "operationId": "read-host-fixture-dependencies.dependencies",
+      "kind": "invoke-port",
+      "portId": "read-host-fixture-dependencies-dependencies"
+     }
+    ]
+   }
+  ],
+  "interfaceAuthority": {
+   "interfaceAuthorityType": "consumer-interface-authority.v1",
+   "contractValidatorCapabilityId": "sda-schema-contract-admission.v1",
+   "contractCatalog": "contracts/contract-catalog.json",
+   "interfaces": [
+    {
+     "interfaceId": "read-host-fixture-dependencies-cli",
+     "kind": "cli",
+     "rootScenarioId": "read-host-fixture-dependencies",
+     "platformCapabilityId": "sda-json-cli.v1",
+     "configuration": {
+      "input": {
+       "type": "json",
+       "contract": "read-host-fixture-dependencies-request.v1"
+      },
+      "display": {
+       "select": "outcome",
+       "as": "json"
+      }
+     }
+    }
+   ],
+   "portBindings": [
+    {
+     "portId": "read-host-fixture-dependencies-dependencies",
+     "platformCapabilityId": "sda-authority-transformation-port.v1",
+     "configuration": {
+      "expression": {
+       "op": "let",
+       "bindings": {
+        "profiles": {
+         "op": "literal",
+         "value": {
+          "keep-ontology-review": {
+           "documentDigest": "sha256:85495f5d6a346b3f11f530625f990c46e2fbd526012e6a04de0839b8664720fc",
+           "fixtures": [
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            }
+           ]
+          },
+          "keep-ontology-change-set": {
+           "documentDigest": "sha256:a289d6b7dd7ffce19f990e80e0114c16353bcdd1abeb998bcecf157216dd7b94",
+           "fixtures": [
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            }
+           ]
+          },
+          "arrange-agent-conversation": {
+           "documentDigest": "sha256:a11135ee52795bcd0bfe9e9a217c03893b1d28a1eefeda51a688c49efb51e274",
+           "fixtures": [
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            },
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            },
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            },
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            },
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            }
+           ]
+          },
+          "resume-agent-turn": {
+           "documentDigest": "sha256:392dd5f61cc964ddfeb43d374c25a4eadd7cd54a74986b28ba67af7007773675",
+           "fixtures": [
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            },
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            }
+           ]
+          },
+          "stop-agent-turn": {
+           "documentDigest": "sha256:07ec31cb252c586dadd9f778729509e1bfc1c23bdd6527b0be72df1e5fb2a034",
+           "fixtures": [
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            },
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            }
+           ]
+          },
+          "withdraw-agent-message": {
+           "documentDigest": "sha256:ded9f09125605970d329079d7db877f71431bf1dbcea148dbc77f2dd7aa8bbd3",
+           "fixtures": [
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            },
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            }
+           ]
+          },
+          "keep-run-claim": {
+           "documentDigest": "sha256:eefae33b8b7f0ae7cf9cda36be1e74d7b457a65aa15855cd4d81c7428ed6bf15",
+           "fixtures": [
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            }
+           ]
+          },
+          "keep-run-claim-finding": {
+           "documentDigest": "sha256:0a533d5529fc114e5edfb4163c35039b8802d79bd38c73717c570264b62b7db5",
+           "fixtures": [
+            {
+             "after": [],
+             "reads": [],
+             "writes": []
+            }
+           ]
+          },
+          "keep-sej-conversion": {
+           "documentDigest": "sha256:2e1b556cea26124d14e9ca7910124c14f953bff59c43607ed211c514a66c4650",
+           "fixtures": [
+            {
+             "after": [],
+             "reads": [],
+             "writes": [
+              "sej-conversion"
+             ]
+            }
+           ]
+          },
+          "read-sej-conversion": {
+           "documentDigest": "sha256:5cc14db8a56d57d34c2f11ce962188e9959ed959758b5e193a1f381562aa3f08",
+           "fixtures": [
+            {
+             "after": [
+              {
+               "capabilityId": "keep-sej-conversion",
+               "ordinal": 1
+              }
+             ],
+             "reads": [
+              "sej-conversion"
+             ],
+             "writes": []
+            }
+           ]
+          }
+         }
+        }
+       },
+       "value": {
+        "op": "object",
+        "fields": {
+         "contractId": {
+          "op": "literal",
+          "value": "host-fixture-dependencies.v1"
+         },
+         "defaultMode": {
+          "op": "literal",
+          "value": "serial"
+         },
+         "profile": {
+          "op": "if",
+          "when": {
+           "op": "includes",
+           "in": {
+            "op": "literal",
+            "value": [
+             "keep-ontology-review",
+             "keep-ontology-change-set",
+             "arrange-agent-conversation",
+             "resume-agent-turn",
+             "stop-agent-turn",
+             "withdraw-agent-message",
+             "keep-run-claim",
+             "keep-run-claim-finding",
+             "keep-sej-conversion",
+             "read-sej-conversion"
+            ]
+           },
+           "value": {
+            "op": "path",
+            "path": "capabilityId"
+           }
+          },
+          "then": {
+           "op": "lookup",
+           "value": {
+            "op": "path",
+            "path": "",
+            "from": "profiles"
+           },
+           "path": {
+            "op": "path",
+            "path": "capabilityId"
+           }
+          },
+          "else": {
+           "op": "literal",
+           "value": null
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   ],
+   "projectionBindings": []
+  },
+  "semanticTransformations": [],
+  "contractAuthorities": {
+   "authorityType": "consumer-contract-authorities.v1",
+   "contracts": {
+    "read-host-fixture-dependencies-request.v1": {
+     "schemaRef": "read-host-fixture-dependencies-request.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    },
+    "host-fixture-dependencies.v1": {
+     "schemaRef": "host-fixture-dependencies.v1.schema.json",
+     "schema": {
+      "type": "object"
+     }
+    }
+   }
+  },
+  "edgeGroups": []
+ },
+ "cliConfiguration": {
+  "input": {
+   "type": "json",
+   "contract": "read-host-fixture-dependencies-request.v1"
+  },
+  "display": {
+   "select": "outcome",
+   "as": "json"
+  }
+ },
+ "closure": [
+  {
+   "downstream_scenario_id": "read-host-fixture-dependencies",
+   "minimum_depth": 0,
+   "cycle_detected": 0,
+   "owning_capability_id": "read-host-fixture-dependencies",
+   "input_id": "read-host-fixture-dependencies-request",
+   "event_id": "read-host-fixture-dependencies-requested",
+   "responsibility": "Read the reviewed dependencies of each fixture in command order.",
+   "outcome_id": "read-host-fixture-dependencies-outcome",
+   "scenario_definition_digest": "I5AEFNasLugB93stq/2HtlzLbXpXNBc7r9Q+OODcXeQ="
+  }
+ ]
+}

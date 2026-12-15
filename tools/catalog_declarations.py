@@ -13,6 +13,8 @@ project_run_languages.py gates admit-api-run-live; stage-host-catalog.py fills t
 bootstrap operations and public operations into the publisher (fill_bootstrap) and the frontdoor (interface).
 """
 import copy
+import json
+from pathlib import Path
 
 NAMESPACE = 'sidefx:capabilities'
 PUBLISHER = 'publish-host-capabilities'
@@ -285,6 +287,26 @@ BOOTSTRAP_BINDINGS = ('bootstrapCapabilities', 'bootstrapOperations', 'publicOpe
 
 
 CHANGE = 'host-catalog-change.v1'
+PAIR = 'verify-host-catalog-pair'
+PAIR_RESULT = 'host-catalog-pair-result.v1'
+PAIR_DIGEST = 'sha256:6b56349c5a0255a916ef5d3596e5eabab1a18cf313e995a10479edfe3bb81ed6'
+
+DEPENDENCIES = 'read-host-fixture-dependencies'
+DEPENDENCIES_DIGEST = 'sha256:bc32c581bae0d5e96e7e6640d602385744564e035a939f32d8009afd99350ca2'
+
+
+def dependency_profiles():
+    # Compile the reviewed read's literal into the publisher. No extra delivery,
+    # no authority derived from arbitrary fixture input or a previous run.
+    path = Path(__file__).resolve().parents[1] / 'catalog/maintenance' / DEPENDENCIES / 'capability.json'
+    [port] = json.loads(path.read_bytes())['graphSource']['interfaceAuthority']['portBindings']
+    return port['configuration']['expression']['bindings']['profiles']['value']
+
+
+PROFILES = dependency_profiles()
+LOCAL_CASE = dict(after=[], reads=[], writes=[])
+INDEPENDENT = {name: profile['documentDigest'] for name, profile in PROFILES.items()
+               if LOCAL_CASE in profile['fixtures']}
 
 
 def change_plan():
@@ -402,6 +424,99 @@ def changed_manifest():
                                                       var('updated'), var('member')))),
         operations=ref('changeOperations')),
         prior=first(parent, 'entry', eq(ref('capabilityId', 'entry'), subject)), updated=updated)
+
+
+def prerequisite_failures(entries_to_check):
+    # A predecessor is identified by command and one-based case number.
+    # Requiring a strictly earlier position also rules out cycles.
+    checks = []
+    for name, profile in PROFILES.items():
+        for ordinal, case in enumerate(profile['fixtures'], 1):
+            for edge in case['after']:
+                source, index = edge['capabilityId'], edge['ordinal']
+                predecessor = both(eq(ref('capabilityId', 'prior'), lit(source)),
+                                   eq(ref('documentDigest', 'prior'), lit(PROFILES[source]['documentDigest'])),
+                                   gt(length(ref('fixtures', 'prior')), lit(index - 1)),
+                                   either(gt(var('entryIndex'), var('priorIndex')),
+                                          both(eq(var('entryIndex'), var('priorIndex')), lit(index < ordinal))))
+                invalid = both(eq(ref('capabilityId', 'entry'), lit(name)),
+                               eq(ref('documentDigest', 'entry'), lit(profile['documentDigest'])),
+                               gt(length(ref('fixtures', 'entry')), lit(ordinal - 1)),
+                               no(some(entries_to_check, 'prior', predecessor)))
+                checks.append(when(invalid, arr(failure('HOST_CATALOG_DEPENDENCY_INVALID', lit(name))), lit([])))
+    return flat(entries_to_check, 'entry', concat(lit([]), *checks))
+
+
+def independent_fixture():
+    # Only small, local, effect-free calls. The graph join carries a digest
+    # instead of the observed result if its payload exceeds the inline limit.
+    name = ref('capabilityId', 'entry')
+    reviewed = {key: [i for i, case in enumerate(profile['fixtures']) if case == LOCAL_CASE]
+                for key, profile in PROFILES.items() if key in INDEPENDENT}
+    return both(ref('fixturePairs', 'root'), includes(lit(list(INDEPENDENT)), name),
+                eq(lookup(lit(INDEPENDENT), name), ref('documentDigest', 'entry')),
+                includes(lookup(lit(reviewed), name), var('fixtureIndex')),
+                eq(ref('outcome.language', 'answer'), lit('csharp')),
+                eq(ref('outcome.crossings', 'answer'), lit([])),
+                is_kind(ref('input', 'fixture'), 'object'), is_kind(ref('expected', 'fixture'), 'object'),
+                gt(lit(2049), length({'op': 'json-canonical', 'value': var('fixture')})))
+
+
+def verification_requests(mode, rows, enabled, maximum):
+    """A serial fold over consecutive windows. Never pass a barrier, even to fill a pair."""
+    select = mode == 'select'
+    revision = ref('revision') if select else ref('revision', 'root')
+
+    def request(row):
+        name = ref('capabilityId', row)
+        if select:
+            return fixture_request(lit('select-api-run-language'), obj(capabilityId=name, namespaceId=lit(NAMESPACE)))
+        return fixture_request(name, ref('input', row))
+
+    def single(row):
+        return host_invocation(lit('csharp') if select else ref('language', row), FIXTURE, request(row),
+                               revision, lit([]) if select else ref('crossings', row))
+
+    # Deliver directly. The helper's own ordinary fixture goes through the
+    # single-call wrapper and therefore still occupies exactly one slot.
+    grouped = host_invocation(lit('csharp'), PAIR, obj(
+        mode=lit(mode), candidateRevision=revision, items=arr(request('row'), request('next'))), revision, lit([]))
+
+    def even(value):
+        return eq({'op': 'modulo', 'left': value, 'right': lit(2)}, lit(0))
+
+    one = arr(single('row'))
+    window = let(when(var('next'), arr(grouped), one),
+                 next=first(rows, 'other', eq(var('otherIndex'), add(var('rowIndex'), lit(1)))))
+    if select:
+        schedule = flat(rows, 'row', when(even(var('rowIndex')), window, lit([])))
+    else:
+        # Count from the next barrier. In an odd run the first job stands
+        # alone, then each even remaining count starts a two-job delivery.
+        barriers = concat(lit([-1]), flat(rows, 'item', when(ref('independent', 'item'), lit([]),
+                                                             arr(var('itemIndex')))), arr(length(rows)))
+        remaining = {'op': 'subtract', 'left': first(var('barriers'), 'stop', gt(var('stop'), var('rowIndex'))),
+                     'right': var('rowIndex')}
+        starts = includes(var('barriers'), {'op': 'subtract', 'left': var('rowIndex'), 'right': lit(1)})
+        schedule = let(flat(rows, 'row', when(no(ref('independent', 'row')), one,
+                       when(even(remaining), window, when(starts, one, lit([]))))), barriers=barriers)
+    # Preserve the original fold bound on logical calls, including overflow.
+    return when(both(enabled, no(gt(length(rows), lit(maximum)))), schedule, each(rows, 'row', single('row')))
+
+
+def verified_answers(requests):
+    """Expand by the publisher's plan, never by the size or shape of an untrusted result."""
+    rows = ref(requests, 'root')
+    paired = eq(ref('envelope.request.subject', 'request'), lit(PAIR))
+    answers = ref('outcome.answers', 'delivery')
+    valid = both(no(ref('failure', 'delivery')), eq(ref('outcome.contractId', 'delivery'), lit(PAIR_RESULT)),
+                 is_kind(answers, 'array'), eq(length(answers), lit(2)))
+    failed = lit({'failure': 'HOST_CATALOG_PAIR_INCOMPLETE'})
+    expand = let(when(paired, when(valid, answers, arr(failed, failed)), arr(var('delivery'))),
+                 delivery=when(var('complete'), first(ref(), 'value', eq(var('valueIndex'), var('requestIndex'))),
+                               failed))
+    return when(some(rows, 'request', paired),
+                let(flat(rows, 'request', expand), complete=eq(length(rows), length(ref()))), ref())
 
 
 def publisher(catalog):
@@ -542,41 +657,55 @@ def publisher(catalog):
 
     # 5. Every document the candidate names is stored under its digest and declares what the entry says; then each
     #    capability is selected a language under the candidate, on a kernel the host runs.
+    # A move needs the original pointer and receipt fields throughout. Keep the
+    # revision through judging, and each large input only until its invocation.
+    def move_fields(source=None, *, revision=True):
+        keys = ('runId', 'principalId', 'operation', 'pointer', 'generation', 'change', 'written',
+                'manifestWritten', 'candidateDigest')
+        if revision:
+            keys += ('revision',)
+        return obj(**{key: ref(key, source) for key in keys})
+
+    # Keep the manifest and request arrays in their original scopes. Only
+    # normalize observations when a fold actually includes a grouped call.
+    entries_to_check = ref('manifests.0.document.capabilities')
+    ready = both(verifying, eq(length(var('documented')), lit(0)))
+    moving = includes(lit(['activate', 'rollback']), ref('operation', 'root'))
+    def pinned(name, digest):
+        return some(entries_to_check, 'entry', both(eq(ref('capabilityId', 'entry'), lit(name)),
+                                                    eq(ref('documentDigest', 'entry'), lit(digest))))
     select_prepare = let(
-        merge(when(is_kind(ref('change'), 'object'),
-                   merge(retained, obj(manifestWritten=ref('manifestWritten'))), ref()), obj(
+        merge(when(verifying, move_fields(),
+                   when(is_kind(ref('change'), 'object'),
+                        merge(retained, obj(manifestWritten=ref('manifestWritten'))), ref())), obj(
             failures=var('documented'),
-            selections=when(both(verifying, eq(length(var('documented')), lit(0))),
-                            each(ref('capabilities', 'candidateManifest'), 'entry', host_invocation(
-                                lit('csharp'), FIXTURE,
-                                fixture_request(lit('select-api-run-language'),
-                                                obj(capabilityId=ref('capabilityId', 'entry'),
-                                                    namespaceId=lit(NAMESPACE))),
-                                ref('revision'), lit([]))),
-                            lit([])))),
-        candidateManifest=candidate,
-        documented=when(no(ok), failures, when(no(verifying), lit([]), flat(ref('capabilities', 'candidateManifest'),
-                                                                       'entry', let(
+            candidateCapabilities=when(ready, entries_to_check, lit([])),
+            fixturePairs=both(var('canPair'), var('profiles')),
+            selections=when(ready, verification_requests('select', entries_to_check, var('canPair'), 256), lit([])))),
+        profiles=both(ok, verifying, pinned(DEPENDENCIES, DEPENDENCIES_DIGEST)),
+        documents=when(no(ok), failures, when(no(verifying), lit([]), flat(entries_to_check, 'entry', let(
             when(ref('failure', 'held'), arr(failure(ref('failure', 'held'), ref('capabilityId', 'entry'))),
                  when(both(eq(ref('document.contractId', 'held'), lit('sfx-api-host-capability.v1')),
                            eq(ref('document.capabilityId', 'held'), ref('capabilityId', 'entry')),
                            eq(ref('document.namespaceId', 'held'), ref('namespaceId', 'entry'))),
                       lit([]), arr(failure('HOST_CATALOG_INVALID', ref('capabilityId', 'entry'))))),
-            held=first(ref('candidateDocuments'), 'document', eq(var('documentIndex'), var('entryIndex'))))))))
+            held=first(ref('candidateDocuments'), 'document', eq(var('documentIndex'), var('entryIndex'))))))),
+        documented=when(both(var('profiles'), eq(length(var('documents')), lit(0))),
+                        prerequisite_failures(entries_to_check), var('documents')),
+        canPair=both(ready, pinned(PAIR, PAIR_DIGEST)))
 
     # 6. The selections judged, and each fixture planned on the language its capability was selected.
     plan = let(
-        merge(var('carried'), obj(
+        merge(when(moving, move_fields('root'), var('root')), obj(
             failures=var('selected'),
-            fixtureCases=var('cases'),
-            fixtureRequests=when(eq(length(var('selected')), lit(0)), each(var('cases'), 'case', host_invocation(
-                ref('language', 'case'), FIXTURE,
-                fixture_request(ref('capabilityId', 'case'), ref('input', 'case')),
-                ref('revision', 'carried'), ref('crossings', 'case'))), lit([])))),
-        carried=ref('', 'root'),
-        results=ref(''),
-        selected=when(no(eq(length(ref('failures', 'carried')), lit(0))), ref('failures', 'carried'),
-                      flat(ref('candidateCapabilities', 'carried'), 'entry', let(
+            fixtureCases=each(var('cases'), 'case', obj(
+                capabilityId=ref('capabilityId', 'case'), expected=ref('expected', 'case'),
+                declaresExpected=ref('declaresExpected', 'case'))),
+            fixtureRequests=when(eq(length(var('selected')), lit(0)),
+                                 verification_requests('fixture', var('cases'), ref('fixturePairs', 'root'), 1024), lit([])))),
+        results=verified_answers('selections'),
+        selected=when(no(eq(length(ref('failures', 'root')), lit(0))), ref('failures', 'root'),
+                      flat(ref('candidateCapabilities', 'root'), 'entry', let(
                           when(ref('failure', 'answer'),
                                arr(failure(when(both(is_kind(ref('failure', 'answer'), 'string'),
                                                      includes(ref('failure', 'answer'), lit('CAPABILITY_NOT_FOUND'))),
@@ -589,9 +718,10 @@ def publisher(catalog):
                                                      lit('HOST_PROVIDER_NOT_INSTALLED')),
                                                 ref('capabilityId', 'entry'))))),
                           answer=first(var('results'), 'result', eq(var('resultIndex'), var('entryIndex')))))),
-        cases=when(no(eq(length(ref('failures', 'carried')), lit(0))), lit([]),
-                   flat(ref('candidateCapabilities', 'carried'), 'entry', let(
+        cases=when(no(eq(length(ref('failures', 'root')), lit(0))), lit([]),
+                   flat(ref('candidateCapabilities', 'root'), 'entry', let(
                        each(ref('fixtures', 'entry'), 'fixture', obj(
+                           independent=independent_fixture(),
                            capabilityId=ref('capabilityId', 'entry'), input=ref('input', 'fixture'),
                            expected=ref('expected', 'fixture'),
                            declaresExpected=includes(each(entries(var('fixture')), 'member', ref('key', 'member')),
@@ -600,29 +730,25 @@ def publisher(catalog):
                            crossings=when(is_kind(ref('outcome.crossings', 'answer'), 'array'),
                                           ref('outcome.crossings', 'answer'), lit([])))),
                        answer=first(var('results'), 'result', eq(var('resultIndex'), var('entryIndex')))))))
-    # The candidate's capabilities ride with the state, so the next scenarios read them from their root.
-    plan_carry = ('candidateCapabilities', when(verifying, ref('manifests.0.document.capabilities'), lit([])))
 
     # 7. The fixtures judged; the pointer moved only for a verified candidate, on the generation read in step 1.
     judge = let(
-        merge(var('carried'), obj(
+        merge(when(moving, move_fields('root', revision=False), var('root')), obj(
             fixtures=var('records'),
             failures=var('judged'),
             activation=obj(
-                catalogDigest=when(both(includes(lit(['activate', 'rollback']), ref('operation', 'carried')),
-                                        eq(length(var('judged')), lit(0))),
-                                   ref('candidateDigest', 'carried'), lit(None)),
-                expectedGeneration=ref('pointer.objectGeneration', 'carried')))),
-        carried=ref('', 'root'),
-        results=ref(''),
-        records=each(ref('fixtureCases', 'carried'), 'case', let(
-            obj(runId=ref('runId', 'carried'), fixtureOrdinal=add(var('caseIndex'), lit(1)),
-                capabilityId=ref('capabilityId', 'case'), authorityRevision=ref('revision', 'carried'),
+                catalogDigest=when(both(moving, eq(length(var('judged')), lit(0))),
+                                   ref('candidateDigest', 'root'), lit(None)),
+                expectedGeneration=ref('pointer.objectGeneration', 'root')))),
+        results=verified_answers('fixtureRequests'),
+        records=each(ref('fixtureCases', 'root'), 'case', let(
+            obj(runId=ref('runId', 'root'), fixtureOrdinal=add(var('caseIndex'), lit(1)),
+                capabilityId=ref('capabilityId', 'case'), authorityRevision=ref('revision', 'root'),
                 outcome=ref('outcome', 'answer'), failure=ref('failure', 'answer'),
                 passed=both(ref('declaresExpected', 'case'), no(ref('failure', 'answer')),
                             same(ref('outcome', 'answer'), ref('expected', 'case')))),
             answer=first(var('results'), 'result', eq(var('resultIndex'), var('caseIndex'))))),
-        judged=concat(ref('failures', 'carried'),
+        judged=concat(ref('failures', 'root'),
                       each(keep(var('records'), 'record', no(ref('passed', 'record'))), 'record',
                            failure('HOST_CATALOG_FIXTURE_FAILED', ref('capabilityId', 'record')))))
 
@@ -676,7 +802,7 @@ def publisher(catalog):
         g.port(s0, 'documents', 'sfx-api-host-catalog-read-port.v1',
                {**store, 'operation': 'read-documents', 'argumentsPath': 'documentReads',
                 'resultPath': 'candidateDocuments'}),
-        g.sej(s0, 'select-prepare', merge(select_prepare, obj(**{plan_carry[0]: plan_carry[1]}))),
+        g.sej(s0, 'select-prepare', select_prepare),
     ], False)
     g.scenario(s1, state, state, [
         g.fold(s1, 'select', '/selections', CONTAINED, 256,

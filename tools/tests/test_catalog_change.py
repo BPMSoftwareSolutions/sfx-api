@@ -71,6 +71,10 @@ def test_generated_publisher_matches_source_and_manifest():
     manifest = json.loads((BUNDLE / 'manifest.json').read_bytes())
     row = next(x for x in manifest['capabilities'] if x['capabilityId'] == cd.PUBLISHER)
     assert row['sha256Base64'] == base64.b64encode(hashlib.sha256((BUNDLE / row['document']).read_bytes()).digest()).decode()
+    pin = base64.b64encode(hashlib.sha256((BUNDLE / 'manifest.json').read_bytes()).digest()).decode()
+    for suffix in ['', '.java', '.node', '.python']:
+        authority = (ROOT / 'providers' / f'host-provider-authority{suffix}.json').read_text(encoding='utf8')
+        assert f'"{pin}"' in authority and f'"sha256-base64:{pin}"' in authority
 
 
 def test_fixture_only_change_reuses_document_and_preserves_everything_else():
@@ -167,7 +171,9 @@ def test_moves_still_select_and_verify_inherited_entries_and_check_the_pointer(o
     assert len(selected['selections']) == 2
     plan = transform('select-plan', [{'outcome': {'language': 'node'}}] * 2, selected)
     assert [f['capabilityId'] for f in plan['fixtureCases']] == [ID, 'other']
-    assert [f['input'] for f in plan['fixtureCases']] == [EDIT['input'], FIXTURE['input']]
+    requests = [r['envelope']['request']['input'] for r in plan['fixtureRequests']]
+    assert [r['executionTarget'] for r in requests] == [ID, 'other']
+    assert [r['dispatchRequest'] for r in requests] == [EDIT['input'], FIXTURE['input']]
     assert all(r['envelope']['request']['authorityRevision'] == '8@child' for r in plan['fixtureRequests'])
     success = {'outcome': FIXTURE['expected']}
     failed = transform('verify-judge', [success, {'failure': 'unavailable'}], plan)
@@ -181,3 +187,55 @@ def test_moves_still_select_and_verify_inherited_entries_and_check_the_pointer(o
     assert moved['status'] == 'ACTIVATED' and len(moved['fixtures']) == 2
     assert moved['writes'] == [{'operation': 'write-pointer', 'expectedGeneration': 9,
                                'objectGeneration': 10, 'digest': 'child'}]
+
+
+@pytest.mark.parametrize('operation', ['activate', 'rollback'])
+def test_move_carries_one_copy_until_last_use_and_preserves_the_receipt(operation):
+    source = 'large-source-' * 8192
+    fixture = {'input': {'source': source}, 'expected': {'status': 'parsed'}}
+    child = {**BASE, 'previousCatalogDigest': PARENT,
+             'capabilities': [{**ENTRY, 'fixtures': [fixture, FIXTURE]}, OTHER]}
+    state = examine({'operation': operation, 'candidateDigest': 'child'}, child,
+                    ancestors=[{'digest': PARENT}, {'digest': 'child'}])
+    composed = transform('compose', {**state, 'written': []})
+    documents = [{'document': {**DOC, 'capabilityId': x['capabilityId']}} for x in child['capabilities']]
+    prepared = {**composed, 'manifestWritten': [], 'candidateDocuments': documents}
+    selected = transform('select-prepare', prepared)
+    languages = [{'outcome': {'language': lang, 'crossings': [lang]}} for lang in ['node', 'python']]
+    plan = transform('select-plan', languages, selected)
+    answers = [{'outcome': f['expected']} for f in [fixture, FIXTURE, FIXTURE]]
+    judged = transform('verify-judge', answers, plan)
+    moved = transform('verify-receipt', {**judged, 'activated': {'objectGeneration': 10}})
+    assert moved == {
+        'contractId': 'host-catalog-receipt.v1', 'operation': operation, 'runId': 'run',
+        'operatorPrincipalId': 'operator', 'change': None, 'publicationContracts': [cd.CHANGE],
+        'candidateDigest': 'child', 'previousCatalogDigest': PARENT, 'generation': 7,
+        'pointerGenerationBefore': 9, 'pointerGenerationAfter': 10, 'status': 'ACTIVATED',
+        'writes': [{'operation': 'write-pointer', 'digest': 'child', 'expectedGeneration': 9, 'objectGeneration': 10}],
+        'failures': [], 'fixtures': [
+            {'runId': 'run', 'fixtureOrdinal': i, 'capabilityId': cap, 'authorityRevision': '7@child',
+             'outcome': answer['outcome'], 'failure': None, 'passed': True}
+            for i, (cap, answer) in enumerate(zip([ID, ID, 'other'], answers), 1)]}
+    assert [s['envelope']['request']['input']['dispatchRequest']['capabilityId']
+            for s in selected['selections']] == [ID, 'other']
+    assert [r['language'] for r in plan['fixtureRequests']] == ['node', 'node', 'python']
+    assert [r['envelope']['request']['crossings'] for r in plan['fixtureRequests']] == [['node'], ['node'], ['python']]
+    assert [json.dumps(s).count(source) for s in (selected, plan, judged)] == [1, 1, 0]
+    assert not {'manifests', 'candidateDocuments', 'ancestry', 'command'}.intersection(selected)
+    assert not {'candidateCapabilities', 'selections'}.intersection(plan)
+    assert not {'fixtureCases', 'fixtureRequests'}.intersection(judged)
+
+    for docs, choices, results, code in [
+        (documents[:1], [], [], 'HOST_CATALOG_INVALID'),
+        (documents, languages[:1], [], 'HOST_PROVIDER_NOT_INSTALLED'),
+        (documents, languages, answers[:2] + [{'outcome': {}}], 'HOST_CATALOG_FIXTURE_FAILED')
+    ]:
+        selection = transform('select-prepare', {**prepared, 'candidateDocuments': docs})
+        if selection['failures']:
+            assert selection['candidateCapabilities'] == [] and selection['selections'] == []
+        planned = transform('select-plan', choices, selection)
+        refused = transform('verify-judge', results, planned)
+        assert refused['activation'] == {'catalogDigest': None, 'expectedGeneration': 9}
+        result = transform('verify-receipt', {**refused, 'activated': None})
+        assert result['status'] == 'REFUSED' and result['writes'] == []
+        assert result['failures'][0] == {'code': code, 'capabilityId': 'other'}

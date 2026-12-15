@@ -1,0 +1,44 @@
+[
+ {
+  "input": {
+   "mode": "select",
+   "items": [
+    {
+     "executionTarget": "select-api-run-language",
+     "executionNamespace": "sidefx:capabilities",
+     "inputType": "json",
+     "dispatchRequest": {
+      "capabilityId": "run-host-catalog-fixture",
+      "namespaceId": "sidefx:capabilities"
+     }
+    },
+    {
+     "executionTarget": "select-api-run-language",
+     "executionNamespace": "sidefx:capabilities",
+     "inputType": "json",
+     "dispatchRequest": {
+      "capabilityId": "select-api-run-language",
+      "namespaceId": "sidefx:capabilities"
+     }
+    }
+   ]
+  },
+  "expected": {
+   "contractId": "host-catalog-pair-result.v1",
+   "answers": [
+    {
+     "outcome": {
+      "language": "csharp",
+      "crossings": []
+     }
+    },
+    {
+     "outcome": {
+      "language": "csharp",
+      "crossings": []
+     }
+    }
+   ]
+  }
+ }
+]

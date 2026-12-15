@@ -117,7 +117,7 @@ def canonical_telemetry(path):
     return configurations['canonical']
 
 
-def prepare_rows(fixture, token, telemetry_authority, vector):
+def prepare_rows(fixture, token, telemetry_authority, vector=None):
     runner = fixture['runDeclaredGraph']
     overlay = runner['interfaceAuthority']['portBindings'][1]['configuration']['overlayBindings']
     overlay.append({'mechanicId': 'generic-capability-invocation.v1',
@@ -132,7 +132,9 @@ def prepare_rows(fixture, token, telemetry_authority, vector):
     telemetry['graphSource']['interfaceAuthority']['portBindings'][-1]['configuration']['expression'] = {
         'op': 'literal', 'value': telemetry_authority}
     documents = [{'capabilityId': 'run-declared-graph', 'rootScenarioId': 'run-declared-graph',
-                  'closure': [], 'graphSource': runner}, sql, projection, telemetry, null_entering_fixture(vector)]
+                  'closure': [], 'graphSource': runner}, sql, projection, telemetry]
+    if vector is not None:
+        documents.append(null_entering_fixture(vector))
     def result(*sets):
         return {'recordsets': list(sets), 'snapshotId': 'local-language-test',
                 'projectionDigest': 'sha256:' + '0' * 64, 'viewDefinitionDigest': 'sha256:' + '1' * 64}

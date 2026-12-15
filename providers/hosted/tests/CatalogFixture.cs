@@ -18,8 +18,38 @@ public sealed class CatalogFixture : HttpMessageHandler
     static readonly CatalogReader Reader = new(TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(60), new Clock());
     static readonly CatalogObjects Objects = new(new HttpClient(new CatalogFixture()), "fixture", "fixture");
 
+    // Only the overlap test arms this rendezvous, once per phase. A serial
+    // scheduler cannot produce both distinct reads before the timeout.
+    static readonly HashSet<string> Waiting = new();
+    static TaskCompletionSource ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
     public static GraphProvider Create(CarrierContext? carrier) => async (input, context, ct) =>
-        new GraphProviderOutcome(await CatalogReadPort.Read(input!.AsObject(), Reader, Objects, ct));
+    {
+        var id = (string?)input?["carry"]?["input"]?["capabilityId"];
+        var gate = Path.Combine(Root, "wait-for-both");
+        if ((id is "stop-agent-turn" or "withdraw-agent-message") && File.Exists(gate))
+        {
+            Task wait;
+            lock (Waiting)
+            {
+                wait = ready.Task;
+                Waiting.Add(id);
+                if (Waiting.Count == 2)
+                {
+                    File.Move(gate, Path.Combine(Root, "both-arrived"));
+                    ready.SetResult();
+                    ready = new(TaskCreationOptions.RunContinuationsAsynchronously);
+                    Waiting.Clear();
+                }
+            }
+            try { await wait.WaitAsync(TimeSpan.FromSeconds(10), ct); }
+            catch
+            {
+                File.WriteAllText(Path.Combine(Root, "gate-failed"), id);
+                throw;
+            }
+        }
+        return new GraphProviderOutcome(await CatalogReadPort.Read(input!.AsObject(), Reader, Objects, ct));
+    };
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {

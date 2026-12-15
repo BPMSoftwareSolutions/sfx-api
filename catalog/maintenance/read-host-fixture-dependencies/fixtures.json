@@ -1,0 +1,28 @@
+[
+ {
+  "input": {
+   "capabilityId": "read-sej-conversion"
+  },
+  "expected": {
+   "contractId": "host-fixture-dependencies.v1",
+   "defaultMode": "serial",
+   "profile": {
+    "documentDigest": "sha256:5cc14db8a56d57d34c2f11ce962188e9959ed959758b5e193a1f381562aa3f08",
+    "fixtures": [
+     {
+      "after": [
+       {
+        "capabilityId": "keep-sej-conversion",
+        "ordinal": 1
+       }
+      ],
+      "reads": [
+       "sej-conversion"
+      ],
+      "writes": []
+     }
+    ]
+   }
+  }
+ }
+]

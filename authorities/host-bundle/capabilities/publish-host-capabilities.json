@@ -8543,47 +8543,920 @@
           "platformCapabilityId": "sda-authority-transformation-port.v1",
           "configuration": {
             "expression": {
-              "op": "merge",
-              "values": [
-                {
-                  "op": "let",
-                  "bindings": {
-                    "candidateManifest": {
-                      "op": "path",
-                      "path": "manifests.0.document"
+              "op": "let",
+              "bindings": {
+                "profiles": {
+                  "op": "if",
+                  "when": {
+                    "op": "structural-equals",
+                    "left": {
+                      "op": "length",
+                      "value": {
+                        "op": "path",
+                        "path": "failures"
+                      }
                     },
-                    "documented": {
+                    "right": {
+                      "op": "literal",
+                      "value": 0
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "includes",
+                      "in": {
+                        "op": "literal",
+                        "value": [
+                          "activate",
+                          "rollback"
+                        ]
+                      },
+                      "value": {
+                        "op": "path",
+                        "path": "operation"
+                      }
+                    },
+                    "then": {
                       "op": "if",
                       "when": {
+                        "op": "some",
+                        "from": {
+                          "op": "path",
+                          "path": "manifests.0.document.capabilities"
+                        },
+                        "as": "entry",
+                        "where": {
+                          "op": "if",
+                          "when": {
+                            "op": "structural-equals",
+                            "left": {
+                              "op": "path",
+                              "path": "capabilityId",
+                              "from": "entry"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "read-host-fixture-dependencies"
+                            }
+                          },
+                          "then": {
+                            "op": "if",
+                            "when": {
+                              "op": "structural-equals",
+                              "left": {
+                                "op": "path",
+                                "path": "documentDigest",
+                                "from": "entry"
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": "sha256:bc32c581bae0d5e96e7e6640d602385744564e035a939f32d8009afd99350ca2"
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": true
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": true
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                },
+                "documents": {
+                  "op": "if",
+                  "when": {
+                    "op": "if",
+                    "when": {
+                      "op": "structural-equals",
+                      "left": {
+                        "op": "length",
+                        "value": {
+                          "op": "path",
+                          "path": "failures"
+                        }
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": 0
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": false
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": true
+                    }
+                  },
+                  "then": {
+                    "op": "path",
+                    "path": "failures"
+                  },
+                  "else": {
+                    "op": "if",
+                    "when": {
+                      "op": "if",
+                      "when": {
+                        "op": "includes",
+                        "in": {
+                          "op": "literal",
+                          "value": [
+                            "activate",
+                            "rollback"
+                          ]
+                        },
+                        "value": {
+                          "op": "path",
+                          "path": "operation"
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": false
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": true
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": []
+                    },
+                    "else": {
+                      "op": "flat-map",
+                      "from": {
+                        "op": "path",
+                        "path": "manifests.0.document.capabilities"
+                      },
+                      "as": "entry",
+                      "value": {
+                        "op": "let",
+                        "bindings": {
+                          "held": {
+                            "op": "find",
+                            "from": {
+                              "op": "path",
+                              "path": "candidateDocuments"
+                            },
+                            "as": "document",
+                            "where": {
+                              "op": "structural-equals",
+                              "left": {
+                                "op": "path",
+                                "path": "",
+                                "from": "documentIndex"
+                              },
+                              "right": {
+                                "op": "path",
+                                "path": "",
+                                "from": "entryIndex"
+                              }
+                            }
+                          }
+                        },
+                        "value": {
+                          "op": "if",
+                          "when": {
+                            "op": "path",
+                            "path": "failure",
+                            "from": "held"
+                          },
+                          "then": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "object",
+                                "fields": {
+                                  "code": {
+                                    "op": "path",
+                                    "path": "failure",
+                                    "from": "held"
+                                  },
+                                  "capabilityId": {
+                                    "op": "path",
+                                    "path": "capabilityId",
+                                    "from": "entry"
+                                  }
+                                }
+                              }
+                            ]
+                          },
+                          "else": {
+                            "op": "if",
+                            "when": {
+                              "op": "if",
+                              "when": {
+                                "op": "structural-equals",
+                                "left": {
+                                  "op": "path",
+                                  "path": "document.contractId",
+                                  "from": "held"
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": "sfx-api-host-capability.v1"
+                                }
+                              },
+                              "then": {
+                                "op": "if",
+                                "when": {
+                                  "op": "structural-equals",
+                                  "left": {
+                                    "op": "path",
+                                    "path": "document.capabilityId",
+                                    "from": "held"
+                                  },
+                                  "right": {
+                                    "op": "path",
+                                    "path": "capabilityId",
+                                    "from": "entry"
+                                  }
+                                },
+                                "then": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "structural-equals",
+                                    "left": {
+                                      "op": "path",
+                                      "path": "document.namespaceId",
+                                      "from": "held"
+                                    },
+                                    "right": {
+                                      "op": "path",
+                                      "path": "namespaceId",
+                                      "from": "entry"
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "literal",
+                                    "value": true
+                                  },
+                                  "else": {
+                                    "op": "literal",
+                                    "value": false
+                                  }
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": false
+                                }
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": []
+                            },
+                            "else": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "object",
+                                  "fields": {
+                                    "code": {
+                                      "op": "literal",
+                                      "value": "HOST_CATALOG_INVALID"
+                                    },
+                                    "capabilityId": {
+                                      "op": "path",
+                                      "path": "capabilityId",
+                                      "from": "entry"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "documented": {
+                  "op": "if",
+                  "when": {
+                    "op": "if",
+                    "when": {
+                      "op": "path",
+                      "path": "",
+                      "from": "profiles"
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "structural-equals",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "path": "",
+                            "from": "documents"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 0
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": true
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "then": {
+                    "op": "flat-map",
+                    "from": {
+                      "op": "path",
+                      "path": "manifests.0.document.capabilities"
+                    },
+                    "as": "entry",
+                    "value": {
+                      "op": "flat-map",
+                      "from": {
+                        "op": "array",
+                        "items": [
+                          {
+                            "op": "literal",
+                            "value": []
+                          },
+                          {
+                            "op": "if",
+                            "when": {
+                              "op": "if",
+                              "when": {
+                                "op": "structural-equals",
+                                "left": {
+                                  "op": "path",
+                                  "path": "capabilityId",
+                                  "from": "entry"
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": "read-sej-conversion"
+                                }
+                              },
+                              "then": {
+                                "op": "if",
+                                "when": {
+                                  "op": "structural-equals",
+                                  "left": {
+                                    "op": "path",
+                                    "path": "documentDigest",
+                                    "from": "entry"
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": "sha256:5cc14db8a56d57d34c2f11ce962188e9959ed959758b5e193a1f381562aa3f08"
+                                  }
+                                },
+                                "then": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "greater-than",
+                                    "left": {
+                                      "op": "length",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "fixtures",
+                                        "from": "entry"
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "literal",
+                                      "value": 0
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "some",
+                                        "from": {
+                                          "op": "path",
+                                          "path": "manifests.0.document.capabilities"
+                                        },
+                                        "as": "prior",
+                                        "where": {
+                                          "op": "if",
+                                          "when": {
+                                            "op": "structural-equals",
+                                            "left": {
+                                              "op": "path",
+                                              "path": "capabilityId",
+                                              "from": "prior"
+                                            },
+                                            "right": {
+                                              "op": "literal",
+                                              "value": "keep-sej-conversion"
+                                            }
+                                          },
+                                          "then": {
+                                            "op": "if",
+                                            "when": {
+                                              "op": "structural-equals",
+                                              "left": {
+                                                "op": "path",
+                                                "path": "documentDigest",
+                                                "from": "prior"
+                                              },
+                                              "right": {
+                                                "op": "literal",
+                                                "value": "sha256:2e1b556cea26124d14e9ca7910124c14f953bff59c43607ed211c514a66c4650"
+                                              }
+                                            },
+                                            "then": {
+                                              "op": "if",
+                                              "when": {
+                                                "op": "greater-than",
+                                                "left": {
+                                                  "op": "length",
+                                                  "value": {
+                                                    "op": "path",
+                                                    "path": "fixtures",
+                                                    "from": "prior"
+                                                  }
+                                                },
+                                                "right": {
+                                                  "op": "literal",
+                                                  "value": 0
+                                                }
+                                              },
+                                              "then": {
+                                                "op": "if",
+                                                "when": {
+                                                  "op": "if",
+                                                  "when": {
+                                                    "op": "greater-than",
+                                                    "left": {
+                                                      "op": "path",
+                                                      "path": "",
+                                                      "from": "entryIndex"
+                                                    },
+                                                    "right": {
+                                                      "op": "path",
+                                                      "path": "",
+                                                      "from": "priorIndex"
+                                                    }
+                                                  },
+                                                  "then": {
+                                                    "op": "literal",
+                                                    "value": true
+                                                  },
+                                                  "else": {
+                                                    "op": "if",
+                                                    "when": {
+                                                      "op": "if",
+                                                      "when": {
+                                                        "op": "structural-equals",
+                                                        "left": {
+                                                          "op": "path",
+                                                          "path": "",
+                                                          "from": "entryIndex"
+                                                        },
+                                                        "right": {
+                                                          "op": "path",
+                                                          "path": "",
+                                                          "from": "priorIndex"
+                                                        }
+                                                      },
+                                                      "then": {
+                                                        "op": "if",
+                                                        "when": {
+                                                          "op": "literal",
+                                                          "value": false
+                                                        },
+                                                        "then": {
+                                                          "op": "literal",
+                                                          "value": true
+                                                        },
+                                                        "else": {
+                                                          "op": "literal",
+                                                          "value": false
+                                                        }
+                                                      },
+                                                      "else": {
+                                                        "op": "literal",
+                                                        "value": false
+                                                      }
+                                                    },
+                                                    "then": {
+                                                      "op": "literal",
+                                                      "value": true
+                                                    },
+                                                    "else": {
+                                                      "op": "literal",
+                                                      "value": false
+                                                    }
+                                                  }
+                                                },
+                                                "then": {
+                                                  "op": "literal",
+                                                  "value": true
+                                                },
+                                                "else": {
+                                                  "op": "literal",
+                                                  "value": false
+                                                }
+                                              },
+                                              "else": {
+                                                "op": "literal",
+                                                "value": false
+                                              }
+                                            },
+                                            "else": {
+                                              "op": "literal",
+                                              "value": false
+                                            }
+                                          },
+                                          "else": {
+                                            "op": "literal",
+                                            "value": false
+                                          }
+                                        }
+                                      },
+                                      "then": {
+                                        "op": "literal",
+                                        "value": false
+                                      },
+                                      "else": {
+                                        "op": "literal",
+                                        "value": true
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "literal",
+                                      "value": true
+                                    },
+                                    "else": {
+                                      "op": "literal",
+                                      "value": false
+                                    }
+                                  },
+                                  "else": {
+                                    "op": "literal",
+                                    "value": false
+                                  }
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": false
+                                }
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "then": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "object",
+                                  "fields": {
+                                    "code": {
+                                      "op": "literal",
+                                      "value": "HOST_CATALOG_DEPENDENCY_INVALID"
+                                    },
+                                    "capabilityId": {
+                                      "op": "literal",
+                                      "value": "read-sej-conversion"
+                                    }
+                                  }
+                                }
+                              ]
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": []
+                            }
+                          }
+                        ]
+                      },
+                      "as": "group",
+                      "value": {
+                        "op": "path",
+                        "path": "",
+                        "from": "group"
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "path",
+                    "path": "",
+                    "from": "documents"
+                  }
+                },
+                "canPair": {
+                  "op": "if",
+                  "when": {
+                    "op": "if",
+                    "when": {
+                      "op": "includes",
+                      "in": {
+                        "op": "literal",
+                        "value": [
+                          "activate",
+                          "rollback"
+                        ]
+                      },
+                      "value": {
+                        "op": "path",
+                        "path": "operation"
+                      }
+                    },
+                    "then": {
+                      "op": "if",
+                      "when": {
+                        "op": "structural-equals",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "path": "",
+                            "from": "documented"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": 0
+                        }
+                      },
+                      "then": {
+                        "op": "literal",
+                        "value": true
+                      },
+                      "else": {
+                        "op": "literal",
+                        "value": false
+                      }
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "then": {
+                    "op": "if",
+                    "when": {
+                      "op": "some",
+                      "from": {
+                        "op": "path",
+                        "path": "manifests.0.document.capabilities"
+                      },
+                      "as": "entry",
+                      "where": {
                         "op": "if",
                         "when": {
                           "op": "structural-equals",
                           "left": {
-                            "op": "length",
-                            "value": {
-                              "op": "path",
-                              "path": "failures"
-                            }
+                            "op": "path",
+                            "path": "capabilityId",
+                            "from": "entry"
                           },
                           "right": {
                             "op": "literal",
-                            "value": 0
+                            "value": "verify-host-catalog-pair"
                           }
                         },
                         "then": {
-                          "op": "literal",
-                          "value": false
+                          "op": "if",
+                          "when": {
+                            "op": "structural-equals",
+                            "left": {
+                              "op": "path",
+                              "path": "documentDigest",
+                              "from": "entry"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "sha256:6b56349c5a0255a916ef5d3596e5eabab1a18cf313e995a10479edfe3bb81ed6"
+                            }
+                          },
+                          "then": {
+                            "op": "literal",
+                            "value": true
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
                         },
                         "else": {
                           "op": "literal",
-                          "value": true
+                          "value": false
+                        }
+                      }
+                    },
+                    "then": {
+                      "op": "literal",
+                      "value": true
+                    },
+                    "else": {
+                      "op": "literal",
+                      "value": false
+                    }
+                  },
+                  "else": {
+                    "op": "literal",
+                    "value": false
+                  }
+                }
+              },
+              "value": {
+                "op": "merge",
+                "values": [
+                  {
+                    "op": "if",
+                    "when": {
+                      "op": "includes",
+                      "in": {
+                        "op": "literal",
+                        "value": [
+                          "activate",
+                          "rollback"
+                        ]
+                      },
+                      "value": {
+                        "op": "path",
+                        "path": "operation"
+                      }
+                    },
+                    "then": {
+                      "op": "object",
+                      "fields": {
+                        "runId": {
+                          "op": "path",
+                          "path": "runId"
+                        },
+                        "principalId": {
+                          "op": "path",
+                          "path": "principalId"
+                        },
+                        "operation": {
+                          "op": "path",
+                          "path": "operation"
+                        },
+                        "pointer": {
+                          "op": "path",
+                          "path": "pointer"
+                        },
+                        "generation": {
+                          "op": "path",
+                          "path": "generation"
+                        },
+                        "change": {
+                          "op": "path",
+                          "path": "change"
+                        },
+                        "written": {
+                          "op": "path",
+                          "path": "written"
+                        },
+                        "manifestWritten": {
+                          "op": "path",
+                          "path": "manifestWritten"
+                        },
+                        "candidateDigest": {
+                          "op": "path",
+                          "path": "candidateDigest"
+                        },
+                        "revision": {
+                          "op": "path",
+                          "path": "revision"
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "if",
+                      "when": {
+                        "op": "structural-equals",
+                        "left": {
+                          "op": "type",
+                          "value": {
+                            "op": "path",
+                            "path": "change"
+                          }
+                        },
+                        "right": {
+                          "op": "literal",
+                          "value": "object"
                         }
                       },
                       "then": {
-                        "op": "path",
-                        "path": "failures"
+                        "op": "merge",
+                        "values": [
+                          {
+                            "op": "object",
+                            "fields": {
+                              "runId": {
+                                "op": "path",
+                                "path": "runId"
+                              },
+                              "principalId": {
+                                "op": "path",
+                                "path": "principalId"
+                              },
+                              "operation": {
+                                "op": "path",
+                                "path": "operation"
+                              },
+                              "pointer": {
+                                "op": "path",
+                                "path": "pointer"
+                              },
+                              "generation": {
+                                "op": "path",
+                                "path": "generation"
+                              },
+                              "failures": {
+                                "op": "path",
+                                "path": "failures"
+                              },
+                              "change": {
+                                "op": "path",
+                                "path": "change"
+                              },
+                              "written": {
+                                "op": "path",
+                                "path": "written"
+                              },
+                              "documentReads": {
+                                "op": "path",
+                                "path": "documentReads"
+                              },
+                              "candidateDigest": {
+                                "op": "path",
+                                "path": "candidateDigest"
+                              }
+                            }
+                          },
+                          {
+                            "op": "object",
+                            "fields": {
+                              "manifestWritten": {
+                                "op": "path",
+                                "path": "manifestWritten"
+                              }
+                            }
+                          }
+                        ]
                       },
                       "else": {
+                        "op": "path",
+                        "path": ""
+                      }
+                    }
+                  },
+                  {
+                    "op": "object",
+                    "fields": {
+                      "failures": {
+                        "op": "path",
+                        "path": "",
+                        "from": "documented"
+                      },
+                      "candidateCapabilities": {
                         "op": "if",
                         "when": {
                           "op": "if",
@@ -8602,92 +9475,735 @@
                             }
                           },
                           "then": {
-                            "op": "literal",
-                            "value": false
+                            "op": "if",
+                            "when": {
+                              "op": "structural-equals",
+                              "left": {
+                                "op": "length",
+                                "value": {
+                                  "op": "path",
+                                  "path": "",
+                                  "from": "documented"
+                                }
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": 0
+                              }
+                            },
+                            "then": {
+                              "op": "literal",
+                              "value": true
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
                           },
                           "else": {
                             "op": "literal",
-                            "value": true
+                            "value": false
                           }
                         },
                         "then": {
-                          "op": "literal",
-                          "value": []
+                          "op": "path",
+                          "path": "manifests.0.document.capabilities"
                         },
                         "else": {
-                          "op": "flat-map",
-                          "from": {
+                          "op": "literal",
+                          "value": []
+                        }
+                      },
+                      "fixturePairs": {
+                        "op": "if",
+                        "when": {
+                          "op": "path",
+                          "path": "",
+                          "from": "canPair"
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
                             "op": "path",
-                            "path": "capabilities",
-                            "from": "candidateManifest"
+                            "path": "",
+                            "from": "profiles"
                           },
-                          "as": "entry",
-                          "value": {
-                            "op": "let",
-                            "bindings": {
-                              "held": {
-                                "op": "find",
-                                "from": {
+                          "then": {
+                            "op": "literal",
+                            "value": true
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": false
+                        }
+                      },
+                      "selections": {
+                        "op": "if",
+                        "when": {
+                          "op": "if",
+                          "when": {
+                            "op": "includes",
+                            "in": {
+                              "op": "literal",
+                              "value": [
+                                "activate",
+                                "rollback"
+                              ]
+                            },
+                            "value": {
+                              "op": "path",
+                              "path": "operation"
+                            }
+                          },
+                          "then": {
+                            "op": "if",
+                            "when": {
+                              "op": "structural-equals",
+                              "left": {
+                                "op": "length",
+                                "value": {
                                   "op": "path",
-                                  "path": "candidateDocuments"
-                                },
-                                "as": "document",
-                                "where": {
-                                  "op": "structural-equals",
-                                  "left": {
-                                    "op": "path",
-                                    "path": "",
-                                    "from": "documentIndex"
-                                  },
-                                  "right": {
-                                    "op": "path",
-                                    "path": "",
-                                    "from": "entryIndex"
-                                  }
+                                  "path": "",
+                                  "from": "documented"
                                 }
+                              },
+                              "right": {
+                                "op": "literal",
+                                "value": 0
                               }
                             },
+                            "then": {
+                              "op": "literal",
+                              "value": true
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "else": {
+                            "op": "literal",
+                            "value": false
+                          }
+                        },
+                        "then": {
+                          "op": "if",
+                          "when": {
+                            "op": "if",
+                            "when": {
+                              "op": "path",
+                              "path": "",
+                              "from": "canPair"
+                            },
+                            "then": {
+                              "op": "if",
+                              "when": {
+                                "op": "if",
+                                "when": {
+                                  "op": "greater-than",
+                                  "left": {
+                                    "op": "length",
+                                    "value": {
+                                      "op": "path",
+                                      "path": "manifests.0.document.capabilities"
+                                    }
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": 256
+                                  }
+                                },
+                                "then": {
+                                  "op": "literal",
+                                  "value": false
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": true
+                                }
+                              },
+                              "then": {
+                                "op": "literal",
+                                "value": true
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "then": {
+                            "op": "flat-map",
+                            "from": {
+                              "op": "path",
+                              "path": "manifests.0.document.capabilities"
+                            },
+                            "as": "row",
                             "value": {
                               "op": "if",
                               "when": {
-                                "op": "path",
-                                "path": "failure",
-                                "from": "held"
+                                "op": "structural-equals",
+                                "left": {
+                                  "op": "modulo",
+                                  "left": {
+                                    "op": "path",
+                                    "path": "",
+                                    "from": "rowIndex"
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": 2
+                                  }
+                                },
+                                "right": {
+                                  "op": "literal",
+                                  "value": 0
+                                }
                               },
                               "then": {
-                                "op": "array",
-                                "items": [
-                                  {
-                                    "op": "object",
-                                    "fields": {
-                                      "code": {
+                                "op": "let",
+                                "bindings": {
+                                  "next": {
+                                    "op": "find",
+                                    "from": {
+                                      "op": "path",
+                                      "path": "manifests.0.document.capabilities"
+                                    },
+                                    "as": "other",
+                                    "where": {
+                                      "op": "structural-equals",
+                                      "left": {
                                         "op": "path",
-                                        "path": "failure",
-                                        "from": "held"
+                                        "path": "",
+                                        "from": "otherIndex"
                                       },
-                                      "capabilityId": {
-                                        "op": "path",
-                                        "path": "capabilityId",
-                                        "from": "entry"
+                                      "right": {
+                                        "op": "add",
+                                        "left": {
+                                          "op": "path",
+                                          "path": "",
+                                          "from": "rowIndex"
+                                        },
+                                        "right": {
+                                          "op": "literal",
+                                          "value": 1
+                                        }
                                       }
                                     }
                                   }
-                                ]
+                                },
+                                "value": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "path",
+                                    "path": "",
+                                    "from": "next"
+                                  },
+                                  "then": {
+                                    "op": "array",
+                                    "items": [
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "language": {
+                                            "op": "literal",
+                                            "value": "csharp"
+                                          },
+                                          "envelope": {
+                                            "op": "object",
+                                            "fields": {
+                                              "operation": {
+                                                "op": "literal",
+                                                "value": "capability invoke"
+                                              },
+                                              "request": {
+                                                "op": "object",
+                                                "fields": {
+                                                  "object": {
+                                                    "op": "literal",
+                                                    "value": "capability"
+                                                  },
+                                                  "verb": {
+                                                    "op": "literal",
+                                                    "value": "invoke"
+                                                  },
+                                                  "subject": {
+                                                    "op": "literal",
+                                                    "value": "verify-host-catalog-pair"
+                                                  },
+                                                  "namespace": {
+                                                    "op": "literal",
+                                                    "value": "sidefx:capabilities"
+                                                  },
+                                                  "inputType": {
+                                                    "op": "literal",
+                                                    "value": "json"
+                                                  },
+                                                  "input": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "mode": {
+                                                        "op": "literal",
+                                                        "value": "select"
+                                                      },
+                                                      "candidateRevision": {
+                                                        "op": "path",
+                                                        "path": "revision"
+                                                      },
+                                                      "items": {
+                                                        "op": "array",
+                                                        "items": [
+                                                          {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "executionTarget": {
+                                                                "op": "literal",
+                                                                "value": "select-api-run-language"
+                                                              },
+                                                              "executionNamespace": {
+                                                                "op": "literal",
+                                                                "value": "sidefx:capabilities"
+                                                              },
+                                                              "inputType": {
+                                                                "op": "literal",
+                                                                "value": "json"
+                                                              },
+                                                              "dispatchRequest": {
+                                                                "op": "object",
+                                                                "fields": {
+                                                                  "capabilityId": {
+                                                                    "op": "path",
+                                                                    "path": "capabilityId",
+                                                                    "from": "row"
+                                                                  },
+                                                                  "namespaceId": {
+                                                                    "op": "literal",
+                                                                    "value": "sidefx:capabilities"
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          },
+                                                          {
+                                                            "op": "object",
+                                                            "fields": {
+                                                              "executionTarget": {
+                                                                "op": "literal",
+                                                                "value": "select-api-run-language"
+                                                              },
+                                                              "executionNamespace": {
+                                                                "op": "literal",
+                                                                "value": "sidefx:capabilities"
+                                                              },
+                                                              "inputType": {
+                                                                "op": "literal",
+                                                                "value": "json"
+                                                              },
+                                                              "dispatchRequest": {
+                                                                "op": "object",
+                                                                "fields": {
+                                                                  "capabilityId": {
+                                                                    "op": "path",
+                                                                    "path": "capabilityId",
+                                                                    "from": "next"
+                                                                  },
+                                                                  "namespaceId": {
+                                                                    "op": "literal",
+                                                                    "value": "sidefx:capabilities"
+                                                                  }
+                                                                }
+                                                              }
+                                                            }
+                                                          }
+                                                        ]
+                                                      }
+                                                    }
+                                                  },
+                                                  "authorityRevision": {
+                                                    "op": "path",
+                                                    "path": "revision"
+                                                  },
+                                                  "crossings": {
+                                                    "op": "literal",
+                                                    "value": []
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  },
+                                  "else": {
+                                    "op": "array",
+                                    "items": [
+                                      {
+                                        "op": "object",
+                                        "fields": {
+                                          "language": {
+                                            "op": "literal",
+                                            "value": "csharp"
+                                          },
+                                          "envelope": {
+                                            "op": "object",
+                                            "fields": {
+                                              "operation": {
+                                                "op": "literal",
+                                                "value": "capability invoke"
+                                              },
+                                              "request": {
+                                                "op": "object",
+                                                "fields": {
+                                                  "object": {
+                                                    "op": "literal",
+                                                    "value": "capability"
+                                                  },
+                                                  "verb": {
+                                                    "op": "literal",
+                                                    "value": "invoke"
+                                                  },
+                                                  "subject": {
+                                                    "op": "literal",
+                                                    "value": "run-host-catalog-fixture"
+                                                  },
+                                                  "namespace": {
+                                                    "op": "literal",
+                                                    "value": "sidefx:capabilities"
+                                                  },
+                                                  "inputType": {
+                                                    "op": "literal",
+                                                    "value": "json"
+                                                  },
+                                                  "input": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "executionTarget": {
+                                                        "op": "literal",
+                                                        "value": "select-api-run-language"
+                                                      },
+                                                      "executionNamespace": {
+                                                        "op": "literal",
+                                                        "value": "sidefx:capabilities"
+                                                      },
+                                                      "inputType": {
+                                                        "op": "literal",
+                                                        "value": "json"
+                                                      },
+                                                      "dispatchRequest": {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "capabilityId": {
+                                                            "op": "path",
+                                                            "path": "capabilityId",
+                                                            "from": "row"
+                                                          },
+                                                          "namespaceId": {
+                                                            "op": "literal",
+                                                            "value": "sidefx:capabilities"
+                                                          }
+                                                        }
+                                                      }
+                                                    }
+                                                  },
+                                                  "authorityRevision": {
+                                                    "op": "path",
+                                                    "path": "revision"
+                                                  },
+                                                  "crossings": {
+                                                    "op": "literal",
+                                                    "value": []
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    ]
+                                  }
+                                }
                               },
                               "else": {
+                                "op": "literal",
+                                "value": []
+                              }
+                            }
+                          },
+                          "else": {
+                            "op": "map",
+                            "from": {
+                              "op": "path",
+                              "path": "manifests.0.document.capabilities"
+                            },
+                            "as": "row",
+                            "value": {
+                              "op": "object",
+                              "fields": {
+                                "language": {
+                                  "op": "literal",
+                                  "value": "csharp"
+                                },
+                                "envelope": {
+                                  "op": "object",
+                                  "fields": {
+                                    "operation": {
+                                      "op": "literal",
+                                      "value": "capability invoke"
+                                    },
+                                    "request": {
+                                      "op": "object",
+                                      "fields": {
+                                        "object": {
+                                          "op": "literal",
+                                          "value": "capability"
+                                        },
+                                        "verb": {
+                                          "op": "literal",
+                                          "value": "invoke"
+                                        },
+                                        "subject": {
+                                          "op": "literal",
+                                          "value": "run-host-catalog-fixture"
+                                        },
+                                        "namespace": {
+                                          "op": "literal",
+                                          "value": "sidefx:capabilities"
+                                        },
+                                        "inputType": {
+                                          "op": "literal",
+                                          "value": "json"
+                                        },
+                                        "input": {
+                                          "op": "object",
+                                          "fields": {
+                                            "executionTarget": {
+                                              "op": "literal",
+                                              "value": "select-api-run-language"
+                                            },
+                                            "executionNamespace": {
+                                              "op": "literal",
+                                              "value": "sidefx:capabilities"
+                                            },
+                                            "inputType": {
+                                              "op": "literal",
+                                              "value": "json"
+                                            },
+                                            "dispatchRequest": {
+                                              "op": "object",
+                                              "fields": {
+                                                "capabilityId": {
+                                                  "op": "path",
+                                                  "path": "capabilityId",
+                                                  "from": "row"
+                                                },
+                                                "namespaceId": {
+                                                  "op": "literal",
+                                                  "value": "sidefx:capabilities"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "authorityRevision": {
+                                          "op": "path",
+                                          "path": "revision"
+                                        },
+                                        "crossings": {
+                                          "op": "literal",
+                                          "value": []
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "else": {
+                          "op": "literal",
+                          "value": []
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "portId": "publish-host-capabilities-select-plan",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "expression": {
+              "op": "let",
+              "bindings": {
+                "results": {
+                  "op": "if",
+                  "when": {
+                    "op": "some",
+                    "from": {
+                      "op": "path",
+                      "path": "selections",
+                      "from": "root"
+                    },
+                    "as": "request",
+                    "where": {
+                      "op": "structural-equals",
+                      "left": {
+                        "op": "path",
+                        "path": "envelope.request.subject",
+                        "from": "request"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "verify-host-catalog-pair"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "let",
+                    "bindings": {
+                      "complete": {
+                        "op": "structural-equals",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "path": "selections",
+                            "from": "root"
+                          }
+                        },
+                        "right": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "path": ""
+                          }
+                        }
+                      }
+                    },
+                    "value": {
+                      "op": "flat-map",
+                      "from": {
+                        "op": "path",
+                        "path": "selections",
+                        "from": "root"
+                      },
+                      "as": "request",
+                      "value": {
+                        "op": "let",
+                        "bindings": {
+                          "delivery": {
+                            "op": "if",
+                            "when": {
+                              "op": "path",
+                              "path": "",
+                              "from": "complete"
+                            },
+                            "then": {
+                              "op": "find",
+                              "from": {
+                                "op": "path",
+                                "path": ""
+                              },
+                              "as": "value",
+                              "where": {
+                                "op": "structural-equals",
+                                "left": {
+                                  "op": "path",
+                                  "path": "",
+                                  "from": "valueIndex"
+                                },
+                                "right": {
+                                  "op": "path",
+                                  "path": "",
+                                  "from": "requestIndex"
+                                }
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": {
+                                "failure": "HOST_CATALOG_PAIR_INCOMPLETE"
+                              }
+                            }
+                          }
+                        },
+                        "value": {
+                          "op": "if",
+                          "when": {
+                            "op": "structural-equals",
+                            "left": {
+                              "op": "path",
+                              "path": "envelope.request.subject",
+                              "from": "request"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "verify-host-catalog-pair"
+                            }
+                          },
+                          "then": {
+                            "op": "if",
+                            "when": {
+                              "op": "if",
+                              "when": {
                                 "op": "if",
                                 "when": {
+                                  "op": "path",
+                                  "path": "failure",
+                                  "from": "delivery"
+                                },
+                                "then": {
+                                  "op": "literal",
+                                  "value": false
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": true
+                                }
+                              },
+                              "then": {
+                                "op": "if",
+                                "when": {
+                                  "op": "structural-equals",
+                                  "left": {
+                                    "op": "path",
+                                    "path": "outcome.contractId",
+                                    "from": "delivery"
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": "host-catalog-pair-result.v1"
+                                  }
+                                },
+                                "then": {
                                   "op": "if",
                                   "when": {
                                     "op": "structural-equals",
                                     "left": {
-                                      "op": "path",
-                                      "path": "document.contractId",
-                                      "from": "held"
+                                      "op": "type",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "outcome.answers",
+                                        "from": "delivery"
+                                      }
                                     },
                                     "right": {
                                       "op": "literal",
-                                      "value": "sfx-api-host-capability.v1"
+                                      "value": "array"
                                     }
                                   },
                                   "then": {
@@ -8695,39 +10211,21 @@
                                     "when": {
                                       "op": "structural-equals",
                                       "left": {
-                                        "op": "path",
-                                        "path": "document.capabilityId",
-                                        "from": "held"
+                                        "op": "length",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "outcome.answers",
+                                          "from": "delivery"
+                                        }
                                       },
                                       "right": {
-                                        "op": "path",
-                                        "path": "capabilityId",
-                                        "from": "entry"
+                                        "op": "literal",
+                                        "value": 2
                                       }
                                     },
                                     "then": {
-                                      "op": "if",
-                                      "when": {
-                                        "op": "structural-equals",
-                                        "left": {
-                                          "op": "path",
-                                          "path": "document.namespaceId",
-                                          "from": "held"
-                                        },
-                                        "right": {
-                                          "op": "path",
-                                          "path": "namespaceId",
-                                          "from": "entry"
-                                        }
-                                      },
-                                      "then": {
-                                        "op": "literal",
-                                        "value": true
-                                      },
-                                      "else": {
-                                        "op": "literal",
-                                        "value": false
-                                      }
+                                      "op": "literal",
+                                      "value": true
                                     },
                                     "else": {
                                       "op": "literal",
@@ -8738,166 +10236,6 @@
                                     "op": "literal",
                                     "value": false
                                   }
-                                },
-                                "then": {
-                                  "op": "literal",
-                                  "value": []
-                                },
-                                "else": {
-                                  "op": "array",
-                                  "items": [
-                                    {
-                                      "op": "object",
-                                      "fields": {
-                                        "code": {
-                                          "op": "literal",
-                                          "value": "HOST_CATALOG_INVALID"
-                                        },
-                                        "capabilityId": {
-                                          "op": "path",
-                                          "path": "capabilityId",
-                                          "from": "entry"
-                                        }
-                                      }
-                                    }
-                                  ]
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  },
-                  "value": {
-                    "op": "merge",
-                    "values": [
-                      {
-                        "op": "if",
-                        "when": {
-                          "op": "structural-equals",
-                          "left": {
-                            "op": "type",
-                            "value": {
-                              "op": "path",
-                              "path": "change"
-                            }
-                          },
-                          "right": {
-                            "op": "literal",
-                            "value": "object"
-                          }
-                        },
-                        "then": {
-                          "op": "merge",
-                          "values": [
-                            {
-                              "op": "object",
-                              "fields": {
-                                "runId": {
-                                  "op": "path",
-                                  "path": "runId"
-                                },
-                                "principalId": {
-                                  "op": "path",
-                                  "path": "principalId"
-                                },
-                                "operation": {
-                                  "op": "path",
-                                  "path": "operation"
-                                },
-                                "pointer": {
-                                  "op": "path",
-                                  "path": "pointer"
-                                },
-                                "generation": {
-                                  "op": "path",
-                                  "path": "generation"
-                                },
-                                "failures": {
-                                  "op": "path",
-                                  "path": "failures"
-                                },
-                                "change": {
-                                  "op": "path",
-                                  "path": "change"
-                                },
-                                "written": {
-                                  "op": "path",
-                                  "path": "written"
-                                },
-                                "documentReads": {
-                                  "op": "path",
-                                  "path": "documentReads"
-                                },
-                                "candidateDigest": {
-                                  "op": "path",
-                                  "path": "candidateDigest"
-                                }
-                              }
-                            },
-                            {
-                              "op": "object",
-                              "fields": {
-                                "manifestWritten": {
-                                  "op": "path",
-                                  "path": "manifestWritten"
-                                }
-                              }
-                            }
-                          ]
-                        },
-                        "else": {
-                          "op": "path",
-                          "path": ""
-                        }
-                      },
-                      {
-                        "op": "object",
-                        "fields": {
-                          "failures": {
-                            "op": "path",
-                            "path": "",
-                            "from": "documented"
-                          },
-                          "selections": {
-                            "op": "if",
-                            "when": {
-                              "op": "if",
-                              "when": {
-                                "op": "includes",
-                                "in": {
-                                  "op": "literal",
-                                  "value": [
-                                    "activate",
-                                    "rollback"
-                                  ]
-                                },
-                                "value": {
-                                  "op": "path",
-                                  "path": "operation"
-                                }
-                              },
-                              "then": {
-                                "op": "if",
-                                "when": {
-                                  "op": "structural-equals",
-                                  "left": {
-                                    "op": "length",
-                                    "value": {
-                                      "op": "path",
-                                      "path": "",
-                                      "from": "documented"
-                                    }
-                                  },
-                                  "right": {
-                                    "op": "literal",
-                                    "value": 0
-                                  }
-                                },
-                                "then": {
-                                  "op": "literal",
-                                  "value": true
                                 },
                                 "else": {
                                   "op": "literal",
@@ -8910,155 +10248,46 @@
                               }
                             },
                             "then": {
-                              "op": "map",
-                              "from": {
-                                "op": "path",
-                                "path": "capabilities",
-                                "from": "candidateManifest"
-                              },
-                              "as": "entry",
-                              "value": {
-                                "op": "object",
-                                "fields": {
-                                  "language": {
-                                    "op": "literal",
-                                    "value": "csharp"
-                                  },
-                                  "envelope": {
-                                    "op": "object",
-                                    "fields": {
-                                      "operation": {
-                                        "op": "literal",
-                                        "value": "capability invoke"
-                                      },
-                                      "request": {
-                                        "op": "object",
-                                        "fields": {
-                                          "object": {
-                                            "op": "literal",
-                                            "value": "capability"
-                                          },
-                                          "verb": {
-                                            "op": "literal",
-                                            "value": "invoke"
-                                          },
-                                          "subject": {
-                                            "op": "literal",
-                                            "value": "run-host-catalog-fixture"
-                                          },
-                                          "namespace": {
-                                            "op": "literal",
-                                            "value": "sidefx:capabilities"
-                                          },
-                                          "inputType": {
-                                            "op": "literal",
-                                            "value": "json"
-                                          },
-                                          "input": {
-                                            "op": "object",
-                                            "fields": {
-                                              "executionTarget": {
-                                                "op": "literal",
-                                                "value": "select-api-run-language"
-                                              },
-                                              "executionNamespace": {
-                                                "op": "literal",
-                                                "value": "sidefx:capabilities"
-                                              },
-                                              "inputType": {
-                                                "op": "literal",
-                                                "value": "json"
-                                              },
-                                              "dispatchRequest": {
-                                                "op": "object",
-                                                "fields": {
-                                                  "capabilityId": {
-                                                    "op": "path",
-                                                    "path": "capabilityId",
-                                                    "from": "entry"
-                                                  },
-                                                  "namespaceId": {
-                                                    "op": "literal",
-                                                    "value": "sidefx:capabilities"
-                                                  }
-                                                }
-                                              }
-                                            }
-                                          },
-                                          "authorityRevision": {
-                                            "op": "path",
-                                            "path": "revision"
-                                          },
-                                          "crossings": {
-                                            "op": "literal",
-                                            "value": []
-                                          }
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
+                              "op": "path",
+                              "path": "outcome.answers",
+                              "from": "delivery"
                             },
                             "else": {
-                              "op": "literal",
-                              "value": []
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "literal",
+                                  "value": {
+                                    "failure": "HOST_CATALOG_PAIR_INCOMPLETE"
+                                  }
+                                },
+                                {
+                                  "op": "literal",
+                                  "value": {
+                                    "failure": "HOST_CATALOG_PAIR_INCOMPLETE"
+                                  }
+                                }
+                              ]
                             }
+                          },
+                          "else": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "path",
+                                "path": "",
+                                "from": "delivery"
+                              }
+                            ]
                           }
                         }
                       }
-                    ]
-                  }
-                },
-                {
-                  "op": "object",
-                  "fields": {
-                    "candidateCapabilities": {
-                      "op": "if",
-                      "when": {
-                        "op": "includes",
-                        "in": {
-                          "op": "literal",
-                          "value": [
-                            "activate",
-                            "rollback"
-                          ]
-                        },
-                        "value": {
-                          "op": "path",
-                          "path": "operation"
-                        }
-                      },
-                      "then": {
-                        "op": "path",
-                        "path": "manifests.0.document.capabilities"
-                      },
-                      "else": {
-                        "op": "literal",
-                        "value": []
-                      }
                     }
+                  },
+                  "else": {
+                    "op": "path",
+                    "path": ""
                   }
-                }
-              ]
-            }
-          }
-        },
-        {
-          "portId": "publish-host-capabilities-select-plan",
-          "platformCapabilityId": "sda-authority-transformation-port.v1",
-          "configuration": {
-            "expression": {
-              "op": "let",
-              "bindings": {
-                "carried": {
-                  "op": "path",
-                  "path": "",
-                  "from": "root"
-                },
-                "results": {
-                  "op": "path",
-                  "path": ""
                 },
                 "selected": {
                   "op": "if",
@@ -9071,7 +10300,7 @@
                         "value": {
                           "op": "path",
                           "path": "failures",
-                          "from": "carried"
+                          "from": "root"
                         }
                       },
                       "right": {
@@ -9091,14 +10320,14 @@
                   "then": {
                     "op": "path",
                     "path": "failures",
-                    "from": "carried"
+                    "from": "root"
                   },
                   "else": {
                     "op": "flat-map",
                     "from": {
                       "op": "path",
                       "path": "candidateCapabilities",
-                      "from": "carried"
+                      "from": "root"
                     },
                     "as": "entry",
                     "value": {
@@ -9280,7 +10509,7 @@
                         "value": {
                           "op": "path",
                           "path": "failures",
-                          "from": "carried"
+                          "from": "root"
                         }
                       },
                       "right": {
@@ -9306,7 +10535,7 @@
                     "from": {
                       "op": "path",
                       "path": "candidateCapabilities",
-                      "from": "carried"
+                      "from": "root"
                     },
                     "as": "entry",
                     "value": {
@@ -9346,6 +10575,252 @@
                         "value": {
                           "op": "object",
                           "fields": {
+                            "independent": {
+                              "op": "if",
+                              "when": {
+                                "op": "path",
+                                "path": "fixturePairs",
+                                "from": "root"
+                              },
+                              "then": {
+                                "op": "if",
+                                "when": {
+                                  "op": "includes",
+                                  "in": {
+                                    "op": "literal",
+                                    "value": [
+                                      "keep-ontology-review",
+                                      "keep-ontology-change-set",
+                                      "arrange-agent-conversation",
+                                      "resume-agent-turn",
+                                      "stop-agent-turn",
+                                      "withdraw-agent-message",
+                                      "keep-run-claim",
+                                      "keep-run-claim-finding"
+                                    ]
+                                  },
+                                  "value": {
+                                    "op": "path",
+                                    "path": "capabilityId",
+                                    "from": "entry"
+                                  }
+                                },
+                                "then": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "structural-equals",
+                                    "left": {
+                                      "op": "lookup",
+                                      "value": {
+                                        "op": "literal",
+                                        "value": {
+                                          "keep-ontology-review": "sha256:85495f5d6a346b3f11f530625f990c46e2fbd526012e6a04de0839b8664720fc",
+                                          "keep-ontology-change-set": "sha256:a289d6b7dd7ffce19f990e80e0114c16353bcdd1abeb998bcecf157216dd7b94",
+                                          "arrange-agent-conversation": "sha256:a11135ee52795bcd0bfe9e9a217c03893b1d28a1eefeda51a688c49efb51e274",
+                                          "resume-agent-turn": "sha256:392dd5f61cc964ddfeb43d374c25a4eadd7cd54a74986b28ba67af7007773675",
+                                          "stop-agent-turn": "sha256:07ec31cb252c586dadd9f778729509e1bfc1c23bdd6527b0be72df1e5fb2a034",
+                                          "withdraw-agent-message": "sha256:ded9f09125605970d329079d7db877f71431bf1dbcea148dbc77f2dd7aa8bbd3",
+                                          "keep-run-claim": "sha256:eefae33b8b7f0ae7cf9cda36be1e74d7b457a65aa15855cd4d81c7428ed6bf15",
+                                          "keep-run-claim-finding": "sha256:0a533d5529fc114e5edfb4163c35039b8802d79bd38c73717c570264b62b7db5"
+                                        }
+                                      },
+                                      "path": {
+                                        "op": "path",
+                                        "path": "capabilityId",
+                                        "from": "entry"
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "path",
+                                      "path": "documentDigest",
+                                      "from": "entry"
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "includes",
+                                      "in": {
+                                        "op": "lookup",
+                                        "value": {
+                                          "op": "literal",
+                                          "value": {
+                                            "keep-ontology-review": [
+                                              0
+                                            ],
+                                            "keep-ontology-change-set": [
+                                              0
+                                            ],
+                                            "arrange-agent-conversation": [
+                                              0,
+                                              1,
+                                              2,
+                                              3,
+                                              4
+                                            ],
+                                            "resume-agent-turn": [
+                                              0,
+                                              1
+                                            ],
+                                            "stop-agent-turn": [
+                                              0,
+                                              1
+                                            ],
+                                            "withdraw-agent-message": [
+                                              0,
+                                              1
+                                            ],
+                                            "keep-run-claim": [
+                                              0
+                                            ],
+                                            "keep-run-claim-finding": [
+                                              0
+                                            ]
+                                          }
+                                        },
+                                        "path": {
+                                          "op": "path",
+                                          "path": "capabilityId",
+                                          "from": "entry"
+                                        }
+                                      },
+                                      "value": {
+                                        "op": "path",
+                                        "path": "",
+                                        "from": "fixtureIndex"
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "if",
+                                      "when": {
+                                        "op": "structural-equals",
+                                        "left": {
+                                          "op": "path",
+                                          "path": "outcome.language",
+                                          "from": "answer"
+                                        },
+                                        "right": {
+                                          "op": "literal",
+                                          "value": "csharp"
+                                        }
+                                      },
+                                      "then": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "structural-equals",
+                                          "left": {
+                                            "op": "path",
+                                            "path": "outcome.crossings",
+                                            "from": "answer"
+                                          },
+                                          "right": {
+                                            "op": "literal",
+                                            "value": []
+                                          }
+                                        },
+                                        "then": {
+                                          "op": "if",
+                                          "when": {
+                                            "op": "structural-equals",
+                                            "left": {
+                                              "op": "type",
+                                              "value": {
+                                                "op": "path",
+                                                "path": "input",
+                                                "from": "fixture"
+                                              }
+                                            },
+                                            "right": {
+                                              "op": "literal",
+                                              "value": "object"
+                                            }
+                                          },
+                                          "then": {
+                                            "op": "if",
+                                            "when": {
+                                              "op": "structural-equals",
+                                              "left": {
+                                                "op": "type",
+                                                "value": {
+                                                  "op": "path",
+                                                  "path": "expected",
+                                                  "from": "fixture"
+                                                }
+                                              },
+                                              "right": {
+                                                "op": "literal",
+                                                "value": "object"
+                                              }
+                                            },
+                                            "then": {
+                                              "op": "if",
+                                              "when": {
+                                                "op": "greater-than",
+                                                "left": {
+                                                  "op": "literal",
+                                                  "value": 2049
+                                                },
+                                                "right": {
+                                                  "op": "length",
+                                                  "value": {
+                                                    "op": "json-canonical",
+                                                    "value": {
+                                                      "op": "path",
+                                                      "path": "",
+                                                      "from": "fixture"
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "then": {
+                                                "op": "literal",
+                                                "value": true
+                                              },
+                                              "else": {
+                                                "op": "literal",
+                                                "value": false
+                                              }
+                                            },
+                                            "else": {
+                                              "op": "literal",
+                                              "value": false
+                                            }
+                                          },
+                                          "else": {
+                                            "op": "literal",
+                                            "value": false
+                                          }
+                                        },
+                                        "else": {
+                                          "op": "literal",
+                                          "value": false
+                                        }
+                                      },
+                                      "else": {
+                                        "op": "literal",
+                                        "value": false
+                                      }
+                                    },
+                                    "else": {
+                                      "op": "literal",
+                                      "value": false
+                                    }
+                                  },
+                                  "else": {
+                                    "op": "literal",
+                                    "value": false
+                                  }
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": false
+                                }
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
                             "capabilityId": {
                               "op": "path",
                               "path": "capabilityId",
@@ -9428,9 +10903,82 @@
                 "op": "merge",
                 "values": [
                   {
-                    "op": "path",
-                    "path": "",
-                    "from": "carried"
+                    "op": "if",
+                    "when": {
+                      "op": "includes",
+                      "in": {
+                        "op": "literal",
+                        "value": [
+                          "activate",
+                          "rollback"
+                        ]
+                      },
+                      "value": {
+                        "op": "path",
+                        "path": "operation",
+                        "from": "root"
+                      }
+                    },
+                    "then": {
+                      "op": "object",
+                      "fields": {
+                        "runId": {
+                          "op": "path",
+                          "path": "runId",
+                          "from": "root"
+                        },
+                        "principalId": {
+                          "op": "path",
+                          "path": "principalId",
+                          "from": "root"
+                        },
+                        "operation": {
+                          "op": "path",
+                          "path": "operation",
+                          "from": "root"
+                        },
+                        "pointer": {
+                          "op": "path",
+                          "path": "pointer",
+                          "from": "root"
+                        },
+                        "generation": {
+                          "op": "path",
+                          "path": "generation",
+                          "from": "root"
+                        },
+                        "change": {
+                          "op": "path",
+                          "path": "change",
+                          "from": "root"
+                        },
+                        "written": {
+                          "op": "path",
+                          "path": "written",
+                          "from": "root"
+                        },
+                        "manifestWritten": {
+                          "op": "path",
+                          "path": "manifestWritten",
+                          "from": "root"
+                        },
+                        "candidateDigest": {
+                          "op": "path",
+                          "path": "candidateDigest",
+                          "from": "root"
+                        },
+                        "revision": {
+                          "op": "path",
+                          "path": "revision",
+                          "from": "root"
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "path",
+                      "path": "",
+                      "from": "root"
+                    }
                   },
                   {
                     "op": "object",
@@ -9441,9 +10989,33 @@
                         "from": "selected"
                       },
                       "fixtureCases": {
-                        "op": "path",
-                        "path": "",
-                        "from": "cases"
+                        "op": "map",
+                        "from": {
+                          "op": "path",
+                          "path": "",
+                          "from": "cases"
+                        },
+                        "as": "case",
+                        "value": {
+                          "op": "object",
+                          "fields": {
+                            "capabilityId": {
+                              "op": "path",
+                              "path": "capabilityId",
+                              "from": "case"
+                            },
+                            "expected": {
+                              "op": "path",
+                              "path": "expected",
+                              "from": "case"
+                            },
+                            "declaresExpected": {
+                              "op": "path",
+                              "path": "declaresExpected",
+                              "from": "case"
+                            }
+                          }
+                        }
                       },
                       "fixtureRequests": {
                         "op": "if",
@@ -9463,83 +11035,716 @@
                           }
                         },
                         "then": {
-                          "op": "map",
-                          "from": {
-                            "op": "path",
-                            "path": "",
-                            "from": "cases"
-                          },
-                          "as": "case",
-                          "value": {
-                            "op": "object",
-                            "fields": {
-                              "language": {
-                                "op": "path",
-                                "path": "language",
-                                "from": "case"
-                              },
-                              "envelope": {
-                                "op": "object",
-                                "fields": {
-                                  "operation": {
-                                    "op": "literal",
-                                    "value": "capability invoke"
+                          "op": "if",
+                          "when": {
+                            "op": "if",
+                            "when": {
+                              "op": "path",
+                              "path": "fixturePairs",
+                              "from": "root"
+                            },
+                            "then": {
+                              "op": "if",
+                              "when": {
+                                "op": "if",
+                                "when": {
+                                  "op": "greater-than",
+                                  "left": {
+                                    "op": "length",
+                                    "value": {
+                                      "op": "path",
+                                      "path": "",
+                                      "from": "cases"
+                                    }
                                   },
-                                  "request": {
-                                    "op": "object",
-                                    "fields": {
-                                      "object": {
-                                        "op": "literal",
-                                        "value": "capability"
+                                  "right": {
+                                    "op": "literal",
+                                    "value": 1024
+                                  }
+                                },
+                                "then": {
+                                  "op": "literal",
+                                  "value": false
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": true
+                                }
+                              },
+                              "then": {
+                                "op": "literal",
+                                "value": true
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": false
+                            }
+                          },
+                          "then": {
+                            "op": "let",
+                            "bindings": {
+                              "barriers": {
+                                "op": "flat-map",
+                                "from": {
+                                  "op": "array",
+                                  "items": [
+                                    {
+                                      "op": "literal",
+                                      "value": [
+                                        -1
+                                      ]
+                                    },
+                                    {
+                                      "op": "flat-map",
+                                      "from": {
+                                        "op": "path",
+                                        "path": "",
+                                        "from": "cases"
                                       },
-                                      "verb": {
-                                        "op": "literal",
-                                        "value": "invoke"
-                                      },
-                                      "subject": {
-                                        "op": "literal",
-                                        "value": "run-host-catalog-fixture"
-                                      },
-                                      "namespace": {
-                                        "op": "literal",
-                                        "value": "sidefx:capabilities"
-                                      },
-                                      "inputType": {
-                                        "op": "literal",
-                                        "value": "json"
-                                      },
-                                      "input": {
-                                        "op": "object",
-                                        "fields": {
-                                          "executionTarget": {
+                                      "as": "item",
+                                      "value": {
+                                        "op": "if",
+                                        "when": {
+                                          "op": "path",
+                                          "path": "independent",
+                                          "from": "item"
+                                        },
+                                        "then": {
+                                          "op": "literal",
+                                          "value": []
+                                        },
+                                        "else": {
+                                          "op": "array",
+                                          "items": [
+                                            {
+                                              "op": "path",
+                                              "path": "",
+                                              "from": "itemIndex"
+                                            }
+                                          ]
+                                        }
+                                      }
+                                    },
+                                    {
+                                      "op": "array",
+                                      "items": [
+                                        {
+                                          "op": "length",
+                                          "value": {
                                             "op": "path",
-                                            "path": "capabilityId",
-                                            "from": "case"
-                                          },
-                                          "executionNamespace": {
-                                            "op": "literal",
-                                            "value": "sidefx:capabilities"
-                                          },
-                                          "inputType": {
-                                            "op": "literal",
-                                            "value": "json"
-                                          },
-                                          "dispatchRequest": {
-                                            "op": "path",
-                                            "path": "input",
-                                            "from": "case"
+                                            "path": "",
+                                            "from": "cases"
                                           }
                                         }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                "as": "group",
+                                "value": {
+                                  "op": "path",
+                                  "path": "",
+                                  "from": "group"
+                                }
+                              }
+                            },
+                            "value": {
+                              "op": "flat-map",
+                              "from": {
+                                "op": "path",
+                                "path": "",
+                                "from": "cases"
+                              },
+                              "as": "row",
+                              "value": {
+                                "op": "if",
+                                "when": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "path",
+                                    "path": "independent",
+                                    "from": "row"
+                                  },
+                                  "then": {
+                                    "op": "literal",
+                                    "value": false
+                                  },
+                                  "else": {
+                                    "op": "literal",
+                                    "value": true
+                                  }
+                                },
+                                "then": {
+                                  "op": "array",
+                                  "items": [
+                                    {
+                                      "op": "object",
+                                      "fields": {
+                                        "language": {
+                                          "op": "path",
+                                          "path": "language",
+                                          "from": "row"
+                                        },
+                                        "envelope": {
+                                          "op": "object",
+                                          "fields": {
+                                            "operation": {
+                                              "op": "literal",
+                                              "value": "capability invoke"
+                                            },
+                                            "request": {
+                                              "op": "object",
+                                              "fields": {
+                                                "object": {
+                                                  "op": "literal",
+                                                  "value": "capability"
+                                                },
+                                                "verb": {
+                                                  "op": "literal",
+                                                  "value": "invoke"
+                                                },
+                                                "subject": {
+                                                  "op": "literal",
+                                                  "value": "run-host-catalog-fixture"
+                                                },
+                                                "namespace": {
+                                                  "op": "literal",
+                                                  "value": "sidefx:capabilities"
+                                                },
+                                                "inputType": {
+                                                  "op": "literal",
+                                                  "value": "json"
+                                                },
+                                                "input": {
+                                                  "op": "object",
+                                                  "fields": {
+                                                    "executionTarget": {
+                                                      "op": "path",
+                                                      "path": "capabilityId",
+                                                      "from": "row"
+                                                    },
+                                                    "executionNamespace": {
+                                                      "op": "literal",
+                                                      "value": "sidefx:capabilities"
+                                                    },
+                                                    "inputType": {
+                                                      "op": "literal",
+                                                      "value": "json"
+                                                    },
+                                                    "dispatchRequest": {
+                                                      "op": "path",
+                                                      "path": "input",
+                                                      "from": "row"
+                                                    }
+                                                  }
+                                                },
+                                                "authorityRevision": {
+                                                  "op": "path",
+                                                  "path": "revision",
+                                                  "from": "root"
+                                                },
+                                                "crossings": {
+                                                  "op": "path",
+                                                  "path": "crossings",
+                                                  "from": "row"
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  ]
+                                },
+                                "else": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "structural-equals",
+                                    "left": {
+                                      "op": "modulo",
+                                      "left": {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "find",
+                                          "from": {
+                                            "op": "path",
+                                            "path": "",
+                                            "from": "barriers"
+                                          },
+                                          "as": "stop",
+                                          "where": {
+                                            "op": "greater-than",
+                                            "left": {
+                                              "op": "path",
+                                              "path": "",
+                                              "from": "stop"
+                                            },
+                                            "right": {
+                                              "op": "path",
+                                              "path": "",
+                                              "from": "rowIndex"
+                                            }
+                                          }
+                                        },
+                                        "right": {
+                                          "op": "path",
+                                          "path": "",
+                                          "from": "rowIndex"
+                                        }
                                       },
-                                      "authorityRevision": {
+                                      "right": {
+                                        "op": "literal",
+                                        "value": 2
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "literal",
+                                      "value": 0
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "let",
+                                    "bindings": {
+                                      "next": {
+                                        "op": "find",
+                                        "from": {
+                                          "op": "path",
+                                          "path": "",
+                                          "from": "cases"
+                                        },
+                                        "as": "other",
+                                        "where": {
+                                          "op": "structural-equals",
+                                          "left": {
+                                            "op": "path",
+                                            "path": "",
+                                            "from": "otherIndex"
+                                          },
+                                          "right": {
+                                            "op": "add",
+                                            "left": {
+                                              "op": "path",
+                                              "path": "",
+                                              "from": "rowIndex"
+                                            },
+                                            "right": {
+                                              "op": "literal",
+                                              "value": 1
+                                            }
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "value": {
+                                      "op": "if",
+                                      "when": {
                                         "op": "path",
-                                        "path": "revision",
-                                        "from": "carried"
+                                        "path": "",
+                                        "from": "next"
                                       },
-                                      "crossings": {
+                                      "then": {
+                                        "op": "array",
+                                        "items": [
+                                          {
+                                            "op": "object",
+                                            "fields": {
+                                              "language": {
+                                                "op": "literal",
+                                                "value": "csharp"
+                                              },
+                                              "envelope": {
+                                                "op": "object",
+                                                "fields": {
+                                                  "operation": {
+                                                    "op": "literal",
+                                                    "value": "capability invoke"
+                                                  },
+                                                  "request": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "object": {
+                                                        "op": "literal",
+                                                        "value": "capability"
+                                                      },
+                                                      "verb": {
+                                                        "op": "literal",
+                                                        "value": "invoke"
+                                                      },
+                                                      "subject": {
+                                                        "op": "literal",
+                                                        "value": "verify-host-catalog-pair"
+                                                      },
+                                                      "namespace": {
+                                                        "op": "literal",
+                                                        "value": "sidefx:capabilities"
+                                                      },
+                                                      "inputType": {
+                                                        "op": "literal",
+                                                        "value": "json"
+                                                      },
+                                                      "input": {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "mode": {
+                                                            "op": "literal",
+                                                            "value": "fixture"
+                                                          },
+                                                          "candidateRevision": {
+                                                            "op": "path",
+                                                            "path": "revision",
+                                                            "from": "root"
+                                                          },
+                                                          "items": {
+                                                            "op": "array",
+                                                            "items": [
+                                                              {
+                                                                "op": "object",
+                                                                "fields": {
+                                                                  "executionTarget": {
+                                                                    "op": "path",
+                                                                    "path": "capabilityId",
+                                                                    "from": "row"
+                                                                  },
+                                                                  "executionNamespace": {
+                                                                    "op": "literal",
+                                                                    "value": "sidefx:capabilities"
+                                                                  },
+                                                                  "inputType": {
+                                                                    "op": "literal",
+                                                                    "value": "json"
+                                                                  },
+                                                                  "dispatchRequest": {
+                                                                    "op": "path",
+                                                                    "path": "input",
+                                                                    "from": "row"
+                                                                  }
+                                                                }
+                                                              },
+                                                              {
+                                                                "op": "object",
+                                                                "fields": {
+                                                                  "executionTarget": {
+                                                                    "op": "path",
+                                                                    "path": "capabilityId",
+                                                                    "from": "next"
+                                                                  },
+                                                                  "executionNamespace": {
+                                                                    "op": "literal",
+                                                                    "value": "sidefx:capabilities"
+                                                                  },
+                                                                  "inputType": {
+                                                                    "op": "literal",
+                                                                    "value": "json"
+                                                                  },
+                                                                  "dispatchRequest": {
+                                                                    "op": "path",
+                                                                    "path": "input",
+                                                                    "from": "next"
+                                                                  }
+                                                                }
+                                                              }
+                                                            ]
+                                                          }
+                                                        }
+                                                      },
+                                                      "authorityRevision": {
+                                                        "op": "path",
+                                                        "path": "revision",
+                                                        "from": "root"
+                                                      },
+                                                      "crossings": {
+                                                        "op": "literal",
+                                                        "value": []
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      },
+                                      "else": {
+                                        "op": "array",
+                                        "items": [
+                                          {
+                                            "op": "object",
+                                            "fields": {
+                                              "language": {
+                                                "op": "path",
+                                                "path": "language",
+                                                "from": "row"
+                                              },
+                                              "envelope": {
+                                                "op": "object",
+                                                "fields": {
+                                                  "operation": {
+                                                    "op": "literal",
+                                                    "value": "capability invoke"
+                                                  },
+                                                  "request": {
+                                                    "op": "object",
+                                                    "fields": {
+                                                      "object": {
+                                                        "op": "literal",
+                                                        "value": "capability"
+                                                      },
+                                                      "verb": {
+                                                        "op": "literal",
+                                                        "value": "invoke"
+                                                      },
+                                                      "subject": {
+                                                        "op": "literal",
+                                                        "value": "run-host-catalog-fixture"
+                                                      },
+                                                      "namespace": {
+                                                        "op": "literal",
+                                                        "value": "sidefx:capabilities"
+                                                      },
+                                                      "inputType": {
+                                                        "op": "literal",
+                                                        "value": "json"
+                                                      },
+                                                      "input": {
+                                                        "op": "object",
+                                                        "fields": {
+                                                          "executionTarget": {
+                                                            "op": "path",
+                                                            "path": "capabilityId",
+                                                            "from": "row"
+                                                          },
+                                                          "executionNamespace": {
+                                                            "op": "literal",
+                                                            "value": "sidefx:capabilities"
+                                                          },
+                                                          "inputType": {
+                                                            "op": "literal",
+                                                            "value": "json"
+                                                          },
+                                                          "dispatchRequest": {
+                                                            "op": "path",
+                                                            "path": "input",
+                                                            "from": "row"
+                                                          }
+                                                        }
+                                                      },
+                                                      "authorityRevision": {
+                                                        "op": "path",
+                                                        "path": "revision",
+                                                        "from": "root"
+                                                      },
+                                                      "crossings": {
+                                                        "op": "path",
+                                                        "path": "crossings",
+                                                        "from": "row"
+                                                      }
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        ]
+                                      }
+                                    }
+                                  },
+                                  "else": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "includes",
+                                      "in": {
                                         "op": "path",
-                                        "path": "crossings",
-                                        "from": "case"
+                                        "path": "",
+                                        "from": "barriers"
+                                      },
+                                      "value": {
+                                        "op": "subtract",
+                                        "left": {
+                                          "op": "path",
+                                          "path": "",
+                                          "from": "rowIndex"
+                                        },
+                                        "right": {
+                                          "op": "literal",
+                                          "value": 1
+                                        }
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "array",
+                                      "items": [
+                                        {
+                                          "op": "object",
+                                          "fields": {
+                                            "language": {
+                                              "op": "path",
+                                              "path": "language",
+                                              "from": "row"
+                                            },
+                                            "envelope": {
+                                              "op": "object",
+                                              "fields": {
+                                                "operation": {
+                                                  "op": "literal",
+                                                  "value": "capability invoke"
+                                                },
+                                                "request": {
+                                                  "op": "object",
+                                                  "fields": {
+                                                    "object": {
+                                                      "op": "literal",
+                                                      "value": "capability"
+                                                    },
+                                                    "verb": {
+                                                      "op": "literal",
+                                                      "value": "invoke"
+                                                    },
+                                                    "subject": {
+                                                      "op": "literal",
+                                                      "value": "run-host-catalog-fixture"
+                                                    },
+                                                    "namespace": {
+                                                      "op": "literal",
+                                                      "value": "sidefx:capabilities"
+                                                    },
+                                                    "inputType": {
+                                                      "op": "literal",
+                                                      "value": "json"
+                                                    },
+                                                    "input": {
+                                                      "op": "object",
+                                                      "fields": {
+                                                        "executionTarget": {
+                                                          "op": "path",
+                                                          "path": "capabilityId",
+                                                          "from": "row"
+                                                        },
+                                                        "executionNamespace": {
+                                                          "op": "literal",
+                                                          "value": "sidefx:capabilities"
+                                                        },
+                                                        "inputType": {
+                                                          "op": "literal",
+                                                          "value": "json"
+                                                        },
+                                                        "dispatchRequest": {
+                                                          "op": "path",
+                                                          "path": "input",
+                                                          "from": "row"
+                                                        }
+                                                      }
+                                                    },
+                                                    "authorityRevision": {
+                                                      "op": "path",
+                                                      "path": "revision",
+                                                      "from": "root"
+                                                    },
+                                                    "crossings": {
+                                                      "op": "path",
+                                                      "path": "crossings",
+                                                      "from": "row"
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      ]
+                                    },
+                                    "else": {
+                                      "op": "literal",
+                                      "value": []
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "else": {
+                            "op": "map",
+                            "from": {
+                              "op": "path",
+                              "path": "",
+                              "from": "cases"
+                            },
+                            "as": "row",
+                            "value": {
+                              "op": "object",
+                              "fields": {
+                                "language": {
+                                  "op": "path",
+                                  "path": "language",
+                                  "from": "row"
+                                },
+                                "envelope": {
+                                  "op": "object",
+                                  "fields": {
+                                    "operation": {
+                                      "op": "literal",
+                                      "value": "capability invoke"
+                                    },
+                                    "request": {
+                                      "op": "object",
+                                      "fields": {
+                                        "object": {
+                                          "op": "literal",
+                                          "value": "capability"
+                                        },
+                                        "verb": {
+                                          "op": "literal",
+                                          "value": "invoke"
+                                        },
+                                        "subject": {
+                                          "op": "literal",
+                                          "value": "run-host-catalog-fixture"
+                                        },
+                                        "namespace": {
+                                          "op": "literal",
+                                          "value": "sidefx:capabilities"
+                                        },
+                                        "inputType": {
+                                          "op": "literal",
+                                          "value": "json"
+                                        },
+                                        "input": {
+                                          "op": "object",
+                                          "fields": {
+                                            "executionTarget": {
+                                              "op": "path",
+                                              "path": "capabilityId",
+                                              "from": "row"
+                                            },
+                                            "executionNamespace": {
+                                              "op": "literal",
+                                              "value": "sidefx:capabilities"
+                                            },
+                                            "inputType": {
+                                              "op": "literal",
+                                              "value": "json"
+                                            },
+                                            "dispatchRequest": {
+                                              "op": "path",
+                                              "path": "input",
+                                              "from": "row"
+                                            }
+                                          }
+                                        },
+                                        "authorityRevision": {
+                                          "op": "path",
+                                          "path": "revision",
+                                          "from": "root"
+                                        },
+                                        "crossings": {
+                                          "op": "path",
+                                          "path": "crossings",
+                                          "from": "row"
+                                        }
                                       }
                                     }
                                   }
@@ -9567,21 +11772,252 @@
             "expression": {
               "op": "let",
               "bindings": {
-                "carried": {
-                  "op": "path",
-                  "path": "",
-                  "from": "root"
-                },
                 "results": {
-                  "op": "path",
-                  "path": ""
+                  "op": "if",
+                  "when": {
+                    "op": "some",
+                    "from": {
+                      "op": "path",
+                      "path": "fixtureRequests",
+                      "from": "root"
+                    },
+                    "as": "request",
+                    "where": {
+                      "op": "structural-equals",
+                      "left": {
+                        "op": "path",
+                        "path": "envelope.request.subject",
+                        "from": "request"
+                      },
+                      "right": {
+                        "op": "literal",
+                        "value": "verify-host-catalog-pair"
+                      }
+                    }
+                  },
+                  "then": {
+                    "op": "let",
+                    "bindings": {
+                      "complete": {
+                        "op": "structural-equals",
+                        "left": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "path": "fixtureRequests",
+                            "from": "root"
+                          }
+                        },
+                        "right": {
+                          "op": "length",
+                          "value": {
+                            "op": "path",
+                            "path": ""
+                          }
+                        }
+                      }
+                    },
+                    "value": {
+                      "op": "flat-map",
+                      "from": {
+                        "op": "path",
+                        "path": "fixtureRequests",
+                        "from": "root"
+                      },
+                      "as": "request",
+                      "value": {
+                        "op": "let",
+                        "bindings": {
+                          "delivery": {
+                            "op": "if",
+                            "when": {
+                              "op": "path",
+                              "path": "",
+                              "from": "complete"
+                            },
+                            "then": {
+                              "op": "find",
+                              "from": {
+                                "op": "path",
+                                "path": ""
+                              },
+                              "as": "value",
+                              "where": {
+                                "op": "structural-equals",
+                                "left": {
+                                  "op": "path",
+                                  "path": "",
+                                  "from": "valueIndex"
+                                },
+                                "right": {
+                                  "op": "path",
+                                  "path": "",
+                                  "from": "requestIndex"
+                                }
+                              }
+                            },
+                            "else": {
+                              "op": "literal",
+                              "value": {
+                                "failure": "HOST_CATALOG_PAIR_INCOMPLETE"
+                              }
+                            }
+                          }
+                        },
+                        "value": {
+                          "op": "if",
+                          "when": {
+                            "op": "structural-equals",
+                            "left": {
+                              "op": "path",
+                              "path": "envelope.request.subject",
+                              "from": "request"
+                            },
+                            "right": {
+                              "op": "literal",
+                              "value": "verify-host-catalog-pair"
+                            }
+                          },
+                          "then": {
+                            "op": "if",
+                            "when": {
+                              "op": "if",
+                              "when": {
+                                "op": "if",
+                                "when": {
+                                  "op": "path",
+                                  "path": "failure",
+                                  "from": "delivery"
+                                },
+                                "then": {
+                                  "op": "literal",
+                                  "value": false
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": true
+                                }
+                              },
+                              "then": {
+                                "op": "if",
+                                "when": {
+                                  "op": "structural-equals",
+                                  "left": {
+                                    "op": "path",
+                                    "path": "outcome.contractId",
+                                    "from": "delivery"
+                                  },
+                                  "right": {
+                                    "op": "literal",
+                                    "value": "host-catalog-pair-result.v1"
+                                  }
+                                },
+                                "then": {
+                                  "op": "if",
+                                  "when": {
+                                    "op": "structural-equals",
+                                    "left": {
+                                      "op": "type",
+                                      "value": {
+                                        "op": "path",
+                                        "path": "outcome.answers",
+                                        "from": "delivery"
+                                      }
+                                    },
+                                    "right": {
+                                      "op": "literal",
+                                      "value": "array"
+                                    }
+                                  },
+                                  "then": {
+                                    "op": "if",
+                                    "when": {
+                                      "op": "structural-equals",
+                                      "left": {
+                                        "op": "length",
+                                        "value": {
+                                          "op": "path",
+                                          "path": "outcome.answers",
+                                          "from": "delivery"
+                                        }
+                                      },
+                                      "right": {
+                                        "op": "literal",
+                                        "value": 2
+                                      }
+                                    },
+                                    "then": {
+                                      "op": "literal",
+                                      "value": true
+                                    },
+                                    "else": {
+                                      "op": "literal",
+                                      "value": false
+                                    }
+                                  },
+                                  "else": {
+                                    "op": "literal",
+                                    "value": false
+                                  }
+                                },
+                                "else": {
+                                  "op": "literal",
+                                  "value": false
+                                }
+                              },
+                              "else": {
+                                "op": "literal",
+                                "value": false
+                              }
+                            },
+                            "then": {
+                              "op": "path",
+                              "path": "outcome.answers",
+                              "from": "delivery"
+                            },
+                            "else": {
+                              "op": "array",
+                              "items": [
+                                {
+                                  "op": "literal",
+                                  "value": {
+                                    "failure": "HOST_CATALOG_PAIR_INCOMPLETE"
+                                  }
+                                },
+                                {
+                                  "op": "literal",
+                                  "value": {
+                                    "failure": "HOST_CATALOG_PAIR_INCOMPLETE"
+                                  }
+                                }
+                              ]
+                            }
+                          },
+                          "else": {
+                            "op": "array",
+                            "items": [
+                              {
+                                "op": "path",
+                                "path": "",
+                                "from": "delivery"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "else": {
+                    "op": "path",
+                    "path": ""
+                  }
                 },
                 "records": {
                   "op": "map",
                   "from": {
                     "op": "path",
                     "path": "fixtureCases",
-                    "from": "carried"
+                    "from": "root"
                   },
                   "as": "case",
                   "value": {
@@ -9616,7 +12052,7 @@
                         "runId": {
                           "op": "path",
                           "path": "runId",
-                          "from": "carried"
+                          "from": "root"
                         },
                         "fixtureOrdinal": {
                           "op": "add",
@@ -9638,7 +12074,7 @@
                         "authorityRevision": {
                           "op": "path",
                           "path": "revision",
-                          "from": "carried"
+                          "from": "root"
                         },
                         "outcome": {
                           "op": "path",
@@ -9721,7 +12157,7 @@
                       {
                         "op": "path",
                         "path": "failures",
-                        "from": "carried"
+                        "from": "root"
                       },
                       {
                         "op": "map",
@@ -9780,9 +12216,77 @@
                 "op": "merge",
                 "values": [
                   {
-                    "op": "path",
-                    "path": "",
-                    "from": "carried"
+                    "op": "if",
+                    "when": {
+                      "op": "includes",
+                      "in": {
+                        "op": "literal",
+                        "value": [
+                          "activate",
+                          "rollback"
+                        ]
+                      },
+                      "value": {
+                        "op": "path",
+                        "path": "operation",
+                        "from": "root"
+                      }
+                    },
+                    "then": {
+                      "op": "object",
+                      "fields": {
+                        "runId": {
+                          "op": "path",
+                          "path": "runId",
+                          "from": "root"
+                        },
+                        "principalId": {
+                          "op": "path",
+                          "path": "principalId",
+                          "from": "root"
+                        },
+                        "operation": {
+                          "op": "path",
+                          "path": "operation",
+                          "from": "root"
+                        },
+                        "pointer": {
+                          "op": "path",
+                          "path": "pointer",
+                          "from": "root"
+                        },
+                        "generation": {
+                          "op": "path",
+                          "path": "generation",
+                          "from": "root"
+                        },
+                        "change": {
+                          "op": "path",
+                          "path": "change",
+                          "from": "root"
+                        },
+                        "written": {
+                          "op": "path",
+                          "path": "written",
+                          "from": "root"
+                        },
+                        "manifestWritten": {
+                          "op": "path",
+                          "path": "manifestWritten",
+                          "from": "root"
+                        },
+                        "candidateDigest": {
+                          "op": "path",
+                          "path": "candidateDigest",
+                          "from": "root"
+                        }
+                      }
+                    },
+                    "else": {
+                      "op": "path",
+                      "path": "",
+                      "from": "root"
+                    }
                   },
                   {
                     "op": "object",
@@ -9816,7 +12320,7 @@
                                 "value": {
                                   "op": "path",
                                   "path": "operation",
-                                  "from": "carried"
+                                  "from": "root"
                                 }
                               },
                               "then": {
@@ -9853,7 +12357,7 @@
                             "then": {
                               "op": "path",
                               "path": "candidateDigest",
-                              "from": "carried"
+                              "from": "root"
                             },
                             "else": {
                               "op": "literal",
@@ -9863,7 +12367,7 @@
                           "expectedGeneration": {
                             "op": "path",
                             "path": "pointer.objectGeneration",
-                            "from": "carried"
+                            "from": "root"
                           }
                         }
                       }
@@ -10355,7 +12859,7 @@
       "event_id": "publish-host-capabilities-requested",
       "responsibility": "Publish immutable host declarations and conditionally activate a verified catalog.",
       "outcome_id": "publish-host-capabilities-outcome",
-      "scenario_definition_digest": "1b9fz6T+P9n22M/V4o/QUNnhGCddv3kw8dRQ2230bHE="
+      "scenario_definition_digest": "oq4feAqJ/KuKi1F5C3Ux45HOsiCybocZabFOfss32H4="
     }
   ]
 }
