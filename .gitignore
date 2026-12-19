@@ -7,6 +7,8 @@ node_modules/
 __pycache__/
 /tools/tests/bin/
 /tools/tests/obj/
+/tools/tests/csharp-evaluator/bin/
+/tools/tests/csharp-evaluator/obj/
 
 # Registry login files and Windows drive paths accidentally mapped into WSL.
 sfx-gcp-copy-auth.json

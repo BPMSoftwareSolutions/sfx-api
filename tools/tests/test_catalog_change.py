@@ -1,4 +1,7 @@
-"""Exercise the generated publisher with SDA expressions. Only the port answers are local."""
+"""Exercise the generated publisher with SDA expressions. Only the port answers are local.
+
+SEJ_ENGINE=csharp evaluates every step on the C# kernel's engine, which serves the publisher (csharp-evaluator/).
+"""
 import base64
 import hashlib
 import json
@@ -12,7 +15,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(os.environ.get('SDA', ROOT.parent / 'scenario-driven-architecture')) / 'languages/python/src'))
 sys.path.insert(0, str(ROOT / 'tools'))
 import catalog_declarations as cd  # noqa: E402
-from scenario_kernel.adapters.semantic_transformation_evaluator import evaluate  # noqa: E402
+if os.environ.get('SEJ_ENGINE') == 'csharp':
+    from csharp_engine import evaluate  # noqa: E402
+else:
+    from scenario_kernel.adapters.semantic_transformation_evaluator import evaluate  # noqa: E402
 
 BUNDLE = ROOT / 'authorities/host-bundle'
 PUBLISHER = json.loads((BUNDLE / 'capabilities/publish-host-capabilities.json').read_bytes())
@@ -208,7 +214,7 @@ def test_move_carries_one_copy_until_last_use_and_preserves_the_receipt(operatio
     moved = transform('verify-receipt', {**judged, 'activated': {'objectGeneration': 10}})
     assert moved == {
         'contractId': 'host-catalog-receipt.v1', 'operation': operation, 'runId': 'run',
-        'operatorPrincipalId': 'operator', 'change': None, 'publicationContracts': [cd.CHANGE],
+        'operatorPrincipalId': 'operator', 'change': None, 'publicationContracts': cd.CHANGES,
         'candidateDigest': 'child', 'previousCatalogDigest': PARENT, 'generation': 7,
         'pointerGenerationBefore': 9, 'pointerGenerationAfter': 10, 'status': 'ACTIVATED',
         'writes': [{'operation': 'write-pointer', 'digest': 'child', 'expectedGeneration': 9, 'objectGeneration': 10}],

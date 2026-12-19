@@ -287,6 +287,8 @@ BOOTSTRAP_BINDINGS = ('bootstrapCapabilities', 'bootstrapOperations', 'publicOpe
 
 
 CHANGE = 'host-catalog-change.v1'
+CHANGE_SET = 'host-catalog-change.v2'
+CHANGES = [CHANGE, CHANGE_SET]
 PAIR = 'verify-host-catalog-pair'
 PAIR_RESULT = 'host-catalog-pair-result.v1'
 PAIR_DIGEST = 'sha256:6b56349c5a0255a916ef5d3596e5eabab1a18cf313e995a10479edfe3bb81ed6'
@@ -309,17 +311,19 @@ INDEPENDENT = {name: profile['documentDigest'] for name, profile in PROFILES.ite
                if LOCAL_CASE in profile['fixtures']}
 
 
+def keys(value):
+    return each(entries(value), 'member', ref('key', 'member'))
+
+
+def distinct(values):
+    return eq(length(values), length(unique(values)))
+
+
 def change_plan():
     """Validate one edit against the manifest read under the operator's expected digest.
     Keep the plan small. Only compose materializes the complete child manifest."""
-    def keys(value):
-        return each(entries(value), 'member', ref('key', 'member'))
-
     def has(key):
         return includes(var('fields'), lit(key))
-
-    def distinct(values):
-        return eq(length(values), length(unique(values)))
 
     def route_id(source):
         return ref('operationId', source)
@@ -424,6 +428,199 @@ def changed_manifest():
                                                       var('updated'), var('member')))),
         operations=ref('changeOperations')),
         prior=first(parent, 'entry', eq(ref('capabilityId', 'entry'), subject)), updated=updated)
+
+
+# A change set (host-catalog-change.v2): any number of changes, each whole, as one candidate. The form is the platform's
+# change-request schema, which docs/sla/capability-catalogue.v1.json binds there.
+SHA256 = r'sha256:[0-9a-f]{64}'
+
+
+def within(value, allowed):
+    return both(is_kind(value, 'object'), every(keys(value), 'key', includes(lit(allowed), var('key'))))
+
+
+def has(key):
+    """Whether the change in hand, with its fields bound, carries a member at all: a null route is one that is taken away."""
+    return includes(var('fields'), lit(key))
+
+
+def named_changes():
+    """Each change with its bodies left out, in the order sent: what the key is the digest of and the receipt keeps."""
+    part = lambda path: ref(path, 'change')
+    optional = lambda key, value: when(has(key), obj(**{key: value}), lit({}))
+    return each(ref('command.changes'), 'change', let(merge(
+        obj(action=part('action'), capability=part('capability')),
+        optional('document', part('document.digest')),
+        optional('fixtures', obj(drop=part('fixtures.drop'), add=each(part('fixtures.add'), 'fixture', merge(
+            obj(digest=ref('digest', 'fixture')),
+            when(is_kind(ref('ordinal', 'fixture'), 'number'), obj(ordinal=ref('ordinal', 'fixture')), lit({})))))),
+        optional('route', part('route'))), fields=keys(var('change'))))
+
+
+def placed(kept):
+    """Where each added fixture goes among those kept: the place it names, or after them in the order sent."""
+    return each(ref('fixtures.add', 'change'), 'fixture',
+                when(is_kind(ref('ordinal', 'fixture'), 'number'), ref('ordinal', 'fixture'),
+                     add(length(kept), add(var('fixtureIndex'), lit(1)))))
+
+
+def change_failures():
+    """One failure for each change the basis cannot take, naming its capability."""
+    part = lambda path: ref(path, 'change')
+    subject, action = part('capability'), part('action')
+    adding = eq(action, lit('add'))
+
+    def declares(source, at_path):
+        own = lambda path: ref(at_path + path, source)
+        return both(
+            eq(own('contractId'), lit('sfx-api-host-capability.v1')), eq(own('namespaceId'), lit(NAMESPACE)),
+            eq(own('capabilityId'), subject), eq(own('graphSource.capabilityId'), subject),
+            text(own('rootScenarioId')), eq(own('rootScenarioId'), own('graphSource.rootScenarioId')))
+
+    # A body sent, or the document the store keeps under the digest named (plan-reads asked for it).
+    document = let(both(
+        is_kind(var('digest'), 'string'), matches(var('digest'), SHA256), is_kind(part('document.bytes'), 'number'),
+        no(eq(var('digest'), ref('documentDigest', 'prior'))),
+        when(has_in(part('document'), 'body'),
+             both(is_kind(part('document.body'), 'object'), declares('change', 'document.body.')),
+             let(declares('stored', 'document.'),
+                 stored=first(ref('manifests'), 'read', eq(ref('digest', 'read'), var('digest')))))),
+        digest=part('document.digest'))
+    # Today's store keeps a fixture only inside a manifest, so one that is added is always sent whole.
+    adds, drops = part('fixtures.add'), part('fixtures.drop')
+    fixtures = both(
+        is_kind(adds, 'array'), is_kind(drops, 'array'),
+        either(no(eq(action, lit('fixtures'))), gt(add(length(adds), length(drops)), lit(0))),
+        every(adds, 'fixture', both(
+            within(var('fixture'), ['digest', 'bytes', 'body', 'ordinal']), is_kind(ref('bytes', 'fixture'), 'number'),
+            is_kind(ref('body.input', 'fixture'), 'object'), is_kind(ref('body.expected', 'fixture'), 'object'),
+            eq(ref('digest', 'fixture'), digest_of(ref('body', 'fixture'))))),
+        let(both(
+                distinct(drops), every(drops, 'gone', includes(var('held'), var('gone'))),
+                no(some(adds, 'fixture', includes(var('kept'), ref('digest', 'fixture')))),
+                distinct(var('places')), every(var('places'), 'place', includes(var('slots'), var('place')))),
+            held=each(items(ref('fixtures', 'prior')), 'case', digest_of(var('case'))),
+            kept=keep(var('held'), 'digest', no(includes(drops, var('digest')))),
+            places=placed(var('kept')),
+            slots=each(concat(var('kept'), var('places')), 'slot', add(var('slotIndex'), lit(1)))))
+    route = both(is_kind(part('route'), 'object'), text(part('route.operationId')),
+                 eq(part('route.resolves.capabilityId'), subject))
+    valid = both(
+        no(includes(var('bootstrapCapabilities'), subject)), eq(adding, is_kind(var('prior'), 'null')),
+        either(adding, both(is_kind(ref('fixtures', 'prior'), 'array'), text(ref('documentDigest', 'prior')),
+                            eq(ref('namespaceId', 'prior'), lit(NAMESPACE)))),
+        when(eq(action, lit('retire')), eq(length(var('fields')), lit(2)), both(
+            eq(has('document'), includes(lit(['add', 'revise']), action)),
+            either(no(eq(action, lit('fixtures'))), has('fixtures')),
+            either(no(eq(action, lit('route'))), both(has('route'), no(has('fixtures')))),
+            either(no(has('document')), both(within(part('document'), ['digest', 'bytes', 'body']), document)),
+            either(no(has('fixtures')), both(within(part('fixtures'), ['add', 'drop']), fixtures)),
+            either(no(has('route')), is_kind(part('route'), 'null'), route))))
+    return flat(ref('command.changes'), 'change', let(
+        when(valid, lit([]), arr(failure('HOST_CATALOG_INVALID', subject))),
+        fields=keys(var('change')),
+        prior=first(ref('capabilities', 'candidateManifest'), 'member', eq(ref('capabilityId', 'member'), subject))))
+
+
+def has_in(value, key):
+    return includes(keys(value), lit(key))
+
+
+def change_set_plan():
+    """Validate a change set against the manifest of its basis. Nothing is written unless every change holds."""
+    previous, basis = ref('pointer.catalogDigest'), ref('command.basis')
+    members, operations = ref('capabilities', 'candidateManifest'), ref('operations', 'candidateManifest')
+    named, routed = var('named'), var('routed')
+    owner = lambda source: ref('resolves.capabilityId', source)
+    valid_parent = both(
+        text(previous), eq(ref('manifests.0.digest'), previous),
+        eq(ref('contractId', 'candidateManifest'), lit('host-catalog.v1')),
+        is_kind(ref('generation', 'candidateManifest'), 'number'), gt(ref('generation', 'candidateManifest'), lit(0)),
+        is_kind(members, 'array'), is_kind(operations, 'array'))
+    shape = both(
+        within(ref('command'), ['contract', 'basis', 'by', 'changes', 'key']),
+        within(basis, ['generation', 'catalog', 'pointer']),
+        eq(ref('command.basis.generation'), ref('generation', 'candidateManifest')),
+        text(ref('command.by')), no(gt(length(ref('command.by')), lit(80))),
+        is_kind(ref('command.changes'), 'array'), gt(length(ref('command.changes')), lit(0)),
+        every(ref('command.changes'), 'change', both(
+            within(var('change'), ['action', 'capability', 'document', 'fixtures', 'route']),
+            includes(lit(['add', 'revise', 'fixtures', 'route', 'retire']), ref('action', 'change')),
+            text(ref('capability', 'change')), matches(ref('capability', 'change'), r'[a-z][a-z0-9-]{0,119}'))),
+        distinct(each(ref('command.changes'), 'change', ref('capability', 'change'))))
+    # An object's entries come back in the order of their keys in every kernel: the changes by capability, however sent.
+    sorted_changes = each(entries({'op': 'object-from-entries', 'value': each(
+        named, 'change', obj(key=ref('capability', 'change'), value=var('change')))}), 'member', ref('value', 'member'))
+    # A capability's new route stands where its first one stood; a first route goes last.
+    owned = lambda source, change: eq(owner(source), ref('capability', change))
+    revised_operations = concat(
+        flat(operations, 'old', let(
+            when(is_kind(var('change'), 'null'), arr(var('old')),
+                 when(both(is_kind(ref('route', 'change'), 'object'),
+                           no(some(operations, 'earlier', both(gt(var('oldIndex'), var('earlierIndex')),
+                                                               owned('earlier', 'change'))))),
+                      arr(ref('route', 'change')), lit([]))),
+            change=first(routed, 'candidateChange', owned('old', 'candidateChange')))),
+        flat(routed, 'change', when(
+            both(is_kind(ref('route', 'change'), 'object'), no(some(operations, 'old', owned('old', 'change')))),
+            arr(ref('route', 'change')), lit([]))))
+    revised_members = concat(
+        flat(members, 'member', when(
+            some(named, 'change', both(eq(ref('action', 'change'), lit('retire')),
+                                       eq(ref('capability', 'change'), ref('capabilityId', 'member')))),
+            lit([]), arr(ref('capabilityId', 'member')))),
+        flat(named, 'change', when(eq(ref('action', 'change'), lit('add')), arr(ref('capability', 'change')), lit([]))))
+    refused = obj(failures=arr(failure('HOST_CATALOG_INVALID')))
+    accepted = let(
+        when(eq(ref('command.key'), var('key')), obj(
+            failures=when(gt(length(routed), lit(0)),
+                          route_failures(var('revisedOperations'), var('revisedMembers'),
+                                         var('bootstrapOperations'), var('publicOperations')), lit([])),
+            operations=var('revisedOperations'),
+            change=obj(contractId=lit(CHANGE_SET), basis=basis, by=ref('command.by'), key=var('key'), changes=named)),
+            refused),
+        named=named_changes(),
+        key=digest_of(obj(basis=basis, changes=sorted_changes)),
+        routed=keep(named, 'change', either(has_in(var('change'), 'route'),
+                                            eq(ref('action', 'change'), lit('retire')))),
+        revisedOperations=revised_operations, revisedMembers=revised_members)
+    return when(both(valid_parent, shape),
+                let(when(gt(length(var('faults')), lit(0)), obj(failures=var('faults')), accepted),
+                    faults=change_failures()), refused)
+
+
+def changed_set_manifest():
+    """The child manifest: each entry where it stood, without those retired, then the additions in the order sent."""
+    parent, changes = ref('manifests.0.document.capabilities'), ref('command.changes')
+    drops, adds = items(ref('fixtures.drop', 'change')), ref('fixtures.add', 'change')
+    fixtures = when(is_kind(adds, 'array'), let(
+        each(var('slots'), 'slot', let(
+            when(is_kind(var('added'), 'null'),
+                 first(var('kept'), 'case', eq(add(var('caseIndex'), length(keep(
+                     var('places'), 'place', gt(add(var('slotIndex'), lit(1)), var('place'))))), var('slotIndex'))),
+                 ref('body', 'added')),
+            added=first(adds, 'fixture', eq(first(var('places'), 'place', eq(var('placeIndex'), var('fixtureIndex'))),
+                                            add(var('slotIndex'), lit(1)))))),
+        kept=flat(items(ref('fixtures', 'member')), 'case',
+                  when(includes(drops, digest_of(var('case'))), lit([]), arr(var('case')))),
+        places=placed(var('kept')),
+        slots=concat(each(var('kept'), 'case', lit(0)), each(var('places'), 'place', lit(0)))),
+        items(ref('fixtures', 'member')))
+    entry = obj(capabilityId=ref('capability', 'change'), namespaceId=lit(NAMESPACE),
+                documentDigest=when(text(ref('document.digest', 'change')), ref('document.digest', 'change'),
+                                    ref('documentDigest', 'member')), fixtures=fixtures)
+    return obj(
+        contractId=lit('host-catalog.v1'), generation=ref('generation'),
+        previousCatalogDigest=ref('pointer.catalogDigest'),
+        capabilities=concat(
+            flat(parent, 'member', let(
+                when(is_kind(var('change'), 'null'), arr(var('member')),
+                     when(eq(ref('action', 'change'), lit('retire')), lit([]), arr(entry))),
+                change=first(changes, 'candidateChange', eq(ref('capability', 'candidateChange'),
+                                                            ref('capabilityId', 'member'))))),
+            flat(changes, 'change', let(when(eq(ref('action', 'change'), lit('add')), arr(entry), lit([])),
+                                        member=lit(None)))),
+        operations=ref('changeOperations'))
 
 
 def prerequisite_failures(entries_to_check):
@@ -535,14 +732,16 @@ def publisher(catalog):
     #    run of the publisher, never a nested invocation of it.
     authorize = let(
         obj(runId=ref('runId', 'root'), principalId=ref('principalId', 'root'), operatorPrincipalId=var('operator'),
-            command=var('command'), operation=ref('operation', 'command'), settings=ref('result.hostCatalog'),
+            command=var('command'), operation=when(var('set'), lit('publish'), ref('operation', 'command')),
+            settings=ref('result.hostCatalog'),
             failures=when(var('authorized'),
-                          when(when(eq(ref('contractId', 'command'), lit(CHANGE)),
-                                    eq(ref('operation', 'command'), lit('publish')),
+                          when(when(either(var('set'), eq(ref('contractId', 'command'), lit(CHANGE))),
+                                    either(var('set'), eq(ref('operation', 'command'), lit('publish'))),
                                     includes(lit(['read', 'publish', 'activate', 'rollback']), ref('operation', 'command'))),
                                lit([]), arr(failure('HOST_CATALOG_OPERATION_INVALID'))),
                           arr(failure('HOST_CATALOG_OPERATOR_REQUIRED')))),
         command=parsed(ref('command', 'root')),
+        set=eq(ref('contract', 'command'), lit(CHANGE_SET)),
         operator=ref('result.hostCatalog.operatorPrincipalId'),
         authorized=both(text(var('operator')), eq(ref('principalId', 'root'), var('operator')),
                         same(ref('facts.invocationChain'), lit([PUBLISHER]))))
@@ -550,17 +749,28 @@ def publisher(catalog):
     # 2. What to read: the catalog a publication follows, or the candidate an activation names, and for a rollback
     #    the lineage of the active catalog.
     previous = ref('pointer.catalogDigest')
+    sending_set = eq(ref('command.contract'), lit(CHANGE_SET))
+    # A set names the pointer's object version as well: the same catalogue activated again is another basis.
+    basis_holds = when(sending_set, both(
+        eq(ref('command.basis.catalog'), previous), is_kind(ref('command.basis.pointer'), 'string'),
+        eq(lookup({'op': 'try-parse-json', 'value': ref('command.basis.pointer')}, lit('value')),
+           ref('pointer.objectGeneration'))), eq(ref('command.previousCatalogDigest'), previous))
+    # A document a set names by its digest alone is read, so the candidate never names one the store lacks.
+    unsent = when(both(sending_set, is_kind(ref('command.changes'), 'array')), flat(
+        ref('command.changes'), 'change', when(
+            both(is_kind(ref('document.digest', 'change'), 'string'), is_kind(ref('document.body', 'change'), 'null')),
+            arr(ref('document.digest', 'change')), lit([]))), lit([]))
     plan_reads = let(
         merge(ref(), obj(
             failures=var('checked'),
             reads=obj(digests=when(eq(length(var('checked')), lit(0)),
-                                   when(eq(op, lit('publish')), when(previous, arr(previous), lit([])),
+                                   when(eq(op, lit('publish')), when(previous, concat(arr(previous), unsent), lit([])),
                                         when(verifying, arr(ref('command.candidateDigest')), lit([]))),
                                    lit([]))),
             lineage=obj(**{'from': when(both(eq(length(var('checked')), lit(0)), eq(op, lit('rollback'))), previous,
                                         lit(None)), 'limit': lit(LINEAGE_LIMIT)}))),
         checked=concat(failures, when(both(ok, eq(op, lit('publish')),
-                                           no(eq(ref('command.previousCatalogDigest'), previous))),
+                                           no(basis_holds)),
                                       arr(failure('HOST_CATALOG_CHANGED')), lit([]))))
 
     # 3. The static checks: a publication's shape; a candidate's form, its link to the active catalog (or, for a
@@ -573,7 +783,16 @@ def publisher(catalog):
         when(both(text(ref('capabilityId', 'entry')), eq(ref('namespaceId', 'entry'), lit(NAMESPACE)),
                   is_kind(ref('documentDigest', 'entry'), 'string'), is_kind(ref('fixtures', 'entry'), 'array')),
              lit([]), arr(failure('HOST_CATALOG_INVALID', ref('capabilityId', 'entry'))))))
-    incremental = both(eq(op, lit('publish')), eq(ref('command.contractId'), lit(CHANGE)))
+    incremental = both(eq(op, lit('publish')), either(sending_set, eq(ref('command.contractId'), lit(CHANGE))))
+    set_bodies = flat(ref('command.changes'), 'change', when(
+        is_kind(ref('document.body.contractId', 'change'), 'string'), arr(ref('document.body', 'change')), lit([])))
+    # Past this step a set carries each document once, where it is written, and never again.
+    set_command = obj(contract=ref('command.contract'), changes=each(ref('command.changes'), 'change', merge(
+        obj(action=ref('action', 'change'), capability=ref('capability', 'change')),
+        when(is_kind(ref('document.digest', 'change'), 'string'), obj(document=obj(
+            digest=ref('document.digest', 'change'),
+            sent=is_kind(ref('document.body.contractId', 'change'), 'string'))), lit({})),
+        when(is_kind(ref('fixtures.add', 'change'), 'array'), obj(fixtures=ref('fixtures', 'change')), lit({})))))
     publish_shape = both(
         includes(lit([None, 'publish-host-capabilities-request.v1']), ref('command.contractId')),
         no(some(entries(ref('command')), 'field', includes(
@@ -596,18 +815,20 @@ def publisher(catalog):
                           fmt('{generation}@{digest}', generation=ref('generation', 'candidateManifest'),
                               digest=ref('command.candidateDigest')), lit(None)),
             writes=obj(documents=when(both(eq(op, lit('publish')), eq(length(var('examined')), lit(0))),
-                                      when(incremental,
+                                      when(sending_set, set_bodies, when(incremental,
                                            when(ref('change.document', 'delta'), arr(ref('command.document')), lit([])),
-                                           each(ref('command.capabilities'), 'item', ref('document', 'item'))), lit([]))),
+                                           each(ref('command.capabilities'), 'item', ref('document', 'item')))), lit([]))),
             documentReads=obj(
                 digests=when(both(verifying, eq(length(var('examined')), lit(0))),
                              each(ref('capabilities', 'candidateManifest'), 'entry', ref('documentDigest', 'entry')),
                              lit([])),
-                members=lit(['contractId', 'capabilityId', 'namespaceId'])))),
+                members=lit(['contractId', 'capabilityId', 'namespaceId']))),
+            when(both(sending_set, eq(length(var('examined')), lit(0))), obj(command=set_command), lit({}))),
         bootstrapCapabilities=lit([]), bootstrapOperations=lit([]), publicOperations=lit([]),
         candidateManifest=candidate,
         read=keep(ref('manifests'), 'read', ref('failure', 'read')),
-        delta=when(both(ok, incremental, eq(length(var('read')), lit(0))), change_plan(), lit(None)),
+        delta=when(both(ok, incremental, eq(length(var('read')), lit(0))),
+                   when(sending_set, change_set_plan(), change_plan()), lit(None)),
         examined=when(no(ok), failures, when(
             gt(length(var('read')), lit(0)),
             each(var('read'), 'read', failure(ref('failure', 'read'))),
@@ -644,16 +865,26 @@ def publisher(catalog):
     retained = obj(**{key: ref(key) for key in (
         'runId', 'principalId', 'operation', 'pointer', 'generation', 'failures', 'change', 'written',
         'documentReads', 'candidateDigest')})
+    # The store answers the digest of the bytes it keeps. A document kept under any other than its change named is not
+    # the one that was reviewed, so no candidate is made of it.
+    misnamed = when(both(sending_set, eq(op, lit('publish')), ok), let(
+        flat(var('sent'), 'change', let(
+            when(eq(ref('document.digest', 'change'), ref('digest', 'kept')), lit([]),
+                 arr(failure('HOST_CATALOG_INVALID', ref('capability', 'change')))),
+            kept=first(ref('written'), 'write', eq(var('writeIndex'), var('changeIndex'))))),
+        sent=keep(ref('command.changes'), 'change', eq(ref('document.sent', 'change'), lit(True)))), lit([]))
     compose = let(
-        merge(when(incremental, retained, ref()), obj(manifestWrite=obj(documents=when(
-            var('composing'), arr(when(incremental, changed_manifest(), obj(
+        merge(when(incremental, retained, ref()), when(gt(length(var('misnamed')), lit(0)),
+                                                       obj(failures=var('misnamed')), lit({})),
+              obj(manifestWrite=obj(documents=when(
+            var('composing'), arr(when(incremental, when(sending_set, changed_set_manifest(), changed_manifest()), obj(
             contractId=lit('host-catalog.v1'), generation=ref('generation'), previousCatalogDigest=previous,
             capabilities=each(ref('command.capabilities'), 'item', let(
                 obj(capabilityId=ref('document.capabilityId', 'item'), namespaceId=ref('document.namespaceId', 'item'),
                     documentDigest=ref('digest', 'stored'), fixtures=ref('fixtures', 'item')),
                 stored=first(ref('written'), 'stored', eq(var('storedIndex'), var('itemIndex'))))),
             operations=ref('command.operations')))), lit([]))))),
-        composing=both(eq(op, lit('publish')), ok))
+        misnamed=misnamed, composing=both(eq(op, lit('publish')), ok, eq(length(var('misnamed')), lit(0))))
 
     # 5. Every document the candidate names is stored under its digest and declares what the entry says; then each
     #    capability is selected a language under the candidate, on a kernel the host runs.
@@ -754,9 +985,11 @@ def publisher(catalog):
 
     # 8. The receipt (host-catalog-receipt.v1), retained as the run's output.
     moved = is_kind(ref('activated.objectGeneration'), 'number')
+    # The same basis and changes make the same bytes, so a set sent again finds the candidate it made before.
+    already = both(eq(ref('change.contractId'), lit(CHANGE_SET)), eq(ref('manifestWritten.0.status'), lit('EXISTING')))
     receipt = obj(
         contractId=lit('host-catalog-receipt.v1'), runId=ref('runId'), operatorPrincipalId=ref('principalId'),
-        publicationContracts=lit([CHANGE]), change=ref('change'),
+        publicationContracts=lit(CHANGES), change=ref('change'),
         operation=op, previousCatalogDigest=previous,
         pointerGenerationBefore=ref('pointer.objectGeneration'),
         pointerGenerationAfter=when(moved, ref('activated.objectGeneration'), ref('pointer.objectGeneration')),
@@ -774,7 +1007,7 @@ def publisher(catalog):
         status=when(gt(length(failures), lit(0)), lit('REFUSED'),
                     when(ref('activated.failure'), lit('REFUSED'),
                          when(moved, lit('ACTIVATED'),
-                              when(eq(op, lit('publish')), lit('PUBLISHED'),
+                              when(eq(op, lit('publish')), when(already, lit('ALREADY_PUBLISHED'), lit('PUBLISHED')),
                                    when(eq(op, lit('read')), lit('READ'), lit('REFUSED')))))))
 
     g.scenario(s0, 'publish-host-capabilities-request.v1', state, [
