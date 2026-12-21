@@ -10,9 +10,15 @@ import json
 from pathlib import Path
 
 from catalog_bytes import stored_bytes
-from test_catalog_change import cd, evaluate, transform
+from test_catalog_change import PORTS, cd, evaluate, transform
 
 VECTOR = json.loads(gzip.decompress((Path(__file__).parent / 'evidence/page-change-set.json.gz').read_bytes()))
+
+
+# The image admits an anonymous route only where it names it whole (stage-host-catalog.py): here, the generation's own.
+EXAMINE = json.loads(json.dumps(PORTS['examine']['expression']))
+EXAMINE['bindings']['publicOperations'] = cd.lit(
+    [op for op in VECTOR['parent']['manifest']['operations'] if 'anonymous' in op['callers']])
 
 
 def stored(value):
@@ -23,8 +29,9 @@ def answered(request, parent=VECTOR['parent'], pointer=VECTOR['pointer']):
     facts = {'result': {'hostCatalog': {'operatorPrincipalId': 'operator'}}, 'facts': {'invocationChain': [cd.PUBLISHER]}}
     state = transform('authorize', facts, {'command': request, 'principalId': 'operator', 'runId': 'run'})
     planned = transform('plan-reads', {**state, 'pointer': {'catalogDigest': parent['digest'], 'objectGeneration': pointer}})
-    state = transform('examine', {**planned, 'ancestry': {'entries': []},
-                                  'manifests': [{'digest': d, 'document': parent['manifest']} for d in planned['reads']['digests']]})
+    state = evaluate(EXAMINE, {'root': None, 'input': {
+        **planned, 'ancestry': {'entries': []},
+        'manifests': [{'digest': d, 'document': parent['manifest']} for d in planned['reads']['digests']]}})
     written = [{'digest': stored(d), 'status': 'WRITTEN'} for d in state['writes']['documents']]
     composed = transform('compose', {**state, 'written': written})
     candidates = composed['manifestWrite']['documents']
